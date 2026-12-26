@@ -190,16 +190,16 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
       float lay=dab(p*vec2(.51,.74)+ink.g*.343);
       float key=clamp(.16+.58*lay+1.14*(ink.g-.399)+.51*flake+.18*bed,.0,1.);
       float granule=mix(key,floor(key*6.+.5)/6.,.57);
-      vec3 bank=mix(vec3(.168,.229,.156),vec3(.45,.497,.215),smoothstep(.08,.6,granule));
-      bank=mix(bank,vec3(.728,.663,.296),smoothstep(.514,.96,granule));
+      vec3 bank=mix(vec3(.119,.227,.202),vec3(.422,.531,.257),smoothstep(.08,.6,granule));
+      bank=mix(bank,vec3(.792,.775,.372),smoothstep(.514,.96,granule));
       bank+=vec3(1.,.98,.68)*(.38*flake+.43*(turf.g-.42)+.18*tooth);
       float w=smoothstep(.014,.68,bankCover+.41*(ink.r-.37)+.1*bed);
       // A cooler seam below the last live heads unites the
       // green ground cover with the brown of the lower stems.
       float roots=(1.-smoothstep(.21,.73,bankCover+.15*bed+.17*flake));
-      bank=mix(bank,vec3(.207,.19,.104),roots*.63);
-      base=mix(base,bank,w*.946);
-      base*=1.-.32*smoothstep(.004,.18,bankCover)*roots;
+      bank=mix(bank,vec3(.18,.263,.171),roots*.54);
+      base=mix(base,bank,w*(.946-.278*distant));
+      base*=1.-.21*smoothstep(.004,.18,bankCover)*roots;
      }
     #endif
     // The trail is a second coat on this same surface. Stamps from both
@@ -235,6 +235,22 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
        float worn=smoothstep(.022,.139,footprint);
        paint+=vec3(1.,.94,.84)*(.35*rake+.108*chip+.131*bed+.011);
        paint=mix(paint,base,(.42+.53*bank)*worn);
+       #ifdef WHEAT_FLOOR
+        float herb=1.-smoothstep(.009,.177,paint.r-paint.g);
+        vec3 moss=mix(vec3(.146,.23,.159),vec3(.732,.754,.344),smoothstep(.21,.68,paint.g));
+        vec3 trail=mix(paint,vec3(.99,.859,.61),.21*smoothstep(.54,.81,paint.r));
+        paint=mix(trail,moss,.73*herb);
+        // Between the last wheat roots and the path the field changes
+        // to broken ground cover, even in a bare patch between tufts.
+        float rim=smoothstep(.11,.69,d+.17*bed+tone)*(1.-smoothstep(.76,1.76,d+.4*bed+tooth));
+        vec3 thatch=mix(vec3(.188,.264,.181),vec3(.521,.581,.275),smoothstep(.204,.614,turf.g+.31*bed));
+        base=mix(base,thatch+tooth*.241,rim*(1.-.84*worn));
+        paint=mix(paint,thatch+.29*tooth,.91*rim*bank*(1.-worn));
+        // Recover the light dust in the path centre once the atlas
+        // mip starts picking up green pigment from both verges.
+        float middle=1.-smoothstep(-.26,.09,d+.127*group+.091*bed);
+        paint=mix(paint,vec3(.972,.791,.539)+.24*bed+.172*rake,.63*middle*worn);
+       #endif
        seam+=.195*group+.247*bed+.26*(turf.r-.41)-.26;
       }
       float amount=1.-smoothstep(.012+.34*density,.29+.73*density,d+seam);
@@ -248,6 +264,11 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
      receiver.y+=max(.66,heightOfStand)*stand;
      vec3 ripe=mix(vec3(.776,.529,.202),vec3(.983,.735,.34),.33+.54*dab(p*vec2(.083,.19)+.17*bed));
      float straw=smoothstep(.025,.176,slope.r-slope.g);
+     // The same planting samples that raise the light receiver also
+     // locate the cooler soil between the roots at walking distance.
+     float rootCover=smoothstep(.017,.417,heightOfStand+.131*bed+.11*tooth)*(1.-distantField);
+     vec3 loam=mix(vec3(.191,.153,.104),vec3(.364,.389,.172),smoothstep(.19,.58,turf.g+.37*bed));
+     base=mix(base,loam+.143*tooth,.838*rootCover);
      base=mix(base,ripe,.157*stand*straw);
      base=mix(base,slope+.62*vec3(1.,.88,.57)*grain,.54*(1.-straw)*distantField);
     #endif
@@ -256,7 +277,7 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
     vec3 pigment=max(vec3(.025),base*(.83+.2*max(0.,face)));
     // A small clump on a miniature can be shorter than the shared shadow
     // filter radius. Recover the core from that same moving depth map.
-    #ifdef SLOPE_WASH
+    #if defined(SLOPE_WASH) && !defined(WHEAT_FLOOR)
      if(shadowScale>0.&&enabledForest>.5&&face>.22){
       vec3 q=(sunView*vec4(receiver,1.)).xyz*.5+.5;
       float bias=max(.004,.00083/(shadowScale*face)-.015);

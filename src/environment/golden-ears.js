@@ -90,79 +90,72 @@ export function meadowPaint(earHeight,field=false){
 
    float marks=dab(uv*vec2(164.,94.));
    marks=mix(marks,dab(over*vec2(164.,94.)),crest);
-   float chop=dab(uv*vec2(276.,220.)+fleck1);
    float depth=.66*p.y+.068*mark.x+.035*(swath-.5)+.019*(dab1-.5)+.042*stain;
    depth+=mark.w*.021+.011*(marks-.5);
-   #ifdef WHEAT_FIELD
-    float cover=dab(p.xz*vec2(4.,5.)+swath*.26);
-    float group=dab(p.xz*vec2(1.49,2.91)+stain*.19);
-    float occlude=1.-smoothstep(.09,.215,p.y+.036*(marks-.5)+.031*stain);
-    depth+=.027*(cover-.5)-.051*group*occlude;
-    float top=smoothstep(.054,.191,depth);
-   #else
-    float top=smoothstep(.034,.18,depth);
-   #endif
-   vec3 n=normalize(axis);
-   float diffuse=abs(dot(n,beam));
+   float diffuse=abs(dot(normalize(axis),beam));
    #ifdef WHEAT_FIELD
     float range=distance(cameraPosition,world)/reach;
     float far=smoothstep(7.,19.,range);
     vec3 receiver=world+vec3(0.,far*.71,0.);
     float sun=(1.-shadowAt(receiver))*(.24*diffuse+.76*clamp(beam.y+.31,0.,1.));
-    float lightness=top*(.73+.27*sun);
-   #else
-    float sun=(1.-shadowAt(world))*(.48*diffuse+.52*clamp(beam.y+.27,0.,1.));
-    float lightness=top*(.7+.3*sun);
-   #endif
-   float dry=smoothstep(.24,.59,marks*.34+chop*.18+abs(stain)*.9);
-   lightness+=.059*dry*(.48+top)*(marks-.5);
-   vec3 dark=mix(vec3(.136,.079,.058),vec3(.367,.203,.092),smoothstep(-.025,.118,depth));
-   vec3 bright=mix(vec3(.686,.405,.127),vec3(1.,.796,.353),.13+.37*swath+.21*dab1+.13*top);
-   vec3 pigment=mix(dark,bright,lightness);
-   pigment+=vec3(1.,.83,.55)*((.099+.099*top)*stain+.046*(dab1-.5)+.068*(marks-.5)*(.4+top)+.045*(chop-.5));
-   pigment+=vec3(.091,.084,.06)*smoothstep(.14,.36,stain+.091*(chop-.5));
-   float lightBreak=dab(uv*vec2(79.,50.)+stain*.29);
-   float tip=smoothstep(.64,.94,mark.x)*smoothstep(.45,.88,lightBreak);
-   pigment+=vec3(.124,.112,.078)*sun*tip*top;
-   float lift=mark.w*(.026+.072*top)*(.42+.58*sun);
-   float glint=lift+mark.y*(.32+.68*top)*(.37+.63*sun);
-   pigment+=vec3(1.,.865,.561)*glint;
-   pigment=mix(pigment,vec3(1.,.859,.49),mark.z*sun*(.099+.329*top));
-   #ifdef WHEAT_FIELD
-    float pool=smoothstep(.124,.209,p.y+.019*stain);
-    float inkLight=clamp(cover*.8+.2*swath,0.,1.);
-    float thin=dab((over+.013*stain)*vec2(108.,51.))-.5;
-    float swish=texture2D(ink,over*vec2(3.8,3.2)).r-.5;
-    float sepia=clamp(.32+.61*cover+.141*swath,0.,1.);
-    vec3 distant=mix(vec3(.725,.455,.186),vec3(.977,.752,.369),sepia);
-    distant+=vec3(1.,.884,.549)*(.18*thin+.39*swish+.22*stain+.067*(marks-.5));
-    distant+=.151*(texture2D(ink,over*vec2(9.2,6.77)).r-.5);
 
-    pigment+=vec3(.115,.119,.079)*(cover-.45)*top;
-    // Use the same irregular fields and slope strokes as the earth below
-    // so the final ranks of grain fall into the painted landforms.
+    // The load of a broad brush is shared by a whole sheaf. Keep the
+    // unlit roots in a warm wine / umber family. Only a few of the folds
+    // cross the lightest band, where alternate kernels take the sun.
+    float cover=dab(p.xz*vec2(4.,5.)+swath*.26);
+    float group=dab(p.xz*vec2(1.49,2.91)+stain*.19);
+    float occlude=1.-smoothstep(.09,.215,p.y+.036*(marks-.5)+.031*stain);
+    depth+=.027*(cover-.5)-.051*group*occlude;
+    float shoulder=smoothstep(.0,.206,depth);
+    float stroke=.515*swath+.309*cover+.176*group+.16*stain;
+    float lightPatch=smoothstep(.299,.684,stroke);
+    float pen=.034*(marks-.5)+.053*(dab1-.5)+.102*stain+.038*mark.w+.43*mark.y;
+    float value=.084+shoulder*(.373+.138*sun+.191*lightPatch)+pen;
+    vec3 pigment=mix(vec3(.237,.174,.112),vec3(.47,.299,.152),smoothstep(.045,.371,value));
+    pigment=mix(pigment,vec3(.798,.527,.231),smoothstep(.186,.572,value));
+    pigment=mix(pigment,vec3(.987,.775,.367),smoothstep(.437,.778,value));
+    pigment=mix(pigment,vec3(1.,.91,.58),smoothstep(.747,.977,value));
+    // A few dry, flat strokes break the line between light and shade
+    // without giving each blade a separate specular highlight.
+    float sweep=smoothstep(.478,.776,swath+.227*stain+.324*(dab1-.5));
+    pigment+=vec3(1.,.91,.621)*(.071*(sweep-.48)+.134*stain)*(.31+.69*shoulder);
+    float tips=smoothstep(.61,.97,mark.x)*smoothstep(.475,.762,marks+stain);
+    pigment+=vec3(.061,.055,.041)*(tips*sun+2.3*stain);
+    float ear=mark.z*(.432+.51*sun)*(.477+.445*lightPatch);
+    pigment=mix(pigment,vec3(1.,.928,.624),ear);
+    pigment*=mix(vec3(.888,.84,.916),vec3(1.,1.,.985),sun);
+
+    // The broad parcel strokes align with the standing grain and the
+    // earth as the individual stems recede. Keep the same slope colour
+    // above and between the rows, including on the unseeded banks.
     vec3 plot=texture2D(slopeInk,(world.xz-soilBounds.xy)*soilBounds.zw).rgb;
     float parcel=dab(world.xz*vec2(.037,.099));
-    float relief=.16*(parcel-.5)+.135*(swath-.5);
-    vec3 ground=mix(distant,plot,.64)+vec3(1.,.84,.51)*relief;
-    distant=mix(distant,ground,smoothstep(8.,21.,range));
-    pigment=mix(pigment,distant,.977*far);
-    pigment=mix(pigment,pigment*vec3(.93,.947,.97)+vec3(.062,.056,.042),.83);
-    pigment+=vec3(.095,.085,.045)*smoothstep(.135,.313,stain+.11*thin)*(.4+.6*top);
-    pigment+=vec3(.176,.159,.094)*mark.z*(.5+.5*sun)*smoothstep(.29,.62,depth+.45*lightBreak);
-    pigment*=1.-.089*(1.-top);
-    pigment+=vec3(.119,.117,.085)*smoothstep(.58,.86,inkLight)*mark.z*sun;
-    vec3 crowd=mix(vec3(.785,.455,.179),vec3(.996,.817,.416),inkLight);
-    pigment=mix(pigment,crowd,smoothstep(.066,.185,p.y)*.206*(1.-far));
-    pigment+=vec3(.078,.071,.019)*smoothstep(.34,.68,inkLight)*pool;
-    // Keep selected grains light and blend the rest back into the
-    // standing crop. Individual bristles stay visible at the margins.
-    pigment+=vec3(.044,.036,.008)*top*sun*(1.-far);
-    pigment=mix(pigment,crowd,.128*top*(1.-far)*(1.-mark.z)*pool);
-    pigment=mix(pigment,vec3(.663,.423,.158),.05+.032*top);
-    pigment=mix(pigment,distant,clamp(.34*(1.-maturity),0.,1.));
-    gl_FragColor=vec4(wash(pigment,.29+.71*sun,1.)*(.82+.171*sun),1.);
+    vec3 straw=mix(vec3(.782,.477,.185),vec3(.992,.792,.378),.7*cover+.3*swath);
+    vec3 distant=mix(straw,plot,.64*smoothstep(8.,21.,range));
+    float swish=texture2D(ink,over*vec2(3.8,3.2)).r-.5;
+    distant+=vec3(1.,.855,.579)*(.154*(parcel-.43)+.33*swish+.31*stain+.087*(marks-.5));
+    float blend=mix(.278*(1.-maturity),.95,far);
+    pigment=mix(pigment,distant*(.803+.213*sun),blend);
+    gl_FragColor=vec4(wash(pigment,.29+.71*sun,1.),1.);
    #else
+    float top=smoothstep(.034,.18,depth);
+    float sun=(1.-shadowAt(world))*(.48*diffuse+.52*clamp(beam.y+.27,0.,1.));
+    float lightness=top*(.7+.3*sun);
+    float chop=dab(uv*vec2(276.,220.)+fleck1);
+    float dry=smoothstep(.24,.59,marks*.34+chop*.18+abs(stain)*.9);
+    lightness+=.059*dry*(.48+top)*(marks-.5);
+    vec3 dark=mix(vec3(.136,.079,.058),vec3(.367,.203,.092),smoothstep(-.025,.118,depth));
+    vec3 bright=mix(vec3(.686,.405,.127),vec3(1.,.796,.353),.13+.37*swath+.21*dab1+.13*top);
+    vec3 pigment=mix(dark,bright,lightness);
+    pigment+=vec3(1.,.83,.55)*((.099+.099*top)*stain+.046*(dab1-.5)+.068*(marks-.5)*(.4+top)+.045*(chop-.5));
+    pigment+=vec3(.091,.084,.06)*smoothstep(.14,.36,stain+.091*(chop-.5));
+    float lightBreak=dab(uv*vec2(79.,50.)+stain*.29);
+    float tip=smoothstep(.64,.94,mark.x)*smoothstep(.45,.88,lightBreak);
+    pigment+=vec3(.124,.112,.078)*sun*tip*top;
+    float lift=mark.w*(.026+.072*top)*(.42+.58*sun);
+    float glint=lift+mark.y*(.32+.68*top)*(.37+.63*sun);
+    pigment+=vec3(1.,.865,.561)*glint;
+    pigment=mix(pigment,vec3(1.,.859,.49),mark.z*sun*(.099+.329*top));
     gl_FragColor=vec4(wash(pigment,.29+.71*sun,1.)*(.79+.31*sun),1.);
    #endif
   }`

@@ -12,6 +12,18 @@ import {assemble} from '../../core/assemble.js'
 import {builders} from '../../../library/builders/sky.js'
 import {recipe} from '../../../library/catalog.js'
 
+// Reuse the colour of the clear horizon for light scattered into shadow.
+// Only these particular cloud, water and masonry materials opt in. Assets
+// shown in the library and other scenes keep their own surroundings.
+const horizon={value:new T.Vector3(.675,.843,.883)}
+export function reflectSky(root){
+ root.traverse(({material})=>{
+  if(!material?.isShaderMaterial)return
+  material.defines.OPEN_SKY=1
+  material.uniforms.horizon=horizon
+ })
+}
+
 // A connected skirt leaves the walkable grid at its exact edge vertices.
 // Broad terraces give way to blue atmospheric layers at the horizon.
 function plains({mesh,bounds:[west,north,east,south]}){
@@ -129,17 +141,18 @@ function clouds(sky){
   root.scale.y*=height/model.bounds.max.y
   root.rotation.y=yaw
   root.position.set(x,base,z)
+  reflectSky(root)
   sky.add(root)
   banks.push(model)
  }
- bank('cumulus',2368,-4080,-15000,424,10360,5413,.27,.91,1.68)
- bank('cumulus',6948,-3450,-15400,410,8830,3960,-.14,.92,1.74)
- bank('cumulus',7202,2100,-13500,536,11032,5095,.34,.95,1.78)
+ bank('cumulus',2368,-4080,-15000,424,10360,5413,.27,.866,1.11)
+ bank('cumulus',6948,-3450,-15400,410,8830,3960,-.14,.876,1.24)
+ bank('cumulus',7202,2100,-13500,536,11032,5095,.34,.884,1.32)
  bank('stratus',578,-3530,-25500,221,15800,1450,.08,.98)
  bank('stratus',7349,9300,-21300,467,13600,1050,-.24,.92)
  bank('fractus',6132,-7490,-16110,701,8270,1491,.36,.96)
  bank('fractus',2519,320,-18900,1120,4370,843,.08,.96)
- bank('cumulus',5185,-10950,-6590,617,6520,3140,1.08,.93,1.38)
+ bank('cumulus',5185,-10950,-6590,617,6520,3140,1.08,.842,1.07)
  bank('stratus',8731,-11200,1210,450,13100,1670,1.52,.93)
  bank('stratus',1873,11700,1330,513,14500,1390,-1.51,.88)
  bank('cumulus',5360,-4810,14680,1142,8850,3220,2.94,.86)
@@ -157,26 +170,36 @@ export function skyline(ground,slices){
  coastRoot.scale.setScalar(unit)
  scene.add(coastRoot)
  const bay=coast(coastRoot,recipe('nature.coast').params,{shore,height:beach,inlandRows:[1.45,1.81,2.26,2.76,3.19,3.84,4.56,5.64]})
+ reflectSky(coastRoot)
  const skyWorld=new T.Scene(),eye=new T.PerspectiveCamera()
  const evolve=clouds(skyWorld)
  const sky=new T.Mesh(new T.SphereGeometry(65400,64,36),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{sky:light.sky,beam:light.beam},
+  side:T.BackSide,depthWrite:false,uniforms:{sky:light.sky,beam:light.beam,horizon,bristles:ground.mesh.material.uniforms.brush},
   vertexShader:`varying vec3 direction;
    void main(){direction=position-cameraPosition;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
   fragmentShader:`
    ${grainGLSL}
-   uniform vec3 sky,beam;
+   uniform vec3 sky,beam,horizon;
+   uniform sampler2D bristles;
    varying vec3 direction;
    void main(){
     vec3 dir=normalize(direction);
-    vec2 p=vec2(atan(dir.x,-dir.z),dir.y);
-    float band=brush(p*vec2(6.,24.));
-    float grain=dab(p*vec2(74.,136.)+band*1.3);
-    vec3 blue=mix(vec3(.399,.575,.678),vec3(.098,.362,.53),smoothstep(-.036,.215,dir.y));
-    blue=mix(blue,vec3(.054,.266,.458),smoothstep(.18,.67,dir.y));
-    blue+=vec3(.08,.071,.06)*(band-.49)+.021*(grain-.5);
-    blue=mix(blue,vec3(.991,.593,.287),sky.y*(.37+pow(max(0.,dot(dir,beam)),3.)*.63));
-    gl_FragColor=vec4(mix(vec3(.037,.073,.139),blue,sky.x),1.);
+    // Two cross-loaded brushes in sky directions, including the rear
+    // hemisphere. Project on the unit sphere to avoid a longitude seam.
+    vec3 w=dir*dir;
+    float band=dab(dir.xy*vec2(4.,9.)+dir.z)-.5;
+    vec3 p=dir*vec3(.46,.86,.46);
+    float mass=dot(w,vec3(texture2D(bristles,p.zy).g,texture2D(bristles,p.xz).g,texture2D(bristles,p.xy).g))-.4;
+    float y=dir.y+.036*band+.037*mass;
+    vec3 blue=mix(horizon,vec3(.222,.586,.751),smoothstep(-.026,.261,y));
+    blue=mix(blue,vec3(.114,.37,.619),smoothstep(.156,.731,y));
+    blue+=vec3(.87,.73,.54)*(.238*mass+.074*band);
+    float glow=pow(max(0.,dot(dir,beam)),3.);
+    vec3 rose=mix(vec3(1.,.723,.47),vec3(.612,.429,.598),smoothstep(.021,.55,y));
+    blue=mix(blue,rose+glow*vec3(.18,.073,.037),sky.y*(.764+.233*glow));
+    vec3 night=mix(vec3(.131,.262,.399),vec3(.037,.073,.159),smoothstep(-.033,.461,y));
+    night+=vec3(.45,.65,.79)*(.136*mass+.056*band);
+    gl_FragColor=vec4(mix(night,blue,sky.x),1.);
    }`
  }))
  sky.renderOrder=-1

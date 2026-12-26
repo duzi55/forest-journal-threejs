@@ -143,13 +143,24 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     vec3 ripe=mix(vec3(.817,.561,.227),vec3(1.,.772,.362),band);
     float strip=dab(vec2(.144*p.x,.473*p.y-.187*p.x)+.12*d);
     vec3 base=mix(ripe,soil,.73*pigment.z);
-    base+=vec3(.149,.174,.099)*(strip-.52)+vec3(.143,.16,.106)*(band-.61);
+    // Group the individual tips into long sweeps of colour across a
+    // terrace. The grain texture follows the ground, never the lens.
+    vec2 terrace=vec2(p.x,p.y-.137*p.x+.69*sin(.214*p.x)+d*.39);
+    float drag=texture2D(brush,terrace*vec2(.028,.124)).g-.398;
+    float field=dab(terrace*vec2(.046,.167)+drag*.29);
+    float fallow=smoothstep(.558,.854,field+.53*drag+.19*(band-.5));
+    base=mix(base,vec3(.594,.586,.269)+vec3(.394,.293,.155)*strip,.612*fallow);
+    base+=vec3(1.,.924,.571)*(.526*drag+.101*(field-.53));
+    base+=vec3(.212,.193,.123)*(strip-.52)+vec3(.158,.169,.106)*(band-.57);
     // Read a single sunlit swath in the distance. Let the dark
     // undergrowth show only through the nearer, open sides.
     float low=mix(.6,.78,smoothstep(9.,42.,pigment.w))-.253*fine;
     vec3 color=mix(vec3(.371,.202,.09),base,mix(low,1.,crest));
     color+=vec3(1.,.848,.484)*(.336*fleck+.044*pigment.y+.054*(d-.5)+.064*top);
-    color+=grain*vec3(.091,.087,.057);
+    // Individual ear flecks fuse together once their stem no longer
+    // fills a pixel. Keep the value of the sunlit mass below its tips.
+    color+=grain*vec3(.061,.052,.022);
+    color-=vec3(.74,.61,.47)*max(0.,color.r-.961);
     vec3 n=normalize(facing);
     float sun=clamp(dot(n,beam)*.61+.39*beam.y+.29,0.,1.);
     float daylight=sun*(1.-shadowAt(point+vec3(0.,.079+.43*section.z,0.)));
@@ -168,7 +179,7 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     color*=1.-vec3(.37,.435,.49)*occlusion*(1.-section.z);
     vec2 scumble=mat2(.939,.344,-.344,.939)*p;
     float fibre=texture2D(brush,scumble*vec2(.058,.252)).g-.407;
-    vec3 crown=base+vec3(1.,.801,.37)*(.87*fibre+.18*(d-.5)+.07*fleck);
+    vec3 crown=base+vec3(1.,.801,.37)*(.815*fibre+.167*(d-.5)+.108*fleck);
     color=mix(color,crown*(.806+.202*daylight),section.z*.824);
     float haze=.88*smoothstep(67.,321.,pigment.w);
     color=mix(color,mix(vec3(.349,.446,.333),vec3(.361,.531,.618),smoothstep(118.,363.,pigment.w)),haze);

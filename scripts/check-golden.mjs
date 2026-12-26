@@ -42,10 +42,43 @@ try{
  assert.equal([...files].filter(f=>f.includes('/js/impostors/')).length,vegetation.length)
  const canvas=active.locator('#view')
  const settle=async()=>canvas.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
+ // Reuse the real gallery frame. Broad ranges allow for different GPUs
+ // and brush antialiasing while catching a lost skylight or a global lift
+ // that clips the clouds and flattens the contact shadows under the wheat.
+ async function morning(data){
+  const levels=await page.evaluate(async src=>{
+   const im=new Image()
+   im.src=src
+   await im.decode()
+   const canvas=document.createElement('canvas')
+   const w=canvas.width=192,h=canvas.height=120
+   const ctx=canvas.getContext('2d')
+   ctx.drawImage(im,0,0,w,h)
+   const px=ctx.getImageData(0,0,w,h).data
+   function region(x0,y0,x1,y1){
+    let sum=0,low=0,high=0,white=0
+    const n=(x1-x0)*(y1-y0)
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+     const i=4*(y*w+x),v=.28*px[i]+.6*px[i+1]+.12*px[i+2]
+     sum+=v
+     if(v<83)low++
+     if(v>173)high++
+     if(v>247)white++
+    }
+    return {mean:sum/n,low:low/n,high:high/n,white:white/n}
+   }
+   return {sky:region(0,0,160,40),town:region(104,38,152,62),field:region(0,86,w,h)}
+  },'data:image/png;base64,'+data.toString('base64'))
+  const {sky,town,field}=levels
+  assert(sky.mean>134&&sky.white<.035,'Morning sky outside daylight range '+JSON.stringify(sky))
+  assert(town.mean>103,'Missing reflected light on the hill '+JSON.stringify(town))
+  assert(field.low>.03&&field.high>.04,'Missing dark bases or sunlit ears '+JSON.stringify(field))
+ }
  async function snap(name){
   await settle()
   const data=await page.screenshot(output?{path:output+'/'+name+'.png'}:{})
   assert(data.length>9000,name+' should render the scene')
+  if(name==='gallery-entry')await morning(data)
   assert.deepEqual(errors,[])
   return createHash('sha256').update(data).digest('hex')
  }

@@ -7,11 +7,12 @@ import {paintedTrail} from '../../environment/painted-trail.js'
 import {buildHouses} from '../../../library/models/hamlet/settlement.js'
 import {recipe} from '../../../library/catalog.js'
 import {wheatField} from '../../environment/wheat-field.js'
+import {meadowGreen} from '../../environment/land.js'
 import {meadowWash} from '../../environment/grassland.js'
 import {margins,flattened,grassMargin,paintBanks} from './country.js'
 import {pasture,pastureSoil,pastureTurf,pastureTint} from './pasture.js'
 import {orchard} from './orchard.js'
-import {skyline} from './sky.js'
+import {reflectSky,skyline} from './sky.js'
 import {land,town,sown,trail,route,eyeFloor,blocked,cultivated} from './landscape.js'
 
 const {smoothstep:smooth,lerp,clamp}=T.MathUtils
@@ -79,23 +80,24 @@ export function build(season,request){
  const sites=[]
  const landscape={...town,heightAt:surface,rootedCover:true,plantThicket:(...site)=>sites.push(site)}
  const detail=buildHouses(townRoot,'hilltown',{...recipe('house.hilltown').params,landscape})
+ reflectSky(townRoot)
  const slices=visibleIndices()
  const sky=skyline(ground,slices)
  const trees=orchard(ground,sites,request,sky.outerFloor)
  const pastureUpdate=pasture(ground)
  const lane=paintedTrail(ground,[route],{
-  seed:712,pathStyle:0,trailWidth:.948,leftGrass:74,rightGrass:86
+  seed:712,pathStyle:0,trailWidth:.948,leftGrass:77,rightGrass:89
  },{
-  range:23,margin:.51,coverage(x,z,d){
+  range:23,margin:.61,tint:t=>meadowGreen(t+.128),coverage(x,z,d){
    const meadow=1-smooth(z,31,46)
-   return .87+.31*Math.sin(z*1.67+.96*x)+.14*Math.cos(3.19*z+3.6*x)-meadow*(.61+.45*Math.sin(.73*z+2.2*x)+.21*Math.cos(.81*z-.47*x)+.38*(d-.19))
+   return .87+.31*Math.sin(z*1.67+.96*x)+.14*Math.cos(3.19*z+3.6*x)-meadow*(.36+.38*Math.sin(.73*z+2.2*x)+.21*Math.cos(.81*z-.47*x)-.11*(d-.19))
   }
  })
  // Retain perennial ground cover in the shallow waterways and field
  // margins. Leave the sandy strand, path and building aprons alone.
- const meadow=meadowWash({seed:961,tone:.291,fusion:.824,density:.72,bladeHeight:.139})
+ const meadow=meadowWash({seed:961,tone:.391,fusion:.824,density:.72,bladeHeight:.139})
  const banks=meadow.sow({
-  bounds:[-62,-15,62,137],floorY:surface,tint:pastureTint,
+  bounds:[-62,-15,62,137],floorY:surface,tint:pastureTint,bladeWidth:.532,
   mask(x,z){
    const wet=Math.max(grassMargin(x,z),pastureTurf(x,z))
    if(!wet||lane.clearance(x,z)<.47||!cultivated(x,z))return 0

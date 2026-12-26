@@ -87,7 +87,7 @@ export function scumble(wash,woodland){
 // A scatter of individual curved, twisted blades. The first N samples always
 // cover the whole cell. A shorter index range thins distant patches smoothly.
 const cell=1/6
-function scatter(count,wash){
+function scatter(count,wash,bladeWidth){
  const r=random(472),offset=[],profile=[],index=[]
  for(let i=0;i<count;i++){
   const dx=(i*.754877666%1-.5)*cell*1.21,dz=(i*.569840296%1-.5)*cell*1.21
@@ -95,7 +95,7 @@ function scatter(count,wash){
   const a=r(0,TAU),height=r(.65,1.19)*(straw?1.32:1),width=straw?.0036:r(.004,.0105)
   const tint=straw?.64:r(-.14,.17),turn=r(-.77,.77)
   const spread=wash&&!straw
-  const brushWidth=spread?r(.015,.028):width
+  const brushWidth=(spread?r(.015,.028):width)*bladeWidth
   for(const [t,w] of [[0,-1],[0,1],[.58,-.78],[.58,.78],[.91,-.39],[.91,.39],[1,0]]){
    offset.push(dx,dz,a+t*turn*(spread?.57:1))
    profile.push(t,w*brushWidth*(spread?1+t*t:1),height,tint)
@@ -284,8 +284,8 @@ function fieldBrush(id,options={}){
     gl_FragColor.rgb=aerial(gl_FragColor.rgb);
    }`
  }
- function sow({bounds:[left,back,right,front],floorY,mask,tint}){
-  const count=Math.round((64-34*fusion)*density),mat=fieldMaterial(fusion),blades=scatter(count,fusion)
+ function sow({bounds:[left,back,right,front],floorY,mask,tint,bladeWidth=1}){
+  const count=Math.round((64-34*fusion)*density),mat=fieldMaterial(fusion),blades=scatter(count,fusion,bladeWidth)
   const stride=11,tiles=[],steps=1/cell
   for(let i=Math.floor(left);i<right;i++)for(let j=Math.floor(back);j<front;j++){
    const r=random(seed^Math.imul(i,39041)^Math.imul(j,55291))

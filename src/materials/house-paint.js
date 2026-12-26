@@ -108,6 +108,9 @@ export function housePaint(stamp,tex=gouache()){
   fragmentShader:`
    ${lightGLSL}
    uniform sampler2D paintAtlas;
+   #ifdef OPEN_SKY
+    uniform vec3 horizon;
+   #endif
    #ifdef IMPASTO
     uniform sampler2D brush;
     varying vec2 sampleUV;
@@ -172,8 +175,34 @@ export function housePaint(stamp,tex=gouache()){
     if(mat==6.)shaded*=vec3(.697,.791,.741);
     if(mat==7.)shaded*=vec3(.83,.89,.934);
     if(mat==5.)lit=mix(lit,vec3(.638,.736,.783),smoothstep(.355,.98,grain*1.82+f*.6)*.65);
+    #ifdef OPEN_SKY
+     // Put sky on planes open to the air and reflected straw on upright
+     // faces. Leave a narrow contact dark at eaves, sills and joints.
+     vec3 bounce=mix(vec3(1.,.721,.377),horizon,smoothstep(.04,.89,lean));
+     float fleck=mass.g+.36*dash.b;
+     float soft=smoothstep(.05,.86,open);
+     shaded+=bounce*(.012+.207*pigment)*soft;
+     if(mat==0.||mat==3.){
+      float stone=smoothstep(-.23,.27,bristle+.32*fleck);
+      vec3 mortar=mix(vec3(.35,.519,.671),vec3(.918,.847,.683),.19+.59*stone);
+      shaded=mix(shaded,mortar,.245);
+      shaded+=vec3(.108,.086,.044)*(.46+.54*stone)*(1.-mask)*soft;
+      shaded*=1.-vec3(.184,.113,.038)*mask;
+      lit=mix(lit,vec3(1.,.918,.714),.297);
+     }
+     if(mat==1.){
+      // Fired clay and wine instead of neutral grey in the shade.
+      shaded=mix(shaded,vec3(.44,.163,.213)+.24*pigment,.41);
+      lit=lit*vec3(1.134,1.094,.971)+vec3(.04,.031,.025);
+      exposed=mix(exposed,band*(1.-mask),.44);
+     }
+     open=mix(open,sqrt(open),.26);
+    #endif
     vec3 color=mix(shaded,lit,exposed);
     color*=open*(1.+.057*dry.g);
+    #ifdef OPEN_SKY
+     color=mix(color,horizon,.113*smoothstep(22.,164.,distance(p,cameraPosition)));
+    #endif
     // Reuse the shared time palette after resolving direct + diffuse light.
     vec3 result=wash(color,exposed,mat==6.?1.:0.);
     if(mat==5.)result=mix(result,pigment*vec3(1.47,.81,.308)+vec3(.42,.225,.071),1.-sky.x);

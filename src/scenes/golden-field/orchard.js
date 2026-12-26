@@ -1,11 +1,11 @@
 import {scene,resetSeed,r,palette,V,TAU,litSolids} from '../../materials/batches.js'
 import {paint} from '../../materials/brush.js'
-import {sampleLand} from '../../environment/land.js'
+import {sampleLand,meadowGreen} from '../../environment/land.js'
 import {fieldVegetation} from '../../environment/vegetation.js'
 import {hillOrchard,hillHedges} from '../../../library/scenes.js'
 import {understory} from '../../environment/understory.js'
 import {grassMargin,swale,west,east,crossSlope,headgate,terrace} from './country.js'
-import {cultivated,headland,trail} from './landscape.js'
+import {cultivated,headland,trail,strandGrass} from './landscape.js'
 import canopies from './canopies.json'
 
 export function orchard(ground,sites,request,outerFloor){
@@ -62,7 +62,7 @@ export function orchard(ground,sites,request,outerFloor){
  for(const z of [21,31,38,47,81,88,97,102,119]){
   hedge(swale(z),z,1.43-.08*Math.sin(z),.86+.53*Math.cos(z*.2),3.68,7311+z)
  }
- const plants=understory(palette('27322a 313f2a 5f6627 818332 ab9d42 d3b554'),true,true)
+ const plants=understory(t=>meadowGreen(t+.039),true,true)
  resetSeed(5819)
  for(const [x,z,radius] of rootBeds){
   ground.underpaint?.(x,z,radius*.82,.89)
@@ -93,7 +93,7 @@ export function orchard(ground,sites,request,outerFloor){
  // Short, interrupted grazing patches below the walls. The village
  // has its own paving, lanes and planting beds instead of tall grain.
  resetSeed(961)
- const herbs=palette('2a3129 3c4829 505529 747635 919147 ada155 d1b26d')
+ const herbs=t=>meadowGreen(t+.07)
  for(let i=0;i<5100;i++){
   const x=r(-25,27),z=r(-6,38)
   const patch=.52*Math.sin(x*.712+z*.387)+.36*Math.cos(z*1.08-x*.75)
@@ -111,7 +111,7 @@ export function orchard(ground,sites,request,outerFloor){
  // Let sorrel run in cool colonies, with a few flowering edges at
  // the drier shoulders. Avoid a regular distribution of isolated tufts.
  const bloom=[]
- const banks=palette('1e3431 34432a 59632d 818339 a9a549 cdb25c')
+ const banks=palette('1d3837 38563f 637e42 8b9f4e b2b857 d9cb70')
  resetSeed(7701)
  for(let i=0;i<12300;i++){
   const z=r(1,134),x=r(-60,59)
@@ -140,7 +140,7 @@ export function orchard(ground,sites,request,outerFloor){
  // Put the broadest leaves below the irregular line of the last
  // wheat stems. They catch the light outside and fall into olive
  // half-tones beneath the crop.
- const tussocks=palette('241e16 35301b 494521 67702e 919338 b9a549 d0b756')
+ const tussocks=palette('21302d 284336 425b35 687f37 939f42 b9b354 dcc464')
  resetSeed(51097)
  for(let j=0;j<36200;j++){
   const x=r(-61,57),z=r(4,136)
@@ -151,6 +151,54 @@ export function orchard(ground,sites,request,outerFloor){
    const u=x+w*r(-1,1),v=z+w*r(-1,1)
    const p=V(u,ground.heightAt(u,v)-.018,v)
    plants.turf(p,shade+r(-.053,.051),height*r(.68,1.23),tussocks)
+  }
+ }
+ // Torn tufts grow across both sides of the last row. A bank of
+ // lower leaves is visible among the culms even from a side view.
+ resetSeed(542)
+ for(let j=0;j<1260;j++){
+  const z=j<932?r(34,116):r(34,47),side=r()<.5?-1:1
+  const slope=(trail(z+.2)-trail(z-.2))/.4
+  const span=z<47?r(1.12,2.48):r(.842,1.48)
+  const x=trail(z)+side*span*Math.hypot(1,slope)
+  const t=r(.27,.58)+.061*Math.cos(z*1.47-x*.64),h=r(.137,.272)
+  for(let k=0;k<4;k++){
+   const u=x+r(-.168,.154),v=z+r(-.216,.217)
+   if(!cultivated(u,v))continue
+   const p=V(u,ground.heightAt(u,v)-.016,v)
+   if(k===0&&r()<.26)plants.sorrel(p,t,h)
+   else plants.turf(p,t+r(-.086,.091),h*r(.636,1.05),tussocks)
+  }
+ }
+ // Short sedges grow inland of the wet sand, interrupted by gaps
+ // along the high tide mark.
+ resetSeed(386)
+ for(let i=0;i<1800;i++){
+  const x=r(-62,-37),z=r(-31,13)
+  const wet=strandGrass(x,z)
+  if(wet<.15||r()>.52*wet+.31*Math.cos(z+.41*x))continue
+  const t=r(.32,.64),h=r(.12,.32)
+  for(let j=0;j<7;j++){
+   const u=x+r(-.61,.62),v=z+r(-.32,.31)
+   const p=V(u,ground.heightAt(u,v)-.018,v)
+   plants.turf(p,t+r(-.116,.112),h*r(.62,1.19),banks)
+  }
+ }
+ // Small colonies in the sunny breaks along the footpath and below
+ // the orchard. Reuse the camp's flower geometry and its shared brush.
+ resetSeed(613)
+ for(const [z0,side] of [[109,1],[106,-1],[104.6,1],[98,1],[88,-1],[79,1],[70,-1],[66.53,1],[55,1],[48,-1],[41,1],[39,-1]]){
+  for(let i=0;i<9;i++){
+   const z=z0+r(-.51,.45),slope=(trail(z+.2)-trail(z-.2))/.4
+   const x=trail(z)+side*r(.652,.923)*Math.hypot(1,slope)
+   bloom.push([V(x,ground.heightAt(x,z)-.013,z),r(.49,.73),r(.147,.289)])
+  }
+ }
+ for(const [x0,z0] of [[-13.1,25],[-9.58,26.95],[-8.72,22.35],[-16.75,20.18],[-4.24,22.79],[17.41,13.3]]){
+  for(let j=0;j<18;j++){
+   const x=x0+r(-.92,.81),z=z0+r(-.41,.36)
+   if(!cultivated(x,z,.21))continue
+   bloom.push([V(x,ground.heightAt(x,z)-.014,z),r(.51,.67),r(.196,.362)])
   }
  }
  if(bloom.length){

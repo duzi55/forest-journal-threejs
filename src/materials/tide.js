@@ -126,6 +126,9 @@ const waveFragment=`
  ${coastalLight}
  varying float column;
  varying vec3 axis;
+ #ifdef OPEN_SKY
+  uniform vec3 horizon;
+ #endif
 
  // Horizontal colour masses break into shorter marks towards the bay.
  // Pigments start in the blue-green shadow family of the giant pines.
@@ -171,6 +174,21 @@ const waveFragment=`
   float veil=.41*(lay.r-.5)+.34*(lay.g-.5)+.25*(edge.r-.5);
   haze+=.074*veil+.042*(stroke(.068,veil,.059)-.38);
   haze-=.027*smoothstep(520.,1280.,dist);
+  #ifdef OPEN_SKY
+   // Broken, shallow runs like the stream's teal and pale aqua. The
+   // same wave train and pigment coordinates continue towards the beach.
+   vec2 rippleUV=vec2(.081*p.x/(1.+.005*abs(p.y)),1.07*asinh(.084*p.y));
+   vec4 ripple=texture2D(brush,rippleUV+.019*lay.gr+vec2(.003,-.014)*tide);
+   float inlet=.41*lay.r+.39*base.g+.2*ripple.a;
+   float crest=stroke(.569,inlet+.17*(sun-.63),.062);
+   vec3 water=mix(vec3(.111,.413,.577),vec3(.227,.641,.683),stroke(.525,value+.39*veil,.116));
+   water+=vec3(.218,.235,.18)*(.71*(ripple.r-.5)+.42*(ripple.a-.5));
+   water=mix(water,vec3(.605,.86,.764),crest*stroke(.61,ripple.g,.07)*.64);
+   water=mix(water,vec3(.927,.985,.865),ripple.b*(.28+.7*crest)*sun);
+   sea=mix(sea,water,.86*smoothstep(.46,6.1,s));
+   haze=mix(vec3(.198,.483,.618),horizon,smoothstep(58.,604.,dist)*.76);
+   haze+=.078*veil+.056*(stroke(.068,veil,.059)-.38);
+  #endif
   return mix(sea,haze,.29*smoothstep(27.,83.,dist)+.71*smoothstep(72.,396.,dist));
  }
 
@@ -242,6 +260,14 @@ const waveFragment=`
    float glint=stroke(.72,slab.b+.24*(nick.r-.5),.038)*stroke(.651,load.g+.43*grain,.051);
    face=mix(face,vec3(.578,.716,.647),glint*sun*.56);
    face+=.062*grain+.029*(load.a-.5);
+   #ifdef OPEN_SKY
+    // The shallow breakers pick up the same blue-green air as the
+    // distant water. Preserve the dark trough and reserve white for foam.
+    vec3 jadeLight=mix(vec3(.087,.304,.398),vec3(.319,.693,.64),stroke(.381,v+.36*grain,.11));
+    jadeLight+=vec3(.166,.208,.167)*stroke(.546,v+.306*grain,.053);
+    face=mix(face,jadeLight,.65)+(.148*grain+.116*(slab.g-.5));
+    face=mix(face,vec3(.908,.99,.874),sun*glint*.6);
+   #endif
    sea=mix(sea,face,near);
 
    if(s<5.){
@@ -269,6 +295,9 @@ const waveFragment=`
     vec3 green=mix(vec3(.307,.473,.474),vec3(.479,.601,.559),stroke(.44,v+.298*tooth,.061));
     vec3 paper=mix(vec3(.553,.673,.644),vec3(.759,.796,.722),stroke(.817,sun+.56*tooth+.194*tip.b,.091));
     vec3 foam=mix(green,paper,clamp(.228*chalk+.733*cuts+.29*tip.b,0.,1.));
+    #ifdef OPEN_SKY
+     foam+=vec3(.062,.126,.124)*(.52+.48*sun);
+    #endif
     sea=mix(sea,foam,near*clamp(.59*lower+.426*chalk+.62*torn+.41*(under+tail)*tip.b,0.,1.));
     float edgeInk=stroke(.76,tip.b+.33*(site.b-.5)+.234*tooth,.043);
     sea=mix(sea,vec3(.88,.868,.759),near*edgeInk*max(under,tail)*sun);

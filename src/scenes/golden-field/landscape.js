@@ -14,6 +14,16 @@ export const shore=x=>.74*sin(x*.36)-1.3*cos(x*.152)-.46*cos(x*.91)
  -9.7*smooth(-x,20.7,28.9)*(1-smooth(-x,28.9,41))
 export const beach=(x,z,d)=>(.071+.011*sin(x*.79))*d+.016*sin(3*x+5*d)*smooth(d,.29,2.1)
 export const coastDistance=(x,z)=>(z-coastZ)/unit-shore(x/unit)
+// The inlet changes from wet sand to short salt grass before the
+// first planted terrace. Keep the same broken contour at every LOD.
+function saltLine(x,z){
+ return coastDistance(x,z)+.23*sin(.85*x+z*.39)+.093*cos(1.83*z-.61*x)
+}
+export function strandGrass(x,z){
+ if(z>18||x> -31)return 0
+ const d=saltLine(x,z)
+ return smooth(d,2.98,5.52)*(1-smooth(d,6.39,8.73))
+}
 function strand(x,z,y){
  const d=coastDistance(x,z)
  if(d>=9)return y
@@ -31,9 +41,17 @@ export function paddock(x,z){
  const limit=headgate(x)+.28*cos(1.42*x+.86*z)+.12*sin(3.17*z+x*1.9)
  return width*smooth(z,14,21)*(1-smooth(z-limit,.32,2.05))
 }
+// At the foot of the hill the farm lane is wider than the footpath.
+// Grass fills the setback defined by the same lane used by cultivated().
+export function farmVerge(x,z){
+ if(z<27||z>51||abs(x)>19)return 0
+ const d=laneClear(x,z)+.194*cos(1.91*x+z)+.136*sin(2.82*z+.62*x)
+ const banks=smooth(d,.38,1.12)*(1-smooth(d,1.87,2.67))
+ return banks*smooth(z,27,33)*(1-smooth(z,46,51))
+}
 export function sown(x,z,stands=false){
  const border=stands?1:smooth(min(64-abs(x),z+48,144-z),1.5,7)
- const end=border*smooth(coastDistance(x,z),4.4,7.5)*(1-grassMargin(x,z))
+ const end=border*(z>18?1:smooth(saltLine(x,z),5.95,8.37))*(1-grassMargin(x,z))
  if(z<48){
   // Keep the orchards, rocky hillside, yards and the lanes between the
   // houses clear. Fields wrap around the dry-stone walls on either side.

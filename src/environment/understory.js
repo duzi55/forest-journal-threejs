@@ -320,8 +320,12 @@ export function understory(grass,relight=false,stream=false){
      gl_FragColor.rgb=aerial(gl_FragColor.rgb);
     }`
   })
-  const shapes=[new T.PlaneGeometry(1,1,1,4),new T.PlaneGeometry(1,1,2,5)]
-  if(stream&&range)return streamPatches(patches,shapes,mat,range,cell)
+  // For the low, streamed field herbs the stroke already contains
+  // the individual blades. Keep the root, bend and tip, with a second
+  // row across the cupped leaves. Topology stays fixed while walking.
+  const streamed=stream&&range>0
+  const shapes=[new T.PlaneGeometry(1,1,1,streamed?2:4),new T.PlaneGeometry(1,1,2,streamed?4:5)]
+  if(streamed)return streamPatches(patches,shapes,mat,range,cell)
   for(const {broad,roots,dims,orients,shadows,lights} of patches.values()){
    const shape=shapes[Number(broad)],g=new T.InstancedBufferGeometry()
    g.index=shape.index;g.setAttribute('position',shape.attributes.position)

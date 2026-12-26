@@ -116,6 +116,9 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
    precision highp sampler3D;
    #include <colorspace_pars_fragment>
    uniform vec3 beam,sky;
+   #ifdef OPEN_SKY
+    uniform vec3 horizon;
+   #endif
    ${shadowGLSL}
    ${washGLSL}
    ${dyeGLSL}
@@ -227,6 +230,17 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
       float depth=smoothstep(3100.,17100.,range);
       float elevation=normalize(world-cameraPosition).y;
       vec3 ambient=mix(vec3(.34,.51,.63),vec3(.19,.39,.54),smoothstep(.03,.26,elevation));
+      #ifdef OPEN_SKY
+       // Turn the same optical-depth samples into cool rolling shade,
+       // warm chalk at the crown and a thinner, blue reflected base.
+       float lit=smoothstep(.14,.77,lightness);
+       vec3 cotton=mix(vec3(.202,.367,.55),horizon,smoothstep(.01,.415,lightness));
+       cotton=mix(cotton,vec3(1.,.948,.804),smoothstep(.275,.629,lightness));
+       cotton=mix(cotton,vec3(1.,1.,.981),smoothstep(.635,.937,lightness));
+       ink=mix(ink,cotton,.85);
+       ambient=mix(horizon,vec3(.344,.642,.786),smoothstep(.008,.249,elevation));
+       depth*=.826-.57*lit;
+      #endif
       // At low elevations the long path through haze reduces contrast.
       float haze=.48*smoothstep(11600.,23000.,range)*(1.-smoothstep(.035,.16,elevation));
       ink=mix(ink,ambient,min(.88,depth*(.53-.33*lightness)+haze));

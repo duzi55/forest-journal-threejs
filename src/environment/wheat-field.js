@@ -188,14 +188,17 @@ export function wheatField(ground,trail,lane,{seed,sowing,earHeight},sown=()=>1,
   return abs(d)-(a[i]*(1-t)+b[i]*t)
  }
  function height(x,z,d){
-  const t=smooth(d,-.07,.58)
+  // Irregular groups of shorter, more open tillers overlap the verge.
+  // Use the same outline for the lower wash and all the shoot tiers.
+  const crease=.134*sin(z*3.41-x*2.7)+.097*cos(x*4.4+z*7.6)
+  const t=smooth(d+crease,-.17,.71)
   const swell=.062*cos(2.94*x+1.56*z)+.046*sin(5.87*x+3.64*z)+.025*sin(13.2*x+5*z)
   const wave=.086*sin(1.55*x-2.24*z)+.073*cos(3.29*z+1.21*x)
   const side=x>cut[floor((z-start)*16)][0]?1:-1
   const shoulder=(side>0?.21*exp(-(((z-105.91)/.94)**2)):.15*exp(-(((z-107.84)/1.08)**2)))+.123*sin(1.11*z+side)*exp(-d*d)+.096*cos(x*.91-z*1.52)*cos(z*.974)
   const growth=.8+.2*smooth(z+.93*cos(x*.68),54,102)
     -(side<0?.186*exp(-(((z-107.16)/1.35)**2))*exp(-d*d):0)
-  return size*growth*(1-.31*lodging(x,z))*(1+shoulder+swell+wave)*(.854+.146*t)
+  return size*growth*(1-.31*lodging(x,z))*(1+shoulder+swell+wave)*(.52+.48*t)
  }
 
  // At long range the earth carries the colour of the stand. Receive
@@ -263,8 +266,11 @@ export function wheatField(ground,trail,lane,{seed,sowing,earHeight},sown=()=>1,
     if(!fringe&&!folded&&random()>.736+.169*(1-smooth(d,.53,2.5))+.091*(1-smooth(d,.04,.74)))continue
     const y=ground.heightAt(x,z)
     if(y===null)continue
-    const shoulder=smooth(cover,.13,.93)
-    const h=height(x,z,d)*random(.899,1.08)*(fringe?random(.39,1.054):1)*(.34+.29*cover+.37*shoulder)
+    // Lower the last intact ears towards a bank without replacing
+    // the whole row by leaf-only forms in a narrow corner.
+    const shoulder=smooth(cover,.13,.93),clear=inside(x,z)
+    const edgeHeight=.73+.27*smooth(clear,.04,.78)
+    const h=height(x,z,d)*random(.899,1.08)*(fringe?random(.38,1.02):1)*(.27+.29*cover+.44*shoulder)*edgeHeight
     const a=random(0,TAU)
     const form=folded?2*patterns+3+j%3:fringe?2*patterns+(j%15===0?2:j%2):floor(random()*patterns)+(random()<.395?patterns:0)
     const bend=max(-.527*h,h*(-.205-.261*lodging(x,z)+.055*sin(4.32*x)+.068*cos(1.38*x)+.112*sin(x*5.53+z*2.93)+.096*sin(7.59*z)+random(-.139,.125)))
@@ -273,16 +279,17 @@ export function wheatField(ground,trail,lane,{seed,sowing,earHeight},sown=()=>1,
     // No broad silhouette on an exposed cut. Keep the full stem
     // distribution here, including localised breaks at field drains.
     // Perform the test after the last draw from the seeded sequence.
-    const outer=folded&&(inside(x,z)<1.06+.61*rank||cover<.921||d<.57+.21*rank)
+    const outer=folded&&(clear<1.06+.61*rank||cover<.921||d<.57+.21*rank)
     // At a grass bank the last few isolated culms and torn
     // leaves grow in between the herbs. Vary their lean and bury
     // their heels, leaving no blunt ends standing above the turf.
     let shape=outer?2*patterns+6+j%2:form
-    if(!folded&&!fringe&&shoulder<1&&rank>.76*shoulder*shoulder){
+    const fullness=min(shoulder,smooth(d+.11*cos(6.4*x+4.1*z),-.142,.317))
+    if(!folded&&!fringe&&fullness<1&&rank>.84*fullness*fullness){
      shape=2*patterns+(j%8===0?2:j%2)
     }
     const rootY=y-.042
-    const drift=bend+h*(1-shoulder)*sin(a)*.37
+    const drift=bend+h*(1-fullness)*sin(a)*.37
     data.push(x,rootY,z,h,cos(a),sin(a),drift,rank+(folded?1:0),shape,limit*limit)
    }
   }

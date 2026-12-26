@@ -12,7 +12,7 @@ function sow(ground,field,params,target,foliage,scumble){
  const {heightAt,metresPerUnit:m}=ground
  const {trailWidth,leftGrass,rightGrass,seed}=params
  const style=trailStyles[params.pathStyle]
- const plants=understory(palette(style.leaves),true,foliage.range>0)
+ const plants=understory(foliage.tint??palette(style.leaves),true,foliage.range>0)
  const shadow=[]
  // Ground-locked clusters: changing either slider only thins that bank.
  // Neither the stroke tangent nor the camera sets a blade's direction.
@@ -62,12 +62,12 @@ function sow(ground,field,params,target,foliage,scumble){
 
 // Attach one editable trail layer to a height field. Paths use local [x,z].
 // Preview while dragging skips the foliage pass. Commit once on pointer up.
-export function paintedTrail(ground,paths,settings={},{editable=false,range=0,coverage,margin=0}={}){
+export function paintedTrail(ground,paths,settings={},{editable=false,range=0,coverage,margin=0,tint}={}){
  const {mesh}=ground,uniforms=mesh.material.uniforms
  if(mesh.userData.trail)throw Error('同一地表的多笔路线请合并传入')
  let field,cover,undercoat,update,drawing=false
  let config=recipe('nature.painted-trail',settings)
- const foliage={range,coverage,margin,lookup:trailLookupGLSL,metresPerUnit:ground.metresPerUnit,paint:uniforms.soilInk,region:uniforms.routeBounds}
+ const foliage={range,coverage,margin,tint,lookup:trailLookupGLSL,metresPerUnit:ground.metresPerUnit,paint:uniforms.soilInk,region:uniforms.routeBounds}
  let power=settings.wind===undefined?wind:{value:config.params.wind}
  function bindWind(){
   cover?.traverse(o=>{

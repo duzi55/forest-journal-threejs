@@ -76,7 +76,7 @@ export function margins(map,bounds,outer=false){
  let state
  const rand=(a=0,b=1)=>a+(b-a)*((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296)
  const stroke=dryStroke(ctx,x0,z0,m,.8/m,rand,true)
- const verge=['4a542c','62632c','788038','90914c','636e39','928339','ab9347']
+ const verge=['354f3b','527244','88a04e','a3ae56','769346','74833a','b8aa47']
  const cuts=['aa7736','bf873c','bd924a','c28b3e','ddab56','e2b262','cc9956']
  const hay=['cf943f','dba246','e8ac48','f0bd62','e6b15a','eebf69','f4c96a']
  const ripe=['d9a54c','eab858','ebbc5e','f2cb7d','edb951','d7a04a','f1c478']
@@ -96,9 +96,9 @@ export function margins(map,bounds,outer=false){
  // Keep large contiguous areas of straw, pale ripe grain and green
  // regrowth. The oblique edges follow the land and disappear at the
  // bends. Shorter loaded strokes will break up each broad shape.
- const pale=['f4c768','e8b35f','d3933f','fad17c','e8a951','ffd47e']
- const brass=['a16b32','c88d37','cc913e','e49f3e','d39b49','b48032']
- const oats=['737733','919047','a39c4f','afa851','858942','ac984f']
+ const pale=['f9d477','efc35e','e6a34a','ffe59b','f2bd58','ffdf86']
+ const brass=['ab662d','cc8535','da933a','f2ad40','e7a844','bf7837']
+ const oats=['657a3a','819947','a1aa55','b6b454','839442','b3a64c']
  const coastal=['566535','758043','828649','808445','788238','676c3a']
  function paddock(x,z){
   const r=z-terrace(x)+.24*sin(.68*x+z*.56)
