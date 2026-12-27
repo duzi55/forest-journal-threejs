@@ -217,6 +217,10 @@ function skeleton(mesh,h,keepStem){
   if(keepStem)rings.set(center,points)
   return center
  }
+ // An open crown can have a slender, visibly load-bearing arm. Keep the
+ // authored scaffold before ranking expendable branches by their width.
+ const essential=new Set()
+ let remaining=mesh.userData.silhouetteSegments||0
  let first=-1,last=-1,a=[],b=[]
  for(let i=0;i+5<position.count;i+=3){
   if(!equal(i+1,i+3)||!equal(i+2,i+5))continue
@@ -227,7 +231,8 @@ function skeleton(mesh,h,keepStem){
   last=i+1
   if(equal(last,first)&&a.length>=3){
    const u=mean(a),v=mean(b)
-   if(u[3]>h*.002&&v[1]>u[1]-.18*h)segments.push([u,v])
+   if(remaining>0){essential.add(u);remaining--}
+   if(essential.has(u)||u[3]>h*.002&&v[1]>u[1]-.18*h)segments.push([u,v])
    last=-1
   }
   i+=3
@@ -240,10 +245,10 @@ function skeleton(mesh,h,keepStem){
  }
  // Preserve connected branches; a thin branch tip without the segment
  // that reaches the bole would look like a dark speck in the sky.
- paths.sort((a,b)=>b[0][3]-a[0][3])
- return paths.filter((p,i)=>i===0||p[0][3]>h*.0035&&(p[0][1]>h*.08||keepStem&&p[0][3]>h*.009))
+ paths.sort((a,b)=>Number(essential.has(b[0]))-Number(essential.has(a[0]))||b[0][3]-a[0][3])
+ return paths.filter((p,i)=>!i||essential.has(p[0])||p[0][3]>h*.0035&&(p[0][1]>h*.08||keepStem&&p[0][3]>h*.009))
   .slice(0,32).map((path,i)=>{
-   const n=Math.min(path.length-1,i?4:12)
+   const n=essential.has(path[0])?path.length-1:Math.min(path.length-1,i?4:12)
    const line=Array.from({length:n+1},(_,j)=>path[Math.round(j*(path.length-1)/n)])
    // Preserve the actual trunk and load-bearing forks, including their
    // irregular taper. Four bytes per vertex, in local ring coordinates.

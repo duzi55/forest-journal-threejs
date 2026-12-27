@@ -34,7 +34,9 @@ function specimens(asset,visit){
 export function bakeImpostor(asset){
  const {recipe,bounds}=asset
  let size
- const count=viewCount(bounds.getSize(new Vector3()))
+ // Separated shelves reveal different forks from a modest change in
+ // elevation, even on a wide silhouette. Use the denser bank of angles.
+ const count=asset.content.userData.openCrown?views.length:viewCount(bounds.getSize(new Vector3()))
  const palette=new Map(),parts=[],tiles=[]
  const row=id=>{
   if(!palette.has(id))palette.set(id,palette.size+1)

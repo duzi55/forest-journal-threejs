@@ -64,12 +64,14 @@ function side(){
   '<div class="sources"><h2>素材来源</h2>'+[['own','程序化生成'],['cc0','CC0 开放素材'],['audio','Sound 音乐']].map(([k,v])=>`<label><input type="checkbox" value="${k}" ${source===k?'checked':''}>${v}</label>`).join('')+'</div>'
 }
 function matchSource(a){return !source||(source==='audio'?a.kind==='audio':source==='cc0'?!!a.license:!a.license&&a.kind!=='audio')}
+const newLeaves=new Map(assets.filter(a=>a.foliage&&a.baseId).map(a=>[a.baseId,a]))
+const family=a=>byId[a.baseId]?.group||(a.kind==='windswept'?'针叶树':a.group)
 const sortMap={default:'默认排序',name:'名称排序',new:'最近收录'}
 function card(a){
  const isScene=!!a.refs
  return `<article class="card ${isScene?'landscape':''}">
   <a class="hit" href="${isScene?sceneUrl(a.id):assetUrl(a.id)}">
-   <span class="picture${a.kind==='cloudBank'?' cloud-sky':''}"><img loading="lazy" decoding="async" alt="${a.name}" src="${images[a.id]||images.placeholder}" draggable="false">${a.license?'<span class="mark">CC0</span>':''}</span>
+   <span class="picture${a.kind==='cloudBank'?' cloud-sky':''}"><img loading="lazy" decoding="async" alt="${a.name}" src="${images[a.id]||images.placeholder}" draggable="false">${a.license?'<span class="mark">CC0</span>':newLeaves.has(a.id)?'<span class="mark">原版</span>':''}</span>
    <span class="caption" data-group="${isScene?'':categories[a.category]+'  /  '+a.group}"><strong>${a.name}${isScene?'<span class="view-count" data-views="scene-'+a.id+'"></span>':''}</strong><small>${a.en}</small>${isScene?'<p>'+a.note+'</p>':''}</span>
   </a>
   ${heart(a.id)}
@@ -86,16 +88,19 @@ function render(){
   list=assets.filter(a=>(cat==='all'||cat===a.category)&&matchSource(a))
   heading=categories[cat]||'全部素材'
   if(cat!=='all')groups=[...new Set(list.map(a=>a.group))]
+  if(cat==='tree')groups.sort((a,b)=>Number(b==='树种叶形')-Number(a==='树种叶形'))
  }else{
-  list=searching?[...assets,...scenes].filter(a=>[a.id,a.name,a.en,a.id==='shrine'?'枫影山门 青荫山门 春夏秋冬':'',a.group,a.collection,a.license,categories[a.category],a.author].join(' ').toLowerCase().includes(term)):onlyScenes?sceneList.slice():[...assets,...scenes].filter(a=>liked.has(a.id))
+  list=searching?[...assets,...scenes].filter(a=>[a.id,a.name,a.en,a.id==='shrine'?'枫影山门 青荫山门 春夏秋冬':'',a.group,family(a),a.collection,a.license,categories[a.category],a.author].join(' ').toLowerCase().includes(term)):onlyScenes?sceneList.slice():[...assets,...scenes].filter(a=>liked.has(a.id))
   heading=searching?'搜索结果':onlyScenes?'全部场景':'已收藏'
   if(searching&&list.length&&list.every(a=>a.collection===term)){
    heading=list[0].collection
-   list.sort((a,b)=>a.photo.localeCompare(b.photo))
+   if(list.every(a=>a.photo))list.sort((a,b)=>a.photo.localeCompare(b.photo))
   }
  }
  if(!groups.includes(group))group=''
- if(group)list=list.filter(a=>a.group===group)
+ if(group)list=list.filter(a=>a.group===group||a.foliage&&family(a)===group)
+ if(sort==='default'&&(cat==='tree'&&explore||searching&&list.every(a=>a.category==='tree')))
+  list.sort((a,b)=>Number(!!b.foliage)-Number(!!a.foliage))
  if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hans-CN'))
  if(sort==='new')list.reverse()
  $('.bar').innerHTML=`<h2>${heading}<b>${list.length}</b></h2>
@@ -263,7 +268,7 @@ function details(a){
  const parents=scenes.filter(s=>s.refs.includes(a.id))
  inspect.className='details'
  inspect.innerHTML=`<div class="preview"><img src="${images[a.id]||images.placeholder}" alt="${a.name}">
-  <div class="controls">${btn('turn','自动旋转','rotate','',22)}${btn('recenter','视角复位','reset')}<button id="capture" disabled>录制</button><span>拖动旋转 · 滚轮缩放</span></div>
+  <div class="controls">${btn('turn','自动旋转','rotate','',22)}${btn('recenter','视角复位','reset')}<button id="capture" disabled>录制</button>${a.foliage?'<button id="branch" title="移近树冠，查看这棵树的枝梢与叶形" disabled>枝叶特写</button>':''}<span>拖动旋转 · 滚轮缩放</span></div>
   <div class="levels" role="group" aria-label="素材缩略预览">
    <button data-level="auto" aria-pressed="false" title="自动 · 缩放时按画面大小平滑过渡">自动</button>
    <button data-level="near" aria-pressed="true" title="近景 · 原素材">近景</button>
@@ -286,10 +291,12 @@ function details(a){
   return `<label class="row"><span>${label}</span><input aria-label="${label}" type="range" min="${min}" max="${max}" step="${step}" data-key="${key}" value="${value}"><output></output></label>`
  }).join('')}</div>
  ${a.license?`<p class="credit">营地手绘风格 · 原模型来自 ${a.author} 的 <a href="https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0" target="_blank" rel="noopener">KayKit</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></p>`:''}
- ${a.collection?`<p class="credit"><a href="#assets/all/${encodeURIComponent(a.collection)}">${a.collection} ${I('right',14)}</a>图 ${a.photo}<br>${a.description}</p>`:''}
+ ${a.collection?`<p class="credit"><a href="#assets/all/${encodeURIComponent(a.collection)}">${a.collection} ${I('right',14)}</a>${a.photo?'图 '+a.photo:''}<br>${a.description}</p>`:''}
+ ${newLeaves.has(a.id)?`<p class="credit">原版树形　<a href="${assetUrl(newLeaves.get(a.id).id)}">查看新版枝叶 ${I('right',14)}</a></p>`:''}
  ${parents.length?`<div class="usage">引用场景　${parents.map(s=>`<a href="${sceneUrl(s.id)}">${s.name} ${I('right',13)}</a>`).join('')}</div>`:''}
  <div class="actions"><button id="config" class="primary">${I('copy',16)}复制参数引用</button><button id="download" title="下载 JSON 配方">${I('download',17)}下载配方</button></div></div>`
  const box=$('.preview'),hint=$('.loading')
+ const branch=box.querySelector('#branch')
  const buttons=box.querySelectorAll('[data-level]')
  function indicate(weights){
   for(const button of buttons){
@@ -380,7 +387,7 @@ function details(a){
   $('#capture').disabled=true
   const current=++generation
   try{
-   await stage.show(a.id,params,ready&&!first,level,trail?.paths,{wake:schedule,failed(error){
+   await stage.show(a.id,params,ready&&!first,level,trail?.paths,{paper:a.foliage?0xf9f9f0:undefined,wake:schedule,failed(error){
     if(disposed||current!==generation)return
     console.warn('预览层级载入失败',error)
     notify('下一档载入失败，已保留当前画面。可重新缩放重试。')
@@ -392,6 +399,7 @@ function details(a){
    if('wind' in params)stage.setWind(params.wind)
    if('lightPower' in params)stage.power(params.lightPower)
    ready=true;$('#capture').disabled=false
+   if(branch)branch.disabled=false
    canvas.style.opacity=1;box.querySelector('img').hidden=true;hint.hidden=true
    schedule()
   }catch(e){if(current===generation)fallback(e)}
@@ -402,6 +410,7 @@ function details(a){
   if(disposed)return
   console.warn('预览载入失败',error)
   ready=false;$('#capture').disabled=true
+  if(branch)branch.disabled=true
   cancelAnimationFrame(frame);frame=0
   hint.hidden=false
   hint.textContent='暂时无法载入三维预览。'
@@ -500,6 +509,13 @@ function details(a){
  $('#params').onchange=()=>display()
  $('#config').onclick=()=>copy(JSON.stringify(read()))
  $('#download').onclick=()=>save(a.id+'.json',JSON.stringify(read(),null,2),'application/json')
+ if(branch)branch.onclick=()=>{
+  if(!ready)return
+  spin=false;stage.spin(false);$('[data-cmd=turn]').classList.remove('on')
+  stage.detail()
+  if(!['near','auto'].includes(level))box.querySelector('[data-level=near]').click()
+  schedule()
+ }
  $('[data-cmd=turn]').onclick=e=>{spin=!spin;stage?.spin(spin);schedule();e.currentTarget.classList.toggle('on',spin)}
  $('[data-cmd=recenter]').onclick=()=>{stage?.reset();schedule();spin=false;stage?.spin(false);$('[data-cmd=turn]').classList.remove('on')}
  const points=new Map()

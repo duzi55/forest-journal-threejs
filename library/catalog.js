@@ -120,6 +120,40 @@ for(const [form,name,en,seed,cloudSpan,cloudShade] of [
  {form,source:'src/environment/cloud-bank.js'})
 add('tree.longleaf','高干羽叶树','High Canopy', '阔叶树','longleaf',
  {canopy:11,radius:2.4,density:1,green:0,seed:4141,wind:.3},{source:'presets/风格化的树/longleaf.js'})
+
+// New recipes are opt-in, even for saved copies of a legacy tree. Keep the
+// original references, parameter ranges and the photo collection intact.
+const foliage='树种叶形'
+add('tree.windswept-pine','横枝崖松','Windswept Pine',foliage,'windswept',
+ {stature:12.4,spread:4.6,girth:.85,density:1,seed:4749,wind:.3},
+ {source:'presets/风格化的树/windswept.js',foliage:'windswept-pine',collection:foliage,
+  description:'主干斜折，长枝横伸。扁平的松针分成几层，枝下留出透光的空隙。'})
+for(const [key,label,description,brush=key] of [
+ ['maple','掌裂叶','主叶分出五个尖角，侧叶翻转，枝梢处露出掌状叶脉。'],
+ ['ginkgo','扇叶','长柄托起成对的扇面，叶缘有轻微波折，中央开一道浅口。'],
+ ['oak','圆裂叶','叶片沿中脉展开，边缘有几处圆钝的深裂，侧叶较短。'],
+ ['birch','垂叶','尖卵形薄叶疏密相间，沿细梢向下垂落。'],
+ ['cherry','披针叶','细长的尖叶沿枝交替伸出，叶尖微偏，枝间留白。'],
+ ['apple','短枝卵叶','宽卵叶围着短枝生长，叶间能看到苹果。'],
+ ['honey-crown','匙形叶','宽钝的小叶放射状展开，外围叶片微微翻卷。','honey'],
+ ['silver-birch','金叶细枝','不对称的橙金叶沿斜枝三三两两垂下。','silver'],
+ ['longleaf','长羽叶','长而弯的叶片沿一条主轴分开，末端细收。'],
+ ['black-pine','长针束','深色长针在枝端散开，针束向外弯出。'],
+ ['juniper','鳞叶','一对对鳞叶贴着分叉的扁枝，顶端斜向上扬。'],
+ ['spruce','垂枝','主枝略弯，下方挂着长短不一的小枝。'],
+ ['blue-spruce','短针轮生','蓝绿色的粗短针簇交错排列，轮廓紧实。'],
+ ['fir','双列针叶','钝头扁针分列枝条两侧，枝脊平缓。'],
+ ['larch','放射针簇','短枝上长着细软的小针丛，相邻针丛间能看见枝轴。'],
+ ['pine','弯针','三束弯曲的针叶向不同方向舒展，组成错落的深青叶层。'],
+ ['redwood','羽状短枝','小叶从枝条基部向尖端渐短，枝梢呈羽毛形。'],
+ ['sun-pine','芽簇','枝端一枚浅色嫩芽，周围短针向外散开。'],
+ ['mist-fir','疏针','成对的细长枝尖微翘，叶间留出透光的窄缝。']
+]){
+ const parent=all.find(a=>a.id==='tree.'+key)
+ add(parent.id+'-ink',parent.name+' · '+label,parent.en+' · Brush Study',foliage,'foliage',{...parent.defaults},
+  {baseId:parent.id,foliage:brush,collection:foliage,description,source:'library/models/tree-foliage.js'})
+}
+
 for(const [key,name,en,group] of [
  ['gate','唐破风山门','Gabled Gate','门楼'],['paving','苔青石地板','Mossy Flagstones','铺地'],['stairs','双层苔石阶','Mossy Steps','铺地'],
  ['lantern','木格石灯','Path Lantern','灯具'],['fox','石狐','Fox Guardian','石雕']

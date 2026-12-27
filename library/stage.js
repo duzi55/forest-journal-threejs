@@ -43,6 +43,7 @@ function foot(size,isTree){
 export function stage(canvas){
  viewCursor(canvas)
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true})
+ const look=new T.Vector3()
  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,150)
  const scene=new T.Scene()
  const lamps=localLights(),shadows=treeShadows(renderer)
@@ -82,7 +83,7 @@ export function stage(canvas){
   if('wind' in live)wind(m,live.wind)
   if(m.recipe.id==='nature.coast')Object.assign(m.recipe.params,{swell:live.swell,speed:live.speed})
  }
- async function show(id,params={},keep=false,level='near',paths,{wake=()=>{},failed=console.warn}={}){
+ async function show(id,params={},keep=false,level='near',paths,{wake=()=>{},failed=console.warn,paper}={}){
   const v=++version
   const start=keep&&(auto?.dominant||model)?.level||'near'
   const controller=level==='auto'?await createAutoThumbnail(id,params,{start,paths,prepare,wake,failed}):null
@@ -94,6 +95,9 @@ export function stage(canvas){
    prepare(model)
   }
   const {root,bounds}=model,a=byId[id],tree=a.category==='tree'
+  // Opaque paper in the leaf inspector keeps multisampled edges from
+  // revealing the page through nearer strokes. Thumbnails retain alpha.
+  renderer.setClearColor(paper??0,paper===undefined?0:1)
   scene.add(root)
   const dim=bounds.getSize(new T.Vector3())
   const views={
@@ -123,6 +127,25 @@ export function stage(canvas){
   if(a.kind==='water')scale=11.4
   if(a.kind==='plant')scale*=1.06
   focus=bounds.getCenter(new T.Vector3())
+  if(a.foliage){
+   // Frame a branch rather than the bare centre of the trunk. The offset
+   // stays attached to the tree as it turns, changes size or changes LOD.
+   const [x,y,z,near]={
+    'windswept-pine':[.26,0,.05,3.9],
+    longleaf:[-.16,.33,.12,5.7],
+    redwood:[-.12,.15,.09,7.4],
+    'mist-fir':[-.18,.076,.09,6.7],
+    'sun-pine':[-.18,.127,.11,5.5],
+    juniper:[-.17,.095,.23,5.6],
+    spruce:[-.23,.023,.07,5.1],
+    fir:[-.24,.031,.095,5.1],
+    'blue-spruce':[-.21,.037,.088,5.1],
+    pine:[-.22,.048,.098,4.8],
+    larch:[-.16,.058,.068,5.3]
+   }[a.foliage]||[-.216,.19,.156,4.6]
+   base.branch=new T.Vector3(x,y,z).multiply(dim)
+   base.near=near
+  }
   // A wide village needs space to orbit, including the far corner at 1.45× scale.
   const house=a.category==='house'
   if(a.id==='house.hilltown')scale=1.03*Math.max(dim.x*.888,dim.z*.73,h)
@@ -148,6 +171,7 @@ export function stage(canvas){
   if(!['house.hilltown','house.farm'].includes(a.id)&&!['water','cloud','cloudBank','grassland','hedgerow','coast','trail','terrain'].includes(a.kind)){
    pad=foot(tree?Math.min(dim.y*.77,dim.x*1.18):Math.max(dim.x,dim.z)*1.45,tree)
    if(tree)pad.position.y=.018
+   if(a.kind==='windswept')pad.position.x=-dim.x*.269
    scene.add(pad)
   }
   if(!keep)time=0
@@ -168,8 +192,10 @@ export function stage(canvas){
   }
   camera.top=scale*.5/zoom*fit
   camera.bottom=-camera.top;camera.right=aspect*camera.top;camera.left=-camera.right
-  camera.position.set(Math.sin(az)*Math.cos(tilt),Math.sin(tilt),Math.cos(az)*Math.cos(tilt)).multiplyScalar(distance).add(focus)
-  camera.lookAt(focus);camera.updateProjectionMatrix()
+  look.copy(focus)
+  if(base.branch)look.addScaledVector(base.branch,T.MathUtils.smoothstep(zoom,1,base.near))
+  camera.position.set(Math.sin(az)*Math.cos(tilt),Math.sin(tilt),Math.cos(az)*Math.cos(tilt)).multiplyScalar(distance).add(look)
+  camera.lookAt(look);camera.updateProjectionMatrix()
   if(!auto||pinned)return render(pinned||model)
   return auto.render(renderer,render)
  }
@@ -242,7 +268,12 @@ export function stage(canvas){
   if(auto)auto.params.wind=value
   each(m=>wind(m,value))
  }
- function clampZoom(value){return T.MathUtils.clamp(value,.05,3.8)}
+ function clampZoom(value,min=.05){return T.MathUtils.clamp(value,min,base?.branch?9:3.8)}
+ function detail(){
+  if(!base?.branch)return
+  az=base.yaw;tilt=.039
+  goal=zoom=base.near
+ }
  function capture(){
   const captureVersion=version,lighting=captureLight(),initial={az,tilt,zoom,spin,width,height,time,margin}
   const anchor=focus.clone()
@@ -282,7 +313,7 @@ export function stage(canvas){
    az=v.az;tilt=T.MathUtils.clamp(v.tilt,base?.minPitch??-.24,1.49);goal=zoom=clampZoom(v.zoom)
   }
  }
- return {capture,setView,show,power,setWind,setTide,setCloud,terrainPoint,paintTrail,tuneTrail,
+ return {capture,setView,show,detail,power,setWind,setTide,setCloud,terrainPoint,paintTrail,tuneTrail,
   get examplePaths(){return model?.content.trail?.example},get yaw(){return az},
   get levels(){return auto?.weights},
   get moving(){return auto&&(goal!==zoom||auto.moving)},
@@ -290,7 +321,7 @@ export function stage(canvas){
   rotate(x,y){az+=x;tilt=T.MathUtils.clamp(tilt+y,base?.minPitch??-.24,1.49)},
   zoom(f){
    if(auto)goal=clampZoom(goal*f)
-   else zoom=T.MathUtils.clamp(zoom*f,Math.min(zoom,base?.span ? .3 : .55),3.8)
+   else zoom=clampZoom(zoom*f,Math.min(zoom,base?.span ? .3 : .55))
   },
   spin(v){spin=v},dispose(){release();shadows.dispose();renderer.dispose()}}
 }

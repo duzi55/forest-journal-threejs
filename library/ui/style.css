@@ -242,7 +242,7 @@ dialog::backdrop{background:#162e25a1;backdrop-filter:blur(5px)}
 .trail-tools[hidden],.preview.painting .levels,.preview.painting .sun-field,.preview.painting .controls button{display:none}
 .preview.painting .controls span{display:inline;background:#fffef6e3;padding:5px 11px;border-radius:20px}
 .row.preset select{grid-column:2/-1;flex:1;min-width:0;height:32px;border:1px solid var(--line);background:#f8f8f2;color:var(--green);padding:0 10px;border-radius:9px;font:inherit;cursor:pointer}
-.controls #capture{width:auto;padding:0 12px;border-radius:20px;font-size:13px}
+.controls #capture,.controls #branch{width:auto;padding:0 12px;border-radius:20px;font-size:13px}
 @media(max-width:640px){.controls:has(#capture) span{display:none}}
 /* Keep the asset, viewpoint and light fixed while comparing reductions. */
 .levels{position:absolute;right:24px;bottom:18px;display:flex;padding:3px;gap:2px;background:#fffef8ed;box-shadow:0 1px 5px #223f2319;border-radius:24px}
@@ -251,6 +251,9 @@ dialog::backdrop{background:#162e25a1;backdrop-filter:blur(5px)}
 .levels button[aria-pressed=true]{color:white;background:var(--green)}
 .levels button[data-weight]{position:relative;color:var(--green)}
 .levels button[data-weight]::after{content:'';position:absolute;left:22%;right:22%;height:2px;bottom:2px;border-radius:3px;background:currentColor;transform:scaleX(var(--weight))}
+@container (max-width:800px){
+ .controls:has(#branch) span{display:none}
+}
 @container (max-width:708px){
  .controls span{display:none}
 }
@@ -260,9 +263,15 @@ dialog::backdrop{background:#162e25a1;backdrop-filter:blur(5px)}
  .levels{right:12px;bottom:10px}
  .levels button{font-size:12px;line-height:28px;padding:0 10px}
 }
+@container (min-width:493px) and (max-width:625px){
+ .controls:has(#branch){gap:5px;left:12px}
+ .controls:has(#branch) button:is(#branch,#capture,.light-toggle){padding:0 8px}
+ .controls:has(#branch) ~ .levels{right:12px}
+ .controls:has(#branch) ~ .levels button{padding:0 7px;font-size:12px}
+}
 @container (max-width:380px){
  .controls{gap:3px;left:6px}
- .controls #capture,.controls .light-toggle{padding:0 7px;font-size:12px}
+ .controls #capture,.controls #branch,.controls .light-toggle{padding:0 7px;font-size:12px}
  .levels{right:6px}
  .levels button{padding:0 7px}
 }

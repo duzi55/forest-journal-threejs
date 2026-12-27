@@ -36,7 +36,7 @@ export const depthTint=`
  vec3 aerial(vec3 c){
  #endif
   float z=1./gl_FragCoord.w;
-  #if defined(GRADED_SPRAYS) || defined(RIDGED_BARK)
+  #if (defined(GRADED_SPRAYS) || defined(RIDGED_BARK)) && !defined(WOODLAND_AIR)
    // Atmospheric scatter has the colour of the sky. It lifts distant
    // shadows. Occlusion comes exclusively from the light-space depth map.
    vec3 daylight=mix(vec3(.7,.79,.8),vec3(1.,.77,.58),sky.y);

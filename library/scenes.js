@@ -24,11 +24,15 @@ const layout=[
 ]
 
 // This ordered batch preserves the original forest's planting and seed.
-export const planting=layout.map(([id,x,z,height,radius])=>({id,x,z,height,radius}))
+export const planting=layout.map(([base,x,z,height,radius])=>({id:base+'-ink',x,z,height,radius}))
 export function treeRow({id,x=0,z=0,...options}){
- const entry=byId[id],params=recipe(id,options).params
- if(entry.kind!=='tree')throw Error('不能批量种植 '+id)
- return [entry.name,x,z,params.height,params.radius,{...params,id,form:entry.form,ownSeed:Object.hasOwn(options,'seed')}]
+ const params=recipe(id,options).params,entry=byId[id]
+ const parent=byId[entry.baseId]||entry
+ if(parent.kind!=='tree')throw Error('不能批量种植 '+id)
+ // Identification, collisions and the growth generator all use the tree's
+ // species name. The new leaf recipe retains its own asset reference.
+ return [parent.name,x,z,params.height,params.radius,{...params,id:parent.id,form:parent.form,
+  ...(entry.foliage?{foliage:entry.foliage,recipeId:id}:{}),ownSeed:Object.hasOwn(options,'seed')}]
 }
 export const grove=planting.map(treeRow)
 const twins=['tree.silver-birch','tree.pine']
@@ -170,7 +174,7 @@ export const scenes=[
  {id:'giants',name:'巨木森径',en:'Cathedral Pines',silent:true,
   refs:['tree.redwood','tree.sun-pine','tree.mist-fir','nature.fern-rock','plant.wind-grass','plant.sorrel','tree.spruce','tree.blue-spruce','tree.fir','plant.tuft','plant.fern','plant.rosette','nature.boulder'],
   note:'在高耸的松杉之间沿径漫步。拖动环顾，滚轮或 W / S 前后移动。'},
- {id:'forest',name:'秋日森径',en:'Autumn Woodland',refs:[...new Set(planting.map(p=>p.id)),'plant.tuft','plant.sorrel','plant.fern','plant.rosette','animal.wolf','sky.cloud'],note:'沿小路漫步，跟随白狼探索昼夜变化的森林。'},
+ {id:'forest',name:'秋日森径',en:'Autumn Woodland',refs:[...new Set(planting.map(p=>p.id)),'plant.tuft','plant.sorrel','plant.fern','plant.rosette','animal.wolf','sky.cloud'],note:'从黑松下走到枫树旁，认一认路上的扇形银杏叶。也可以跟随白狼穿过树林。'},
  {id:'camp',name:'溪畔营地',en:'Creekside Camp',refs:[...twins,...meadow,'plant.meadow-wash','camp.tent','camp.fire','sky.cloud'],note:'帐篷旁的篝火、树间的灯串与缓流的溪水。'},
  {id:'trees',name:'风格化的树',en:'Birch & Pine',refs:[...twins,'sky.cloud'],note:'旋转观察白桦与青松的枝层、叶色和迎风姿态。'},
  {id:'meadow',name:'溪石与草',en:'Stream Meadow',refs:[...meadow,'sky.cloud'],note:'沿溪岸观察草叶、苔石和水面笔触。'},
