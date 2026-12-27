@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,resetSeed,r,branchOwner,solids,capture,palette,texture} from '../../src/materials/batches.js'
+import {V,resetSeed,r,branchOwner,solids,capture,palette,texture,tri,woodTone} from '../../src/materials/batches.js'
 import {renderMarks,paint,canopyAtlas,needleAtlas,blades} from '../../src/materials/brush.js'
 import {clusterBrush} from '../../src/materials/leaf-clusters.js'
 import {crownColours} from '../../src/materials/tree-colours.js'
@@ -48,12 +48,15 @@ export function crownBrushes(shared){
   if(!brush)throw Error('未知树冠笔刷 '+type)
   const seed=brush===paint||brush===blades?plan.data.brushSeed:0
   const needle=!!plan.data?.needle
-  const key=type+'-'+seed+(level===2?'-original':needle?'-needle':'-leaf')
+  // The surface dabs of a reduced crown already carry the original
+  // shapes. A second layer of clustered marks breaks up the large washes.
+  const original=level===2||plan.data?.leaves&&!plan.data.rooted&&!mask
+  const key=type+'-'+seed+(original?'-original':needle?'-needle':'-leaf')
   if(!cache.has(key)){
    const atlas=capture(new T.Group(),()=>{
     resetSeed(seed)
     const raw=brush()
-    if(level===2)return raw
+    if(original)return raw
     const stamp=clusterBrush(raw,needle)
     raw.dispose()
     return stamp
@@ -61,6 +64,26 @@ export function crownBrushes(shared){
    cache.set(key,atlas);shared.add(atlas)
   }
   return cache.get(key)
+ }
+}
+
+// Reconnect the original rings. Randomising a new tube on each detail
+// level made the root flare, facet colours and forks move on zoom.
+function stem(path,bark){
+ let last
+ for(const [x,y,z,radius,record] of path){
+  const bytes=atob(record),ring=[]
+  for(let i=0;i<bytes.length;i+=4){
+   const offset=V(bytes.charCodeAt(i)-128,bytes.charCodeAt(i+1)-128,bytes.charCodeAt(i+2)-128)
+   const point=V(x,y,z).addScaledVector(offset,radius/96)
+   ring.push({point,tone:woodTone(bark,bytes.charCodeAt(i+3)/255,offset.normalize())})
+  }
+  if(last)for(let j=0;j<ring.length;j++){
+   const k=(j+1)%ring.length,a=last[j],b=last[k],d=ring[j],e=ring[k]
+   tri(a.point,b.point,d.point,a.tone,a.tone,d.tone)
+   tri(b.point,e.point,d.point,a.tone,d.tone,d.tone)
+  }
+  last=ring
  }
 }
 
@@ -77,7 +100,10 @@ export function paintTreeProxy({data},atlas,middle){
  const white=data.bark==='birch'
  const finish=['pine','birch'].includes(data.bark)?null:pigment(barks,data.bark)
  const sides=data.rooted?(middle?14:9):(middle?9:5)
- for(const [i,path] of data.wood.entries())wood(path,white,i?3:sides,0,finish)
+ for(const [i,path] of data.wood.entries()){
+  if(path[0][4])stem(path,finish||(white?barks.birch:barks.pine))
+  else wood(path,white,i?3:sides,0,finish)
+ }
  for(const [x,y,z,size] of data.fruit||[])pome(V(x,y,z),size*(middle?1.07:1.25),middle?6:4,middle?4:2)
  solids(true)
  branchOwner(null)
@@ -87,7 +113,7 @@ export function paintTreeProxy({data},atlas,middle){
   normals.push(nx,ny,nz,0)
   radials.push(4*unit(i+9)-2,4*unit(i+10)-2)
   const brush=packed.charCodeAt(i+15)
-  ink.push(rows[brush>>5],unit(i+8)-.25,r(-.018,.018))
+  ink.push(rows[brush>>5],unit(i+8)-.25,atlas.userData.cluster?r(-.018,.018):0)
   dirs.push(2*unit(i+11)-1,2*unit(i+12)-1,2*unit(i+13)-1,(brush>>4)&1)
   // Account for foreshortening on the fixed 3D sprays.
   shape.push(unit(i+3)*w*(data.rooted?1.17:1),unit(i+4)*h*(data.rooted?1.23:1),4*unit(i+14)-2,brush&15)

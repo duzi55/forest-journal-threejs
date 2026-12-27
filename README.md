@@ -24,12 +24,10 @@
 | **巨木溪谷** (`stump-valley`) | 经过松荫下的岩台和银蓝溪流，在风痕草甸间仰望裂冠巨木 | [场景源码](src/scenes/stump-valley/index.js) · [画面](library/thumbs/stump-valley.webp) · [地形与岩石制作](docs/valley-terrain.md) |
 | **金穗原野** (`golden-field`) | 穿过长穗麦田和草沟，走向海湾与红瓦山城。默认自由视角，保留自动漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/golden-field.html) · [场景源码](src/scenes/golden-field/index.js) · [实拍](library/thumbs/golden-field.webp) |
 | **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/mygames/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
-| **长风海岸** (`coast`) | 沿海岸走近浪线，观察远海、涌浪、白沫与退水后的湿沙 | [场景源码](src/scenes/coast/index.js) |
 | **四季山门** (`shrine`) | 春花/夏荫/秋枫/冬雪实时平滑换季、唐破风山门与夜间暖灯 | [进入场景](https://duzi55.github.io/mygames/scenes/shrine.html) |
 | **溪畔营地** (`camp`) | 风格化溪流、暖光帐篷、跳动篝火、灯串与连绵草甸 | [进入场景](https://duzi55.github.io/mygames/scenes/camp.html) |
 | **秋日森径** (`forest`) | 32 株多树种批量种植、白狼自主探索与跟随漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/forest.html) |
 | **风格化的树** (`trees`) | 橙叶白桦与青松双树形态、枝层与风动观察 | [进入场景](https://duzi55.github.io/mygames/scenes/trees.html) |
-| **麦田林缘** (`hedgerow`) | 沿小径接近田埂灌丛和树林，观察同一株植被的三档细节 | [进入场景](https://duzi55.github.io/mygames/scenes/hedgerow.html) |
 | **溪石与草** (`meadow`) | 削面苔岩、河道笔触与动态水流高光 | [进入场景](https://duzi55.github.io/mygames/scenes/meadow.html) |
 
 | ![四季山门](library/thumbs/shrine.webp) | ![巨木森径](docs/giants/landscape.jpg) | ![秋日森径](library/thumbs/forest.webp) |
@@ -40,10 +38,10 @@
 
 - **统一手绘渲染风格**时，以成组的色块和笔触塑造体积，结合色板查表（`DataTexture`）与世界空间法线表现冷暖变化。
 - **实时动态光照系统**：所有场景与 3D 素材接入同一套太阳方向、昼夜天空色、实时深度阴影图以及最多 5 组局部点/线光源（灯笼、帐篷、篝火），可随时拖动太阳验证五向受光与投影。
-- **76 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 6 首场景纯音乐。
-- **70 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。打开单件预览，可以在同一机位和光照下切换三档，旋转、俯视、拖动太阳、调参、换种子和导出 JSON 配方。
-- **多角度远景贴图**覆盖 18 种树和田埂灌丛。构建时从每件原素材采集笔触、法线和深度，场景实时计算光照与投影。在单件预览中点「贴图」。
-- **网页按需加载**图库、共享 3D 运行时、10 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
+- **82 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 6 首场景纯音乐。
+- **76 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。单件预览默认打开近景。点「自动」，滚轮或双指缩放会让相邻档平滑过渡。各档下方的绿线表示当前占比，也可以手动锁定一档检查笔触和受光。
+- **多角度远景贴图**覆盖 19 种树和田埂灌丛。构建时从每件原素材采集笔触、法线和深度，场景实时计算光照与投影。在单件预览中点「贴图」。
+- **网页按需加载**图库、共享 3D 运行时、8 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
 
 ## 快速开始
 
@@ -88,10 +86,22 @@ npm run test:glossary -- --standalone dist-offline/glossary.html
 - **手动打光**：点击右上角时间 →「手动打光」可拖动太阳方向，双击复位；时间滑杆独立控制昼夜。
 - **四季山门**：右上角「春、夏、秋、冬」平滑切换季节（约 1.4 秒，保持机位与手动光向不变），支持「阶前仰望 / 回到全景」。
 - **巨木森径**：默认沿红杉林道漫步，滚轮、`W`/`S` 或底部进度条控制前后位置，按 `H` 进入纯净取景模式。
-- **长风海岸**从高处望向海湾。按 `W` / `S`、滚轮或拖动底部进度条前后移动，在约 95% 处沿岸看浪，拉到终点可站在水边看退潮。
 - **纯净取景与配乐**：按 `H` 或点击取景框按钮隐藏全部界面（轻点画面、`H` 或 `Esc` 恢复）；左上角唱片可切歌、拖动进度与调节音量（每个场景独立记忆配置）。
 
 ## 作为素材库复用
+
+搜索 [林缘植物](https://duzi55.github.io/mygames/#assets/all/林缘植物) 可一起查看下列六件素材。名称描述照片里的形态，图号对应原始拍摄顺序。单件详情列出辨认线索和生境观察。它们没有默认种植位置。
+
+| 图号 | 素材库分类 | 素材 | 引用 ID |
+| --- | --- | --- | --- |
+| 01 | 花草 / 灌木 | 细叶青团 | `plant.lime-mound` |
+| 02 | 花草 / 地被植物 | 垂带草 | `plant.ribbon-grass` |
+| 03、04 | 树木 / 阔叶树 | 蜜色阔冠树 | `tree.honey-crown` |
+| 05 | 花草 / 灌木 | 铜褐枝灌 | `plant.copper-bush` |
+| 06 | 花草 / 灌木 | 林下青枝 | `plant.shade-spray` |
+| 07 | 花草 / 地被植物 | 银边剑叶 | `plant.sword-rosette` |
+
+打开单件预览，风力调至零，拖动太阳可分别检查叶面和投影。树的「浅色叶簇」控制浅色叶群的比例，太阳方向由共享光源控制。五种低矮植物可独立调节株高、舒展度和枝叶密度。
 
 [房屋与塔楼生成指南](presets/风格化的房屋/README.md)提供六种建筑预设、可复制的生成指令和配方示例。运行 `node scripts/render-house.mjs house.farm` 可在 `dist-offline/houses/` 生成石屋样张和 JSON 配方。
 
@@ -126,7 +136,7 @@ scene.add(sea.root)
 // 渲染前调用 sea.update(seconds, camera)，离场时调用 sea.dispose()
 ```
 
-[长风海岸](src/scenes/coast/index.js)按每单位 4 米设置步行视角。远处在稀疏网格上采样笔触贴图，走近时按相机与海岸各段的距离增加几何细节。素材库使用 `{preview: true}` 预览一小段浪线。网页构建后运行 `node scripts/check-coast.mjs`，单文件构建 `npm run build:offline -- coast` 后可加 `--offline` 复测。
+[长风海岸](src/scenes/coast/index.js)和[麦田林缘](src/scenes/hedgerow/index.js)仅供本地回归测试，未列入发布清单。「金穗原野」和素材库继续共用潮汐海岸、田埂灌丛及分级植被。运行 `node scripts/check-coast.mjs` 和 `node scripts/check-web.mjs` 可验证两个测试场景。
 
 ### 使用同一素材的中景和远景
 
@@ -141,7 +151,7 @@ scene.add(pine.root)
 // 移除时调用 pine.dispose()
 ```
 
-场景自行决定何时请求某一档。缩略系统不会监听全局相机或注册地图事件。详见[生成规则、性能边界和新素材接入](library/levels/README.md)。
+所有三维素材的[单件预览](library/levels/README.md#按缩放自动过渡)可用同一入口 `createAutoThumbnail(id, params, controls)` 按画面大小过渡。直接调用 `createAsset` 会创建完整模型。[程序生成树林](library/levels/README.md#程序生成的树林)时，将种植记录交给 `fieldVegetation`，由场景随镜头统一预载、切换和释放细节。
 
 若清单中有 `impostor` 字段，还可以用 `await createThumbnail('tree.pine', 'impostor', {wind: 0})` 取多角度贴图。每棵树或每丛灌木用两个三角形。一段灌木一次提交，树种相同的实例共用图集。需将根对象交给场景的 `treeShadows` 收集器，以便遮挡和投影随太阳转动。
 

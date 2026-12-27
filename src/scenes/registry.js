@@ -6,8 +6,6 @@ import * as camp from './camp/index.js'
 import * as meadow from './meadow/index.js'
 import * as shrine from './shrine/index.js'
 import * as giants from './giants/index.js'
-import * as hedgerow from './hedgerow/index.js'
-import * as coast from './coast/index.js'
 import * as golden from './golden-field/index.js'
 import * as valley from './stump-valley/index.js'
-export const plans={'stump-valley':valley,'golden-field':golden,coast,giants,trees,forest,camp,meadow,shrine,hedgerow}
+export const plans={'stump-valley':valley,'golden-field':golden,giants,trees,forest,camp,meadow,shrine}

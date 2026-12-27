@@ -14,6 +14,7 @@ export const fields = {
  cloudShade:['阴影浓度',0,1,.05],
  roofHeight:['屋脊高度',.65,1.45,.05],
  bushHeight:['灌丛高度',.5,1.9,.05,'m'],hedgeLength:['篱带长度',2,8,.1,'m'],
+ plantHeight:['株高',.18,1.5,.01,'m'],splay:['舒展度',.65,1.45,.05,'×'],flush:['浅色叶簇',0,1,.05],
  earHeight:['穗高',.14,.48,.01],grassHeight:['草高',.14,.48,.01],sowing:['播种密度',.5,1.4,.05],
  fusion:['连片程度',.1,1,.05],
  bladeHeight:['草叶高度',.045,.23,.005],
@@ -37,6 +38,9 @@ function tree(key,name,en,group,height,radius,seed,form,extra={}){
  add('tree.'+key,name,en,group,'tree',{height,radius,density:1,...extra,seed,wind:.3},{form})
 }
 const needle='针叶树',ornamental='观赏树'
+// Growth forms in the reference photographs. These are visual studies,
+// with no species claims or automatic planting rules.
+const border=(photo,description)=>({collection:'林缘植物',photo,description})
 for(const [id,name,en,defaults] of [
  ['redwood','巨杉','Giant Redwood',{stature:26,spread:3.6,girth:.55,skirt:.36,seed:712}],
  ['sun-pine','金芽松','Sunlit Pine',{stature:9.4,spread:1.84,girth:.112,seed:892}],
@@ -51,6 +55,11 @@ tree('blue-spruce','蓝杉','Blue Spruce',needle,6.5,1.48,414,'spire')
 tree('cherry','山樱','Wild Cherry',ornamental,4.2,1.64,296,'broad')
 tree('apple','苹果树','Apple Tree','果树',3.7,1.7,891,'broad',{fruit:38})
 tree('oak','栎树','Oak','阔叶树',4.9,2.05,552,'broad')
+add('tree.honey-crown','蜜色阔冠树','Honey Canopy','阔叶树','honeyCrown',
+ {height:5.05,radius:2.77,density:1,flush:.45,seed:7112,wind:.3},{
+  source:'presets/风格化的树/honey-crown.js',
+  ...border('03、04','阔冠交叠，枝间透光。浅色叶簇取自照片里的色差，未确认是新叶还是花。树冠会改变林下光照。')
+ })
 tree('fir','冷杉','Fir',needle,6.6,1.34,879,'spire')
 tree('birch','白桦','Birch','阔叶树',5.6,1.24,680,'broad')
 tree('larch','落叶松','Larch',needle,6.32,1.24,288,'spire')
@@ -61,6 +70,19 @@ for(const [id,name,en,group,count,tone] of [
  ['tuft','细叶草','Meadow Grass','地被植物',32,.66],['rosette','阔叶草','Rosette','地被植物',7,.58],
  ['aster','金色野菊','Golden Aster','野花',19,.62],['lupine','紫花羽扇豆','Lupine','野花',15,.64]
 ]) add('plant.'+id,name,en,group,'plant',{count,tone,seed:461,wind:.3})
+for(const [form,name,en,group,plantHeight,seed,note] of [
+ ['lime-mound','细叶青团','Lime Mound','灌木',.46,416,
+  border('01','细枝低伏，丛外露出枯叶和土面。暂按矮灌丛塑形，需看基部是否木质化才能进一步辨认。')],
+ ['copper-bush','铜褐枝灌','Copper Brush','灌木',.75,453,
+  border('05','褐色细枝和鲜绿叶丛相邻，部分枝梢露出。褐色可能来自老叶或枯叶，单张照片无法判断季相。')],
+ ['shade-spray','林下青枝','Shade Sprays','灌木',.94,635,
+  border('06','树干间有成丛绿叶，地面仍有裸土和落叶。树冠遮光、根系争水及养护都可能使草层稀疏。')],
+ ['ribbon-grass','垂带草','Ribbon Tuft','地被植物',.66,278,
+  border('02','窄叶从基部成束弯垂。形态近麦冬或山麦冬类，需花果确认。单次日照无法说明耐阴程度。')],
+ ['sword-rosette','银边剑叶','Silver Rosette','地被植物',.56,135,
+  border('07','硬挺剑叶围绕一个中心展开。可与丝兰类、龙舌兰类比较。判断水分和光照需求前还需确认叶厚及叶缘。')]
+])add('plant.'+form,name,en,group,'borderPlant',{plantHeight,splay:1,density:1,seed,wind:.3},
+ {form,source:'library/models/border-plants.js',...note})
 add('plant.hedgerow','田埂灌丛','Field Hedgerow','灌木','hedgerow',{bushHeight:1.25,hedgeLength:4.6,density:1,seed:318,wind:.3},{source:'library/models/hedgerow.js'})
 add('plant.golden-ears','金穗长草甸','Golden Ears','地被','grassland',{earHeight:.21,sowing:1,seed:932,wind:.25},{source:'src/environment/golden-ears.js'})
 add('plant.golden-awns','金芒野草','Golden Wild Grass','地被','grassland',{grassHeight:.29,sowing:1,seed:407,wind:.25},{source:'src/environment/golden-awns.js'})

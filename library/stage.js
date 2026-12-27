@@ -2,7 +2,7 @@ import {viewCursor} from '../src/ui/view-cursor.js'
 export {sunHandle} from '../src/lighting/solar.js'
 import {localLights,setLightPower} from '../src/lighting/local-lights.js'
 import * as T from 'three'
-import {createThumbnail} from './create.js'
+import {createThumbnail,createAutoThumbnail} from './create.js'
 import {byId} from './catalog.js'
 import {captureLight,light,setHour,setSunDirection} from '../src/lighting/light.js'
 import {treeShadows,paperShadow} from '../src/lighting/shadows.js'
@@ -47,6 +47,7 @@ export function stage(canvas){
  const scene=new T.Scene()
  const lamps=localLights(),shadows=treeShadows(renderer)
  let shadow,model,pad,scale=1,base,focus,az,tilt,zoom,spin=false,time=0
+ let auto,goal,pinned
  let width=1,height=1,margin=1,shadowSpan=1,distance=22
  function resize(w,h){
   if(w<=0||h<=0||width===w&&height===h)return
@@ -57,24 +58,41 @@ export function stage(canvas){
  }
  function reset(){
   if(!base)return
-  az=base.yaw;tilt=base.pitch;zoom=1
+  az=base.yaw;tilt=base.pitch;goal=1
+  if(!auto)zoom=goal
  }
  function clear(){
   lamps.attach(null)
   shadows.attach(null)
   if(shadow){scene.remove(shadow);shadow.geometry.dispose();shadow.material.dispose();shadow=null}
   if(pad){scene.remove(pad);pad.geometry.dispose();pad.material.map.dispose();pad.material.dispose();pad=null}
-  const old=model
-  model=null
-  old?.dispose()
+  if(auto)auto.dispose()
+  else model?.dispose()
+  model=auto=pinned=null
  }
  let version=0
- async function show(id,params={},keep=false,level='near',paths){
+ function prepare(m,live){
+  // The partially covered bark edge should blend over the painted foot.
+  if(m.level==='impostor'){
+   m.content.material.transparent=true
+   m.content.renderOrder=2
+  }
+  if(!live)return
+  if('lightPower' in live)setLightPower(m.root,live.lightPower)
+  if('wind' in live)wind(m,live.wind)
+  if(m.recipe.id==='nature.coast')Object.assign(m.recipe.params,{swell:live.swell,speed:live.speed})
+ }
+ async function show(id,params={},keep=false,level='near',paths,{wake=()=>{},failed=console.warn}={}){
   const v=++version
-  const next=await createThumbnail(id,level,params,paths)
-  if(v!==version){next.dispose();return}
-  clear();model=next
-  if(paths)model.content.trail?.setPaths(paths)
+  const start=keep&&(auto?.dominant||model)?.level||'near'
+  const controller=level==='auto'?await createAutoThumbnail(id,params,{start,paths,prepare,wake,failed}):null
+  const next=controller?.dominant??await createThumbnail(id,level,params,paths)
+  if(v!==version){(controller||next).dispose();return}
+  clear();model=next;auto=controller
+  if(!auto){
+   if(paths)model.content.trail?.setPaths(paths)
+   prepare(model)
+  }
   const {root,bounds}=model,a=byId[id],tree=a.category==='tree'
   scene.add(root)
   const dim=bounds.getSize(new T.Vector3())
@@ -86,14 +104,16 @@ export function stage(canvas){
   const bank=a.kind==='cloudBank'
   // Retain a sense of scale when the user changes the span, while keeping
   // the normal fit-to-view action available on reset.
-  if(keep&&bank&&base?.span)zoom=T.MathUtils.clamp(zoom*model.recipe.params.cloudSpan/base.span,.3,3.8)
+  if(keep&&bank&&base?.span)zoom=T.MathUtils.clamp(zoom*model.recipe.params.cloudSpan/base.span,level==='auto'?.05:.3,3.8)
   const cycle=keep&&base?.weather?.cycle
   base={yaw,pitch,minPitch:['trail','terrain'].includes(a.kind)?.15:-.24,span:model.recipe.params.cloudSpan}
   // Store the wind-adjusted clock in the view. A recording can then seek
   // backwards, or replay the same frozen pose after the wind has stopped.
   base.rate=bank?model.recipe.params.wind/.3:1
   if(bank)base.weather={cycle,wind:.3}
-  if(!keep||!Number.isFinite(az))reset()
+  if(!keep||!Number.isFinite(az)){reset();zoom=1}
+  goal=zoom
+  base.span3D=Math.max(...dim)
   const h=dim.y*Math.cos(pitch)+dim.z*Math.abs(Math.sin(pitch))
   scale=tree?Math.max(dim.y*1.13,dim.x*.94):Math.max(h,dim.x*.89,dim.z*.66)*1.19
   if(a.kind==='wolf')scale=2.24
@@ -114,9 +134,10 @@ export function stage(canvas){
   light.enabledForest.value=1
   if(!keep)setHour(9)
   if(casts&&!bank&&a.kind!=='coast'){
+   base.casts=true
    if(tree)focus.y*=.97
    shadowSpan=Math.max(dim.y*(house?1.94:1.55),dim.x*1.7,dim.z*1.7)
-   shadows.attach(root,shadowSpan)
+   if(!auto)shadows.attach(root,shadowSpan)
    if(!['trail','terrain'].includes(a.kind)){
     shadow=paperShadow(tree?dim.y*.68:Math.max(dim.x,dim.y,dim.z)*.85)
     scene.add(shadow)
@@ -136,15 +157,37 @@ export function stage(canvas){
   time+=dt*base.rate;clock.value=time
   if(spin)az+=dt*.47
   const aspect=width/height
-  camera.top=scale*.5/zoom*Math.max(shadow?margin:1,1.12/aspect)
+  const fit=Math.max(shadow?margin:1,1.12/aspect)
+  if(auto&&!pinned){
+   const change=Math.log(goal/zoom)
+   zoom=Math.abs(change)<.001?goal:zoom*Math.exp(T.MathUtils.clamp(change*(1-Math.exp(-dt*18)),-.12,.12))
+   // Bound the fitted reference span so both a phone and a large monitor
+   // can inspect the complete range without changing their viewport.
+   auto.step(zoom*T.MathUtils.clamp(height*base.span3D/(fit*scale),340,680),dt)
+  }
+  camera.top=scale*.5/zoom*fit
   camera.bottom=-camera.top;camera.right=aspect*camera.top;camera.left=-camera.right
   camera.position.set(Math.sin(az)*Math.cos(tilt),Math.sin(tilt),Math.cos(az)*Math.cos(tilt)).multiplyScalar(distance).add(focus)
   camera.lookAt(focus);camera.updateProjectionMatrix()
+  if(!auto||pinned)return render(pinned||model)
+  return auto.render(renderer,render)
+ }
+ function render(next){
+  if(model!==next){
+   scene.remove(model.root)
+   model=next;scene.add(model.root)
+   lamps.attach(model.root)
+  }
   const event=model.update?.(time,camera,base.weather)
   lamps.update()
-  shadows.update()
+  if(auto&&base.casts)auto.cast(model,renderer,shadowSpan)
+  else shadows.update()
   renderer.render(scene,camera)
   return event
+ }
+ function each(fn){
+  if(auto)auto.each(fn)
+  else if(model)fn(model)
  }
  // A single renderer serves the entire gallery. Invalidate unfinished imports
  // before removing the current asset, including when a dialog closes mid-load.
@@ -155,7 +198,8 @@ export function stage(canvas){
   renderer.renderLists.dispose()
  }
  function power(value){
-  if(model)setLightPower(model.root,value)
+  if(auto)auto.params.lightPower=value
+  each(m=>setLightPower(m.root,value))
  }
  function terrainPoint(x,y){
   const mesh=model?.content.trail?.mesh
@@ -181,26 +225,34 @@ export function stage(canvas){
   if(field&&base?.weather)base.weather[field]=value
  }
  function setTide({swell,speed}){
-  if(model?.recipe.id==='nature.coast')Object.assign(model.recipe.params,{swell,speed})
+  if(model?.recipe.id!=='nature.coast')return
+  if(auto)Object.assign(auto.params,{swell,speed})
+  each(m=>Object.assign(m.recipe.params,{swell,speed}))
  }
- function setWind(value){
-  if(base?.weather)base.rate=value/.3
-  if(model?.content.trail)model.content.trail.setParams({wind:value})
-  model?.root.traverse(o=>{
+ function wind(m,value){
+  m.content.trail?.setParams({wind:value})
+  m.root.traverse(o=>{
    const power=o.material?.uniforms?.windPower
    if(power)power.value=value
   })
  }
- function clampZoom(value){return T.MathUtils.clamp(value,base?.span ? .3 : .55,3.8)}
+ function setWind(value){
+  if(base?.weather)base.rate=value/.3
+  if(auto)auto.params.wind=value
+  each(m=>wind(m,value))
+ }
+ function clampZoom(value){return T.MathUtils.clamp(value,.05,3.8)}
  function capture(){
   const captureVersion=version,lighting=captureLight(),initial={az,tilt,zoom,spin,width,height,time,margin}
   const anchor=focus.clone()
   spin=false
+  // Recordings store one reproducible level independent of output size.
+  pinned=auto?.dominant
   return {
    rig:{canFly:false,span:scale,home:{free:false,x:0,y:0,z:0,yaw:az*180/Math.PI,tilt:tilt*180/Math.PI,zoom}},
    canvas,angle:az*180/Math.PI,lightEnabled:!!light.enabledForest.value,
    background:base?.weather?[[0,'#1c577e'],[.52,'#3174a0'],[1,'#8eb4c8']]:undefined,
-   view:{az,tilt,zoom,time,level:model.level,cycle:base?.weather?.cycle,lighting:lighting.state},
+   view:{az,tilt,zoom,time,level:(pinned||model).level,cycle:base?.weather?.cycle,lighting:lighting.state},
    render({angle,hour,seconds,shot},w,h){
     resize(w,h);margin=1.13
     focus.copy(anchor)
@@ -215,6 +267,7 @@ export function stage(canvas){
    },
    restore(){
     if(version!==captureVersion)return
+    pinned=null
     focus.copy(anchor);lighting.restore();resize(initial.width,initial.height)
     ;({az,tilt,zoom,time,margin,spin}=initial)
     draw(0)
@@ -225,8 +278,18 @@ export function stage(canvas){
   if(v&&[v.az,v.tilt,v.zoom].every(Number.isFinite)){
    if(Number.isFinite(v.time))time=v.time
    if(base?.weather)base.weather.cycle=v.cycle===true
-   az=v.az;tilt=T.MathUtils.clamp(v.tilt,base?.minPitch??-.24,1.49);zoom=clampZoom(v.zoom)
+   az=v.az;tilt=T.MathUtils.clamp(v.tilt,base?.minPitch??-.24,1.49);goal=zoom=clampZoom(v.zoom)
   }
  }
- return {capture,setView,show,power,setWind,setTide,setCloud,terrainPoint,paintTrail,tuneTrail,get examplePaths(){return model?.content.trail?.example},get yaw(){return az},resize,draw,reset,release,rotate(x,y){az+=x;tilt=T.MathUtils.clamp(tilt+y,base?.minPitch??-.24,1.49)},zoom(f){zoom=clampZoom(zoom*f)},spin(v){spin=v},dispose(){release();shadows.dispose();renderer.dispose()}}
+ return {capture,setView,show,power,setWind,setTide,setCloud,terrainPoint,paintTrail,tuneTrail,
+  get examplePaths(){return model?.content.trail?.example},get yaw(){return az},
+  get levels(){return auto?.weights},
+  get moving(){return auto&&(goal!==zoom||auto.moving)},
+  resize,draw,reset,release,
+  rotate(x,y){az+=x;tilt=T.MathUtils.clamp(tilt+y,base?.minPitch??-.24,1.49)},
+  zoom(f){
+   if(auto)goal=clampZoom(goal*f)
+   else zoom=T.MathUtils.clamp(zoom*f,Math.min(zoom,base?.span ? .3 : .55),3.8)
+  },
+  spin(v){spin=v},dispose(){release();shadows.dispose();renderer.dispose()}}
 }

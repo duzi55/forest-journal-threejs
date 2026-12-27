@@ -49,3 +49,10 @@ export async function createThumbnail(id,level,options={},paths){
  const {loadLevel}=await import('./levels/request.js')
  return loadLevel(id,level,options,createAsset,byId[id].kind==='trail'?paths:undefined)
 }
+
+// Opt into a reusable zoom controller for any registered 3D asset.
+// A manual preview still downloads only the single requested level.
+export async function createAutoThumbnail(id,options={},controls={}){
+ const {automatic}=await import('./levels/automatic.js')
+ return automatic(id,options,controls)
+}

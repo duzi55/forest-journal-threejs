@@ -29,7 +29,7 @@ const tracks=Object.fromEntries(readdirSync('library/music').filter(f=>f.endsWit
 ]))
 const embed=page=>page.replace('<head>',()=>'<head><script id="groveAudio" type="application/json">'+JSON.stringify(tracks)+'</script>')
 const data=(file,type='image/webp')=>'data:'+type+';base64,'+read(file,'base64')
-const thumbs=Object.fromEntries(readdirSync('library/thumbs').filter(f=>f.endsWith('.webp')).map(f=>[f.slice(0,-5),data('library/thumbs/'+f)]))
+const thumbs=Object.fromEntries([...manifest.assets,...manifest.scenes].map(a=>[a.id,data(a.thumbnail)]))
 for(const a of manifest.assets)if(a.thumbnails){
  for(const tier of ['middle','far'])thumbs[tier+'/'+a.id]=data(a.thumbnails[tier])
 }

@@ -1,11 +1,11 @@
-// Run after npm run build. Pass --offline after npm run build:offline -- coast.
+// Exercise the local fixture. --offline also accepts a previously exported COAST_FILE.
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
 import {existsSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {options} from './options.mjs'
 import {renderSceneHTML} from './scene-template.mjs'
-import {routeDist} from './serve-dist.mjs'
+import {openTestScene,testPlayer} from './test-scenes.mjs'
 
 const offline=process.argv.includes('--offline')
 const browser=await chromium.launch({
@@ -19,14 +19,14 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,620))})
  page.on('request',r=>{if(r.url().endsWith('.mp3'))errors.push('unexpected audio')})
- const base='http://gallery.invalid/'
  if(offline){
-  const html=readFileSync(process.env.COAST_FILE||'dist-offline/scenes/coast.html','utf8')
-  await page.setContent(html,{waitUntil:'domcontentloaded'})
- }else{
-  await routeDist(page,base)
-  await page.goto(base+'scenes/coast.html',{waitUntil:'domcontentloaded'})
- }
+  if(process.env.COAST_FILE)await page.setContent(readFileSync(process.env.COAST_FILE,'utf8'))
+  else{
+   const bundle=await build({...options,stdin:testPlayer()})
+   await page.setContent(renderSceneHTML({preset:'coast'}))
+   await page.addScriptTag({content:bundle.outputFiles[0].text})
+  }
+ }else await openTestScene(page,'coast')
  await page.waitForFunction(()=>document.body.matches('.walking')&&document.title==='长风海岸')
  await page.locator('#pause').evaluate(b=>b.click())
  assert(!await page.locator('#player').isVisible())
@@ -258,8 +258,7 @@ async function componentTests(page){
 // Optional full-frame measurement. Measure the normal game render path,
 // including camera, waves, sand and sky, with no hooks in production.
 async function benchmark(page){
- const bundle=await build({...options,stdin:{resolveDir:process.cwd()+'/src/core',
-  contents:readFileSync('src/core/main.js','utf8')+`
+ const bundle=await build({...options,stdin:testPlayer(`
    const pixel=new Uint8Array(4)
    window.measure=value=>{
     const start=performance.now()
@@ -271,7 +270,7 @@ async function benchmark(page){
     const {calls,triangles}=renderer.info.render
     return {value,submit:submitted-start,frame:performance.now()-start,calls,triangles}
    }
-  `}})
+  `)})
  await page.goto('about:blank')
  await page.setViewportSize({width:800,height:500})
  await page.setContent(renderSceneHTML({preset:'coast'}))

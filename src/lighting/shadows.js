@@ -41,7 +41,9 @@ export function treeShadows(renderer){
  const clearDepth=new T.Color(0xffffff)
  const center=new T.Vector3(),previous=new T.Vector3()
  const sun=light.beam.value
+ let layered=false
  function attach(root,span,frame={}){
+  layered=false
   view.clear()
   previous.set(0,0,0)
   light.crownMap.value=null
@@ -50,7 +52,6 @@ export function treeShadows(renderer){
   light.shadowScale.value=0
   if(!root)return
   root.updateWorldMatrix(true,true)
-  let layered=false
   root.traverse(obj=>{if(obj.userData.fineShadow)layered=true})
   leaves.colorWrite=sprays.colorWrite=layered
   if(layered){
@@ -91,6 +92,18 @@ export function treeShadows(renderer){
   light.shadowScale.value=1/span
   light.crownMap.value=target.depthTexture
  }
+ // The gallery can render two alternatives into the same framebuffer.
+ // Restore this pass's uniforms without invalidating its cached depth.
+ function bind(){
+  const active=view.children.length>0
+  light.crownMap.value=active?target.depthTexture:null
+  light.solidDepthMap.value=active&&layered?target.texture:null
+  light.shadowScale.value=active?1/(camera.right-camera.left):0
+  if(active){
+   light.shadowDepth.value=camera.far-camera.near
+   light.sunView.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+  }
+ }
  function update(){
   if(!view.children.length)return
   let dirty=!previous.equals(sun)
@@ -126,7 +139,7 @@ export function treeShadows(renderer){
   }finally{renderer.setRenderTarget(saved)}
  }
  function dispose(){attach(null);target.dispose();leaves.dispose();sprays.dispose();branches.dispose();solids.dispose()}
- return {attach,update,dispose}
+ return {attach,bind,update,dispose}
 }
 
 // Catch reflected lamplight and the feathered solar shadow on white paper.
