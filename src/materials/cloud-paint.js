@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {cloudDensityGLSL} from '../lighting/cloud-density.js'
 import {r,texture,palette,resetSeed} from './batches.js'
 import {brushEdges,coverageGLSL} from './coverage.js'
 import {wind} from '../environment/wind.js'
@@ -7,6 +8,7 @@ import {light,shadowGLSL,washGLSL,paletteRow,dyeGLSL} from '../lighting/light.js
 const cotton=palette('395b79 476983 57768d 6e899a 899aa3 9ba8ad b5b7b2 cfc9b8 e1d8c5 eee4cf f7efdc fff9ef')
 const ivory=palette('355976 49718f 658ca7 87a4b5 a6bbc3 c0cbca d6d9cf e1e1d3 eee8d5 f6efd7 fff4d9 fff9df')
 const mist=palette('365b77 416581 4e7290 557d98 66869c 738f9f 829bad 94a8b4 b0bbbd dcd5c4')
+const sunbreak=palette('445973 526d8f 627da0 718eb3 8ba7ca 9cb6d5 c7d8ea e9ebf0 fff3e1 fff6e4 fffaf0 fffffb')
 
 // Irregular flat brushes. The red channel only carries bristle variation.
 function bristles(){
@@ -66,6 +68,32 @@ function filberts(){
  })
 }
 
+// Short swipes of a square, partially loaded brush. The ends split into
+// uneven tufts instead of the rounded tips used on fair-weather rolls.
+function wisps(){
+ resetSeed(631991)
+ return texture(512,g=>{
+  for(let i=0;i<16;i++){
+   g.save()
+   g.translate(64+128*(i%4),64+128*Math.floor(i/4))
+   const bend=r(-.25,.26),slant=r(-.37,.4),taper=r(.12,.84)
+   for(let j=-29;j<=29;j++){
+    const v=j/29,y=44*v
+    const notch=4.3*Math.sin(v*17+i*3)+3*Math.cos(v*5-i)
+    const left=Math.max(-60,-r(36,52)*(1-v*v*(1-taper)*.64)+y*slant+notch)
+    const right=Math.min(60,r(33,52)*(1-v*v*taper)+y*slant+.65*notch)
+    const grey=Math.round(r(68,186))
+    g.strokeStyle='rgb('+grey+','+grey+','+grey+')'
+    g.lineWidth=r(4,10)
+    g.beginPath();g.moveTo(left,y+4*Math.sin(5*v))
+    g.quadraticCurveTo(0,y+42*bend,right,y*(1.13-.57*taper)+r(-2,2))
+    g.stroke()
+   }
+   g.restore()
+  }
+ })
+}
+
 // One instance covers a row of quads, reducing the cost of tiny draws.
 // Each mark occupies 13 floats. The first three texels hold the position,
 // normal and shape plus the colour and moisture offsets. The row ends in
@@ -103,15 +131,15 @@ function strokeRows({anchor,axes,shape,pigment}){
  return {geometry:g,marks}
 }
 
-export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,cloudShade},flat,broad){
+export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,cloudShade},flat,broad,valley=false){
  const {geometry,marks}=strokeRows(strokes)
  const material=new T.ShaderMaterial({
   ...brushEdges,
-  defines:broad?{BROAD_STROKES:1}:{},
-  uniforms:{...light,marks:{value:marks},brushSamples:{value:0},brush:{value:broad?filberts():bristles()},volume:{value:density},
+  defines:valley?{BROAD_STROKES:1,SUNBREAK:1}:broad?{BROAD_STROKES:1}:{},
+  uniforms:{...light,marks:{value:marks},brushSamples:{value:0},brush:{value:valley?wisps():broad?filberts():bristles()},volume:{value:density},
    origin:{value:lo.clone().addScalar(-pitch*.5)},invSize:{value:invSize},
    windPower:wind,zones:{value:new Float32Array(7)},shear:{value:new T.Vector2()},cover:{value:1},
-   thickness:{value:opticalDepth},shadeStrength:{value:cloudShade},size:{value:flat?.58:1},row:{value:paletteRow(flat?mist:broad?ivory:cotton)}},
+   thickness:{value:opticalDepth},shadeStrength:{value:cloudShade},size:{value:flat?.58:1},row:{value:paletteRow(valley?sunbreak:flat?mist:broad?ivory:cotton)}},
   vertexShader:`
    precision highp sampler3D;
    #include <colorspace_pars_fragment>
@@ -122,47 +150,23 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
    ${shadowGLSL}
    ${washGLSL}
    ${dyeGLSL}
-   uniform sampler3D volume;
-   uniform vec3 origin,invSize;
-   uniform float thickness,size,row,cover,zones[7],shadeStrength;
-   uniform vec2 shear;
+   ${cloudDensityGLSL}
+   uniform float size,row,shadeStrength;
 
    uniform highp sampler2D marks;
    varying vec3 ink;
    varying float opacity;
    varying vec2 coord;
-   // A differentiable height profile. Its slope transforms the normals
-   // with the displaced surface, even under non-uniform parent scales.
-   const vec2 zoneAxis=vec2(1.,.28);
-   float updraft(vec2 xz,out float slope){
-    float t=clamp(.5+invSize.x*dot(xz,zoneAxis),0.,.99999)*6.;
-    int i=int(t);
-    float u=fract(t),a=zones[i],b=zones[i+1];
-    slope=(b-a)*36.*invSize.x*u*(1.-u);
-    return mix(a,b,u*u*(3.-2.*u));
-   }
-   float growth(float event){
-    return (.52+.48*cover)*(1.+.22*event);
-   }
-   float water(float dry,float event){
-    return smoothstep(-.066,.096,cover-dry+.37*event*smoothstep(0.,.48,cover));
-   }
    // Trace towards the shared sun in object space. Short steps keep the
    // small folds legible. Longer steps account for the other columns.
    float opticalDepth(vec3 p,vec3 ray){
     float fog=0.,span=.077,t=.036;
     for(int i=0;i<10;i++){
-     vec3 samplePoint=p+ray*(size*t);
-     samplePoint.xz-=shear*samplePoint.y;
-     float slope;
-     float event=updraft(samplePoint.xz,slope);
-     samplePoint.y/=growth(event);
-     vec2 mass=textureLod(volume,(samplePoint-origin)*invSize,0.).rg;
-     fog+=span*mass.r*water(mass.g,event);
+     fog+=span*moisture(p+ray*(size*t));
      t+=span*1.16;
      span*=1.32;
     }
-    return fog*thickness*(.37+.63*cover);
+    return extinction(fog);
    }
    void main(){
     int col=int(position.z);
@@ -222,14 +226,57 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
       vec3 bank=((anchor-origin)*invSize-.5)*invSize;
       vec3 ridge=normalize((vec4(normalMatrix*bank,0.)*viewMatrix).xyz);
       float rounded=.46+.59*dot(ridge,beam);
-      lightness=clamp(mix(.964*exposure+.52*pigment.x,rounded,.418)+.022,.056,.992);
+      #ifdef SUNBREAK
+       // A softer sky bounce lifts the underside. Keep the pearl edge
+       // tied to the illuminated curl rather than one side of the map.
+       float milk=.095+.15*scatter+.44*direct+.08*facing+.21*exposure;
+       float fieldLight=mix(milk,mix(.318,rounded,scatter),.166);
+       float reflected=.112+.278*scatter+.018*(1.+facing)+.157*max(0.,-n.y);
+       lightness=max(reflected,fieldLight-.076+.113*scatter);
+       // A wet shelf is less reflective than the thin ice at the top.
+       // Read the material behind the brush, independently of sun position.
+       float depth=textureLod(volume,(anchor-origin-.31*brushNormal)*invSize,0.).r;
+       float liquid=smoothstep(.54,.96,depth)*(1.-smoothstep(.56,.85,(anchor.y-origin.y)*invSize.y));
+       float silver=exp(-.65*fog);
+       lightness+=.088*silver;
+       lightness=clamp(lightness*(1.-.38*liquid)+.051*liquid+.34*pigment.x,.106,.999);
+       #ifdef LOW_SCUD
+        float veil=smoothstep(.04,.59,scatter);
+        float under=.32+.126*facing+.084*dot(beam,ridge)+.26*(pigment.y-.45);
+        lightness=mix(under+.047*event+.47*pigment.x,lightness,veil);
+        // Near the solar direction a much thinner fringe scatters
+        // light forward. Dense columns keep their cool shaded cores.
+        float aligned=max(0.,dot(normalize(world-cameraPosition),beam));
+        float forward=exp(-13.*(1.-aligned));
+        lightness+=.51*forward*exp(-.62*fog);
+       #else
+        // The last slivers of sunlight sift through the thinnest curls.
+        // Blend reflected sky into the deeper shelf facing away from it.
+        lightness=mix(.33+.18*scatter,lightness,.83+.14*silver);
+       #endif
+      #else
+       lightness=clamp(mix(.964*exposure+.52*pigment.x,rounded,.418)+.022,.056,.992);
+      #endif
      #endif
      ink=sRGBTransferOETF(vec4(dye(row,lightness),1.)).rgb;
+     #ifdef SUNBREAK
+      float diffuseLight=(1.-liquid)*(.088+.115*silver)*smoothstep(-.09,.81,beam.y);
+      ink=mix(ink,vec3(1.,.961,.901),diffuseLight);
+     #endif
      if(!isOrthographic){
       float range=length(world-cameraPosition);
       float depth=smoothstep(3100.,17100.,range);
       float elevation=normalize(world-cameraPosition).y;
       vec3 ambient=mix(vec3(.34,.51,.63),vec3(.19,.39,.54),smoothstep(.03,.26,elevation));
+      #ifdef SUNBREAK
+       ambient=mix(vec3(.79,.855,.937),vec3(.635,.745,.865),smoothstep(.024,.278,elevation));
+       depth*=.69;
+       ink=mix(ink,ambient,.88*(1.-smoothstep(.025,.219,elevation)));
+       float angle=dot(normalize(world-cameraPosition),beam);
+       float pearl=smoothstep(.043,.283,angle)*smoothstep(.289,.71,lightness);
+       pearl*=smoothstep(.017,.617,beam.y);
+       ink=mix(ink,vec3(1.06,1.012,.943),.746*pearl);
+      #endif
       #ifdef OPEN_SKY
        // Turn the same optical-depth samples into cool rolling shade,
        // warm chalk at the crown and a thinner, blue reflected base.
@@ -254,13 +301,30 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
      // Let the surface turn the brush, and shorten it continuously where
      // the cloud turns away. Never switch stamp identity during an orbit.
      vec3 plane=normalize(normalMatrix*brushNormal);
+     #ifdef SUNBREAK
+      // Billboards turn around the sight line so a wide lens preserves
+      // their overlap even at the extreme left and right of the frame.
+      vec3 sight=isOrthographic?vec3(0.,0.,1.):normalize(vec3(-p.xy,max(.01,-p.z)));
+      vec3 bisector=normalize(sight+vec3(0.,0.,1.));
+      plane=vec3(plane.xy-2.*dot(plane,bisector)*bisector.xy,dot(plane,sight));
+     #endif
      float inner=smoothstep(.086,.64,abs(plane.z));
-     a=a*(.21+.79*inner)-.43*plane.x*plane.y-.17*plane.x;
+     #ifdef SUNBREAK
+      a=a*(.67+.33*inner)-.53*plane.x*plane.y-.25*plane.x;
+     #else
+      a=a*(.21+.79*inner)-.43*plane.x*plane.y-.17*plane.x;
+     #endif
      // Test both ends against the volume just behind the painted surface.
      // A normal alone misses head-on dabs projecting past a narrow tip.
      mat3 back=transpose(normalMatrix);
-     vec3 eye=normalize(back[2]);
-     vec3 stroke=back*vec3(vec2(cos(a),sin(a))*scale,0.);
+     vec3 tipAxis=vec3(vec2(cos(a),sin(a))*scale,0.);
+     #ifdef SUNBREAK
+      vec3 eye=normalize(back*sight);
+      tipAxis-=bisector*2.*dot(tipAxis,bisector);
+     #else
+      vec3 eye=normalize(back[2]);
+     #endif
+     vec3 stroke=back*tipAxis;
      vec3 center=(anchor-origin-.31*plane.z*eye)*invSize;
      vec3 extent=stroke*(.49*span.x)*invSize;
      // A drying pocket can become the new silhouette inside the bank.
@@ -273,14 +337,29 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
      float full=inner*smoothstep(.22,.89,wet);
      // Finish each pocket with short, rounded dabs.
      float tipRoll=1.-smoothstep(.18,.9,wet);
-     span.x=mix(.198+.084*tipRoll,span.x,full*support);
-     span.y=mix(.163+.048*tipRoll,span.y,full);
+     #ifdef SUNBREAK
+      span.x=mix(.268+.084*tipRoll,span.x,full*support);
+      span.y=mix(.243+.048*tipRoll,span.y,full);
+      #if defined(ASSET_THUMBNAIL) || defined(LOW_SCUD)
+       // A coarser field represents several neighbouring cloud marks.
+       // Keep the opaque centre at least one cell wide after foreshortening.
+       float cell=1./(float(textureSize(volume,0).x)*invSize.x);
+       span=max(span,vec2(3.47,3.16)*cell);
+      #endif
+     #else
+      span.x=mix(.198+.084*tipRoll,span.x,full*support);
+      span.y=mix(.163+.048*tipRoll,span.y,full);
+     #endif
     #endif
     vec2 daub=mat2(cos(a),sin(a),-sin(a),cos(a))*(position.xy*span);
     #ifdef BROAD_STROKES
      daub-=.32*plane.xy*dot(plane.xy,daub);
     #endif
-    p.xy+=daub*scale*mix(1.,.62,fringe)*contraction;
+    vec3 delta=vec3(daub*scale*mix(1.,.62,fringe)*contraction,0.);
+    #ifdef SUNBREAK
+     delta-=bisector*2.*dot(delta,bisector);
+    #endif
+    p.xyz+=delta;
     gl_Position=projectionMatrix*p;
    }`,
   fragmentShader:`

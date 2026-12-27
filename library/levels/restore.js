@@ -33,11 +33,12 @@ function geometry({attributes,instances,index,casters}){
  }
  return g
 }
-async function texture({url,field,...settings}){
- if(field){
+async function texture({url,field,volume,...settings}){
+ if(field||volume){
   const {inflateSync}=await import('fflate')
   const data=inflateSync(new Uint8Array(bytes(url)))
-  return Object.assign(new T.DataTexture(data,...field),settings,{needsUpdate:true})
+  const tex=volume?new T.Data3DTexture(data,...volume):new T.DataTexture(data,...field)
+  return Object.assign(tex,settings,{needsUpdate:true})
  }
  const image=new Image()
  image.src=url
@@ -80,7 +81,7 @@ function faceEye(mesh){
 async function restoreSurfaces(root,record){
  const textures=new Map()
  const loadTexture=t=>{
-  const key=[t.wrapS,t.wrapT,t.flipY,t.colorSpace,t.field,t.minFilter,t.magFilter,t.generateMipmaps,t.anisotropy,t.url].join('|')
+  const key=[t.wrapS,t.wrapT,t.flipY,t.colorSpace,t.field,t.volume,t.format,t.wrapR,t.minFilter,t.magFilter,t.generateMipmaps,t.anisotropy,t.url].join('|')
   if(!textures.has(key))textures.set(key,texture(t))
   return textures.get(key)
  }

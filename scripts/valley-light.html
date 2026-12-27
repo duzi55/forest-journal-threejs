@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巨木溪谷 · 云影对照</title>
+<style>
+:root{color-scheme:light;--ink:#253f36;--green:#285344;--dim:#617267;--paper:#f5f4ec;--line:#d1d9cc;--glow:#dca449;font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body,h1,p,figure{margin:0}body{min-height:100dvh;display:grid;align-items:center}
+main{width:min(100%,1780px,calc(154vh + 320px));margin:auto;padding:clamp(16px,2.6vw,48px)}
+header,nav,.row,.time,.stats{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:20px}
+header h1{display:flex;align-items:center;gap:12px;font:700 clamp(21px,2.3vw,32px)/1.2 ui-serif,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:.1em}
+h1 svg{width:37px}h1 small{font:500 14px/1.2 system-ui;color:var(--dim);padding-left:14px;border-left:1px solid #9fab9b}
+nav{gap:7px}button{background:none;font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;padding:8px 15px;border-radius:30px;font-size:14px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+button svg{width:17px;height:17px}
+button:hover{background:#e5e9dd}button:focus-visible,input:focus-visible{outline:3px solid #c88832;outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--green);color:white}
+#reset,#low{border-color:#bac7b9}#reset svg,#play svg{width:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(258px,23vw,361px);gap:clamp(20px,2.1vw,38px);align-items:start}
+#stage,.observer{position:relative;aspect-ratio:16/9;isolation:isolate;background:#d9e1e0;border-radius:8px}
+#stage{overflow:hidden}canvas{display:block;width:100%;height:100%;border-radius:inherit;position:absolute;inset:0}
+#stage .sun-field:not(.compact){position:absolute;inset:clamp(33px,4.2vw,70px) 7%}
+#stage .sun-field .orb{padding:0}
+[hidden]{display:none!important}
+#status{position:absolute;inset:0;display:grid;place-items:center;color:#476054;background:#dbe5e0;padding:14px;text-align:center}
+#pin{position:absolute;transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;color:white;display:grid;place-items:center;width:18px;height:18px;border:2px solid #fff;box-shadow:0 0 0 1px #263e3b88,0 2px 6px #09272166;z-index:1}
+#pin:before{content:"";width:6px;height:6px;background:#ffdf70;border-radius:50%;box-shadow:0 0 3px #182620}
+#pin:after{content:attr(data-name);position:absolute;top:calc(100% + 6px);font-size:12px;background:#172f2cc7;color:white;letter-spacing:.09em;border-radius:3px;padding:3px 7px;white-space:nowrap}
+.time{padding-top:14px;gap:12px}
+.layers{margin-top:10px;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.layers button{font-size:13px;padding:5px 11px}
+.layers button[aria-pressed=false]{border-color:var(--line)}
+.layers span{margin-left:auto}
+@media(max-width:520px){.layers{gap:4px}.layers button{font-size:12px;padding:5px 7px}.layers span{font-size:11px}}
+#play{min-width:94px}#play:hover{background:#1b4335}input[type=range]{min-width:0;flex:1;accent-color:var(--green);cursor:pointer;touch-action:pan-y}
+output{font-variant-numeric:tabular-nums}#seconds{text-align:right;min-width:44px;font-size:14px}
+.time button[data-t]{color:var(--dim);padding:6px 8px;background:#eaede4}
+.time button[data-t]:hover{color:var(--ink);background:#d8e1d2}
+.observer{position:relative;aspect-ratio:1.5;margin:0 0 14px}
+.observer span{position:absolute;inset:auto auto 10px 10px;background:#192e36ad;color:white;font-size:12px;letter-spacing:.05em;padding:4px 8px;border-radius:4px}
+.observer svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);stroke:white;stroke-width:1.6;filter:drop-shadow(0 1px 1px #102424);width:32px;height:32px;fill:none}
+.stats{justify-content:space-between;align-items:baseline;font-size:15px;font-weight:550}
+#reading{font-size:29px;line-height:1.3;font-weight:580;letter-spacing:-.025em}
+.track{height:5px;background:#bdcbd2;overflow:hidden;border-radius:4px;margin-top:6px}
+.track b{display:block;background:var(--glow);height:100%}
+#probes{margin:17px 0 14px;gap:4px;background:#e9ede4;border-radius:25px;padding:3px}
+#probes button{padding:6px 1px;flex:1;font-size:13px}
+.hint,footer{color:var(--dim);font-size:13px;line-height:1.75}
+.switches{justify-content:space-between;margin:18px 0 12px;border-top:1px solid var(--line);padding-top:15px;flex-wrap:wrap}
+label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}input[type=checkbox]{margin:0;accent-color:var(--green);width:15px;height:15px}
+footer{border-top:1px solid var(--line);padding:14px 0 0;margin-top:20px;display:flex;align-items:baseline;gap:15px}
+#direction{font-weight:600;color:#365444;white-space:nowrap}
+@media(max-width:1050px){.time{gap:6px}#play{padding:8px 10px;min-width:82px}.time button[data-t]{font-size:12px}.layout{gap:16px}nav{gap:3px}nav button{font-size:13px;padding:8px 12px}}
+@media(max-width:850px){
+ body{display:block}main{padding:16px}header{margin-bottom:14px;flex-wrap:wrap}h1 svg{width:28px}
+ .layout{display:block}.time{padding-top:12px}.layers{margin:10px 0 16px}
+ aside{display:grid;grid-template-columns:43% 1fr;gap:8px 17px;align-items:center}.observer{margin:0}
+ .switches{grid-column:1/-1;border:0;margin:0;padding:0 2px;justify-content:flex-start;gap:20px}
+ #probes{margin:10px 0}.hint,footer{line-height:1.55;font-size:12px}footer{display:block;margin-top:12px;padding-top:12px}#direction{display:block;margin-bottom:4px}
+}
+@media(max-width:600px){
+ main{padding:13px 11px}nav{width:100%;justify-content:space-between;gap:0}nav button{padding:7px 10px}
+ h1 small{font-size:13px}.time{gap:6px}#play{font-size:13px;min-width:69px;padding:7px 8px}.time button[data-t]{padding:7px}
+ .time [data-t="60"]{display:none}.stats{font-size:13px}#reading{font-size:22px}
+ aside{grid-template-columns:42% 1fr;column-gap:12px;row-gap:14px}.observer{aspect-ratio:1.14;overflow:hidden}
+ .observer canvas{object-fit:cover}.observer span{font-size:10px;left:5px;bottom:5px;padding:2px 4px}
+ #probes button{font-size:12px;padding:4px 0}#probes{margin:8px 0}
+ #pin{width:13px;height:13px} #pin[data-name="右岸"]:after{right:0}#pin:after{font-size:10px;padding:1px 4px;top:auto;bottom:calc(100% + 4px)}
+ #pin:before{width:4px;height:4px}#stage .sun-field:not(.compact){inset:34px 22px}#stage .sun-field .orb{width:36px;height:36px}
+}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1><svg viewBox="0 0 42 40" fill="none" aria-hidden="true"><circle cx="27" cy="11" r="8" fill="#dba44d"/><path d="M1 31 13 8 24 30 18 26 13 19 10 25Z" fill="#295141"/><path d="m17 32 13-16 11 15-11-7Z" fill="#658269"/><path d="M4 35c10-4 23 1 36-2" stroke="#76a1ad" stroke-width="2.3" stroke-linecap="round"/></svg>巨木溪谷 <small>云影对照</small></h1>
+  <nav aria-label="太阳方向">
+   <button id="dawn" aria-pressed="true">九点晨光</button>
+   <button id="ridge" aria-pressed="false">低角照远云</button>
+   <button id="manual" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>拖动太阳</button>
+   <button id="reset" title="恢复最初的测点、云层和光向">复位</button>
+  </nav>
+ </header>
+ <div class="layout">
+  <section>
+   <figure id="stage"><canvas id="valley" aria-label="九点主机位，画面中的圆圈标出当前测点"></canvas><i id="pin" hidden></i><div id="status" role="status">正在生成谷地与云层…</div></figure>
+   <div class="time">
+    <button id="play" aria-pressed="false"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 1.5 14 8 4 14.5Z"/></svg><span>云动</span></button>
+    <output id="seconds" for="time">0 秒</output><input aria-label="风吹云层的时间，秒" id="time" type="range" min="0" max="300" step=".25" value="0">
+    <button data-t="0">起点</button><button data-t="30">30 秒</button><button data-t="60">60 秒</button>
+   </div>
+   <div class="row layers" role="group" aria-label="选择随风移动的云层">
+    <button data-layer="all" aria-pressed="true">全部云层</button>
+    <button data-layer="high" aria-pressed="false">只动远云</button>
+    <button data-layer="low" aria-pressed="false">只动低云</button>
+    <span>6 倍速</span>
+   </div>
+  </section>
+  <aside>
+   <figure class="observer"><canvas id="sky" width="540" height="360" aria-label="从所选地点朝太阳方向看云层"></canvas><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 1v8m0 14v8M1 16h8m14 0h8"/><circle cx="16" cy="16" r="4"/></svg><span id="aim">右岸望向太阳</span></figure>
+   <section>
+    <div class="stats">云层透光率 <output id="reading">—</output></div>
+    <div class="track"><b id="bar"></b></div>
+    <div class="row" id="probes" role="group" aria-label="选择测点">
+     <button data-probe="0" aria-pressed="true">右岸</button><button data-probe="1" aria-pressed="false">坡肩</button><button data-probe="2" aria-pressed="false">谷心</button>
+    </div>
+    <p class="hint">十字对准太阳。读数只看穿过云层的直射光，树木遮挡和地面朝向还会影响最终亮度。</p>
+   </section>
+   <div class="row switches"><button id="low" aria-pressed="false">移开低云</button><label><input id="mark" type="checkbox" checked>标出测点</label></div>
+  </aside>
+ </div>
+ <footer><span id="direction">上午九点</span><span>点「云动」，以巨木断尖为参照看山上的云峰。选「只动远云」和「低角照远云」，比较起点和 30 秒的透光率。拖动太阳时越靠近画面中心，太阳越高。</span></footer>
+</main>
+<script>/*valley*/</script>
+</body></html>

@@ -162,6 +162,10 @@ export const hillHedges=[
 ]
 
 export const scenes=[
+ {id:'stump-valley',name:'巨木溪谷',en:'Valley of Fallen Giants',silent:true,
+  refs:['nature.riven-stump','nature.snag','nature.windfall','nature.valley-brook','nature.slate-ledge',
+   'nature.dale','plant.wind-swath','sky.valley','tree.black-pine','plant.fern','plant.tuft'],
+  note:'从松荫下走到溪边岩台，涉过银蓝浅滩，在风草和层云间仰望巨大的断木。'},
  {id:'golden-field',name:'金穗原野',en:'Golden Fields',silent:true,startupTrees:true,
   refs:['tree.oak','tree.juniper','tree.apple','plant.hedgerow','nature.painted-ground','nature.painted-trail',
    'plant.golden-ears','plant.golden-awns','plant.meadow-wash','plant.aster','plant.sorrel','plant.tuft','plant.rosette','nature.coast','sky.cumulus','sky.stratus','sky.fractus',

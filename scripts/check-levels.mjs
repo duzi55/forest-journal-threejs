@@ -74,13 +74,24 @@ const source=`
  window.check=async id=>{
   const result=[]
   const a=byId[id],params='wind' in a.defaults?{wind:0}:{}
-  let reference,fromAbove,bounds
+  let reference,fromAbove,bounds,pores
   const levels=['near','middle','far']
   if(hasImpostor(a))levels.push('impostor')
   for(const level of levels){
    const model=await createThumbnail(id,level,params)
    if(model.level!==level||model.recipe.id!==id)throw Error('Incorrect level or asset')
    const {root}=model
+   if(id==='nature.slate-ledge'){
+    let texture
+    root.traverse(o=>{texture??=o.material?.uniforms?.pores?.value})
+    if(!texture?.isData3DTexture||texture.format!==T.RedFormat||texture.wrapR!==T.RepeatWrapping||
+       !texture.generateMipmaps||texture.minFilter!==T.LinearMipmapLinearFilter)
+     throw Error('Lost lichen volume or filtering at '+level)
+    const {width,height,depth,data}=texture.image
+    if(data.length!==width*height*depth||!data.some(x=>x!==data[0]))throw Error('Empty lichen field')
+    pores??=data.slice()
+    if(pores.length!==data.length||data.some((v,i)=>v!==pores[i]))throw Error('Divergent lichen pattern at '+level)
+   }
    setHour(9)
    scene.add(root);lamps.attach(root)
    const pivot=model.bounds.getCenter(new T.Vector3())

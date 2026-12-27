@@ -21,7 +21,7 @@ const liked=new Set(storage.get('hearts',[]))
 // Consolidate favourites saved before the seasonal views were merged.
 if(liked.delete('shrine-green')){liked.add('shrine');storage.set('hearts',[...liked])}
 let mode='scenes',cat='tree',group='',source='',layout=storage.get('view','grid'),sort='default',toastTimer,lastRoute='',cleanup
-const tabs={scenes:['场景集','scenes'],assets:['素材库','grid'],saved:['我的收藏','heart']}
+const tabs={scenes:['场景集','scenes'],assets:['素材库','grid'],saved:['我的收藏','heart'],glossary:['术语解释','book']}
 const assetUrl=id=>'#asset/'+id,sceneUrl=id=>'#scene/'+id
 const key=(name,fallback)=>Object.hasOwn(categories,name)?name:fallback
 const btn=(cmd,label,ico,sel='',sz=18)=>`<button type="button" data-cmd="${cmd}" class="${sel}" title="${label}" aria-label="${label}">${I(ico,sz)}</button>`
@@ -50,7 +50,17 @@ const tabLinks=()=>Object.entries(tabs).map(([id,[title,ic]])=>
  `<a href="#${id}${id==='assets'?'/tree':''}" class="${id===mode?'sel':''}" ${id===mode?'aria-current="page"':''}>${I(ic,19)}${title}</a>`).join('')
 const sceneList=[sceneById.shrine,...scenes.filter(s=>s.id!=='shrine')]
 function header(){
- $('#tabs').innerHTML=tabLinks()+'<a href="#recorder" class="record-link" aria-haspopup="dialog">'+I('camera',20)+'通用录制器</a>'
+ $('#tabs').innerHTML=tabLinks()+'<a href="#recorder" class="record-link" aria-haspopup="dialog" aria-label="通用录制器">'+I('camera',20)+'<span><span>通用</span>录制<span>器</span></span></a>'
+ document.body.classList.toggle('reading-terms',mode==='glossary')
+ query.placeholder=mode==='glossary'?'搜索术语或现象':'搜索素材或场景'
+ query.setAttribute('aria-label',query.placeholder)
+ if(mode==='glossary'){
+  $('h1').textContent='术语解释'
+  $('#eyebrow').textContent='VISUAL GLOSSARY'
+  $('#stats').textContent='中英对照'
+  document.title='林间集 · 术语解释'
+  return
+ }
  const n=mode==='scenes',f=mode==='saved'
  $('h1').textContent=f?'我的收藏':n?'微缩场景集':'自然素材库'
  $('#eyebrow').textContent=f?'FAVORITES':n?'SCENE COLLECTION':'ASSET LIBRARY'
@@ -78,6 +88,23 @@ function card(a){
 }
 function render(){
  const term=query.value.trim().toLowerCase(),searching=term.length>0
+ if(mode==='glossary'){
+  const route=lastRoute
+  if(!$('#content').classList.contains('glossary')){
+   $('#content').className='wrap glossary'
+   $('aside').replaceChildren()
+   $('.bar').replaceChildren()
+   entries.className=''
+   entries.textContent='正在载入术语解释…'
+  }
+  const active=()=>mode==='glossary'&&lastRoute===route&&query.value.trim().toLowerCase()===term
+  import('./glossary.js').then(({glossary})=>{
+   if(active())glossary(route,term)
+  },()=>{
+   if(active())entries.innerHTML='<p role="alert">术语解释未能加载，请刷新页面重试。</p>'
+  })
+  return
+ }
  const explore=mode==='assets'&&!searching,onlyScenes=mode==='scenes'&&!searching
  $('#content').className='wrap'+(explore?'':' full')
  let list,heading,groups=[]

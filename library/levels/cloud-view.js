@@ -19,7 +19,7 @@ export function paintCloud(record){
  density.magFilter=density.minFilter=T.LinearFilter
  density.needsUpdate=true
  const field={density,lo:new T.Vector3().fromArray(cloud.origin),pitch:0,invSize:new T.Vector3().fromArray(cloud.invSize)}
- const body=cloudPaint({anchor,axes,shape,pigment},field,recipe.params,cloud.flat,cloud.broad)
+ const body=cloudPaint({anchor,axes,shape,pigment},field,recipe.params,cloud.flat,cloud.broad,recipe.id==='sky.valley')
  body.matrix.fromArray(cloud.transform)
  body.matrixAutoUpdate=false
  return body

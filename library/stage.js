@@ -81,7 +81,7 @@ export function stage(canvas){
   const views={
    'house.hilltown':[-.115,.286],'house.farm':[-.485,.241],'house.barn':[-.536,.242],
    'house.belfry':[-.497,.143],'house.chapel':[-.527,.203],'house.gate':[-.383,.176],
-   'plant.golden-ears':[-.19,.235],'plant.golden-awns':[-.33,.31],trail:[.18,.88],terrain:[-.55,.62],grassland:[-.22,.57],wolf:[.74,.17],plant:[.19,.38],gltf:[.7,.43],wheelbarrow:[1.02,.46],bucket_water:[.55,.59],resource_lumber:[.92,.51],coast:[-.41,.73],water:[-.68,.92],rock:[.4,.34],cloud:[0,.04],cloudBank:[0,-.055],tent:[.02,.26],fire:[0,.24]}
+   'plant.wind-swath':[-.23,.302],'plant.golden-ears':[-.19,.235],'plant.golden-awns':[-.33,.31],trail:[.18,.88],terrain:[-.55,.62],grassland:[-.22,.57],wolf:[.74,.17],plant:[.19,.38],gltf:[.7,.43],wheelbarrow:[1.02,.46],bucket_water:[.55,.59],resource_lumber:[.92,.51],coast:[-.41,.73],water:[-.68,.92],rock:[.4,.34],cloud:[0,.04],cloudBank:[0,-.055],tent:[.02,.26],fire:[0,.24]}
   const [yaw,pitch]=views[id]||views[a.file]||views[a.kind]||({'shrine.fox':[.53,.14],'shrine.stairs':[.37,.54],'shrine.paving':[.21,.95],'shrine.lantern':[.44,.26],'shrine.gate':[-.24,.23]})[id]||[0,.156]
   const bank=a.kind==='cloudBank'
   // Retain a sense of scale when the user changes the span, while keeping
@@ -102,11 +102,11 @@ export function stage(canvas){
   if(a.kind==='water')scale=11.4
   if(a.kind==='plant')scale*=1.06
   focus=bounds.getCenter(new T.Vector3())
-  // A wide village needs space to orbit, including the far corner at 1.45× scale.
+  // Leave room for the outermost houses or roots through a full orbit.
   const house=a.category==='house'
   if(a.id==='house.hilltown')scale=1.03*Math.max(dim.x*.888,dim.z*.73,h)
   // Fit a kilometre-wide cloud while retaining the gallery's ground distances.
-  distance=bank?scale*2:house?Math.max(22,dim.length()*.67):22
+  distance=bank?scale*2:(house||a.kind==='riven')?Math.max(22,dim.length()*.67):22
   camera.far=bank?distance*2:Math.max(150,distance*2.1)
   let casts=false
   root.traverse(o=>{if(o.userData.treePart||o.userData.solidOccluder)casts=true})

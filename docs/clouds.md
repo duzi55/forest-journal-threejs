@@ -88,4 +88,12 @@ function render(seconds) {
 - [MetPy 的干绝热、湿绝热与抬升凝结高度算法](https://github.com/Unidata/MetPy/blob/db468230546b0f2b382d23ef13a5088fc498398c/src/metpy/calc/thermo.py#L468-L744)和[测试值](https://github.com/Unidata/MetPy/blob/db468230546b0f2b382d23ef13a5088fc498398c/tests/calc/test_thermo.py#L452-L456)用于检验近似计算。此处用恒定干空气比热与简化饱和水汽压公式，结果有小幅差异。
 - [NCAR 收录的 Thompson 微物理方案](https://github.com/NCAR/ccpp-physics/blob/548151595de61e77777fa80fb0eb9c5569140460/physics/docs/pdftxt/THOMPSON.txt#L20)说明已有冰晶在冰面过饱和时的凝华生长。[分层辐射云方案](https://github.com/NCAR/ccpp-physics/blob/548151595de61e77777fa80fb0eb9c5569140460/physics/Radiation/radiation_clouds.F90#L70-L85)说明按层处理湿度与云量的做法。
 
-运行 `npm run test:clouds` 检查这些判定、六种素材的受光和资源释放，以及两种积云的连续帧。
+运行 `npm run test:clouds` 检查这些判定、通用云素材的受光和资源释放，以及两种积云的连续帧。
+
+## 巨木溪谷的远云和低云
+
+[山谷光云](../src/environment/valley-clouds.js)单独设计了两种轮廓。头顶是一层层积云，远山后有高低不同的积云峰。它们使用同一套立体笔触、消光计算和天气形变。场景在[主光方向](../LIGHTING.md#太阳穿过云层)上积累云层的遮挡。山腰的薄雾仅参与空气透视。
+
+- 让远处的积云跟随风场移动。移动的是整块三维云体，云缘、内部明暗和投影共享世界坐标。按真实风量累积位移，避免风停后继续播放，或起风时跳回原位。
+- 以树梢、山脊或屋檐作为固定参照。观察云团平移、云顶生长、上风侧新云出现、下风侧旧云消散四种变化。只有云层仍在太阳和受光点之间时，它的位移才会改变当地日照。
+- 用 `node scripts/valley-study.mjs --light` 生成离线对照。默认两层一起走，时间轴支持单层与联动对照。运行 `npm run test:valley` 另查连续交接、停风、远云透光率和回到零秒的画面。

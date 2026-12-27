@@ -1,0 +1,70 @@
+import * as T from 'three'
+import {scene,capture,resetSeed} from '../../materials/batches.js'
+import {paint} from '../../materials/brush.js'
+import {visibleIndices} from '../../core/visible-indices.js'
+import {daleSurface} from '../../environment/dale.js'
+import {valleyBrook} from '../../environment/valley-brook.js'
+import {windSwath} from '../../environment/wind-swath.js'
+import {recipe} from '../../../library/catalog.js'
+import {extent,land,waterMargin,turf,bareStone,canopy} from './land.js'
+
+const {smoothstep:s}=T.MathUtils
+const {abs,sin,cos}=Math
+function verge(x,z){
+ const heart=(z+18.97-.292*(x+1.393)+.15*sin(4.91*x))
+ return 1-s(Math.hypot((x+1.65)/2.17,heart/1.16),.34,1.16)
+}
+function cover(x,z){
+ const lip=waterMargin(x,z)
+ if(lip<.02)return 0
+ const pool=(1-s(abs(x+1.82),4.9,10.1))*(1-s(abs(z+43.37),1.1,4.5))
+ const shade=canopy(x,z)
+ const glade=(1-s(z,-15,-7))*s(z,-25,-19)*s(x,-6,-2)*(1-s(x,5,10))
+ const tuft=s(sin(2.38*z+.91*x+.651*sin(1.85*x))+.86*cos(2.25*x-.91*z),-.83,.96)
+ const fresh=.817+.161*sin(.71*x+.41*z)+.118*cos(1.18*z-.51*x)
+ const stands=fresh*(1-.33*shade)*(1-.86*pool)*(1-glade*(.73-.65*tuft))
+ return s(lip,.066,.49)*bareStone(x,z)*Math.min(1,stands+.91*verge(x,z))
+}
+// Dense sections at the two bends. Keep long, gently tilted planes in
+// the distance and spend the saved vertices on the cut and gravel bar.
+const sampling=[
+ [[-23,61],[-15,17],[16,194],[38,61],[96,55]],
+ [[-77,78],[-54,64],[-15,247],[15,74],[48,34]]
+]
+// Taller stands trace the moist bench above the short, eroded bank.
+function stature(x,z){
+ const line=z+.13*x+.57*sin(.62*x)+.236*cos(1.04*x)
+ const ribbon=(1-s(abs(line+24.03),1.39,3.8))*s(x,3,8)*(1-s(x,19,25))
+ const veil=(1-s(abs(line+25.95),.6,2.91))*s(x,5,12)*(1-s(x,21,30))
+ const silhouette=1-s(abs(waterMargin(x,z)-1.19),.17,1.38)
+ const clumps=s(sin(1.72*x-.46*z+.88*cos(.65*z))+.46*cos(.83*x+2.73*z),-.73,1.11)
+ const fringe=s(z,-25,-18)*(1-s(z,-11,-5))*(1-s(abs(x),1.6,7.4))
+ return .83+1.453*verge(x,z)+(.47+.774*clumps)*ribbon+.46*veil+
+  .39*silhouette+.96*fringe*clumps+.259*clumps
+}
+export function buildTerrain(){
+ const base=recipe('nature.dale')
+ const ground=daleSurface({bounds:extent,segments:sampling,floorY:land,tone:turf,margin:waterMargin,
+  cover,seed:base.params.seed,strokeScale:base.params.strokeScale})
+ ground.mesh.userData.recipe=base
+ scene.add(ground.mesh)
+ const cells=visibleIndices()
+ cells.add(ground.mesh,10)
+ const water=new T.Group(),grass=new T.Group()
+ water.name='银蓝山溪'
+ grass.name='风痕草甸'
+ scene.add(water,grass)
+ water.userData.recipe=recipe('nature.valley-brook')
+ grass.userData.recipe=recipe('plant.wind-swath')
+ const creek=capture(water,()=>{
+  resetSeed(528)
+  return valleyBrook({heightAt:ground.heightAt,brush:paint(),...water.userData.recipe.params})
+ })
+ const wind=capture(grass,()=>windSwath(ground,grass.userData.recipe.params,
+  {bounds:[-62,-119,69,28],tone:turf,cover,stature}))
+ return {ground,water,grass,creek,update(seconds,camera){
+  cells.update(camera)
+  if(grass.visible)wind(camera)
+  if(water.visible)creek.update(seconds,camera)
+ }}
+}

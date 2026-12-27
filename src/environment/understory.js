@@ -234,6 +234,9 @@ export function understory(grass,relight=false,stream=false){
   // A route edit regenerates positions only. Keep the painted canvas on
   // that brush, with independently disposable GPU textures per batch.
   const terrainScale=terrain?.metresPerUnit||0
+  // Pale tufts over dark rock reveal the interleaved screen pattern.
+  // Let a streamed stand shrink toward its roots like a static planting.
+  const thin=stream&&!terrain?.shrinkAtDistance
   const atlas=terrain?.atlas?new T.CanvasTexture(terrain.atlas):impressions(terrain)
   if(terrain)terrain.atlas=atlas.image
   // World-space, arched strips with cupped side edges. They keep their
@@ -279,8 +282,8 @@ export function understory(grass,relight=false,stream=false){
      #endif
      weight=1.;
      if(range>0.){
-      float fade=1.-smoothstep(${stream?'.49':'.63'}*range,range,distance(anchor,cameraPosition));
-      ${stream?'weight=fade;':'p=mix(anchor,p,fade);'}
+      float fade=1.-smoothstep(${thin?'.49':'.63'}*range,range,distance(anchor,cameraPosition));
+      ${thin?'weight=fade;':'p=mix(anchor,p,fade);'}
      }
      rise=t;
      tex=(vec2(mod(facing.w,4.),3.-floor(.25*facing.w))+vec2(.018+.964*uv.x,.018+.964*t))*.25;

@@ -28,20 +28,35 @@ export function treeShadows(renderer){
     gl_Position=projectionMatrix*q;
    }`,
   fragmentShader:`varying vec2 local;
-   void main(){if(dot(local,local)>1.)discard;gl_FragColor=vec4(1.);}`
+   #include <packing>
+   void main(){if(dot(local,local)>1.)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`
  })
  const sprays=leaves.clone()
  sprays.defines.SPRAY_SHADOW=1
  const branches=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})
+ // Keep the nearest solid depth in the existing colour attachment.
+ // Fine casters draw last into the depth buffer only. At a grazing angle
+ // a grass clump can hide a second, much deeper caster from the sun.
+ const solids=new T.MeshDepthMaterial({side:T.DoubleSide,depthPacking:T.RGBADepthPacking})
+ const clearDepth=new T.Color(0xffffff)
  const center=new T.Vector3(),previous=new T.Vector3()
  const sun=light.beam.value
  function attach(root,span,frame={}){
   view.clear()
   previous.set(0,0,0)
   light.crownMap.value=null
+  light.solidDepthMap.value=null
+  view.background=null
   light.shadowScale.value=0
   if(!root)return
   root.updateWorldMatrix(true,true)
+  let layered=false
+  root.traverse(obj=>{if(obj.userData.fineShadow)layered=true})
+  leaves.colorWrite=sprays.colorWrite=layered
+  if(layered){
+   view.background=clearDepth
+   light.solidDepthMap.value=target.texture
+  }
   root.traverse(obj=>{
    // Solid occluders use their own simplified silhouette. Only foliage
    // needs the light-facing dab shader.
@@ -50,7 +65,10 @@ export function treeShadows(renderer){
    const geometry=solidOccluder&&draft?draft:full||obj.geometry
    const defs=obj.material.defines
    const crown=defs?.GRADED_SPRAYS||defs?.LEAF_CLUSTER?sprays:leaves
-   const proxy=new T.Mesh(geometry,treePart==='crown'?crown:branches)
+   const fine=obj.userData.fineShadow
+   const material=treePart==='crown'?crown:layered&&!fine?solids:branches
+   const proxy=new T.Mesh(geometry,material)
+   if(fine)proxy.renderOrder=1
    proxy.userData.standardDepth=proxy.material
    if(obj.customDepthMaterial)proxy.material=obj.customDepthMaterial
    proxy.matrixAutoUpdate=false;proxy.frustumCulled=false
@@ -107,7 +125,7 @@ export function treeShadows(renderer){
    previous.copy(sun)
   }finally{renderer.setRenderTarget(saved)}
  }
- function dispose(){attach(null);target.dispose();leaves.dispose();sprays.dispose();branches.dispose()}
+ function dispose(){attach(null);target.dispose();leaves.dispose();sprays.dispose();branches.dispose();solids.dispose()}
  return {attach,update,dispose}
 }
 

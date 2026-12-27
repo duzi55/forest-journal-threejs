@@ -83,14 +83,21 @@ export function miniature(renderer){
    // A kilometre-scale sky gets its own depth range. Leave the field and
    // its near clipping plane untouched, including when recording a take.
    if(sky){
-    const before=renderer.autoClear
+    sky.prepareLight?.(renderer)
+    const before=renderer.autoClear,alpha=renderer.getClearAlpha()
     try{
+     // An opaque dome covers every pixel. Its dabs can use MSAA sample
+     // coverage directly, even inside the transparent application canvas.
+     if(sky.opaque&&alpha!==1)renderer.setClearAlpha(1)
      renderer.autoClear=true
      renderer.render(sky.scene,sky.camera)
      renderer.autoClear=false
      renderer.clearDepth()
      renderer.render(world,eye)
-    }finally{renderer.autoClear=before}
+    }finally{
+     if(sky.opaque&&alpha!==1)renderer.setClearAlpha(alpha)
+     renderer.autoClear=before
+    }
     return
    }
    if(power===0){renderer.render(world,eye);return}

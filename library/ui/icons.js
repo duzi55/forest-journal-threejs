@@ -1,4 +1,6 @@
 const paths={
+ book:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9q2-.7 4 0m6 0q2-.7 4 0M5 12.5q2-.7 4 0m6 0q2-.7 4 0"/>',
+ external:'<path d="M13 4h7v7m0-7L9 15m0-10H4v15h15v-5"/>',
  camera:'<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3Z"/><circle cx="9" cy="12" r="2.6" fill="#efa35b" stroke="none"/>',
  upload:'<path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
  house:'<path d="M3 21V10l4-3 5 4v10M2 11l5-5 5 5M6 21v-5h3v5m4 0V8l3-6 3 6v13M12 8h8m-4 4v2M2 21h20"/>',

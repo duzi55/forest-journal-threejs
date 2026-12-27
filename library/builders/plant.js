@@ -1,6 +1,8 @@
 import {goldenEarPatch} from '../../src/environment/golden-ears.js'
 import {wildAwnPatch} from '../../src/environment/golden-awns.js'
 import {grasslandSample} from '../../src/environment/grassland.js'
+import {swathSample} from '../../src/environment/wind-swath.js'
+import {valleySample} from '../../src/environment/valley-grass.js'
 import {understory} from '../../src/environment/understory.js'
 import {meadowGreen,sampleLand} from '../../src/environment/land.js'
 import {V,r,litSolids} from '../../src/materials/batches.js'
@@ -31,6 +33,8 @@ function vegetation(id,p){
 export const builders={
  hedgerow,
  grassland:(a,p)=>{
+  if(a.id==='plant.wind-swath')return swathSample(p)
+  if(a.id==='plant.valley-grass')return valleySample(p)
   if(a.id==='plant.golden-ears')return goldenEarPatch(p)
   if(a.id==='plant.golden-awns')return wildAwnPatch(p)
   return grasslandSample(a.id,p)

@@ -21,6 +21,7 @@
 
 | 场景 | 亮点 | 在线直达 |
 | --- | --- | --- |
+| **巨木溪谷** (`stump-valley`) | 经过松荫下的岩台和银蓝溪流，在风痕草甸间仰望裂冠巨木 | [场景源码](src/scenes/stump-valley/index.js) · [画面](library/thumbs/stump-valley.webp) · [地形与岩石制作](docs/valley-terrain.md) |
 | **金穗原野** (`golden-field`) | 穿过长穗麦田和草沟，走向海湾与红瓦山城。默认自由视角，保留自动漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/golden-field.html) · [场景源码](src/scenes/golden-field/index.js) · [实拍](library/thumbs/golden-field.webp) |
 | **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/mygames/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
 | **长风海岸** (`coast`) | 沿海岸走近浪线，观察远海、涌浪、白沫与退水后的湿沙 | [场景源码](src/scenes/coast/index.js) |
@@ -39,10 +40,10 @@
 
 - **统一手绘渲染风格**时，以成组的色块和笔触塑造体积，结合色板查表（`DataTexture`）与世界空间法线表现冷暖变化。
 - **实时动态光照系统**：所有场景与 3D 素材接入同一套太阳方向、昼夜天空色、实时深度阴影图以及最多 5 组局部点/线光源（灯笼、帐篷、篝火），可随时拖动太阳验证五向受光与投影。
-- **67 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 6 首场景纯音乐。
-- **61 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。打开单件预览，可以在同一机位和光照下切换三档，旋转、俯视、拖动太阳、调参、换种子和导出 JSON 配方。
+- **76 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 6 首场景纯音乐。
+- **70 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。打开单件预览，可以在同一机位和光照下切换三档，旋转、俯视、拖动太阳、调参、换种子和导出 JSON 配方。
 - **多角度远景贴图**覆盖 18 种树和田埂灌丛。构建时从每件原素材采集笔触、法线和深度，场景实时计算光照与投影。在单件预览中点「贴图」。
-- **网页按需加载**图库、共享 3D 运行时、9 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
+- **网页按需加载**图库、共享 3D 运行时、10 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
 
 ## 快速开始
 
@@ -54,6 +55,8 @@ npm ci
 npm run build         # 校验索引并构建模块化站点至 dist/
 npm run preview       # 启动本地预览服务 (http://127.0.0.1:4173/)
 npm test              # 运行 Playwright 浏览器回归测试
+npm run test:valley   # 检查岩体封闭、岸线、眼高、草根往返、五向打光和释放
+npm run test:glossary # 检查专业术语目录、每条独立图解与前后对照
 npm run test:golden   # 从素材库打开金穗原野，检查自由视角、触摸、沿路漫步和光照
 npm run test:levels   # 检查全部三维素材的形状、光照和绘制量
 ```
@@ -67,6 +70,17 @@ npm run test:levels   # 检查全部三维素材的形状、光照和绘制量
   npm run build
   ```
 - 测试脚本可通过 `CHROME_BIN` 指定本地 Chrome/Chromium 路径，未安装时可执行 `npx playwright install chromium`。
+
+## 巨木溪谷与术语图解
+
+本地站点的 `scenes/stump-valley.html` 进入[巨木溪谷](docs/valley-study.md)。岩台上一站一坐的两道静态人影标示尺度。默认 09:00，支持自动漫步和自由视角。运行 `node scripts/valley-study.mjs --light` 生成云影对照页，固定太阳只动云，或拖动太阳检查投影。地貌按[地形制作与验收](docs/valley-terrain.md)重新塑形。运行 `node scripts/valley-study.mjs` 可单独查看坡地，在全景、近岸、草坡和俯视之间切换，控制素模、水石、草和太阳方向。
+
+「我的收藏」右侧是「术语解释」。从左栏查专业术语，也可输入「橡皮泥」「一条条」「拉丝」等现象。先看图解，再读定义和排查步骤。案例图上的数字可以切换词条。用 `#glossary/texture-directionality` 可直达纹理方向性。
+
+```sh
+node scripts/export-glossary.mjs dist-offline/glossary.html dist-offline/diagrams.zip
+npm run test:glossary -- --standalone dist-offline/glossary.html
+```
 
 ## 场景交互说明
 

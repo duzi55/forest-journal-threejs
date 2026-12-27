@@ -9,4 +9,5 @@ import * as giants from './giants/index.js'
 import * as hedgerow from './hedgerow/index.js'
 import * as coast from './coast/index.js'
 import * as golden from './golden-field/index.js'
-export const plans={'golden-field':golden,coast,giants,trees,forest,camp,meadow,shrine,hedgerow}
+import * as valley from './stump-valley/index.js'
+export const plans={'stump-valley':valley,'golden-field':golden,coast,giants,trees,forest,camp,meadow,shrine,hedgerow}

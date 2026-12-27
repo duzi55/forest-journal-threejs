@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {reflectionsGLSL} from '../materials/creek-reflections.js'
 import {light,lightGLSL} from '../lighting/light.js'
 import {sin,cos,scene} from '../materials/batches.js'
 import {mid,span,waterY,streamStones} from './land.js'
@@ -52,26 +53,10 @@ export function water(brush,stones=streamStones){
   ${lightGLSL}
   uniform float t;uniform sampler2D paintAtlas;
   varying float shore;varying vec2 q;varying vec3 p,world;
-  float hash(vec2 cell){
-   vec3 h=fract(cell.xyx*vec3(.1031,.103,.0973));
-   h+=dot(h,h.yzx+33.33);return fract((h.x+h.y)*h.z);
-  }
+  ${reflectionsGLSL}
   float n(vec2 u){
    vec2 f=fract(u);f=f*f*(3.-2.*f);vec2 i=floor(u);
    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
-  }
-  // One tile from the same ragged stipple atlas as the pine and birch.
-  float dab(vec2 p,float fill){
-   vec2 id=floor(p);
-   float s=hash(id+8.3);
-   vec2 local=fract(p)-.5;
-   local.y+=local.x*(s-.5)*.30;
-   local=local*vec2(.84+s*.32,1.13+.85*hash(id+2.1))+.5;
-   vec2 tile=floor(4.*vec2(hash(id),hash(id+9.7)));
-   // The random tile index is discontinuous, so take derivatives before wrapping.
-   float lod=clamp(log2(98.*max(length(dFdx(p)),length(dFdy(p)))),0.,4.);
-   float ink=textureLod(paintAtlas,(tile+clamp(local,0.,1.))*.25,lod).a;
-   return smoothstep(.31,.6,ink)*step(s,fill);
   }
   // Keep the painted colour bands. A travelling boundary smaller than a
   // pixel gets a short transition instead of toggling the entire highlight.
