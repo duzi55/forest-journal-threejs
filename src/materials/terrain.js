@@ -1,9 +1,10 @@
 import * as T from 'three'
 import {air,depthTint,texture} from './batches.js'
 import {light} from '../lighting/light.js'
-import {dabGLSL} from './grain.js'
+import {dabGLSL,harvestGLSL} from './grain.js'
 import {brushEdges,coverageGLSL} from './coverage.js'
 import {trailLookupGLSL} from './trail-paint.js'
+import {cutBankGLSL} from './cut-bank.js'
 import {slopeWash} from './slope-wash.js'
 import {reach} from '../environment/trail-field.js'
 
@@ -113,6 +114,9 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
   fragmentShader:`
    ${depthTint}
    ${dabGLSL}
+   #ifdef WHEAT_FLOOR
+    ${harvestGLSL}
+   #endif
    ${coverageGLSL}
    ${trailLookupGLSL}
    uniform sampler2D brush,soilInk,paintAtlas;
@@ -137,6 +141,9 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
    #endif
    #ifdef PAINTED_RIM
     varying float rim;
+   #endif
+   #ifdef SIDE_LANES
+    ${cutBankGLSL}
    #endif
    void main(){
     vec2 p=soil*metresPerUnit/strokeScale;
@@ -313,14 +320,15 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
      float distantField=smoothstep(9.,23.,distance(cameraPosition,world));
      float stand=smoothstep(.05,.48,heightOfStand)*distantField;
      receiver.y+=max(.66,heightOfStand)*stand;
-     vec3 ripe=mix(vec3(.776,.529,.202),vec3(.983,.735,.34),.33+.54*dab(p*vec2(.083,.19)+.17*bed));
+     vec3 ripe=harvestCoat(world.xz,slope);
      float straw=smoothstep(.025,.176,slope.r-slope.g);
      // The same planting samples that raise the light receiver also
      // locate the cooler soil between the roots at walking distance.
      float rootCover=smoothstep(.017,.417,heightOfStand+.131*bed+.11*tooth)*(1.-distantField);
      vec3 loam=mix(vec3(.191,.153,.104),vec3(.364,.389,.172),smoothstep(.19,.58,turf.g+.37*bed));
      base=mix(base,loam+.143*tooth,.838*rootCover);
-     base=mix(base,ripe,.157*stand*straw);
+     float stubble=.364*(turf.g-.409)+.169*tooth+.071*bed;
+     base=mix(base,ripe+vec3(1.,.85,.49)*stubble,.83*stand*straw*(1.-pathCover));
      base=mix(base,slope+.62*vec3(1.,.88,.57)*grain,.54*(1.-straw)*distantField*(1.-pathCover));
     #endif
     #ifdef SIDE_LANES
@@ -331,6 +339,9 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
      }
     #endif
     vec3 n=normalize(axis);
+    #ifdef SIDE_LANES
+     base=cutBank(base,n,world);
+    #endif
     float face=dot(n,beam);
     vec3 pigment=max(vec3(.025),base*(.83+.2*max(0.,face)));
     // A small clump on a miniature can be shorter than the shared shadow
@@ -342,6 +353,10 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
       float core=shadowScale<.01?shadowAt(receiver):smoothstep(bias,bias+.056,lightDepth(q,vec2(0.)));
       pigment*=1.-vec3(.32,.24,.12)*core*(longTrail?.57:1.);
      }
+    #endif
+    #ifdef WHEAT_FLOOR
+     float hazeDistance=distance(cameraPosition,world);
+     pigment=mix(pigment,ruralAir(hazeDistance),fieldHaze(hazeDistance));
     #endif
     vec3 linear=sRGBTransferEOTF(vec4(pigment,1.)).rgb;
     gl_FragColor=vec4(illuminate(linear,receiver,0.,face,n),coverage);

@@ -40,7 +40,18 @@ export const trailLookupGLSL=`
    vec2 local=vec2(uv.x*span.y-span.x,${inset}+(${pages}.*uv.y-page)*${1-2*inset});
    vec2 tile=(cell+clamp(local,.004,.996))/axis;
    vec2 scale=vec2(span.y,${pages*(1-2*inset)})/axis;
-   return textureGrad(ink,tile,dFdx(plane)*scale,dFdy(plane)*scale).rgb;
+   vec2 dx=dFdx(plane)*scale,dy=dFdy(plane)*scale;
+   vec3 strokeColor=textureGrad(ink,tile,dx,dy).rgb;
+   // Steep triangles can return a non-finite anisotropic sample on Mesa.
+   // Even a zero-weight mix then blackens the turf behind the path.
+   // Only those fragments need a second read of the same atlas window.
+   if(any(isnan(strokeColor))||any(isinf(strokeColor))){
+    vec2 size=vec2(textureSize(ink,0));
+    vec2 u=dx*size,v=dy*size;
+    float footprint=max(1.,max(dot(u,u),dot(v,v)));
+    strokeColor=textureLod(ink,tile,.5*log2(footprint)).rgb;
+   }
+   return strokeColor;
   #else
    return texture2D(ink,uv).rgb;
   #endif

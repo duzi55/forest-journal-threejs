@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {texture} from './batches.js'
-import {dabGLSL} from './grain.js'
+import {dabGLSL,harvestGLSL,cropMotionGLSL} from './grain.js'
 import {brushEdges,coverageGLSL,strokeFadeGLSL} from './coverage.js'
 import {light,lightGLSL} from '../lighting/light.js'
 import {breeze,clock,gust,wind} from '../environment/wind.js'
@@ -66,10 +66,11 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
    ink:{value:grainCuts(seed)},slopeInk,soilBounds,brush,focal:{value:0},reach:{value:1}},
   vertexShader:`
    ${breeze}
+   ${cropMotionGLSL}
    attribute vec4 anchor,plot,stroke;
    attribute vec3 corners;
    attribute vec2 taper;
-   uniform float focal;
+   uniform float focal,reach;
    varying vec3 point,facing;
    varying vec4 pigment;
    varying vec2 cut;
@@ -78,6 +79,10 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     mat2 turn=mat2(plot.x,plot.y,-plot.y,plot.x);
     float t=uv.y;
     float range=max(.01,distance(anchor.xyz,cameraPosition));
+    // Every vertex in this instance has the same root distance. A
+    // stand entirely behind its detailed replacement would discard
+    // every sample in the fragment stage, including its close overdraw.
+    if(range<=10.*reach){gl_Position=vec4(2.,2.,2.,1.);return;}
     float h=anchor.w;
     float width=length(plot.xy);
     float fine=1.-smoothstep(.39,.862,width);
@@ -86,14 +91,13 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     vec3 vertex=mix(corners,position,detail);
     vec2 sideCut=mix(taper,position.xz*(1.-t),detail);
     vec2 offset=turn*(vertex.xz-fine*.72*sideCut);
-    float bend=mix(t,t*t,detail);
-    vec2 flow=vec2(stroke.x,.073*stroke.y)*bend;
-    vec3 rest=anchor.xyz+vec3(offset.x,vertex.y*h+dot(offset,plot.zw)-.044,offset.y);
-    float wave=currentAt(vec3(anchor.x,0.,anchor.z));
-    point=rest+vec3(flow.x,0.,flow.y)+vec3(.26,-.029,.09)*windPower*wave*bend;
+    vec3 rest=anchor.xyz+vec3(offset.x,vertex.y*h+dot(offset,plot.zw)-.042,offset.y);
+    point=rest+cropMotion(anchor,plot.y/width,stroke.x,t,detail);
     vec2 side=normalize(turn*normal.xz);
     facing=normalize(vec3(side.x*.41-plot.z,.89,side.y*.41-plot.w));
-    float id=mod(stroke.z+normal.y,8.)+8.*step(.51,fine);
+    // The upper two rows are the open fringe. Only the broad centre of
+    // a field gets the closed, denser cuts. Width is fixed per planting.
+    float id=mod(stroke.z+normal.y,8.)+8.*step(.51,1.-fine);
     // Keep the next tile's dark roots out of the mipmapped tips.
     cut=(vec2(uv.x,.008+.974*uv.y)+vec2(mod(id,4.),floor(id/4.)))*.25;
     // Seen across the crop we read the shaded stems. Looking
@@ -111,6 +115,7 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
    ${strokeFadeGLSL}
    uniform float reach;
    ${dabGLSL}
+   ${harvestGLSL}
    uniform sampler2D ink,slopeInk,brush;
    uniform vec4 soilBounds;
    varying vec3 point,facing;
@@ -130,7 +135,7 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     float clear=1.-smoothstep(.84,.992,pigment.x-.121*split);
     float cover=blade.a*(1.-smoothstep(.25,.484,edge))*clear;
     float coverage=brushCoverage(cover*(.42+.58*bristle),.47-.17*fine);
-    coverage*=strokeFade(smoothstep(5.,16.,pigment.w/reach));
+    coverage*=strokeFade(smoothstep(10.,19.,pigment.w/reach));
     float t=pigment.x;
     float far=smoothstep(8.,39.,pigment.w);
     vec2 p=point.xz;
@@ -144,16 +149,12 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     float grain=smoothstep(.17,.68,blade.g);
     vec3 ripe=mix(vec3(.817,.561,.227),vec3(1.,.772,.362),band);
     float strip=dab(vec2(.144*p.x,.473*p.y-.187*p.x)+.12*d);
-    vec3 base=mix(ripe,soil,.73*pigment.z);
+    vec3 base=mix(ripe,harvestCoat(p,soil),pigment.z);
     // Group the individual tips into long sweeps of colour across a
     // terrace. The grain texture follows the ground, never the lens.
     vec2 terrace=vec2(p.x,p.y-.137*p.x+.69*sin(.214*p.x)+d*.39);
     float drag=texture2D(brush,terrace*vec2(.028,.124)).g-.398;
-    float field=dab(terrace*vec2(.046,.167)+drag*.29);
-    float fallow=smoothstep(.558,.854,field+.53*drag+.19*(band-.5));
-    base=mix(base,vec3(.594,.586,.269)+vec3(.394,.293,.155)*strip,.612*fallow);
-    base+=vec3(1.,.924,.571)*(.526*drag+.101*(field-.53));
-    base+=vec3(.212,.193,.123)*(strip-.52)+vec3(.158,.169,.106)*(band-.57);
+    base+=vec3(1.,.924,.571)*(.284*drag+.056*(strip-.52)+.045*(band-.57));
     // Read a single sunlit swath in the distance. Let the dark
     // undergrowth show only through the nearer, open sides.
     float low=mix(.6,.78,smoothstep(9.,42.,pigment.w))-.253*fine;
@@ -181,10 +182,9 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     color*=1.-vec3(.37,.435,.49)*occlusion*(1.-section.z);
     vec2 scumble=mat2(.939,.344,-.344,.939)*p;
     float fibre=texture2D(brush,scumble*vec2(.058,.252)).g-.407;
-    vec3 crown=base+vec3(1.,.801,.37)*(.815*fibre+.167*(d-.5)+.108*fleck);
+    vec3 crown=base+vec3(1.,.801,.37)*(.562*fibre+.092*(d-.5)+.094*fleck);
     color=mix(color,crown*(.806+.202*daylight),section.z*.824);
-    float haze=.88*smoothstep(67.,321.,pigment.w);
-    color=mix(color,mix(vec3(.349,.446,.333),vec3(.361,.531,.618),smoothstep(118.,363.,pigment.w)),haze);
+    color=mix(color,ruralAir(pigment.w),fieldHaze(pigment.w));
     gl_FragColor=vec4(wash(color,daylight,1.),coverage);
    }`
  })

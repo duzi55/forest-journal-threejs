@@ -36,11 +36,11 @@ function tuft(simple,shoots){
  // time this switches to the small index set all those widths are zero.
  if(!simple)for(let i=0;i<shoots;i++){
   const a=i*2.4+.87
-  for(let j=0;j<=3;j++)for(let k=0;k<=1;k++){
+  for(let j=0;j<=2;j++)for(let k=0;k<=1;k++){
    const v=p.length/3
    p.push(0,0,0);coarse.push(0,0,0);taper.push(0,0)
    n.push(cos(a),-i-1,sin(a))
-   uv.push(k,j/3)
+   uv.push(k,j/2)
    if(j&&k)index.push(v-3,v-2,v,v-3,v,v-1)
   }
  }
@@ -82,7 +82,7 @@ export function grassFans(name,cells,paint,shoots=0){
    // Swap indices only once every tuft has settled onto the same
    // silhouette, UV and wind displacement as the reduced form.
    const tier=frustum.intersectsBox(cell.box)
-    ? Number(focal*cell.size<12.97*cell.box.distanceToPoint(eye.position)):-1
+    ? Number(focal*cell.size<12.97*(cell.roots??cell.box).distanceToPoint(eye.position)):-1
    if(tier!==cell.tier)change=true
    cell.tier=tier
   }

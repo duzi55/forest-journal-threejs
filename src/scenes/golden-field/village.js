@@ -1,7 +1,7 @@
 // The gallery's hilltown is a compact study. In the walkable version
 // leave space for eaves, stairs, a turning and a front garden per lot.
 import * as T from 'three'
-import {ascent,terraces,grade,elevations} from '../../../library/models/hamlet/terraces.js'
+import {terraces} from '../../../library/models/hamlet/terraces.js'
 import {imprint} from '../../environment/trail-field.js'
 import {trailInk} from '../../materials/trail-paint.js'
 import {trailStyles} from '../../environment/trail-styles.js'
@@ -21,39 +21,65 @@ const houses=[
  cottage(12.27,.33,-.093,4.60,5.68,5.01,2.06),
  ['chapel',18.95,.42,-.241,1],
  ['gate',7.468,9.218,-.228,1],
- // The lower streets climb with the terraces. Fronts open onto the
- // contour, not into the backs of the houses one step downhill.
- cottage(1.66,14.09,-.053,5.39,4.23,3.34,1.53),
- cottage(14.81,13.38,-.165,6.16,4.22,3.95,1.722),
- cottage(23.98,12.28,-.221,6.32,4.98,4.55,1.9,{flue:true}),
- cottage(13.07,21.13,.061,7.488,4.48,3.65,1.925,{hip:.59,tiles:0x8e4935}),
- cottage(24.32,20.82,-.124,7.31,4.89,4.62,2.06,{hip:.31}),
- ['hero',6.27,30.33,-.287,1,{w:9.358,d:5.608,h:4.73,rise:2.045,grade:-.269}],
- cottage(20.28,31.24,-.124,11.28,5.98,4.25,2.4),
- ['barn',31.46,33.36,-1.12,1],
+ // Upper street, mill yard and farm lane. The front doors are turned
+ // towards the contour. Leave room behind for light and drainage.
+ cottage(.35,13.92,-.053,5.39,4.23,3.34,1.53,{sillGarden:1.35,tiles:0x96422c}),
+ cottage(14.51,13.84,-.128,6.16,4.22,3.95,1.722,{storage:1.984,render:0xe6cc9b}),
+ cottage(23.68,13.25,-.191,6.32,4.98,4.55,1.9,{flue:true,seat:.947,tiles:0x804039}),
+ cottage(15.31,24.22,.061,7.488,4.48,3.65,1.925,{hip:.59,tiles:0x8e4935,porch:true,storage:-3.073}),
+ cottage(25.14,24.06,-.097,7.31,4.89,4.62,2.06,{hip:.31,sillGarden:-2.42,seat:2.396}),
+ ['hero',5.936,35.39,-.196,1,{w:9.358,d:5.608,h:4.73,rise:2.045}],
+ cottage(21.38,35.81,-.124,11.28,5.98,4.25,2.4,{porch:true,sillGarden:4.39,tiles:0x84372d}),
+ ['barn',33.91,36.15,-1.12,1],
  ['barn',-9.82,30.07,1.134,1,{w:4.68,d:4.93,h:2.94,rise:1.567}]
 ]
+// Heights are measured at the houses, not inferred from the raw hill.
+// Slight falls on each street take water away from the doorsteps.
+const levels=[12.06,12.08,12,12.125,12.125,12,12,12,12.095,11.97,11.835,11.86,
+ 8.22,8.17,8.01,4.57,4.42,1.12,1.03,.96,1.24]
 const ring=[[4.72,8.59],[-.67,8.91],[-8,8.422],[-17.3,7.362],[-17.36,-9.75],[-12.27,-14.36],
  [11.39,-14.3],[16,-8.78],[22.83,-5.82],[22.92,5.74],[18.27,8.42],[10.27,9.856]]
 const wallPaths=[
- ring.map(([x,z])=>[x,z,grade(x,z)+1.82]),
- [[-17.36,-3.86,11.98],[-20.89,1.36,9.82],[-24.83,7.48,6.94],[-26.31,12.3,4.83],[-22.18,14.18,6.783],[-17.44,13.9,9.41]]
+ ring.map(([x,z],i)=>[x,z,levels[11]+[1.982,1.989,1.827,1.79,1.78,1.72,1.591,1.68,1.652,1.53,1.524,1.882][i]]),
+ [[-17.36,-3.86,11.98],[-20.89,1.36,9.82],[-24.83,7.48,6.94],[-26.31,12.3,4.83],[-22.18,14.18,6.783],[-17.44,13.9,9.41],[-16.29,12.77,9.756],[-15.768,11.413,9.82]]
 ]
-const walls=wallPaths.flatMap(path=>path.slice(1).map(([x,z,h],i)=>{
+// Copings look downhill. Short returns bury both ends in the gardens.
+// Leave the route between the farmhouses open for a second flight.
+// Return the lower wall up the side of the steps. A lower planted lip
+// follows the flight while its back meets the level mill garden.
+const stairGarden=[[-1.56,27.124,3.699,2.811],[.362,29.711,2.727,1.22]]
+const retaining=[
+ [[-4.87,18.7,8.31],[-4.25,20.03,8.54,4.96],[-.26,20.03,8.65,5.225],[3.57,20.03,8.56,6.617],[4.89,19.219,8.38]],
+ [[9.49,19.62,8.48],[10.31,20.71,8.75,4.81],[16.61,20.71,8.67,4.69],[22.58,20.71,8.57,4.61],[27.92,20.71,8.45,4.54],[28.56,19.29,8.19]],
+ [[.28,29.67,4.71],[1.33,30.05,4.94,1.812],[6.17,30.05,5.01,2.17],[10.71,30.05,4.92,2.267],[11.43,29.54,4.68]],
+ [[15.29,29.62,4.64],[16.09,30.71,4.92,2.13],[21.39,30.71,4.86,2.077],[27.12,30.71,4.78,2.06],[28.57,29.67,4.51]],
+ [[-.911,26.839,4.641],[.633,29.87,4.847]],stairGarden
+]
+// Split the largest walls at standing eye level with recessed soil
+// beds. Each runs from left to right along the foot of a terrace.
+const beds=[
+ [-4.32,-1.22,20.03,5.87],[-1.23,.48,20.03,6.08],[.47,2.41,20.03,6.504],
+ [9.998,11.91,20.71,5.57],[18.82,20.98,20.71,5.27],
+ [1.14,3.61,30.05,2.567],[8.46,10.48,30.05,2.78],
+ [16.32,18.97,30.71,2.55],[24.139,27.127,30.71,2.67]
+]
+const walls=[...wallPaths,...retaining].flatMap(path=>path.slice(1).map(([x,z,h],i)=>{
  const [a,b,c]=path[i],dx=x-a,dz=z-b
  return {a,b,c,dx,dz,dh:h-c,length2:dx*dx+dz*dz}
 }))
 export function rampart(x,z,y){
+ if(z>19&&z<32&&beds.some(([a,b,v,h])=>y<h+.14&&x>a-.1&&x<b+.1&&z>v&&z<v+.75))return true
  return walls.some(({a,b,c,dx,dz,dh,length2})=>{
   const t=T.MathUtils.clamp(((x-a)*dx+(z-b)*dz)/length2,0,1)
   return y<c+dh*t+.25&&(x-a-dx*t)**2+(z-b-dz*t)**2<.55**2
  })
 }
-export const town={...terraces(houses),houses,wallPaths}
+export const town={...terraces(houses),houses,wallPaths,retaining,beds,stairGarden}
 const {lots}=town
 // The last segment always meets the actual jamb at right angles. The
 // same local origin describes the open fraction of the wall for walking.
 for(const [i,q] of lots.entries()){
+ q.y=levels[i]
  const p=houses[i][5]??{}
  const n=Math.max(1,Math.floor(2*q.a/(p.formal?1.942:2.236)))
  const doors={
@@ -67,66 +93,92 @@ for(const [i,q] of lots.entries()){
  q.mouth=t=>[q.x+q.c*u+q.s*(q.b+t),q.z-q.s*u+q.c*(q.b+t)]
 }
 const entrance=i=>[1.09,.04].map(t=>[...lots[i].mouth(t),lots[i].y])
-const square=[7.829,5.287],west=[1.71,5.97],fork=[1.762,-3.925]
-const mill=[8.81,17.93,7.932],yard=[12.99,25.76,3.76],well=[12.56,36.53,1.09]
+// Each shared node is a landing. One survey drives the mesh, paint,
+// planting exclusion, cut / fill, camera centre and free-walk surface.
+export const ascent=[
+ [-7.5,48,.46],[-5.8,40,.86],[-.52,35.9,1.055],[-.4,31.57,1.21],
+ [-3.74,27.12,2.91],[-3.42,22.71,4.63],[-1.772,22.534,4.66],
+ [3.36,21.98,6.55],[7.91,19.265,8.25],[8.34,14.65,9.939],
+ [7.09,10.331,11.8],[7.829,5.287,11.99],[5.52,3.428,12.046]
+]
+const square=ascent[11],west=[1.71,5.97,12.061],fork=[1.762,-3.925,12.109]
+const highLane=[14.09,18.32,8.14],yard=[13.3,28.35,4.56],well=[13.3,40.21,1.063]
+const millDoor=[15.61,28.28,4.572]
+const entry=[4.49,40.18,1.085],longhouse=[20.61,40.57,.996]
+const court=[-4.81,5.92,12.06],eastCourt=[11.06,5.93,11.94]
 export const strandPath=[ascent[1],[-10.21,40.58],[-15.72,39.34],[-21.91,37.22],[-25.63,33.12],
  [-28.25,28.41],[-34.94,24.76],[-39.27,20.52],[-42.37,14.15],[-44.11,8.54],[-49.03,2.34],
  [-51.26,-4.94],[-50.7,-10.67],[-53.82,-16.86],[-55.26,-23.18],[-55.06,-28.23]]
+const junction=[-1.948,22.553,4.657]
+const passage=[well,[13.3,34.48,2.76],yard]
 export const lanes=[
- strandPath,[ascent[4],[-5.28,27.36,1.85],[-5.26,30.87],...entrance(20)],
- [ascent[2],[2.64,36.04],[5.13,35.25],[8.28,35.58],well,[16.21,35.7],[20.06,35.76],[27.21,35.64,1.18],...entrance(19)],
- [[5.13,35.25],...entrance(17)],[[20.06,35.76],...entrance(18)],
- [well,[12.86,31.46,1.45],yard,[7.06,24.84,4.141],[5.16,22.75,5.34],ascent[7]],
- [yard,[15.12,25.58,3.77],[20.23,25.97,2.427],...entrance(16)],[yard,...entrance(15)],
- [ascent[6],[-3.63,19.22,6.642],[-3.27,17.67,7.75],[-1.64,17.31,8.47],...entrance(12)],[ascent[8],mill,[12.57,17.52,8.72],[17.88,17.29,6.86],...entrance(14)],
- [[12.57,17.52,8.72],...entrance(13)],
- [...ascent.slice(4),...entrance(0)],
- [square,west,[-4.81,5.92],[-9.74,5.31],...entrance(2)],
- [[-4.81,5.92],...entrance(1)],[square,[11.06,5.93],[14.21,6.18,10.874],...entrance(10)],
- [[11.06,5.93],...entrance(9)],
- [west,[1.87,1.56],fork,[-3.77,-3.89],...entrance(3)],
- [fork,...entrance(4)],[fork,[5.17,-4.198],...entrance(8)]
+ strandPath,[ascent[3],[-3.39,32.05,1.21],...entrance(20)],
+ [ascent[1],[-.65,39.629,1.024],entry,[8.28,40.38,1.109],well,longhouse,[26.86,40.707,.945],...entrance(19)],
+ [entry,...entrance(17)],[longhouse,...entrance(18)],passage,
+ [junction,[1.162,25.96,4.62],[8.67,27.76,4.61],yard,millDoor,[19.66,28.31,4.45],[24.42,28.45,4.403],...entrance(16)],
+ [millDoor,...entrance(15)],
+ [ascent[8],[5.74,18.158,8.23],[.46,17.99,8.19],...entrance(12)],
+ [ascent[8],[10.11,18.61,8.19],highLane,[18.32,18.08,8.041],[21.62,17.82,7.989],...entrance(14)],
+ [highLane,...entrance(13)],
+ [...ascent.slice(3,6),junction,...ascent.slice(6),...entrance(0)],
+ [square,west,court,[-9.74,5.31,12.02],...entrance(2)],
+ [court,...entrance(1)],[square,eastCourt,[14.21,6.18,11.875],...entrance(10)],
+ [eastCourt,...entrance(9)],
+ [west,[1.87,1.56,12.09],fork,[-3.77,-3.89,12.11],...entrance(3)],
+ [fork,...entrance(4)],[fork,[5.17,-4.62,12.085],...entrance(8)]
 ]
-// Grade the middle of the streets from landing to landing, blending
-// back to the existing slopes at their edges. Average shared junctions.
-const roadLevel=p=>p[2]??elevations[ascent.indexOf(p)]??town.sample(...p).y
-const grades=lanes.slice(1).flatMap(line=>line.slice(1).map((point,i)=>{
- const prev=line[i],a=prev[0],b=prev[1],dx=point[0]-a,dz=point[1]-b
- return {a,b,dx,dz,y:roadLevel(prev),rise:roadLevel(point)-roadLevel(prev),inv:1/(dx*dx+dz*dz)}
-}))
-export function staircase(x,z){
- let distance=Infinity,height=0
- for(let k=7;k<10;k++){
-  const [a,b]=ascent[k],[c,d]=ascent[k+1],dx=c-a,dz=d-b
-  const t=T.MathUtils.clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1)
-  const dist=Math.hypot(x-a-dx*t,z-b-dz*t)
-  if(dist>=distance)continue
-  height=T.MathUtils.lerp(elevations[k],elevations[k+1],t)
-  distance=dist
- }
- return {distance,height}
+// Set the first and last risers back from the turns. A side street can
+// then cross the landing without hitting the end of either parapet.
+function flight(points,i,n,foot,head,width=1.84){
+ const [x,z,y]=points[i],[u,v,h]=points[i+1]
+ const length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length
+ const run=length-foot-head
+ return {raised:points===passage,from:points[i],to:points[i+1],a:x+dx*foot,b:z+dz*foot,y,dx,dz,run,n,width,rise:h-y}
 }
-export function streetLevel(x,z,h,edge){
- if(z>39||z< -9||x< -18||x>32||edge<-.03&&z<10)return h
- let weight=0,total=0,best=4
- for(const {a,b,dx,dz,y,rise,inv} of grades){
-  const t=T.MathUtils.clamp(((x-a)*dx+(z-b)*dz)*inv,0,1)
-  const d=(x-a-t*dx)**2+(z-b-t*dz)**2
-  if(d>4)continue
-  const w=(4-d)**2/(.67+d)
-  total+=w*(y+rise*t)
-  weight+=w
-  best=Math.min(best,d)
+town.flights=[
+ flight(ascent,3,10,1.13,.71),flight(ascent,4,10,.508,.904),
+ flight(ascent,6,11,1.138,.625),flight(ascent,7,10,.585,1.647),
+ flight(ascent,8,10,1.131,.474),flight(ascent,9,11,.523,.614),
+ flight(passage,0,10,1.49,.845,1.54),flight(passage,1,11,.862,1.58,1.54)
+]
+// Paired flights get a paved rest. The crossing at the upper
+// street remains flush across its whole width.
+town.landings=town.flights.flatMap(f=>{
+ const next=town.flights.find(g=>g.from===f.to)
+ return next&&f.to!==ascent[8]?[[f,next]]:[]
+})
+// Between the farmhouses the stair is freestanding. Walk its whole
+// length, including the rest, while the paths beside it stay low.
+const [lower,upper]=town.flights.filter(f=>f.raised)
+for(const f of [lower,upper])Object.assign(f,{base:lower.y,crown:upper.to[2],bench:upper.to[1]})
+const landing=lower.b-lower.run
+function stairDeck(z){
+ const f=z>landing?lower:upper
+ return f.y+f.rise*T.MathUtils.clamp((f.b-z)/f.run+.5/f.n,0,1)+.044
+}
+export function stairSide(x,z,y){
+ const side=Math.abs(x-lower.a)-lower.width*.5
+ return z<lower.b&&z>upper.b-upper.run&&side>-.018&&side<.294&&y<stairDeck(z)+.31
+}
+// A continuous ramp under each tread lets the eye glide while the
+// actual stone steps remain solid. Outside the treads use the soil.
+export function stairFloor(x,z,floor){
+ if(z<9.4||z>40||x< -5.6||x>15)return floor
+ if(Math.abs(x-lower.a)<lower.width*.5+.22&&z<lower.b+.42&&z>upper.b-upper.run-.45){
+  const w=T.MathUtils.smoothstep(lower.b-z,-.42,0)*T.MathUtils.smoothstep(z-upper.b+upper.run,-.45,0)
+  return T.MathUtils.lerp(floor,Math.max(floor,stairDeck(z)),w)
  }
- const amount=T.MathUtils.smoothstep(edge,-.03,.93)*(1-T.MathUtils.smoothstep(best,.39,4))
- const level=weight?T.MathUtils.lerp(h,total/weight,amount):h
- // Reserve soil below the final stone steps, including the corners
- // which span two terrain triangles. The vault plinth sits above it.
- if(x<1||x>11||z<9.9||z>21.2)return level
- const {distance:bestStep,height:step}=staircase(x,z)
- const ramp=T.MathUtils.smoothstep(z,10.36,11.15)*(1-T.MathUtils.smoothstep(z,19.45,20.2))*
-  T.MathUtils.smoothstep(x,2.21,3.98)
- return Math.min(level,T.MathUtils.lerp(level,step-.184,ramp*(1-T.MathUtils.smoothstep(bestStep,1.15,1.79))))
+ for(const f of town.flights){
+  if(f.raised)continue
+  const dx=x-f.a,dz=z-f.b,s=dx*f.dx+dz*f.dz
+  const d=Math.abs(dx*f.dz-dz*f.dx)
+  if(s<-.59||s>f.run+.48||d>f.width*.5+.27)continue
+  const y=f.y+f.rise*T.MathUtils.clamp(s/f.run+.55/f.n,0,1)+.032
+  const w=(1-T.MathUtils.smoothstep(d,f.width*.5-.043,f.width*.5+.27))*
+   T.MathUtils.smoothstep(s,-.59,-.095)*(1-T.MathUtils.smoothstep(s,f.run-.114,f.run+.48))
+  floor=T.MathUtils.lerp(floor,Math.max(floor,y),w)
+ }
+ return floor
 }
 const field=imprint({bounds:[-64,-48,64,144],metresPerUnit:1},lanes)
 export const streetDistance=(x,z)=>field.sample(x,z)?.distance??Infinity

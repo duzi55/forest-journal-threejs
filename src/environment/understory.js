@@ -179,8 +179,7 @@ function streamPatches(patches,shapes,mat,range,cell){
  }
 }
 
-export function understory(grass,relight=false,stream=false){
- const cell=stream?2.25:4.5
+export function understory(grass,relight=false,stream=false,cell=stream?2.25:4.5){
  const patches=new Map()
  function plant(p,az,w,h,span,bow,roll,tile,base,tip){
   // Cull patches outside the walk camera instead of submitting the whole
@@ -228,6 +227,17 @@ export function understory(grass,relight=false,stream=false){
     floor(r(0,4))+(fern?12:8),dark,tip)
   }
  }
+ // Fold a spray over a cut face. Reuse the curved leaves, dry brush
+ // and solar response of the rosettes without planting upright grass.
+ function trailing(p,az,t,size){
+  for(let k=0;k<4;k++){
+   const h=size*r(.64,1.26),v=t+r(-.163,.06)
+   const a=az+.603*(k-1.5)+r(-.17,.17)
+   const tip=fir(v+.074).lerp(grass(v+.09),.374)
+   plant(p,a,h*r(.61,1.09),h*r(-.76,-.21),h*r(.69,1.06),h*r(.17,.412),r(-.48,.49),
+    floor(r(6,12)),fir(v-.186),tip)
+  }
+ }
  function finish(range=0,terrain){
   if(!patches.size)return range?()=>{}:undefined
   const nearby=[]
@@ -262,7 +272,7 @@ export function understory(grass,relight=false,stream=false){
      float h=dims.y*t+dims.w*4.*t*(1.-t);
      h+=t*width*(facing.z+.34*abs(span));
      vec3 p=anchor+vec3(xz.x,h,xz.y);
-     float bend=(dims.y+.53*dims.z)*t;
+     float bend=(abs(dims.y)+.53*dims.z)*t;
      world=p; base=shade;glow=light;
      #ifdef ROOT_PAINT
       soilUV=(p.xz-region.xy)*region.zw;
@@ -328,7 +338,9 @@ export function understory(grass,relight=false,stream=false){
   // the individual blades. Keep the root, bend and tip, with a second
   // row across the cupped leaves. Topology stays fixed while walking.
   const streamed=stream&&range>0
-  const shapes=[new T.PlaneGeometry(1,1,1,streamed?2:4),new T.PlaneGeometry(1,1,2,streamed?4:5)]
+  // Compact stationary plantings on walls also use the low stroke
+  // mesh. Their roots remain resident, with no distance cut at all.
+  const shapes=[new T.PlaneGeometry(1,1,1,stream?2:4),new T.PlaneGeometry(1,1,2,streamed?4:stream?2:5)]
   if(streamed)return streamPatches(patches,shapes,mat,range,cell)
   for(const {broad,roots,dims,orients,shadows,lights} of patches.values()){
    const shape=shapes[Number(broad)],g=new T.InstancedBufferGeometry()
@@ -353,5 +365,5 @@ export function understory(grass,relight=false,stream=false){
    }
   }
  }
- return {turf,rosette,sorrel,finish}
+ return {turf,rosette,sorrel,trailing,finish}
 }

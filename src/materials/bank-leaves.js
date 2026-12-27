@@ -3,6 +3,9 @@ import {brushEdges,coverageGLSL} from './coverage.js'
 import {light,lightGLSL} from '../lighting/light.js'
 import {breeze,clock,gust,wind} from '../environment/wind.js'
 
+// The cell's conservative footprint and the vertex transition must agree.
+export const minBankFootprint=.46
+
 // World-locked sprays share the same wild grass atlas as the verge. The pigment is a plant colour, independent of the sun.
 export function bankLeaves(atlas){
  return new T.ShaderMaterial({
@@ -21,16 +24,18 @@ export function bankLeaves(atlas){
    void main(){
     mat2 turn=mat2(plot.x,plot.y,-plot.y,plot.x);
     float d=max(.01,distance(cameraPosition,anchor.xyz));
-    float pixels=focal*sqrt(length(plot.xy)*anchor.w)/d;
+    // Settle the whole tuft before it reaches walking distance. Otherwise
+    // the blade width and the bend of its supporting fan change together.
+    float pixels=focal*max(${minBankFootprint},sqrt(length(plot.xy)*anchor.w))/d;
     float t=uv.y;
-    float detail=smoothstep(13.,31.,pixels);
+    float detail=smoothstep(13.,20.,pixels);
     vec2 axis=normal.xz;
     float id;
     vec2 across;
     float height;
     if(normal.y<0.){
      float seed=fract(stroke.w-normal.y*.619);
-     float spread=smoothstep(18.+seed*12.,59.+seed*13.,pixels);
+     float spread=smoothstep(13.,16.+seed*4.,pixels);
      float reach=t*(.33+.43*t)*(.6+.42*seed);
      float width=(uv.x-.5)*(.031+.039*seed)*spread*(1.16-1.06*t*t);
      across=axis*reach+vec2(-axis.y,axis.x)*width;

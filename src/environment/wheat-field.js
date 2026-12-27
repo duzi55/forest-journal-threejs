@@ -1,8 +1,10 @@
 import * as T from 'three'
-import {scene,r,resetSeed,TAU} from '../materials/batches.js'
+import {scene,r,resetSeed} from '../materials/batches.js'
 import {brushEdges} from '../materials/coverage.js'
 import {breeze} from './wind.js'
 import {light} from '../lighting/light.js'
+import {cropMotionGLSL} from '../materials/grain.js'
+import {grainPlan} from './grain-plan.js'
 import {grainStands} from './grain-stands.js'
 import {earBatch,earForms,meadowPaint} from './golden-ears.js'
 
@@ -15,6 +17,7 @@ const {smoothstep:smooth}=T.MathUtils
 const lastStem=23,lastFold=56
 const vertex=`
  ${breeze}
+ ${cropMotionGLSL}
  uniform float reach;
  attribute vec4 paint;
  #ifdef SHOOTS
@@ -30,15 +33,16 @@ const vertex=`
    float d=distance(cameraPosition,root.xyz)/reach;
    bool folded=growth.w>1.;
    float end=64.*(growth.w-float(folded));
-   visibility=1.-smoothstep(.53*end,end,d);
+   // With the widest lens, even the shortest-lived head stays solid
+   // through the first eight metres. Stagger the outer band by root.
+   float start=folded?.53*end:6.35+.25*end;
+   visibility=1.-smoothstep(start,end,d);
    mat2 turn=mat2(growth.x,growth.y,-growth.y,growth.x);
    vec2 local=turn*position.xz*5.75*mix(.51,1.,maturity)*(folded?.81:1.);
    float t=position.y/.21;
-   float h=root.w*t*(folded?.91:1.);
-   float lean=t*(.53+.47*t);
-   local+=vec2(growth.z*lean,(.053*sin(root.x*5.+root.z*7.)+.045*growth.y)*t*t);
-   world=root.xyz+vec3(local.x,h,local.y);
+   world=root.xyz+vec3(local.x,root.w*t,local.y);
    rest=vec3(world.x/5.75,position.y,world.z/5.75);
+   world+=cropMotion(root,growth.y,growth.z,t,1.);
    vec2 n=turn*normal.xz;
    axis=vec3(n.x,normal.y,n.y);
    mark.w+=.132*sin(dot(root.xz,vec2(3.68,5.9)))+.084*growth.x;
@@ -47,19 +51,19 @@ const vertex=`
    float dist=distance(position,cameraPosition)/reach;
    float distanceFade=smoothstep(7.,15.,dist);
    maturity=smoothstep(.24,.88,mark.z);
-   visibility=1.-smoothstep(9.,22.,dist);
+   visibility=1.-smoothstep(11.,23.,dist);
    mark.z=0.;
    mark.x=mix(mark.x,.682+.092*distanceFade,.84*maturity);
    mark.y+=.04*distanceFade;
    rest=vec3(world.x/5.75,mark.x*.209,world.z/5.75);
+   float gust=currentAt(vec3(world.x,0.,world.z));
+   world+=vec3(.26,-.029,.09)*windPower*gust*mark.x*mark.x*mix(.35,1.,maturity);
   #endif
-  float gust=currentAt(vec3(world.x,0.,world.z));
-  world+=vec3(.26,-.029,.09)*windPower*gust*mark.x*mark.x*mix(.35,1.,maturity);
   gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  }`
 
 // The verge study used loose, overlapping fans, with a smaller quantity of
-// wisps sown independently along the cut. Keep stalk and ear on one curve.
+// wisps on the exposed planting line. Keep stalk and ear on one curve.
 const patterns=7
 function seedHead(form){
  const plants=earBatch(null),{fan,ear,ribbon}=earForms(plants,true)
@@ -96,7 +100,7 @@ function seedHead(form){
  }
  if(form>=2*patterns){
   const h=r(.129,.218),dx=r(-.019,.018),dz=r(-.024,.016),w=r(.00032,.00093)
-  ribbon(t=>[dx*t*t,h*t,dz*t*t,t],t=>w*(1-t**3.7),pitch,5,r(-.073,.058))
+  ribbon(t=>[dx*t*t,h*t,dz*t*t,t],t=>w*(1-t**3.7),pitch,2,r(-.073,.058))
   if(form===2*patterns+2)ear(0,0,h+.023,dx,dz,r(.045,.124),pitch)
   return plants.geometry()
  }
@@ -153,7 +157,7 @@ export function wheatField(ground,trail,lane,{seed,sowing,earHeight},sown=()=>1,
  const templates=Array.from({length:2*patterns+8},(_,i)=>seedHead(i))
  const size=5.43*earHeight
  const [left,start,right,end]=ground.bounds
- const inside=cropInterior(ground.bounds,sown)
+ const inside=cropInterior([left-3,start-3,right+3,end+3],sown)
  // Tabulate the uneven cut once. Without the extra margin at turns a
  // rectangular band would run through the inside of each footpath bend.
  function edge(z,side,slope){
@@ -231,62 +235,26 @@ export function wheatField(ground,trail,lane,{seed,sowing,earHeight},sown=()=>1,
   scene.add(field)
  }
 
- function grow(x0,z0,folded){
-  let state=(seed^Math.imul(x0,24756939)^Math.imul(z0,19349663)^(folded?0x3f0987:0))>>>0
-  const random=(a=0,b=1)=>a+(b-a)*((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296)
+ const plan=grainPlan({seed,sowing,margin,height,inside,sown,lodging,lane,ground})
+ const stands=grainStands(ground,{seed,size,margin,sown,outerFloor,plan})
+
+ // Refine the permanent fan into folds, then stems. Each refinement
+ // inherits its parent's root, height, axis and unloaded bend.
+ function grow(x0,z0,parents){
   const data=[]
-  function scatter(n,fringe){
-   const side=Math.round(Math.sqrt(n*sowing))
-   for(let j=0;j<side*side;j++){
-    // A jittered planting grid keeps the colour continuous when
-    // looking straight down. The independent loose edge has no rows.
-    const x=x0+block*(fringe?random():(j%side+random())/side)
-    const z=z0+block*(fringe?random():(floor(j/side)+random())/side)
-    const d=margin(x,z)
-    if(fringe?d<-.28||d>.24:d<-.075)continue
-    if(folded&&d<.236)continue
-    const cover=sown(x,z)
-    if(cover<=random()||cover<.134)continue
-    if(d<.28&&lane.clearance(x,z)<random(.045,.23))continue
-    if(!fringe&&!folded&&random()>.736+.169*(1-smooth(d,.53,2.5))+.091*(1-smooth(d,.04,.74)))continue
-    const y=ground.heightAt(x,z)
-    if(y===null)continue
-    // Lower the last intact ears towards a bank without replacing
-    // the whole row by leaf-only forms in a narrow corner.
-    const shoulder=smooth(cover,.13,.93),clear=inside(x,z)
-    const edgeHeight=.73+.27*smooth(clear,.04,.78)
-    const h=height(x,z,d)*random(.899,1.08)*(fringe?random(.38,1.02):1)*(.27+.29*cover+.44*shoulder)*edgeHeight
-    const a=random(0,TAU)
-    const form=folded?2*patterns+3+j%3:fringe?2*patterns+(j%15===0?2:j%2):floor(random()*patterns)+(random()<.395?patterns:0)
-    const bend=max(-.527*h,h*(-.205-.261*lodging(x,z)+.055*sin(4.32*x)+.068*cos(1.38*x)+.112*sin(x*5.53+z*2.93)+.096*sin(7.59*z)+random(-.139,.125)))
-    const rank=random()
-    // Long tails keep isolated heads in front of the distant painted
-    // stands. Use the same cutoff for the CPU window and GPU coverage.
-    const limit=folded?min(lastFold,10.4+9.8/Math.sqrt(rank+.01)):
-     min(lastStem,3.14+4.12/Math.sqrt(rank+.01))
-    // No broad silhouette on an exposed cut. Keep the full stem
-    // distribution here, including localised breaks at field drains.
-    // Perform the test after the last draw from the seeded sequence.
-    const outer=folded&&(clear<1.06+.61*rank||cover<.921||d<.57+.21*rank)
-    // At a grass bank the last few isolated culms and torn
-    // leaves grow in between the herbs. Vary their lean and bury
-    // their heels, leaving no blunt ends standing above the turf.
-    let shape=outer?2*patterns+6+j%2:form
-    const fullness=min(shoulder,smooth(d+.11*cos(6.4*x+4.1*z),-.142,.317))
-    if(!folded&&!fringe&&fullness<1&&rank>.84*fullness*fullness){
-     shape=2*patterns+(j%8===0?2:j%2)
-    }
-    const rootY=y-.042
-    const drift=bend+h*(1-fullness)*sin(a)*.37
-    data.push(x,rootY,z,h,cos(a),sin(a),drift,limit/64+(folded?1:0),shape,limit*limit)
-   }
-  }
-  scatter(block*block*(folded?8.45:56),false)
-  if(!folded&&abs(margin(x0+block/2,z0+block/2))<block*2.5)scatter(block*block*137,true)
+  if(!parents)plan.sheaves(x0,z0,block,false,(x,y,z,h,ax,az,drift,rank,v,open)=>{
+   const shape=2*patterns+(open?6+v%2:3+v%3)
+   const limit=min(lastFold,10.4+9.8/Math.sqrt(rank+.01))
+   data.push(x,y-.042,z,h,ax,az,drift,1+limit/64,shape,limit*limit)
+  })
+  else plan.stems(parents,(x,y,z,h,ax,az,drift,rank,v,loose)=>{
+   const shape=loose?2*patterns+(v%11===0?2:v%2):v%patterns+(v%100<40?patterns:0)
+   const limit=15+(lastStem-15)*(1-rank)**2
+   data.push(x,y,z,h,ax,az,drift,limit/64,shape,limit*limit)
+  })
   return new Float32Array(data)
  }
  const update=activeShoots(templates,stalks,grow,ground)
- const stands=grainStands(ground,{seed,size,margin,height,sown,outerFloor})
  return eye=>{
   // Use a bounded projected size. The budget follows the lens and
   // resolution, never an input event, camera velocity or an idle timer.
@@ -322,7 +290,8 @@ function activeShoots(templates,material,grow,ground){
   batches[i].push(mesh)
   return mesh
  }
- const capacity=i=>i>=patterns*2+3?4096:1024
+ // The two common edge templates fill a page first on the return walk.
+ const capacity=i=>i>=patterns*2+3?4096:i===patterns*2||i===patterns*2+1?2048:1024
  const parent=new T.Group()
  parent.renderOrder=-1
  scene.add(parent)
@@ -376,12 +345,12 @@ function activeShoots(templates,material,grow,ground){
    const d=tile.distance
    let cell=cache.get(tile)
    if(!cell){
-    cell={folds:grow(tile.x,tile.z,true)}
+    cell={folds:grow(tile.x,tile.z)}
     cache.set(tile,cell)
    }
    cell.last=frame
    show(cell.folds)
-   if(d<=lastStem*reach)show(cell.stems??=grow(tile.x,tile.z,false))
+   if(d<=lastStem*reach)show(cell.stems??=grow(tile.x,tile.z,cell.folds))
   }
   for(const [tile,cell] of cache)if(cell.last<frame-8)cache.delete(tile)
   for(const list of batches)for(const mesh of list){

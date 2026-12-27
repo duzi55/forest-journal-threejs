@@ -4,7 +4,7 @@ import {renderMarks,paint,canopyAtlas,needleAtlas,blades} from '../../src/materi
 import {clusterBrush} from '../../src/materials/leaf-clusters.js'
 import {crownColours} from '../../src/materials/tree-colours.js'
 import {paletteRow} from '../../src/lighting/light.js'
-import {wood,barks,pome} from '../../presets/风格化的树/trees.js'
+import {wood,barks,pome,apple} from '../../presets/风格化的树/trees.js'
 
 const customRamps=new Map()
 function pigment(library,key){
@@ -50,7 +50,7 @@ export function crownBrushes(shared){
   const needle=!!plan.data?.needle
   // The surface dabs of a reduced crown already carry the original
   // shapes. A second layer of clustered marks breaks up the large washes.
-  const original=level===2||plan.data?.leaves&&!plan.data.rooted&&!mask
+  const original=level===2||plan.data?.leaves&&(!plan.data.rooted||plan.data.surfaceSprays)&&!mask
   const key=type+'-'+seed+(original?'-original':needle?'-needle':'-leaf')
   if(!cache.has(key)){
    const atlas=capture(new T.Group(),()=>{
@@ -104,9 +104,10 @@ export function paintTreeProxy({data},atlas,middle){
   if(path[0][4])stem(path,finish||(white?barks.birch:barks.pine))
   else wood(path,white,i?3:sides,0,finish)
  }
- for(const [x,y,z,size] of data.fruit||[])pome(V(x,y,z),size*(middle?1.07:1.25),middle?6:4,middle?4:2)
- solids(true)
+ for(const [x,y,z,size] of data.fruit||[])pome(V(x,y,z),size,middle?8:6,middle?6:4)
+ solids(true,data.fruit?.length?apple:null)
  branchOwner(null)
+ const cluster=data.rooted&&!data.surfaceSprays
  for(let i=0;i<packed.length;i+=16){
   offsets.push((unit(i)-.5)*w,unit(i+1)*h,(unit(i+2)-.5)*d)
   const nx=unit(i+5)*2-1,ny=unit(i+6)*2-1,nz=unit(i+7)*2-1
@@ -116,7 +117,7 @@ export function paintTreeProxy({data},atlas,middle){
   ink.push(rows[brush>>5],unit(i+8)-.25,atlas.userData.cluster?r(-.018,.018):0)
   dirs.push(2*unit(i+11)-1,2*unit(i+12)-1,2*unit(i+13)-1,(brush>>4)&1)
   // Account for foreshortening on the fixed 3D sprays.
-  shape.push(unit(i+3)*w*(data.rooted?1.17:1),unit(i+4)*h*(data.rooted?1.23:1),4*unit(i+14)-2,brush&15)
+  shape.push(unit(i+3)*w*(cluster?1.17:1),unit(i+4)*h*(cluster?1.23:1),4*unit(i+14)-2,brush&15)
  }
  renderMarks(offsets,ink,dirs,shape,atlas,true,data.layered,normals,radials,data.rooted)
 }

@@ -5,9 +5,17 @@ export function routeCamera(request,overview,trail,floorY,metresPerUnit=1,profil
 
  // Arc length along the actual painted path, independent of the viewing direction.
  const startZ=profile.startZ??8.87,endZ=profile.endZ??(startZ-(immersive?18:13.57))
+ // Narrow switchbacks may turn between two longitudinal samples.
+ // Keep their authored arc points at the same walking speed.
+ const samples=Array.from({length:401},(_,i)=>startZ-(startZ-endZ)*i/400)
+ if(profile.cornerZ){
+  samples.push(...profile.cornerZ.filter(z=>z<startZ&&z>endZ))
+  samples.sort((a,b)=>b-a)
+ }
  const route=[{z:startZ,s:0}]
- for(let i=1;i<=400;i++){
-  const z=startZ-(startZ-endZ)*i/400,prev=route.at(-1)
+ for(const z of samples){
+  const prev=route.at(-1)
+  if(z>=prev.z)continue
   route.push({z,s:prev.s+Math.hypot(z-prev.z,trail(z)-trail(prev.z))})
  }
  const length=route.at(-1).s
@@ -91,7 +99,7 @@ export function routeCamera(request,overview,trail,floorY,metresPerUnit=1,profil
   }
   const tilt=profile.pitch?.(progress,aspect)??(immersive?-.10*T.MathUtils.smoothstep(progress,0,.29):-.102)
   cam.rotation.set(pitch+tilt,angle-(profile.heading?.(progress,heading)??heading),0,'YXZ')
-  profile.frame?.(cam,progress,angle,pitch)
+  profile.frame?.(cam,progress,angle,pitch,offset=>point(progress+offset/length))
   // Match the overview scale and orbit centre at take-off, then lower the
   // eye to the trail as the field of view opens up. No background plate.
   air.value=T.MathUtils.smoothstep(entry,.61,1)

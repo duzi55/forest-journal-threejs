@@ -1,11 +1,11 @@
 import * as T from 'three'
 import {palette,resetSeed} from '../../materials/batches.js'
 import {meadowGreen} from '../../environment/land.js'
-import {bankLeaves} from '../../materials/bank-leaves.js'
+import {bankLeaves,minBankFootprint} from '../../materials/bank-leaves.js'
 import {grassFans} from '../../environment/grass-fans.js'
 import {sheafInk} from '../../environment/golden-awns.js'
 import {light} from '../../lighting/light.js'
-import {cultivated,sown,paddock,strandGrass,farmVerge} from './landscape.js'
+import {rootable,cultivated,sown,paddock,strandGrass,farmVerge} from './landscape.js'
 
 const {sin,cos,min,max,abs}=Math
 const {smoothstep:smooth,clamp}=T.MathUtils
@@ -66,7 +66,7 @@ export function pasture(ground){
   let state=61913^Math.imul(i,91733)^Math.imul(j,1253)
   const r=(a=0,b=1)=>a+(b-a)*((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296)
   const box=new T.Box3(),data=[]
-  let size=0
+  let size=minBankFootprint
   for(let k=0;k<256;k++){
    const x=(i+(k%16+r())/16)*6,z=(j+(Math.floor(k/16)+r())/16)*6
    const patch=contour(x,z),area=extent(x,z,patch)
@@ -79,7 +79,7 @@ export function pasture(ground){
    const a=r(-1.3,1.3)+.56*sin(z*.89+x*.381),w=(.34+.637*height)*r(.88,1.24)
    const dx=(heightAt(x+w,z)-heightAt(x-w,z))/(2*w)
    const dz=(heightAt(x,z+w)-heightAt(x,z-w))/(2*w)
-   if(Math.hypot(dx,dz)>1.12)continue
+   if(Math.hypot(dx,dz)>1.12||!rootable(heightAt,x,z,w))continue
    const tone=.451+.071*patch+.065*paddock(x,z)+.092*sin(x*.67-z*.819)+r(-.09,.089)
    const color=green(tone).lerp(hay(tone+.086),dry*min(.63,.19+.19*sin(z*.376+patch*.4)+.135*paddock(x,z)))
    data.push(x,y,z,height,cos(a)*w,sin(a)*w,dx,dz,...color,r(0,16))
@@ -87,8 +87,9 @@ export function pasture(ground){
    size=max(size,Math.sqrt(height*w))
    if(patch>.15)ground.underpaint?.(x,z,.44*w,.37)
   }
-  if(data.length)cells.push({box:box.expandByScalar(2.3),size,data:new Float32Array(data)})
+  if(data.length)cells.push({roots:box.clone(),box:box.expandByScalar(2.3),size,data:new Float32Array(data)})
  }
  const update=grassFans('山坡草丛',cells,paint,5)
- return eye=>update(eye,.5*clamp(light.canvasHeight.value,510,1250)*eye.projectionMatrix.elements[5])
+ // Preserve an eight-metre foreground even on the widest portrait lens.
+ return eye=>update(eye,max(350,.5*clamp(light.canvasHeight.value,510,1250)*eye.projectionMatrix.elements[5]))
 }

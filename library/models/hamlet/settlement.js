@@ -7,7 +7,7 @@ import {district} from './district.js'
 import {streets} from './stonework.js'
 import {farm} from './farm.js'
 import {courtyard} from './courtyard.js'
-import {ornaments} from './details.js'
+import {forecourt,ornaments} from './details.js'
 import {housePaint,ROCK} from '../../../src/materials/house-paint.js'
 import {dwelling,barn} from './dwelling.js'
 import {belfry,chapel,turret} from './belfry.js'
@@ -59,7 +59,7 @@ export const houses=[
  ['barn',29.683,26.391,-.671,.698]
 ]
 
-function walls(m,paths){
+function walls(m,paths,bed){
  // Endpoints carry separate elevations so the parapet descends in flights.
  const walls=[
   [[4.83,9,14.235],[-.67,8.91,14.153],[-7.466,8.661,13.891],[-15.762,7.187,13.816],[-16.176,-7.42,12.949],[-13.84,-9.684,13.16],[6.778,-10.27,13.275],[13.097,-6.447,13.398],[15.773,-3.631,12.936],[15.362,6.971,13.069],[10.094,9.461,13.851]],
@@ -68,7 +68,20 @@ function walls(m,paths){
  ]
  for(const line of paths??walls)for(let i=1;i<line.length;i++){
   const a=line[i-1],b=line[i]
-  curtain(m,a,b,a[2],b[2],grade(...a)-1.27,grade(...b)-1.27,.736)
+  let baseA=grade(...a)-1.27,baseB=grade(...b)-1.27
+  // The original specimen has its own grade. In a walkable scene
+  // carry each curtain wall down to the excavated foot of its slope.
+  if(bed){
+   const u=b[0]-a[0],v=b[1]-a[1],len=Math.hypot(u,v)
+   for(let j=0;j<=len*4;j++){
+    const t=j/(4*len)
+    for(const side of [-.52,.52]){
+     const h=bed(a[0]+u*t+v/len*side,a[1]+v*t-u/len*side)-.26
+     baseA=Math.min(baseA,h);baseB=Math.min(baseB,h)
+    }
+   }
+  }
+  curtain(m,a,b,a[2],b[2],baseA,baseB,.736)
  }
  if(paths)return
  for(const [x,z,h,w] of [[-26.88,14.15,5.131,1.032],[-23.968,15.977,6.491,1.147],[-19.267,15.625,8.47,1.18],
@@ -139,6 +152,7 @@ export function buildHouses(parent,type,{seed=568,roofHeight=1,cutout=false,land
   }else{
    const m=mason(building,paint,seed+367*i,kind,true)
    plans[kind](m,{...p,foot,walkable})
+   if(walkable&&kind==='farm')forecourt(m,p)
    m.finish()
    building.userData.art={...describe(kind,p,true),seed:seed+17681*i}
   }
@@ -147,7 +161,7 @@ export function buildHouses(parent,type,{seed=568,roofHeight=1,cutout=false,land
  }
  const rampart=new T.Group()
  const masonWall=mason(rampart,paint,seed,'围墙',true)
- walls(masonWall,ground.wallPaths)
+ walls(masonWall,ground.wallPaths,ground.heightAt)
  streets(masonWall,ground,seed)
  masonWall.finish()
  rampart.userData.art={strength:.13,scale:1.65,width:52,depth:39}
