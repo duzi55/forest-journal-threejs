@@ -42,9 +42,7 @@ export async function buildWeb(){
  for(const a of manifest.assets)if(a.thumbnails){
   for(const tier of ['middle','far'])images[tier+'/'+a.id]=copy(a.thumbnails[tier])
  }
- for(const file of readdirSync('library/thumbs').filter(x=>x.endsWith('.webp'))){
-  images[file.slice(0,-5)]=copy('library/thumbs/'+file)
- }
+ for(const {id,thumbnail} of [...manifest.assets,...manifest.scenes])images[id]=copy(thumbnail)
  for(const file of readdirSync('library/music').filter(x=>x.endsWith('.mp3')))copy('library/music/'+file)
  copy('library/manifest.json')
  images.placeholder='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg"/>')

@@ -3,17 +3,17 @@
 import {build} from 'esbuild'
 import {options} from './options.mjs'
 import {renderSceneHTML} from './scene-template.mjs'
-import {readFileSync,existsSync} from 'node:fs'
+import {testPlayer} from './test-scenes.mjs'
+import {existsSync} from 'node:fs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 
-const bundle=await build({...options,stdin:{resolveDir:process.cwd()+'/src/core',contents:
- readFileSync('src/core/main.js','utf8')+`
+const bundle=await build({...options,stdin:testPlayer(`
   renderer.render=(world,eye)=>{
    if(world===scene)window.pose=[...eye.position,...eye.quaternion]
   }
   window.nextFrame=()=>{render(last+60);return window.pose}
- `}})
+ `)})
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
  args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
 try{

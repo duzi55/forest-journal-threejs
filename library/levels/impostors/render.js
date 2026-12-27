@@ -15,6 +15,8 @@ function textures(record){
  ink.minFilter=T.LinearMipmapLinearFilter
  ink.generateMipmaps=true
  const depth=new T.DataTexture(data.subarray(n,2*n),width,height)
+ depth.generateMipmaps=true
+ depth.minFilter=T.LinearMipmapLinearFilter
  const ramps=new T.DataTexture(data.subarray(2*n),256,(data.length-2*n)/1024)
  ramps.colorSpace=T.SRGBColorSpace
  for(const texture of [ink,depth,ramps])texture.needsUpdate=true

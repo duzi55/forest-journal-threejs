@@ -6,14 +6,15 @@ import {writeFarSet,prepareLevels,loadCatalogue} from './prepare-levels.mjs'
 import {prepareImpostors} from './prepare-impostors.mjs'
 
 export async function writeManifest(){
- const {categories,fields,assets,byId,recipe,scenes,planting}=await loadCatalogue()
- assert.equal(new Set([...assets,...scenes].map(a=>a.id)).size,assets.length+scenes.length,'Duplicate ID')
+ const {categories,fields,assets,byId,recipe,scenes,planting,testScenes}=await loadCatalogue()
+ const sources=[...scenes,...testScenes()]
+ assert.equal(new Set([...assets,...sources].map(a=>a.id)).size,assets.length+sources.length,'Duplicate ID')
  // A misplaced source should fail the build, not the first visit to the scene.
  const sections=['camera','core','environment','lighting','materials','scenes','ui']
  assert.deepEqual(readdirSync('src').filter(name=>!name.startsWith('.')).sort(),sections,'Unexpected src root entry')
  const sceneDirs=readdirSync('src/scenes',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name)
- assert.deepEqual(sceneDirs.sort(),scenes.map(s=>s.id).sort(),'Scene directories differ from catalogue')
- for(const {id} of scenes)assert.ok(existsSync('src/scenes/'+id+'/index.js'),id+' 缺少入口')
+ assert.deepEqual(sceneDirs.sort(),sources.map(s=>s.id).sort(),'Scene directories differ from catalogue')
+ for(const {id} of sources)assert.ok(existsSync('src/scenes/'+id+'/index.js'),id+' 缺少入口')
  const preview=a=>'library/thumbs/'+a.id+'.webp'
  const thumbnails=a=>({near:preview(a),middle:'library/thumbs/middle/'+a.id+'.webp',far:'library/thumbs/far/'+a.id+'.webp'})
  const previous=existsSync('library/manifest.json')?JSON.parse(readFileSync('library/manifest.json','utf8')).assets:[]
@@ -25,7 +26,7 @@ export async function writeManifest(){
   return old?.thumbnailRevision!==revision(a)||Object.values(thumbnails(a)).some(path=>!existsSync(path))
  })
  if(changes.length)execFileSync(process.execPath,['scripts/thumbs.mjs',...changes.map(a=>a.id)],{stdio:'inherit'})
- for(const a of [...assets,...scenes]){
+ for(const a of [...assets,...sources]){
   if(!existsSync(preview(a)))console.warn('缺少预览图，请执行 node scripts/thumbs.mjs '+a.id)
   if(a.refs){
    assert.equal(new Set(a.refs).size,a.refs.length)

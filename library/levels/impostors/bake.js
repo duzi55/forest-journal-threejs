@@ -33,7 +33,7 @@ function specimens(asset,visit){
 
 export function bakeImpostor(asset){
  const {recipe,bounds}=asset
- const size=tileSize(byId[recipe.id].kind==='hedgerow')
+ let size
  const count=viewCount(bounds.getSize(new Vector3()))
  const palette=new Map(),parts=[],tiles=[]
  const row=id=>{
@@ -43,6 +43,7 @@ export function bakeImpostor(asset){
  specimens(asset,(root,box,params)=>{
   const center=box.getCenter(new Vector3())
   const model=surface(root,center,row)
+  size??=tileSize(byId[recipe.id].kind==='hedgerow',model.sprays.some(s=>s.layered&&!s.needle))
   parts.push({...params,center:center.toArray(),radius:model.radius})
   for(let i=0;i<count;i++)tiles.push(raster(model,views[i],size))
  })
