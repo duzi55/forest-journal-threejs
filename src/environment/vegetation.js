@@ -33,6 +33,29 @@ function planPatch(row,ground,distant){
  return {id:row.id,low,plan,layers:[null,null,null],weights:[0,0],targets:[0,0],bands:low?shrubBands:treeBands}
 }
 
+// Join neighbouring stretches of a planted row before generating the
+// three sets of brush marks. No re-sowing: each root, branch and seed
+// still belongs to its original plant. Keep the batches short so an
+// approach cannot promote shrubs half a field away.
+function neighbouringHedges(patches){
+ const result=[],rows=[]
+ for(const p of patches){
+  if(!p.low){result.push(p);continue}
+  const {plants,density,sphere}=p.plan
+  let match,limit=5.8
+  for(const other of rows){
+   if(other.id!==p.id||other.plan.density!==density)continue
+   const bound=other.plan.sphere.clone().union(sphere)
+   if(bound.radius<limit){match=other;limit=bound.radius}
+  }
+  if(match){
+   match.plan.sphere.union(sphere)
+   match.plan.plants.push(...plants)
+  }else{rows.push(p);result.push(p)}
+ }
+ return result
+}
+
 // The same catalogue geometry can be used at several plantings. Each has
 // its own transform and transition, without cloning materials or textures.
 function instance(group,asset){
@@ -96,12 +119,21 @@ function onApproach(load,request){
  return {read,wait}
 }
 
-export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}){
+export function fieldVegetation(rows,ground,request,distant,{impostors=false,keepDetails=[],rooted=false}={}){
  const root=new T.Group(),shared=new Set(),brush=crownBrushes(shared)
+ const placements=rows.map(row=>planPatch(row,ground,distant))
+ const patches=rooted&&impostors?neighbouringHedges(placements):placements
+ const pool=new Map(),middle=new Map()
+ const resident=new Set(keepDetails)
  // A close-up hedge atlas can outlive its last patch when the camera
  // backs away. Its lifetime belongs to this stand, even if now hidden.
- shareResources(root,shared,()=>{for(const item of shared)item.dispose()})
- const patches=rows.map(row=>planPatch(row,ground,distant)),pool=new Map(),middle=new Map()
+ shareResources(root,shared,()=>{
+  // Attached instances have already released their shared buffers.
+  // Only the dormant templates were absent from the scene traversal.
+  for(const {asset,uses} of pool.values())if(!uses)asset.dispose()
+  pool.clear()
+  for(const item of shared)item.dispose()
+ })
  if(impostors){
   // Start handing off below the atlas resolution. Even small shrubs
   // have a sizeable overlap at eye level on a narrow mobile display.
@@ -133,6 +165,12 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}
   group.rotation.y=plan.yaw
   group.scale.setScalar(plan.scale)
  }
+ // Keep at most one full model for each explicitly requested species.
+ // Instances are still culled and removed as the camera leaves the grove.
+ function fullTree({id,plan},builders){
+  const key=id+'/2'
+  if(!pool.has(key))pool.set(key,{asset:assemble(id,plan.data.recipe.params,builders),uses:0})
+ }
  function build(p,level,source){
   const {plan,id,low}=p
   if(level===3){
@@ -141,6 +179,9 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}
    delete asset.content.userData.treePart
    asset.content.material.uniforms.air={value:.00165}
    asset.content.material.uniforms.windPower=wind
+   // Terrain elevation must never count as flexible stem length. Even the
+   // last, parallax-corrected view has to stay registered to the planting.
+   if(rooted)asset.content.material.defines.RIGID_BOLE=1
    if(impostors)blendPlant(asset.content.material,true)
    root.add(asset.root)
    p.card=asset
@@ -149,20 +190,17 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}
   const group=new T.Group()
   const atlas=level===2&&!low?null:brush(plan,level)
   group.name=id+' / '+level
-  if(low)capture(group,()=>paintHedge(plan,level,atlas))
+  if(low)capture(group,()=>paintHedge(plan,level,atlas,rooted))
   else{
    place(group,plan)
    const key=id+'/'+level
-   if(!pool.has(key)){
+   if(level===2)fullTree(p,source)
+   else if(!pool.has(key)){
     // One immutable geometry per species and tier, including the many
     // repeated copies along the distant ridge.
-    let asset
-    if(level===2)asset=assemble(id,plan.data.recipe.params,source)
-    else{
-     const data=source||plan.data,template=new T.Group()
-     capture(template,()=>paintTreeProxy({data},atlas,level===1))
-     asset={root:template,recipe:data.recipe,dispose:()=>disposeObject(template,shared)}
-    }
+    const data=source||plan.data,template=new T.Group()
+    capture(template,()=>paintTreeProxy({data},atlas,level===1))
+    const asset={root:template,recipe:data.recipe,dispose:()=>disposeObject(template,shared)}
     pool.set(key,{asset,uses:0})
    }
    const model=pool.get(key)
@@ -178,7 +216,12 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}
    if(level)delete userData.treePart
    if(material.uniforms.windPower)material.uniforms.windPower=wind
    material.uniforms.air={value:.00165}
+   if(rooted)material.defines.RIGID_BOLE=1
    if(mesh===layer.crown){
+    if(rooted){
+     material.defines.ROOTED_SPRAYS=1
+     material.side=T.DoubleSide
+    }
     material.defines.GRADED_SPRAYS=1
     material.uniforms.sprayScale={value:1}
     mesh.onBeforeRender=scaleSprays
@@ -197,7 +240,8 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}
   if(!p.low){
    const key=p.id+'/'+level,record=pool.get(key)
    group.removeFromParent()
-   if(!--record.uses){
+   record.uses--
+   if(!record.uses&&!(level===2&&resident.has(p.id))){
     record.asset.dispose()
     pool.delete(key)
    }
@@ -249,7 +293,11 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}
    const far=!targets[0]&&!targets[1]
    // A player built without the catalogue can still use the small
    // geometry. Never bake a forest synchronously during a walk.
-   p.useCard=mode&&mode!=='entry'?mode==='impostor'&&far:impostors&&!!atlases[p.id]
+   // A planted hedge has a unique length, density and sequence of
+   // branch tips. The library's stock panel represents a different
+   // hedge. Keep its own sparse spatial sprays for the last level.
+   const panel=mode&&mode!=='entry'?mode==='impostor'&&far:impostors&&!!atlases[p.id]
+   p.useCard=panel&&!(rooted&&p.low)
    // Keep the small panel material resident for the return trip.
    // All patches of a species share one atlas.
    if(p.visible&&p.useCard&&!p.card){
@@ -292,6 +340,12 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}
  async function prepare(camera,current=()=>true){
   select(camera,'entry')
   const jobs=queue.slice(),ready=[]
+  // The same deadline and cancellation check cover these jobs. A late
+  // module falls back to the ordinary approach queue, without blocking entry.
+  for(const id of resident){
+   const p=patches.find(item=>!item.low&&item.id===id)
+   if(p)jobs.push({p,level:2,source:details.wait(),template:true})
+  }
   let collecting=true
   const loading=Promise.all(jobs.map(async (job,i)=>{
    try{
@@ -310,7 +364,8 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false}={}
   for(const [i,source] of ready.entries()){
    const {p,level}=jobs[i]
    if(!source||(level===3?p.card:p.layers[level]))continue
-   build(p,level,source)
+   if(jobs[i].template)fullTree(p,source)
+   else build(p,level,source)
   }
   display(true)
  }

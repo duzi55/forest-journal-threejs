@@ -83,19 +83,23 @@ export function glowing(power,draw){
  draw()
  luminous.push([start,pos.length/3,power])
 }
-export function solids(branches=false){
+export function solids(branches=false,fruitRamp=null){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  g.setAttribute('flex',new T.Float32BufferAttribute(flex,1))
  if(branches)g.setAttribute('normal',new T.Float32BufferAttribute(axes,3))
  const mat=new T.ShaderMaterial({
+  defines:fruitRamp?{FRUIT_ROW:paletteRow(fruitRamp)}:{},
   side:T.DoubleSide,uniforms:{...light,air,seconds:clock,windPower:wind,gustPoint:gust},
   vertexShader:`
    ${branches?occlusionVertex+dyeGLSL+'uniform vec3 beam;':''}
    attribute vec3 color;
    attribute float flex;
    varying vec3 ink;varying float stone;varying vec3 world;
+   #ifdef FRUIT_ROW
+    varying vec3 peel;
+   #endif
    ${breeze}
    void main(){
     vec3 p=(modelMatrix*vec4(position,1.)).xyz;
@@ -103,6 +107,9 @@ export function solids(branches=false){
     ${branches?'hideTree=transmission[int(flex)];p+=treeBend(p);vec3 axis=normalize((vec4(normalMatrix*normal,0.)*viewMatrix).xyz);ink=dye(color.r,color.g+color.b*dot(axis,beam));':`if(flex>0.){
      p+=bladeBend(p,flex);
     }`}
+    #ifdef FRUIT_ROW
+     peel=abs(color.r-float(FRUIT_ROW))<.5?axis:vec3(0.);
+    #endif
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
   fragmentShader:`
@@ -116,11 +123,26 @@ export function solids(branches=false){
     }`:''}
 
    varying vec3 ink;varying float stone;varying vec3 world;
+   #ifdef FRUIT_ROW
+    varying vec3 peel;
+   #endif
    void main(){
     ${branches?'revealWolf();':''}
     gl_FragColor=vec4(illuminate(ink,world,0.,.68),1.);
     #include <colorspace_fragment>
     ${branches?`
+    #ifdef FRUIT_ROW
+     // A few dabs of lighter skin follow the lobes, under the current
+     // beam. Skip bark fissures on the fruit without a second draw.
+     if(dot(peel,peel)>.01){
+      vec3 n=normalize(peel);
+      vec2 pt=vec2(n.x+.63*n.z,n.y-.31*n.z);
+      float dab=grain(pt*vec2(12.,8.))-.49;
+      float scatter=smoothstep(.68,.92,dot(n,beam)+.32*dab);
+      gl_FragColor.rgb*=1.+.113*dab;
+      gl_FragColor.rgb+=gl_FragColor.r*vec3(.118,.162,.104)*scatter;
+     }else
+    #endif
     #ifndef RIDGED_BARK
      if(air>.01)
     #endif

@@ -1,13 +1,14 @@
 import * as T from 'three'
 import {scene} from '../../materials/batches.js'
 import {light,lightGLSL} from '../../lighting/light.js'
-import {grainGLSL} from '../../materials/grain.js'
+import {grainGLSL,harvestGLSL} from '../../materials/grain.js'
 import {margins} from './country.js'
 import {slopeWash} from '../../materials/slope-wash.js'
 import {countryY,coastZ,seaLevel,unit,beach,shore,coastDistance} from './landscape.js'
 import {coast} from '../../environment/coast.js'
 import {skyCamera} from '../../camera/sky.js'
 import {wind} from '../../environment/wind.js'
+import {cloudRandom} from '../../environment/cloud-weather.js'
 import {assemble} from '../../core/assemble.js'
 import {builders} from '../../../library/builders/sky.js'
 import {recipe} from '../../../library/catalog.js'
@@ -68,6 +69,7 @@ function plains({mesh,bounds:[west,north,east,south]}){
   fragmentShader:`
    ${lightGLSL}
    ${grainGLSL}
+   ${harvestGLSL}
    varying vec3 world,axis;
    varying float dune;
    uniform sampler2D slopeInk,turf;
@@ -80,7 +82,7 @@ function plains({mesh,bounds:[west,north,east,south]}){
     float edges=smoothstep(.0,34.,max(abs(p.x)-64.,abs(p.y-48.)-96.));
     vec3 crop=texture2D(slopeInk,uv+vec2(.0038,.0022)*dry).rgb;
     float variation=dab(p*vec2(.086,.217)+.31*dry);
-    vec3 field=mix(vec3(.905,.68,.318),crop,.58+.35*edges);
+    vec3 field=mix(harvestCoat(p,crop),crop,.73*edges);
     field+=vec3(.78,.67,.41)*(1.61*dry+.92*shortStroke+.216*(variation-.45));
     // Long, irregular bands of stubble follow the low terraces out
     // to the bay. The direction is world-locked, including from the sand.
@@ -97,9 +99,9 @@ function plains({mesh,bounds:[west,north,east,south]}){
     vec3 n=normalize(axis);
     float sun=clamp(dot(n*sign(n.y),beam),0.,1.);
     field*=.729+.305*sun;
-    vec3 haze=mix(vec3(.349,.446,.333),vec3(.361,.531,.618),smoothstep(118.,363.,dist));
+    vec3 haze=ruralAir(dist);
     field=mix(field,vec3(.739,.628,.412),1.-smoothstep(-.14,1.47,world.y+4.12+.32*dry));
-    field=mix(field,haze+.087*dry,smoothstep(67.,321.,dist)*.88);
+    field=mix(field,haze+.087*dry,fieldHaze(dist));
     gl_FragColor=vec4(wash(field,sun,0.),1.);
    }`
  })
@@ -135,7 +137,10 @@ function plains({mesh,bounds:[west,north,east,south]}){
 // A player can walk underneath this outlook and turn toward the inland bank.
 function clouds(sky){
  const banks=[]
- function bank(form,seed,x,z,base,width,height,yaw,shade,depth=1){
+ // Metres in the sky pass. Use the direction of the travelling fronts
+ // in currentAt(), with faster broken cloud below the distant strata.
+ const flow=new T.Vector3(.91,0,.41).normalize()
+ function bank(form,seed,phase,x,z,base,width,height,yaw,shade,depth=1){
   const model=assemble('sky.'+form,{seed,cloudSpan:width/1000,cloudShade:shade,opticalDepth:depth},builders)
   const root=model.root
   root.scale.y*=height/model.bounds.max.y
@@ -143,22 +148,52 @@ function clouds(sky){
   root.position.set(x,base,z)
   reflectSky(root)
   sky.add(root)
-  banks.push(model)
+  // Side banks move along the line of sight. Limit their fetch so that
+  // the nearest brush strokes stay beyond the sky camera's near plane.
+  const radius=Math.hypot(x,z)
+  const axial=(flow.x*x+flow.z*z)/radius
+  const fetch=Math.min(15200,radius*(.92-.58*axial**4))
+  const period=form==='cumulus'?462:form==='stratus'?659:337
+  const velocity=flow.clone().multiplyScalar(fetch/period)
+  // Local convection is slower than translation. Otherwise the wind
+  // shear at the five-kilometre tops overwhelms the forward motion.
+  const weather={wind:form==='fractus'?.024:.041,velocity,coverage:1}
+  banks.push({model,home:root.position.clone(),weather,seed,phase,period,pass:0})
  }
- bank('cumulus',2368,-4080,-15000,424,10360,5413,.27,.866,1.11)
- bank('cumulus',6948,-3450,-15400,410,8830,3960,-.14,.876,1.24)
- bank('cumulus',7202,2100,-13500,536,11032,5095,.34,.884,1.32)
- bank('stratus',578,-3530,-25500,221,15800,1450,.08,.98)
- bank('stratus',7349,9300,-21300,467,13600,1050,-.24,.92)
- bank('fractus',6132,-7490,-16110,701,8270,1491,.36,.96)
- bank('fractus',2519,320,-18900,1120,4370,843,.08,.96)
- bank('cumulus',5185,-10950,-6590,617,6520,3140,1.08,.842,1.07)
- bank('stratus',8731,-11200,1210,450,13100,1670,1.52,.93)
- bank('stratus',1873,11700,1330,513,14500,1390,-1.51,.88)
- bank('cumulus',5360,-4810,14680,1142,8850,3220,2.94,.86)
- bank('fractus',5186,2750,12520,972,7410,1130,-2.95,.79)
+ // Stagger arrivals. At least two of the three peaks over the bay
+ // remain in view while the third is forming or evaporating.
+ bank('cumulus',2368,.21,-4080,-15000,424,10360,5413,.27,.866,1.11)
+ bank('cumulus',6948,.49,-3450,-15400,410,8830,3960,-.14,.876,1.24)
+ bank('cumulus',7202,.74,2100,-13500,536,11032,5095,.34,.884,1.32)
+ bank('stratus',578,.31,-3530,-25500,221,15800,1450,.08,.98)
+ bank('stratus',7349,.69,9300,-21300,467,13600,1050,-.24,.92)
+ bank('fractus',6132,.55,-7490,-16110,701,8270,1491,.36,.96)
+ bank('fractus',2519,.26,320,-18900,1120,4370,843,.08,.96)
+ bank('cumulus',5185,.36,-10950,-6590,617,6520,3140,1.08,.842,1.07)
+ bank('stratus',8731,.47,-11200,1210,450,13100,1670,1.52,.93)
+ bank('stratus',1873,.58,11700,1330,513,14500,1390,-1.51,.88)
+ bank('cumulus',5360,.61,-4810,14680,1142,8850,3220,2.94,.86)
+ bank('fractus',5186,.34,2750,12520,972,7410,1130,-2.95,.79)
+ let elapsed=0,last=0
+ const {smoothstep}=T.MathUtils
  return seconds=>{
-  for(const m of banks)m.update(seconds,null,{wind:wind.value,cycle:false})
+  // Integrate the slider, never multiply the whole scene age by a new
+  // wind speed. Pause, manual lighting and camera changes consume no time.
+  elapsed+=(seconds-last)*wind.value/.3
+  last=seconds
+  for(const bank of banks){
+   const {model,home,weather,period,phase,seed}=bank
+   const cycles=elapsed/period+phase,pass=Math.floor(cycles),u=cycles-pass
+   weather.coverage=smoothstep(u,.017,.114)*(1-smoothstep(u,.886,.983))
+   model.update(elapsed,null,weather)
+   if(pass!==bank.pass){
+    // Re-enter upwind only between two completely dry fronts. Compute
+    // the residual analytically for time-lapse and large recording seeks.
+    const shift=pass?(cloudRandom(seed,pass)-.5)*.083:0
+    model.root.position.copy(home).addScaledVector(weather.velocity,(u-phase+shift)*period)
+    bank.pass=pass
+   }
+  }
  }
 }
 

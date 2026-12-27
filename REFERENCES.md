@@ -38,3 +38,9 @@
 - [《孤岛惊魂 5》的环境制作](https://blog.playstation.com/?p=199418) 参照湿度和地貌选草。草沟与坡顶分别选择低伏草本和干燥麦地。
 - [AMD GPUOpen 的草地渲染示例](https://gpuopen.com/learn/mesh_shaders/mesh_shaders-procedural_grass_rendering/) 说明随距离减少茎叶时维持覆盖的方法。[Unity 的 LOD Group 文档](https://docs.unity3d.com/6000.0/Documentation/Manual/class-LODGroup.html) 说明投影比例与过渡区间。
 - [GPU Gems 第 7 章](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass) 介绍多方向交叉植被和受风弯曲。项目通过 Three.js 实例批次、折面插值与世界风场实现，纹理由项目笔刷生成。
+
+### 山城的用地和通行
+
+- [Émilien 等，Procedural Generation of Villages on Arbitrary Terrains](https://perso.liris.cnrs.fr/apeytavi/website/publication/hal-00694525/) 讨论坡度、道路可达性和相邻用地对建筑选址的影响。城门和钟楼沿用原图的方位，住宅依街道分层，每户预留通路、屋檐间距和门前空地。
+- [Galin 等，Procedural Generation of Roads](https://perso.liris.cnrs.fr/apeytavi/website/publication/hal-01381447/) 把纵坡和转弯代价纳入路线选择，再围绕路线整形。这里的路线由作者定点，在地形网格上联合求解路面、宅地和挡墙两侧的高程，保留连续的城门通道。
+- [Active Travel England 对坡度的建议](https://www.activetravelengland.gov.uk/planning-active-places/gradients)和[英国交通部的行人基础设施指引](https://www.gov.uk/government/publications/inclusive-mobility-making-transport-accessible-for-passengers-and-pedestrians)用来校准游戏中的行走尺度，尤其是转弯平台和连续踏步数。沿等高线走缓巷，跨台地时走短梯。这座虚构山城的石阶路线需要步行，未按现实无障碍通道设计。

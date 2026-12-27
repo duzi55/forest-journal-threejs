@@ -1,7 +1,8 @@
 import {grassMargin,swale,headgate} from './country.js'
 import * as T from 'three'
-import {ascent,laneDistance as laneClear} from '../../../library/models/hamlet/terraces.js'
-import {town,rampart,streetDistance,streetLevel,staircase} from './village.js'
+import {grade} from '../../../library/models/hamlet/terraces.js'
+import {gradeVillage} from './grading.js'
+import {town,ascent,lanes,rampart,streetDistance,stairFloor,stairSide} from './village.js'
 export {town}
 
 const {sin,cos,abs,min,max,hypot}=Math
@@ -45,21 +46,25 @@ export function paddock(x,z){
 // Grass fills the setback defined by the same lane used by cultivated().
 export function farmVerge(x,z){
  if(z<27||z>51||abs(x)>19)return 0
- const d=laneClear(x,z)+.194*cos(1.91*x+z)+.136*sin(2.82*z+.62*x)
+ const d=Math.abs(x-trail(z))+.194*cos(1.91*x+z)+.136*sin(2.82*z+.62*x)
  const banks=smooth(d,.38,1.12)*(1-smooth(d,1.87,2.67))
  return banks*smooth(z,27,33)*(1-smooth(z,46,51))
 }
-export function sown(x,z,stands=false){
- const border=stands?1:smooth(min(64-abs(x),z+48,144-z),1.5,7)
- const end=border*(z>18?1:smooth(saltLine(x,z),5.95,8.37))*(1-grassMargin(x,z))
+export function sown(x,z){
+ // Reject the village before sampling all the field margins. A turn at
+ // the stairs can otherwise evaluate those contours for every empty root.
+ const bank=z<48?max(abs(x)*.83,z-7+1.3*sin(x*.65),-z+5.4):0
+ if(z<48&&(bank<21||!cultivated(x,z,.63)))return 0
+ const end=(z>18?1:smooth(saltLine(x,z),5.95,8.37))*(1-grassMargin(x,z))
  if(z<48){
   // Keep the orchards, rocky hillside, yards and the lanes between the
   // houses clear. Fields wrap around the dry-stone walls on either side.
-  const bank=max(abs(x)*.83,z-7+1.3*sin(x*.65),-z+5.4)
-  if(bank<21||!cultivated(x,z,stands?1.42:.63))return 0
-  const limit=smooth(bank+.85*cos(x*1.63+z),stands?24:21,stands?33:26)
+  const limit=smooth(bank+.85*cos(x*1.63+z),21,26)
   const border=streetDistance(x,z)+.139*sin(x*1.8-z*.54)+.107*cos(z*3.4+.67*x)
-  return end*limit*(1-paddock(x,z))*smooth(border,1.47,2.49)
+  // Keep threshing yards and the narrow strips behind the houses
+  // out of the seed drill. The same curved margin binds every level.
+  const farm=max(z-40.35,x-37.89,-13.8-x,-z-3)
+  return end*limit*(1-paddock(x,z))*smooth(border,1.47,2.49)*smooth(farm+.43*sin(x*.8+z*.45),.2,2.63)
  }
  if(z<106||x<1)return end
  let amount=end
@@ -67,7 +72,7 @@ export function sown(x,z,stands=false){
  return amount
 }
 // One continuous centre line from the high cornfield, down the valley and
-// onto the exact switchbacks which the mason uses for the three stair runs.
+// onto the exact switchbacks which the mason uses for the stair runs.
 const knots=[
  [2.3,146],[-4.8,131],[-2.8,121],[.44,115],[0,112],[.56,110.2],
  [.34,109.2],[-.37,107.8],[-1.27,105.73],[-2.05,104.28],[-2.23,102.35],
@@ -75,14 +80,42 @@ const knots=[
  [-6.93,80.1],[-8.51,76.2],[-11.21,70.5],[-13.14,65.4],[-12.69,60.4],[-9.33,54.3],
  ...ascent
 ]
+// Round the walk only within the landings. A turn can run almost
+// entirely across the hillside, so parameterise the bend in both axes.
+const bends=[]
+for(let i=1;i<ascent.length-1;i++){
+ const [x,z]=ascent[i]
+ function towards([a,b]){
+  const t=min(.396,.63/hypot(a-x,b-z))
+  return [lerp(x,a,t),lerp(z,b,t)]
+ }
+ const [u,v]=towards(ascent[i-1]),[a,b]=towards(ascent[i+1])
+ for(let j=0;j<=12;j++){
+  const s=j/12,t=1-s
+  bends.push([u*t*t+2*x*s*t+a*s*s,v*t*t+2*z*s*t+b*s*s])
+ }
+}
+bends.push(ascent.at(-1))
+export const cornerZ=bends.map(point=>point[1])
 function lane(z){
+ if(z<=bends[0][1]){
+  if(z<=bends.at(-1)[1])return bends.at(-1)[0]
+  let i=1,hi=bends.length-1
+  while(i<hi){
+   const mid=(i+hi)>>>1
+   if(bends[mid][1]>z)i=mid+1
+   else hi=mid
+  }
+  const [a,b]=bends[i-1],[c,d]=bends[i]
+  return lerp(a,c,(z-b)/(d-b))
+ }
  const k=knots.findIndex(p=>p[1]<=z)
  if(k===-1)return knots.at(-1)[0]
  if(k===0)return knots[0][0]
  const [x0,z0]=knots[k-1],[x1,z1]=knots[k]
  const [ax,az]=knots[max(0,k-2)],[bx,bz]=knots[min(knots.length-1,k+1)]
  const dz=z1-z0,t=(z-z0)/dz
- if(z<=ascent[7][1])return lerp(x0,x1,t)
+ if(z<=ascent[0][1])return lerp(x0,x1,t)
  const u=(x1-ax)*dz/(z1-az),v=(bx-x0)*dz/(bz-z0)
  return lerp(x0,x1,t*t*(3-2*t))+t*(1-t)*(u*(1-t)-v*t)
 }
@@ -102,7 +135,7 @@ export const route=Array.from({length:473},(_,i)=>{
  return [trail(z),z]
 })
 function peak(x){return Math.exp(-x*x)}
-export function land(x,z){
+function natural(x,z){
  const d=112-z
  const a=x-trail(z),bank=abs(a)
  const incline=clamp(11.796-.2045*d+.224*sin(.21*d),.22,13.6)
@@ -113,12 +146,7 @@ export function land(x,z){
  const meadow=incline+shelf+folds*smooth(bank,1,22)+.24*waves*smooth(bank,2,37)-dip
  const low=.3+.48*waves+.27*folds+.32*sin(z*.125+x*.079)
  const townEdge=smooth(hypot(x*.97,max(0,abs(z-7)-2)),25,43)
- let y=lerp(low,meadow,smooth(z,45,62)),edge=Infinity
- if(townEdge<1){
-  const site=town.sample(x,z)
-  edge=site.edge
-  y=lerp(site.y,y,townEdge*smooth(site.edge,.48,3.85))
- }
+ const y=lerp(lerp(low,meadow,smooth(z,45,62)),grade(x,z),1-townEdge)
  const grit=.016*sin(x*1.51+z*2.24)+.009*cos(x*4.33-z*1.75)
  const lip=(.075+.06*cos(.75*z+sin(2*x)))*smooth(bank,.45,1.04)
  const grassy=.202*peak((z-106.83)/1.52)*smooth(a,.72,1.66)
@@ -126,8 +154,9 @@ export function land(x,z){
  const channel=.42*peak((x-swale(z))/2.25)*smooth(z,-15,7)
    +grassMargin(x,z)*smooth(bank,1.67,3.1)*(.096*cos(x*1.39-z)+.052*sin(z*2.16+x)+.037*sin(x*2.77+.45*z))
  const bankY=y-channel+smooth(z,30,65)*(grit+lip+grassy)-west*(1.92+.43*sin(x*.29+z*.14))
- return strand(x,z,streetLevel(x,z,lerp(y,bankY,smooth(edge,.31,2.38)),edge))
+ return strand(x,z,bankY)
 }
+export const land=gradeVillage(natural,town,ascent,lanes)
 
 // Continue the same terrain at the precise seam. Beyond the walkable
 // bounds, widen the folds and break the crest with an irregular shoulder.
@@ -152,13 +181,8 @@ export function eyeFloor(heightAt,x,z){
   const d=coastDistance(x,z)
   y=max(seaLevel-.06,lerp(max(y,seaLevel+unit*beach(x/unit,z/unit,d)),y,smooth(d,4.75,6)))
  }
- // Follow the ramp inside the stair treads without bobbing on each riser.
- if(z>9.46&&z<21.15&&x>2.3&&x<10){
-  const {distance,height}=staircase(x,z)
-  const step=height+.108
-  y=lerp(y,max(y,step),(1-smooth(distance,.78,1.23))*smooth(z,9.47,10.45)*(1-smooth(z,20.17,21.14)))
- }
- if(z<39)for(const q of town.lots){
+ y=stairFloor(x,z,y)
+ if(z<41)for(const q of town.lots){
   if(!q.door)continue
   const dx=x-q.x,dz=z-q.z
   const u=dx*q.c-dz*q.s,v=dx*q.s+dz*q.c
@@ -168,11 +192,20 @@ export function eyeFloor(heightAt,x,z){
  }
  return y
 }
+// Test the planted footprint on the rendered triangles, not the smooth
+// hill formula. A short brush must not form a floating shelf across a cut.
+export function rootable(heightAt,x,z,w=.156){
+ if(z>40||z< -23||abs(x)>37)return true
+ const y=heightAt(x,z)
+ const dx=max(abs(heightAt(x+w,z)-y),abs(heightAt(x-w,z)-y))
+ const dz=max(abs(heightAt(x,z+w)-y),abs(heightAt(x,z-w)-y))
+ return dx*dx+dz*dz<.89*w*w
+}
 // Reserve a little soil outside the masonry, including the projecting
 // stone apron below a shuttered facade. A plant on it reads as a hole.
 export function cultivated(x,z,margin=0){
  if(z>43)return true
- if(laneClear(x,z)<1.15+margin||streetDistance(x,z)<1.02+margin||rampart(x,z,-Infinity))return false
+ if(Math.abs(x-trail(z))<1.15+margin||streetDistance(x,z)<1.02+margin||rampart(x,z,-Infinity))return false
  for(const q of town.lots){
   const dx=x-q.x,dz=z-q.z
   if(abs(dx*q.c-dz*q.s)>q.a+.12+margin)continue
@@ -185,7 +218,7 @@ export function cultivated(x,z,margin=0){
 export function blocked(x,z,y){
  if(z<0&&coastDistance(x,z)<-.48&&y<seaLevel+3.5)return true
  if(z>42)return false
- if(rampart(x,z,y))return true
+ if(rampart(x,z,y)||stairSide(x,z,y))return true
  for(const q of town.lots){
   const dx=x-q.x,dz=z-q.z
   const u=dx*q.c-dz*q.s,v=dx*q.s+dz*q.c

@@ -87,8 +87,10 @@ export function scumble(wash,woodland){
 // A scatter of individual curved, twisted blades. The first N samples always
 // cover the whole cell. A shorter index range thins distant patches smoothly.
 const cell=1/6
-function scatter(count,wash,bladeWidth){
+function scatter(count,wash,bladeWidth,steady){
  const r=random(472),offset=[],profile=[],index=[]
+ const points=[[0,-1],[0,1],[.58,-.78],[.58,.78],[1,0]]
+ if(!steady)points.splice(4,0,[.91,-.39],[.91,.39])
  for(let i=0;i<count;i++){
   const dx=(i*.754877666%1-.5)*cell*1.21,dz=(i*.569840296%1-.5)*cell*1.21
   const straw=i%19===6
@@ -96,20 +98,22 @@ function scatter(count,wash,bladeWidth){
   const tint=straw?.64:r(-.14,.17),turn=r(-.77,.77)
   const spread=wash&&!straw
   const brushWidth=(spread?r(.015,.028):width)*bladeWidth
-  for(const [t,w] of [[0,-1],[0,1],[.58,-.78],[.58,.78],[.91,-.39],[.91,.39],[1,0]]){
+  for(const [t,w] of points){
    offset.push(dx,dz,a+t*turn*(spread?.57:1))
    profile.push(t,w*brushWidth*(spread?1+t*t:1),height,tint)
   }
-  const n=i*7
-  index.push(n,n+1,n+2,n+2,n+1,n+3,n+2,n+3,n+4,n+4,n+3,n+5,n+4,n+5,n+6)
+  const n=i*points.length
+  index.push(n,n+1,n+2,n+2,n+1,n+3)
+  if(steady)index.push(n+2,n+3,n+4)
+  else index.push(n+2,n+3,n+4,n+4,n+3,n+5,n+4,n+5,n+6)
  }
  return {offset,profile,index}
 }
-function fieldMaterial(wash,steady){
+function fieldMaterial(wash,steady,radius){
  return new T.ShaderMaterial({
   side:T.DoubleSide,
   ...(wash?{defines:{MEADOW_WASH:1},...brushEdges}:{}),
-  uniforms:{...light,air,seconds:clock,windPower:wind,gustPoint:gust,brushSamples:{value:0}},
+  uniforms:{...light,air,seconds:clock,windPower:wind,gustPoint:gust,brushSamples:{value:0},fieldRadius:{value:radius}},
   vertexShader:`
    ${breeze}
    ${shadowGLSL}
@@ -118,6 +122,7 @@ function fieldMaterial(wash,steady){
    attribute vec3 anchor,color;
    attribute vec4 profile,patchData;
    attribute float blades;
+   uniform float fieldRadius;
    varying vec3 world,ink;
    varying vec3 tuft;
    varying float facing;
@@ -128,8 +133,9 @@ function fieldMaterial(wash,steady){
     vec2 pos=mat2(cos(phi),sin(phi),-sin(phi),cos(phi))*position.xy;
     vec3 root=anchor+vec3(pos.x,dot(pos,slope),pos.y);
     vec3 base=(modelMatrix*vec4(root,1.)).xyz;
-    float fade=clamp(blades-float(gl_VertexID/7),0.,1.);
+    float fade=clamp(blades-float(gl_VertexID/${steady?5:7}),0.,1.);
     if(fade==0.){gl_Position=vec4(2.,2.,2.,1.);return;}
+    ${steady?'fade*=1.-smoothstep(.64*fieldRadius,fieldRadius,distance(cameraPosition,anchor));':''}
     float width=1.+1.63/(1.+.105*blades);
     #ifdef MEADOW_WASH
      width=.98+1.38/(1.+.092*blades);
@@ -285,7 +291,9 @@ function fieldBrush(id,options={}){
    }`
  }
  function sow({bounds:[left,back,right,front],floorY,mask,tint,bladeWidth=1,radius=9,steady=false}){
-  const count=Math.round((64-34*fusion)*density),mat=fieldMaterial(fusion,steady),blades=scatter(count,fusion,bladeWidth)
+  const count=Math.round((64-34*fusion)*density),mat=fieldMaterial(fusion,steady,radius)
+  const share=steady ? .28 : 1,maxBlades=Math.ceil(count*share)
+  const blades=scatter(maxBlades,fusion,bladeWidth,steady)
   const stride=11,tiles=[],steps=1/cell
   for(let i=Math.floor(left);i<right;i++)for(let j=Math.floor(back);j<front;j++){
    const r=random(seed^Math.imul(i,39041)^Math.imul(j,55291))
@@ -315,14 +323,16 @@ function fieldBrush(id,options={}){
   // Compact only the visible roots into a few reusable buffers. The library
   // specimen uses a single static set so it can rotate freely about its pivot.
   const small=tiles.length<=20
-  const levels=small?[]:[3,8,17,34].filter(n=>n<count)
-  levels.push(count)
+  // On open slopes keep the planted number of blades, including when
+  // looking down. Only taper the whole patch in the outer distance band.
+  const levels=small?[]:(steady?[3,5]:[3,8,17,34]).filter(n=>n<maxBlades)
+  levels.push(maxBlades)
   const batches=levels.map((n,i)=>{
    // A batch can never receive a patch beyond this density threshold.
-   const reach=i?Math.min(radius,Math.sqrt((count/levels[i-1]-1)/(fusion?.15:.47))):radius
+   const reach=i&&!steady?Math.min(radius,Math.sqrt((count/levels[i-1]-1)/(fusion?.15:.47))):radius
    const capacity=(tiles.length<=100?tiles.length:Math.min(tiles.length,(Math.ceil(reach*2)+2)**2))*steps*steps
    const g=new T.InstancedBufferGeometry()
-   g.setIndex(blades.index.slice(0,15*n))
+   g.setIndex(blades.index.slice(0,(steady?9:15)*n))
    g.setAttribute('position',new T.Float32BufferAttribute(blades.offset,3))
    g.setAttribute('profile',new T.Float32BufferAttribute(blades.profile,4))
    const buffer=new T.InstancedInterleavedBuffer(new Float32Array(capacity*stride),stride)
@@ -351,12 +361,15 @@ function fieldBrush(id,options={}){
      const point=sphere.center.fromArray(data,k)
      const d2=small?0:overview?5:point.distanceToSquared(eye)
      if(!small&&(d2>=radius*radius||!frustum.intersectsSphere(sphere)))continue
-     // At a steep angle the tips no longer conceal their neighbours.
-     // Retain close patches below the eye, thinning only the outer ring.
-     const horizontal=small?0:(point.x-eye.x)**2+(point.z-eye.z)**2
-     const overhead=fusion&&!overview?T.MathUtils.smoothstep(1-horizontal/(d2+.001),.14,.72):0
-     const metric=d2*(1-.67*overhead)-.28*overhead*(d2-horizontal)
-     const visible=data[k+10]*(1-T.MathUtils.smoothstep(d2,25,radius*radius))/(1+.47*metric)
+     let visible=data[k+10]*share
+     if(!steady){
+      // At a steep angle the tips no longer conceal their neighbours.
+      // Retain close patches below the eye, thinning only the outer ring.
+      const horizontal=small?0:(point.x-eye.x)**2+(point.z-eye.z)**2
+      const overhead=fusion&&!overview?T.MathUtils.smoothstep(1-horizontal/(d2+.001),.14,.72):0
+      const metric=d2*(1-.67*overhead)-.28*overhead*(d2-horizontal)
+      visible=data[k+10]*(1-T.MathUtils.smoothstep(d2,25,radius*radius))/(1+.47*metric)
+     }
      let b=0
      while(batches[b].n<visible)b++
      const batch=batches[b],out=batch.buffer.array

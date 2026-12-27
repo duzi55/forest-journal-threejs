@@ -28,7 +28,22 @@ function stampMask(image){
 
 // Rank the original marks by the area they expose around the crown.
 // Nothing about the light, preview camera or season enters this pass.
-function exposed(leaves,size){
+function exposed(leaves,size,fixed){
+ // For an oriented fan, measure the two actual brush axes used by
+ // ROOTED_SPRAYS. A camera-facing ellipse overvalues side-on clusters
+ // and misses the small dabs visible through gaps between boughs.
+ if(fixed){
+  const up=new THREE.Vector3(0,1,0),side=new THREE.Vector3(1,0,0)
+  for(const p of leaves){
+   const along=new THREE.Vector3(p[12],p[13],p[14]).normalize()
+   const across=new THREE.Vector3().crossVectors(up,along)
+   if(across.lengthSq()<.001)across.crossVectors(side,along)
+   across.normalize().applyAxisAngle(along,p[4]*2.45)
+   const x=Math.cos(p[16]),y=Math.sin(p[16])
+   p.u=along.clone().multiplyScalar(x).addScaledVector(across,y).multiplyScalar(1.24*p[9])
+   p.v=across.multiplyScalar(x).addScaledVector(along,-y).multiplyScalar(1.62*p[10])
+  }
+ }
  const side=128,scale=side/Math.hypot(...size)
  const z=new Float32Array(side*side),owner=new Int32Array(z.length)
  const area=new Float32Array(leaves.length)
@@ -42,7 +57,11 @@ function exposed(leaves,size){
     const y=p[1]-size[1]/2,f=p[0]*sn+p[2]*cs
     const u=(p[0]*cs-p[2]*sn)*scale+side/2,v=(y*c-f*s)*scale+side/2,d=y*s+f*c
     let w=p[9]*scale*.38,h=p[10]*scale*.38
-    if(p[15]){
+    if(fixed){
+     const a=p.u,b=p.v
+     w=.38*scale*Math.hypot(a.x*cs-a.z*sn,b.x*cs-b.z*sn)
+     h=.38*scale*Math.hypot(a.y*c-(a.x*sn+a.z*cs)*s,b.y*c-(b.x*sn+b.z*cs)*s)
+    }else if(p[15]){
      const dx=p[12]*cs-p[14]*sn,dy=p[13]*c-(p[12]*sn+p[14]*cs)*s
      const angle=p[16]+Math.atan2(dy,dx)
      const a=Math.cos(angle),b=Math.sin(angle)
@@ -72,7 +91,7 @@ function exposed(leaves,size){
 // A nested spatial split keeps sparse leaders and the edge of individual
 // boughs. Equal-population bins gave a long spire the same budget as a
 // handful of leaves at its base. Split the widest occupied cells instead.
-function reduce(leaves,size,budgets,rooted,needle){
+function reduce(leaves,size,budgets,rooted,needle,fixed){
  const painted=!rooted,needles=painted&&needle
  function cell(points){
   const sums=new Array(11).fill(0),sum2=[0,0,0],rows=[]
@@ -95,14 +114,23 @@ function reduce(leaves,size,budgets,rooted,needle){
   const pigment=rows.indexOf(Math.max(...Array.from(rows,v=>v||0)))
   return {points,lo,hi,mean,axis,score,pigment}
  }
- const visible=painted?exposed(leaves,size).sort((a,b)=>b.area-a.area):[]
+ const visible=(painted||fixed)?exposed(leaves,size,fixed).sort((a,b)=>b.area-a.area):[]
  let cells=[cell(leaves)]
  return budgets.map((budget,tier)=>{
   // A few interior marks close the gaps exposed on a turn. The surface
   // is a nested subset of original dabs, including their colour and roll.
-  const quota=tier?Math.ceil(budget*1.1):Math.min(Math.ceil(budget*(needles?3.55:2)),Math.floor(budgets[1]*.75))
+  // Orchard fans retain their bank and original atlas. Keep one sparse
+  // interior set across tiers and spend the additional budget on the
+  // next most exposed marks from the full tree, in original draw order.
+  const coreCount=Math.min(Math.ceil(budgets[0]*.63),budgets[1])
+  const quota=fixed?budget-coreCount:tier?Math.ceil(budget*1.1):
+   Math.min(Math.ceil(budget*(needles?3.55:2)),Math.floor(budgets[1]*.75))
   const marks=visible.slice(0,quota).sort((a,b)=>a.order-b.order)
-  if(painted&&tier){
+  if(fixed&&!tier){
+   const kept=new Set(marks)
+   const rest=leaves.filter(p=>!kept.has(p))
+   cells=rest.length?[cell(rest)]:[]
+  }else if(painted&&tier){
    const core=leaves.filter(p=>!p.area)
    cells=core.length?[cell(core)]:[]
   }else if(needles){
@@ -114,7 +142,8 @@ function reduce(leaves,size,budgets,rooted,needle){
   }
   // Small crowns have little hidden foliage. Cap the inner clusters at
   // one sixth of the middle budget before sacrificing any outer marks.
-  const count=painted?Math.ceil(Math.min(budgets[0]*(needles?1:.74),budgets[1]/6)):budget
+  const count=fixed?coreCount:painted?
+   Math.ceil(Math.min(budgets[0]*(needles?1:.74),budgets[1]/6)):budget
   while(cells.length&&cells.length<count){
    let index=0
    for(let i=1;i<cells.length;i++)if(cells[i].score>cells[index].score)index=i
@@ -157,11 +186,12 @@ function reduce(leaves,size,budgets,rooted,needle){
     (across*(1-vertical)+(h*1.39+.05)*vertical+sx)*(needles?growth:1)
    const height=painted&&!needles?(h*1.17+sy)*growth:
     ((h*1.06+sy*.11)*(1-vertical)+across*vertical+sy)*(needles?.95:1)
-   pack(x,y,z,width,height,mean,pigment,sample)
+   const fill=fixed?(tier?.732:.89):1
+   pack(x,y,z,width*fill,height*fill,mean,pigment,sample)
   }
   // Preserve painter order for coincident and partially covered stamps.
   for(const p of marks){
-   const spread=tier?1+.23/(1+.14*p.area):needles?1.13:1.09
+   const spread=fixed?(tier?1.035:1.068):tier?1+.23/(1+.14*p.area):needles?1.13:1.09
    pack(p[0],p[1],p[2],p[9]*spread,p[10]*spread,p,p[11],p)
   }
   return btoa(String.fromCharCode(...bytes))
@@ -274,17 +304,21 @@ export function crownLevels(asset){
  // larger share of the available dabs than a solid, broad crown.
  const needle=leaves.some(p=>p[15]===1)
  const painted=!rooted
- const wood=trunk&&skeleton(trunk,size[1],painted)
+ // Fixed crown sprays can also belong to trees with hand-shaped trunks.
+ const fixed=rooted&&!!trunk?.userData.preserveStructure
+ const keepStem=painted||fixed
+ const wood=trunk&&skeleton(trunk,size[1],keepStem)
  if(!wood?.length||!leaves.length)throw Error('树木缺少枝干或叶簇 '+asset.recipe.id)
  const slender=Math.min(1,Math.max(0,size[1]/Math.max(size[0],size[2])-1.6))
  const rate=needle?4.1+1.4*slender:3.25
  const limit=rooted?780:needle?470:330
  const n=Math.min(limit,Math.max(104,Math.floor(Math.sqrt(leaves.length)*rate*(rooted?1.68:1))))
  const finer=Math.min(n*(needle?6:7),Math.floor(leaves.length*(rooted?.57:.45)))
- const [coarse,detail]=reduce(leaves,size,[n,finer],rooted,needle)
+ const [coarse,detail]=reduce(leaves,size,[n,finer],rooted,needle,fixed)
  const base={colours,brushSeed,brushType,mask,bark,fruit,needle,layered,rooted}
+ if(fixed)base.surfaceSprays=true
  return {
-  far:{...base,wood:wood.slice(0,painted?18:8),leaves:coarse},
+  far:{...base,wood:wood.slice(0,keepStem?18:8),leaves:coarse},
   middle:{...base,wood,leaves:detail}
  }
 }

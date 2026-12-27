@@ -27,7 +27,7 @@ export function hillside(parent,paint,seed,terrain,depthOnly=false,planted=false
  const {r,pick,face}=m
  const step=.419,N=200
  const node=(x,z)=>{
-  const site=sample(x,z),lane=Math.min(laneDistance(x,z),terrain.streetDistance?.(x,z)??Infinity)
+  const site=sample(x,z),lane=terrain.clearance?.(x,z)??Math.min(laneDistance(x,z),terrain.streetDistance?.(x,z)??Infinity)
   if(terrain.heightAt)site.y=terrain.heightAt(x,z)
   return {p:V(x,site.y,z),ink:field(x,z,site,lane),lane,...site}
  }
@@ -76,6 +76,14 @@ export function hillside(parent,paint,seed,terrain,depthOnly=false,planted=false
  }
  // The shrub mass is solid. Individual green dabs only break its perimeter.
  function clump(x,y,z,w,h,d,base,leaves=true){
+  if(terrain.rootedCover&&!leaves){
+   // patch() approximates a different triangulation. Sink each rim
+   // into the actual soil, even on the downhill side of a terrace.
+   for(let k=0;k<12;k++){
+    const a=k*TAU/12
+    y=min(y,terrain.heightAt(x+cos(a)*w,z+sin(a)*d))
+   }
+  }
   const levels=leaves?[[-.25,.615],[.26,1],[.799,.729],[1,.194]]:[[-.33,.871],[.48,1],[.92,.72]]
   const count=leaves?7:5
   const angle=r(0,TAU),jitter=r(-.27,.27)

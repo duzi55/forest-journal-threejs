@@ -5,20 +5,73 @@ export const barks={
  birch:palette('493239 71535a 998184 bfa9a1 dfd0b9 f6e5c8 fff2d8'),
  pine:palette('311e23 442521 603227 80442a 9e5930 c08047'),
  cedar:palette('211f27 30262a 423131 604136 906043 de914c ffc571'),
+ orchard:palette('30262a 453432 5e4336 7c5640 a17a5e c19970'),
  longleaf:palette('2c252b 382f32 483634 574239 715040 8f674f')
 }
-const apple=palette('631831 a92521 e7421b fe7630 ffdb7c')
-// Keep the original fruit centres and pigment at every level. Only the
-// number of facets changes. Fruit is lit by the same solar pass as bark.
-export function pome(center,size,n=10,rows=6){
- const point=(a,t)=>center.clone().add(V(cos(a)*cos(t),sin(t)*.93,sin(a)*cos(t)).multiplyScalar(size))
- const color=p=>woodTone(apple,.47,p.clone().sub(center).normalize(),.44)
- for(let k=0;k<n;k++)for(let m=0;m<rows;m++){
-  const a=k*TAU/n,t=(m-rows/2)*Math.PI/rows
-  const A=point(a,t),B=point(a+TAU/n,t),C=point(a,t+Math.PI/rows),D=point(a+TAU/n,t+Math.PI/rows)
-  if(m)tri(A,B,C,color(A),color(B),color(C))
-  if(m<rows-1)tri(C,B,D,color(C),color(B),color(D))
+// Apple skin is a separate, quieter pigment. Keep the small colour
+// variations tied to the skin, leaving the solar response to the shader.
+export const apple=palette('461e2f 722632 a42c30 c54131 de593a e88e53 f4c573')
+const petiole=palette('28252b 40352b 695032 96704a')
+const appleLeaf=palette('192f2b 2a4b31 466233 6b813c a3ab4d')
+// Revolve the shoulder, dimple and narrower, lobed base. The same
+// silhouette, radius and lean are used by all three geometric levels.
+export function pome(center,size,n=13,rows=9){
+ const phase=1187*size,tilt=.17*sin(phase),cw=cos(tilt),sw=sin(tilt)
+ const rotate=(x,y,z)=>V(x*cw-y*sw,y*cw+x*sw,z)
+ const place=(x,y,z)=>center.clone().addScaledVector(rotate(x,y,z),size)
+ const profile=[[0,-.69],[.34,-.817],[.608,-.738],[.824,-.451],[.97,-.086],
+  [1,.329],[.863,.663],[.58,.846],[.295,.775],[0,.57]]
+ const ring=[]
+ for(let j=0;j<=rows;j++){
+  const k=Math.round(9*j/rows),[radius,h]=profile[k],band=[]
+  const [u,v]=profile[max(k-1,0)],[w,b]=profile[min(k+1,9)]
+  for(let i=0;i<n;i++){
+   const a=TAU*i/n,lobe=sin(5*a+phase)
+   const width=radius*(1+.037*lobe+.028*sin(3*a-phase))
+   const x=cos(a),z=sin(a)
+   const p=place(width*x,h+radius*(.021*cos(a)+.051*h*lobe),width*z*.93)
+   const normal=rotate((b-v)*x,u-w,(b-v)*z/.93).normalize()
+   if(!radius)normal.set(0,j?1:-1,0)
+   const streak=radius*(.072*sin(3*a+h*.73-phase)+.031*cos(a*7+1.43*h+phase))
+   const tone=.418+.082*sin(phase*2.77)+.123*radius+streak
+   band.push({p,dye:woodTone(apple,tone,normal,.274)})
+  }
+  if(j)for(let i=0;i<n;i++){
+   const l=(i+1)%n,A=ring[i],B=ring[l],C=band[i],D=band[l]
+   if(j>1)tri(A.p,B.p,C.p,A.dye,B.dye,C.dye)
+   if(j<rows)tri(C.p,B.p,D.p,C.dye,B.dye,D.dye)
+  }
+  ring.splice(0,ring.length,...band)
  }
+ const stem=place(.18,1.59,-.08)
+ if(n<10)return stem
+ const neck=place(.042,1.066,-.029)
+ // A short bent stalk nested in the dimple and one folded, pointed leaf.
+ const brown=woodTone(petiole,.41,rotate(0,.34,1).normalize(),.23)
+ let last
+ for(const [p,w] of [[place(0,.53,0),.059],[neck,.053],[stem,.038]]){
+  const slice=[]
+  for(let i=0;i<4;i++)slice.push(p.clone().addScaledVector(rotate(cos(i*TAU/4),0,sin(i*TAU/4)),size*w))
+  if(last)for(let i=0;i<4;i++){
+   const k=(i+1)%4
+   tri(last[i],last[k],slice[i],brown)
+   tri(slice[i],last[k],slice[k],brown)
+  }
+  last=slice
+ }
+ const ray=rotate(cos(phase),.24,sin(phase)),side=V(-sin(phase),.49,cos(phase))
+ const base=neck.clone().lerp(stem,.37),mid=base.clone().addScaledVector(ray,.84*size)
+ const end=base.clone().addScaledVector(ray,2.04*size)
+ end.y-=.37*size
+ for(const sign of [-1,1]){
+  const edge=mid.clone().addScaledVector(side,sign*size*.415)
+  edge.y-=.144*size
+  const normal=edge.clone().sub(mid).cross(ray).multiplyScalar(sign).normalize()
+  const pigment=woodTone(appleLeaf,.496+.052*sign,normal,.265)
+  tri(base,mid,edge,pigment)
+  tri(mid,end,edge,pigment)
+ }
+ return stem
 }
 const scar=palette('291d26 483036 66423a')
 const marks=[]

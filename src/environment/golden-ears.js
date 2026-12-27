@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {scene,texture,r,resetSeed,TAU} from '../materials/batches.js'
 import {brushEdges,coverageGLSL,strokeFadeGLSL} from '../materials/coverage.js'
-import {grainGLSL} from '../materials/grain.js'
+import {grainGLSL,harvestGLSL} from '../materials/grain.js'
 import {light,lightGLSL} from '../lighting/light.js'
 import {wind,clock,breeze,gust} from './wind.js'
 const {sin,cos}=Math
@@ -54,6 +54,7 @@ export function meadowPaint(earHeight,field=false){
   varying vec4 mark;
   varying vec3 world,rest,axis;
   #ifdef WHEAT_FIELD
+   ${harvestGLSL}
    ${coverageGLSL}
    ${strokeFadeGLSL}
    varying float maturity,visibility;
@@ -101,7 +102,9 @@ export function meadowPaint(earHeight,field=false){
    float diffuse=abs(dot(normalize(axis),beam));
    #ifdef WHEAT_FIELD
     float range=distance(cameraPosition,world)/reach;
-    float far=smoothstep(7.,19.,range);
+    // Ease the contrast of the honey-coloured tips into the paint beneath
+    // them before individual shoots lose coverage in the overlap band.
+    float far=smoothstep(7.,16.,range);
     vec3 receiver=world+vec3(0.,far*.71,0.);
     float sun=(1.-shadowAt(receiver))*(.24*diffuse+.76*clamp(beam.y+.31,0.,1.));
 
@@ -135,13 +138,14 @@ export function meadowPaint(earHeight,field=false){
     // earth as the individual stems recede. Keep the same slope colour
     // above and between the rows, including on the unseeded banks.
     vec3 plot=texture2D(slopeInk,(world.xz-soilBounds.xy)*soilBounds.zw).rgb;
-    float parcel=dab(world.xz*vec2(.037,.099));
+
     vec3 straw=mix(vec3(.782,.477,.185),vec3(.992,.792,.378),.7*cover+.3*swath);
-    vec3 distant=mix(straw,plot,.64*smoothstep(8.,21.,range));
+    vec3 distant=mix(straw,harvestCoat(world.xz,plot),smoothstep(8.,21.,range));
     float swish=texture2D(ink,over*vec2(3.8,3.2)).r-.5;
-    distant+=vec3(1.,.855,.579)*(.154*(parcel-.43)+.33*swish+.31*stain+.087*(marks-.5));
+    distant+=vec3(1.,.855,.579)*(.235*swish+.27*stain+.072*(marks-.5));
     float blend=mix(.278*(1.-maturity),.95,far);
     pigment=mix(pigment,distant*(.803+.213*sun),blend);
+    pigment=mix(pigment,ruralAir(range*reach),fieldHaze(range*reach));
     gl_FragColor=vec4(wash(pigment,.29+.71*sun,1.),density);
    #else
     float top=smoothstep(.034,.18,depth);
@@ -195,21 +199,30 @@ export function earBatch(material,scaleY=1){
 export function earForms(plants,field=false){
  function ribbon(at,width,angle,n,tone,honey=0){
   const ax=cos(angle),az=sin(angle)
+  let last,previousTip
   for(let i=0;i<=n;i++){
    const t=i/n,w=width(t),[x,y,z,h]=at(t)
    const k=plants.point([x-w*ax,y,z-w*az],h,tone,honey)
-   plants.point([x+w*ax,y,z+w*az],h,tone,honey)
-   if(i)plants.quad(k-2,k-1,k,k+1)
+   // A grain, a loose leaf and an awn end in one point. Share that
+   // point instead of submitting the second, zero-area triangle.
+   const tip=field&&Math.abs(w)<1e-8
+   if(!tip)plants.point([x+w*ax,y,z+w*az],h,tone,honey)
+   if(i&&!(previousTip&&tip)){
+    if(previousTip)plants.triangle(last,k+1,k)
+    else if(tip)plants.triangle(last,last+1,k)
+    else plants.quad(last,last+1,k,k+1)
+   }
+   last=k;previousTip=tip
   }
  }
  // A short spindle with alternating ochre and cream facets and a few fine awns.
  function ear(x,z,h,lean,bow,tint,a){
   const y=0,l=field?r(.016,.024):r(.019,.028),b=Math.max(.015,h-l),scale=l/.018
   const stalk=t=>[x+lean*t*t,y+b*t,z+bow*t*t,t]
-  for(const angle of [a,a+1.57])ribbon(stalk,t=>.00066*(1-.34*t),angle,field?5:10,tint*.53)
+  for(const angle of [a,a+1.57])ribbon(stalk,t=>.00066*(1-.34*t),angle,field?2:10,tint*.53)
   const [X,Y,Z]=stalk(1),dx=lean*2*l/h,dz=bow*2*l/h
   function spine(t){return [X+dx*t-.0019*t*t,Y+l*t,Z+dz*t,1.]}
-  for(const angle of [a,a+1.57])ribbon(spine,t=>.0017*scale*sin(Math.PI*t)**.54,angle,field?4:6,tint,.48)
+  for(const angle of [a,a+1.57])ribbon(spine,t=>.0017*scale*sin(Math.PI*t)**.54,angle,field?3:6,tint,.48)
   for(let j=0;j<6;j++){
    const theta=a+j*3.007,offset=j*.118
    const reach=(.00395-.00022*j)*scale
@@ -218,7 +231,7 @@ export function earForms(plants,field=false){
     p[0]+=reach*cos(theta)*t;p[2]+=reach*sin(theta)*t
     return p
    }
-   ribbon(at,t=>.00143*scale*sin(t*Math.PI)**.72,theta,field?3:4,tint+((j%2)?.048:-.048),.26+.52*(j%2))
+   ribbon(at,t=>.00143*scale*sin(t*Math.PI)**.72,theta,field?2:4,tint+((j%2)?.048:-.048),.26+.52*(j%2))
    if(j>=3)ribbon(t=>at(.79+1.62*t),t=>.00032*(1-t),theta,field?1:2,tint,.63)
   }
  }
@@ -227,11 +240,27 @@ export function earForms(plants,field=false){
  function fan(x,z,h,dx,dz,w,angle,shade,flash){
   const y=0,ax=cos(angle),az=sin(angle)
   const twist=r(-.61,.61),crook=r(-.006,.006)
-  const steps=field?3:5
+  // Keep the same plant from the path to the far field. One bent blade
+  // needs a heel, a shoulder and a tip, including its two painted edges.
+  if(field){
+   const pair=t=>{
+    const k=t*(.52+.48*t),cx=x+dx*k+crook*sin(t*5),cz=z+dz*k
+    const side=angle+twist*t,width=w*(t>0 ? .99 : .47)
+    const i=plants.point([cx-width*cos(side),y+h*t,cz-width*sin(side)],t,flash*t,0,shade-.35)
+    plants.point([cx+width*cos(side),y+h*t,cz+width*sin(side)],t,flash*t,0,shade-.42)
+    return i
+   }
+   const base=pair(0),mid=pair(.59)
+   const tip=plants.point([x+dx+crook*sin(5),y+h,z+dz],1,flash,0,shade+.25)
+   plants.quad(base,base+1,mid,mid+1)
+   plants.triangle(mid,mid+1,tip)
+   return
+  }
+  const steps=5
   for(let i=0;i<=steps;i++){
    const t=i/steps,k=t*(.52+.48*t)
    const cx=x+dx*k+crook*sin(t*5),cz=z+dz*k
-   const width=w*(1-.96*t**3.2)*(field&&i===0?.47:1)
+   const width=w*(1-.96*t**3.2)
    const side=angle+twist*t
    const edge=shade+.6*smooth(t,.61,1)-.35
    const a=plants.point([cx-width*cos(side),y+h*t,cz-width*sin(side)],t,flash*t,0,edge)

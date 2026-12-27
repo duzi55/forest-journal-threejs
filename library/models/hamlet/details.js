@@ -1,5 +1,5 @@
 import {mason,TAU,V,tint,timber,nearBlack,iron,brass,fired} from './mason.js'
-import {CLAY,GREEN,OAK,IRON,FLAME} from '../../../src/materials/house-paint.js'
+import {CLAY,GREEN,OAK,IRON,FLAME,ROCK} from '../../../src/materials/house-paint.js'
 import {emitter} from '../../../src/lighting/local-lights.js'
 const {sin,cos}=Math
 function lamp(m,x,y,z){
@@ -111,9 +111,9 @@ export function ornaments(root,mat,height=1,windowBox=false){
  m.finish('窗台与屋檐')
 }
 
-function planter(m){
+function planter(m,x=2.011,y=3.094,z=3.063){
  const {r,face,bar,local,pick}=m
- local(2.011,3.094,3.063,0,()=>{
+ local(x,y,z,0,()=>{
   for(let j=0;j<27;j++){
    const x=r(-.62,.62),h=r(.103,.357),z=r(-.066,.112)
    const top=V(x+r(-.076,.065),h,z)
@@ -131,5 +131,27 @@ function planter(m){
     face([top,q.clone().add(side),q.clone().addScaledVector(u,.329),q.clone().sub(side)],tint(hue,r(.814,1.219)),GREEN)
    }
   }
+ })
+}
+
+// Reuse the farm's stone, wood, pottery and geraniums. Offsets are
+// measured along the facade in metres, away from the actual jamb.
+export function forecourt(m,{d,seat,sillGarden,storage}){
+ const {at,block,brick,box}=m
+ at(0,-.019,d*.5,0,()=>{
+  if(storage!==undefined){
+   at(storage,0,.391,-.146,()=>tun(m,.716,.305))
+   at(storage+.234,0,.787,.319,()=>jug(m,.81))
+  }
+  if(seat!==undefined)at(seat,0,.466,-.017,()=>{
+   for(const x of [-.558,.558])brick(x,.17,0,.204,.412,.473,0x92816a,ROCK)
+   for(const z of [-.118,.118])block(0,.415,z,1.764,.111,.231,0x744128,OAK)
+   at(.566,.469,.073,.461,()=>jug(m,.736))
+  })
+  if(sillGarden!==undefined)at(sillGarden,0,.234,0,()=>{
+   box(0,.786,0,1.453,.224,.351,0x73432d)
+   for(const x of [-.52,.52])box(x,.71,.186,.084,.366,.051,0x4c3830,IRON)
+   planter(m,0,.875,.013)
+  })
  })
 }

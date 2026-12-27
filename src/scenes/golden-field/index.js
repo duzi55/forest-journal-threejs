@@ -14,7 +14,7 @@ import {pasture,pastureSoil,pastureTurf,pastureTint} from './pasture.js'
 import {streets,streetDistance} from './village.js'
 import {orchard} from './orchard.js'
 import {reflectSky,skyline} from './sky.js'
-import {land,coastDistance,town,sown,trail,route,eyeFloor,blocked,cultivated} from './landscape.js'
+import {land,coastDistance,town,sown,trail,route,cornerZ,eyeFloor,blocked,cultivated,rootable} from './landscape.js'
 
 const {smoothstep:smooth,lerp,clamp}=T.MathUtils
 export {trail}
@@ -40,12 +40,16 @@ export const view={
  shadowSpan:174,shadowFrame:{center:[0,7,57],resolution:2048}
 }
 export const pathCamera=(request,overview)=>routeCamera(request,overview,trail,floorY,1,{
- startZ:view.startZ,endZ:3.55,eyeY,far,speed:2.78,
- frame(cam,t,yaw,pitch){
+ startZ:view.startZ,endZ:3.55,eyeY,far,speed:2.78,cornerZ,
+ frame(cam,t,yaw,pitch,ahead){
   const {z}=cam.position
   const d=lerp(2.73,6.8,smooth(z,17,39))
-  const turn=Math.atan2(trail(z-d)-trail(z+.42),d+.42)
-  const slope=Math.atan2(eyeY(z-4)-eyeY(z),4)
+  // Look along the next few metres on foot. Looking straight across
+  // z would skip an entire flight on the tight contour at the mill.
+  const terrace=1-smooth(z,32,41),back=lerp(z+.42,ahead(-.743),terrace)
+  const next=lerp(z-d,ahead(3.24),terrace)
+  const turn=Math.atan2(trail(next)-trail(back),back-next)
+  const slope=Math.atan2(eyeY(lerp(z-4,ahead(3.36),terrace))-eyeY(z),lerp(4,3.36,terrace))
   const skyline=Math.min(-.045,Math.atan2(35.5-eyeY(z),z+.92)-.505)
   const valley=smooth(z,37,53)*(1-smooth(z,86,105))
   const tilt=Math.max(skyline+.103*valley,clamp(slope*.61-.125,-.41,.35))*rise(z)
@@ -70,7 +74,7 @@ export function build(season,request){
  const bounds=[-64,-48,64,144]
  const ground=paintedTerrain({
   bounds,segments:[192,288],floorY:land,metresPerUnit:1,seed:712,
-  groundStyle:1,ochre:39,strokeScale:.92,shortGrass:56
+  groundStyle:1,ochre:39,strokeScale:.92,shortGrass:0
  })
  streets(ground.mesh,coastDistance)
  surface=ground.heightAt
@@ -80,7 +84,8 @@ export function build(season,request){
  const townRoot=new T.Group()
  scene.add(townRoot)
  const sites=[]
- const landscape={...town,streetDistance,heightAt:surface,rootedCover:true,plantThicket:(...site)=>sites.push(site)}
+ const landscape={...town,streetDistance,heightAt:surface,rootedCover:true,
+  clearance:(x,z)=>Math.min(Math.abs(x-trail(z)),streetDistance(x,z)),plantThicket:(...site)=>sites.push(site)}
  const detail=buildHouses(townRoot,'hilltown',{...recipe('house.hilltown').params,landscape})
  reflectSky(townRoot)
  const slices=visibleIndices()
@@ -91,7 +96,7 @@ export function build(season,request){
   seed:712,pathStyle:0,trailWidth:.948,leftGrass:77,rightGrass:89
  },{
   range:31,margin:.61,tint:t=>meadowGreen(t+.128),coverage(x,z,d){
-   if(z<44&&streetDistance(x,z)<1.01)return 0
+   if(z<44&&(streetDistance(x,z)<1.01||!rootable(surface,x,z)))return 0
    const meadow=1-smooth(z,31,46)
    return .87+.31*Math.sin(z*1.67+.96*x)+.14*Math.cos(3.19*z+3.6*x)-meadow*(.36+.38*Math.sin(.73*z+2.2*x)+.21*Math.cos(.81*z-.47*x)-.11*(d-.19))
   }
@@ -103,13 +108,11 @@ export function build(season,request){
   bounds:[-62,-15,62,137],floorY:surface,tint:pastureTint,bladeWidth:.532,radius:13,steady:true,
   mask(x,z){
    const wet=Math.max(grassMargin(x,z),pastureTurf(x,z))
-   if(!wet||lane.clearance(x,z)<.47||!cultivated(x,z))return 0
+   if(!wet||lane.clearance(x,z)<.47||!cultivated(x,z)||!rootable(surface,x,z))return 0
    return smooth(wet,.007,.33)*(.82+.17*Math.sin(.83*x+.3*z))
   }
  })
  const crop=wheatField(ground,trail,lane,recipe('plant.golden-ears').params,sown,flattened,sky.outerFloor)
- // Stop at the margin of the village and leave salt-wet sand bare.
- ground.filterGrass?.((x,z)=>cultivated(x,z,.38)&&sown(x,z)>.32?lane.clearance(x,z):0)
  slices.add(ground.mesh,8)
  for(const patch of ground.mesh.children)if(patch.isMesh)slices.add(patch,9,.41)
  for(const block of townRoot.children)if(block.userData.lod?.[0]>16000)slices.add(block,4.5)

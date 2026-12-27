@@ -6,6 +6,7 @@ import {wood} from '../../presets/风格化的树/trees.js'
 const thorn=palette('1b2528 25342f 3b482c 505735 6e7238 86883d a99d4c cfba61 e9d181')
 const hedge=t=>fir(t).lerp(thorn(t),.76)
 const axis=(a,y=0)=>V(cos(a),y,sin(a))
+const tipOrder=[.3,.9,.7,.1,.5]
 
 // Each strip follows the verge. The same offsets, seed, and bough ends
 // define the wash at a distance and the forked stems in the foreground.
@@ -33,7 +34,7 @@ export function hedgePlan({x=0,z=0,yaw=0,params:p},ground){
  return {plants,density:p.density}
 }
 
-export function paintHedge({plants,density},level,atlas){
+export function paintHedge({plants,density},level,atlas,rooted=false){
  const offsets=[],ink=[],dirs=[],shape=[],normals=[],radials=[]
  const row=paletteRow(hedge),fine=level===2
  branchOwner(0)
@@ -58,6 +59,9 @@ export function paintHedge({plants,density},level,atlas){
    }else wood([[...root,girth],[...elbow,girth*.61],[...joint,girth*.32],[...tip,.003]],false,fine?5:3)
    // Keep each spray tied to the same stem. At a distance neighbouring
    // leaves form a wash. Closer in they separate into overlapping pairs.
+   // Branch tessellation consumes random values. Give the sprays their
+   // own stream so the same central leaves survive both reductions.
+   if(rooted)resetSeed(seed+732)
    const core=fine?9:level?5:2
    for(let j=0;j<core;j++){
     const d=axis(a+j*2.4,r(-.57,.62)).normalize()
@@ -79,18 +83,19 @@ export function paintHedge({plants,density},level,atlas){
     end.y=tip.y+height*y*reach*.94
     const along=end.clone().sub(tip).normalize()
     const shade=tone+r(-.063,.056)
-    const middle=tip.clone().lerp(end,level?.61:.8)
+    const middle=tip.clone().lerp(end,(level||rooted)?.61:.8)
     const size=radius*(fine?.53:level?.74:1.13)
     mark(middle,normal,along,size,size*r(.63,.91),shade,r(-.51,.51))
     if(!level)continue
     if(fine&&j%3===0)wood([[...joint,girth*.27],[...middle,girth*.17],[...end,.0015]],false,3)
+    if(rooted)resetSeed(seed+5243+j*683)
     const side=axis(phi+1.57)
     for(let k=0;k<(fine?5:2);k++){
-     const f=(k+.5)/(fine?5:2)
+     const f=rooted?tipOrder[k]:(k+.5)/(fine?5:2)
      const d=along.clone().addScaledVector(side,k%2?1.2:-1.2).normalize()
      const p=tip.clone().lerp(end,.33+.68*f)
      const span=radius*(fine?r(.29,.47):r(.448,.584))
-     p.addScaledVector(d,.36*span)
+     p.addScaledVector(d,rooted?.14*radius:.36*span)
      const tilt=normal.clone().addScaledVector(d,.75).normalize()
      mark(p,tilt,d,span,span*r(.52,.81),shade+r(-.068,.085),r(-.33,.39))
     }
@@ -98,7 +103,7 @@ export function paintHedge({plants,density},level,atlas){
   }
  }
  solids(true);branchOwner(null)
- renderMarks(offsets,ink,dirs,shape,atlas,true,true,normals,radials)
+ renderMarks(offsets,ink,dirs,shape,atlas,true,true,normals,radials,rooted)
 }
 
 export function hedgerow(asset,params){

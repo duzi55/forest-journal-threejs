@@ -27,7 +27,9 @@ try{
  await card.waitFor()
  assert.equal(await page.locator('#entries .landscape').count(),sceneCount)
  assert(![...files].some(f=>f.includes('/js/scenes/')))
- const vegetation=['tree.oak','tree.apple','tree.juniper','plant.hedgerow']
+ // Hedgerows vary with their site. They now retain their own reduced
+ // branches throughout the walk. Only the three tree atlases are fetched.
+ const vegetation=['tree.oak','tree.apple','tree.juniper']
  const atlases=Promise.all(vegetation.map(id=>page.waitForRequest(r=>r.url().includes('/js/impostors/'+id+'-'))))
  await card.click()
  const active=page.frameLocator('#world iframe')
@@ -39,22 +41,28 @@ try{
  assert.deepEqual([...files].filter(f=>f.includes('/js/scenes/')).map(f=>f.split('/').pop().split('-').slice(0,-1).join('-')),['golden-field'])
  assert(![...files].some(f=>f.endsWith('.mp3')))
  await atlases
+ assert(![...files].some(f=>f.includes('/js/impostors/plant.hedgerow-')))
  assert.equal([...files].filter(f=>f.includes('/js/impostors/')).length,vegetation.length)
  const canvas=active.locator('#view')
  const settle=async()=>canvas.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
  // Reuse the real gallery frame. Broad ranges allow for different GPUs
  // and brush antialiasing while catching a lost skylight or a global lift
  // that clips the clouds and flattens the contact shadows under the wheat.
- async function morning(data){
-  const levels=await page.evaluate(async src=>{
+ async function morning(data,stairs=false){
+  const levels=await page.evaluate(async ({src,stairs})=>{
    const im=new Image()
    im.src=src
    await im.decode()
    const canvas=document.createElement('canvas')
-   const w=canvas.width=192,h=canvas.height=120
+   const w=canvas.width=stairs?im.width:192,h=canvas.height=stairs?im.height:120
    const ctx=canvas.getContext('2d')
    ctx.drawImage(im,0,0,w,h)
    const px=ctx.getImageData(0,0,w,h).data
+   if(stairs){
+    let dark=0
+    for(let i=0;i<px.length;i+=4)if(Math.max(px[i],px[i+1],px[i+2])<15)dark++
+    return {unpainted:dark/(w*h)}
+   }
    function region(x0,y0,x1,y1){
     let sum=0,low=0,high=0,white=0
     const n=(x1-x0)*(y1-y0)
@@ -68,7 +76,8 @@ try{
     return {mean:sum/n,low:low/n,high:high/n,white:white/n}
    }
    return {sky:region(0,0,160,40),town:region(104,38,152,62),field:region(0,86,w,h)}
-  },'data:image/png;base64,'+data.toString('base64'))
+  },{src:'data:image/png;base64,'+data.toString('base64'),stairs})
+  if(stairs)return assert(levels.unpainted<.002,'Black terrain at the castle stairs '+levels.unpainted)
   const {sky,town,field}=levels
   assert(sky.mean>134&&sky.white<.035,'Morning sky outside daylight range '+JSON.stringify(sky))
   assert(town.mean>103,'Missing reflected light on the hill '+JSON.stringify(town))
@@ -79,6 +88,7 @@ try{
   const data=await page.screenshot(output?{path:output+'/'+name+'.png'}:{})
   assert(data.length>9000,name+' should render the scene')
   if(name==='gallery-entry')await morning(data)
+  if(name==='gallery-mobile-stairs')await morning(data,true)
   assert.deepEqual(errors,[])
   return createHash('sha256').update(data).digest('hex')
  }
@@ -152,6 +162,13 @@ try{
  await pad.waitFor()
  await active.locator('#freeCamera').tap()
  assert.equal(await active.locator('#distance').inputValue(),'330')
+ // Look up the steep bank at the stair landing. A bad atlas sample
+ // leaves opaque, almost black triangles underneath the moving blades.
+ await canvas.focus()
+ await page.keyboard.press('h')
+ await active.locator('body.clean').waitFor({state:'attached'})
+ await input('distance',855)
+ await snap('gallery-mobile-stairs')
  assert.deepEqual(errors,[])
  assert.equal(await canvas.evaluate(c=>c.getContext('webgl2').getError()),0)
  console.log('Simultaneous touch, hide UI, restore rail and WebGL2 passed')

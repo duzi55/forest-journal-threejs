@@ -46,7 +46,7 @@ export function dwelling(m,{w=10,d=6.2,h=5.45,rise=2.55,hip=.88,story=true,
   if(main){
    const x=(door-(n-1)*.5)*unit
    steps(m,x,1.771)
-   if(canopy)at(x,0,0,0,()=>leanTo(m,Math.min(span*.621,5.12),1.691,2.267,.546,col))
+   if(canopy)at(x,0,0,0,()=>leanTo(m,Math.min(span*.621,5.12),1.691,walkable?2.852:2.267,.546,col))
   }
   if(formal)for(let i=0;i<=n;i++){
    const x=(i-n*.5)*unit*.992
