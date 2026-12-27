@@ -6,6 +6,7 @@ import {meadowGreen,sampleLand} from '../../src/environment/land.js'
 import {V,r,litSolids} from '../../src/materials/batches.js'
 import {paint} from '../../src/materials/brush.js'
 import {hedgerow} from '../models/hedgerow.js'
+import {borderPlant} from '../models/border-plants.js'
 
 function vegetation(id,p){
  const plants=understory(meadowGreen,true)
@@ -35,5 +36,6 @@ export const builders={
   if(a.id==='plant.golden-awns')return wildAwnPatch(p)
   return grasslandSample(a.id,p)
  },
- plant:(a,p)=>vegetation(a.id,p)
+ plant:(a,p)=>vegetation(a.id,p),
+ borderPlant
 }

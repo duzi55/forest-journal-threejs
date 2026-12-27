@@ -155,6 +155,26 @@
       "step": 0.1,
       "unit": "m"
     },
+    "plantHeight": {
+      "label": "株高",
+      "min": 0.18,
+      "max": 1.5,
+      "step": 0.01,
+      "unit": "m"
+    },
+    "splay": {
+      "label": "舒展度",
+      "min": 0.65,
+      "max": 1.45,
+      "step": 0.05,
+      "unit": "×"
+    },
+    "flush": {
+      "label": "浅色叶簇",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "earHeight": {
       "label": "穗高",
       "min": 0.14,
@@ -367,13 +387,13 @@
         "middle": "library/thumbs/middle/tree.redwood.webp",
         "far": "library/thumbs/far/tree.redwood.webp"
       },
-      "thumbnailRevision": "a8354c2e411dcc08",
+      "thumbnailRevision": "f5d6d4eb6ac83022",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 128,
         "variants": 1,
-        "revision": "48a2ac72c78a8c59"
+        "revision": "3d25849812023982"
       },
       "usedBy": [
         "giants"
@@ -401,13 +421,13 @@
         "middle": "library/thumbs/middle/tree.sun-pine.webp",
         "far": "library/thumbs/far/tree.sun-pine.webp"
       },
-      "thumbnailRevision": "841d489880ce9d73",
+      "thumbnailRevision": "c06928a66a40a263",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "de460a9849d423da"
+        "revision": "71b1f0005e2b13a0"
       },
       "usedBy": [
         "giants"
@@ -435,13 +455,13 @@
         "middle": "library/thumbs/middle/tree.mist-fir.webp",
         "far": "library/thumbs/far/tree.mist-fir.webp"
       },
-      "thumbnailRevision": "2713ada9c3326b4c",
+      "thumbnailRevision": "89ba9bf2d796dd33",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 128,
         "variants": 1,
-        "revision": "fb7e619fb1c4e84a"
+        "revision": "3754bf5eca83ff3d"
       },
       "usedBy": [
         "giants"
@@ -468,13 +488,13 @@
         "middle": "library/thumbs/middle/tree.pine.webp",
         "far": "library/thumbs/far/tree.pine.webp"
       },
-      "thumbnailRevision": "ed4eca77ddbf8d00",
+      "thumbnailRevision": "0d92be308f0bedf6",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "56ac0fb69252b71e"
+        "revision": "2bcb1154b1e9df5e"
       },
       "usedBy": [
         "camp",
@@ -504,13 +524,13 @@
         "middle": "library/thumbs/middle/tree.silver-birch.webp",
         "far": "library/thumbs/far/tree.silver-birch.webp"
       },
-      "thumbnailRevision": "19ee2c0857aca765",
+      "thumbnailRevision": "0d99669549e16469",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "6cc73ff7b00f4dce"
+        "revision": "ceb1138bb32f58b9"
       },
       "usedBy": [
         "camp",
@@ -541,13 +561,13 @@
         "middle": "library/thumbs/middle/tree.ginkgo.webp",
         "far": "library/thumbs/far/tree.ginkgo.webp"
       },
-      "thumbnailRevision": "e784bade220fd5e6",
+      "thumbnailRevision": "5179a237e4aa4bcb",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "44b41a7e60e65352"
+        "revision": "905b2c5af086c5c0"
       },
       "usedBy": [
         "forest"
@@ -575,13 +595,13 @@
         "middle": "library/thumbs/middle/tree.spruce.webp",
         "far": "library/thumbs/far/tree.spruce.webp"
       },
-      "thumbnailRevision": "4b707bb8c32f832c",
+      "thumbnailRevision": "c92c0c57c2502baf",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "03731e9ccfab0298"
+        "revision": "e26780a628aa3649"
       },
       "usedBy": [
         "giants",
@@ -611,13 +631,13 @@
         "middle": "library/thumbs/middle/tree.maple.webp",
         "far": "library/thumbs/far/tree.maple.webp"
       },
-      "thumbnailRevision": "96c9af2924882340",
+      "thumbnailRevision": "e628d18b150ec0fb",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "6c3ffcbc5cbdc1fb"
+        "revision": "bc51c078a0c55720"
       },
       "usedBy": [
         "forest",
@@ -646,13 +666,13 @@
         "middle": "library/thumbs/middle/tree.blue-spruce.webp",
         "far": "library/thumbs/far/tree.blue-spruce.webp"
       },
-      "thumbnailRevision": "767c3dc919b3a9c1",
+      "thumbnailRevision": "c866264b1e5bb8af",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "733b467e800f56f0"
+        "revision": "7df4fbb2c2c7ea30"
       },
       "usedBy": [
         "giants",
@@ -681,13 +701,13 @@
         "middle": "library/thumbs/middle/tree.cherry.webp",
         "far": "library/thumbs/far/tree.cherry.webp"
       },
-      "thumbnailRevision": "400afa5f15355004",
+      "thumbnailRevision": "3d5523bfb0962e76",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "80e5c493d0b22a7a"
+        "revision": "78fbb8a497b01d71"
       },
       "usedBy": [
         "forest"
@@ -716,13 +736,13 @@
         "middle": "library/thumbs/middle/tree.apple.webp",
         "far": "library/thumbs/far/tree.apple.webp"
       },
-      "thumbnailRevision": "85b31e1c923189c2",
+      "thumbnailRevision": "fb85f44d33b356cd",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "d4f5e23ce80037d6"
+        "revision": "cb3b264565929b58"
       },
       "usedBy": [
         "golden-field"
@@ -750,19 +770,55 @@
         "middle": "library/thumbs/middle/tree.oak.webp",
         "far": "library/thumbs/far/tree.oak.webp"
       },
-      "thumbnailRevision": "719fe8a737330a6b",
+      "thumbnailRevision": "fcab0d01ad067b98",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "6856e275eaff469c"
+        "revision": "7e9d328a27d808c6"
       },
       "usedBy": [
         "golden-field",
         "forest",
         "hedgerow"
       ]
+    },
+    {
+      "id": "tree.honey-crown",
+      "category": "tree",
+      "name": "蜜色阔冠树",
+      "en": "Honey Canopy",
+      "group": "阔叶树",
+      "kind": "honeyCrown",
+      "defaults": {
+        "height": 5.05,
+        "radius": 2.77,
+        "density": 1,
+        "flush": 0.45,
+        "seed": 7112,
+        "wind": 0.3
+      },
+      "version": 1,
+      "source": "presets/风格化的树/honey-crown.js",
+      "collection": "林缘植物",
+      "photo": "03、04",
+      "description": "阔冠交叠，枝间透光。浅色叶簇取自照片里的色差，未确认是新叶还是花。树冠会改变林下光照。",
+      "thumbnail": "library/thumbs/tree.honey-crown.webp",
+      "thumbnails": {
+        "near": "library/thumbs/tree.honey-crown.webp",
+        "middle": "library/thumbs/middle/tree.honey-crown.webp",
+        "far": "library/thumbs/far/tree.honey-crown.webp"
+      },
+      "thumbnailRevision": "417eaef8a40f6d8e",
+      "impostor": {
+        "level": "impostor",
+        "views": 25,
+        "tileSize": 128,
+        "variants": 1,
+        "revision": "542bb14ed5edf78b"
+      },
+      "usedBy": []
     },
     {
       "id": "tree.fir",
@@ -786,13 +842,13 @@
         "middle": "library/thumbs/middle/tree.fir.webp",
         "far": "library/thumbs/far/tree.fir.webp"
       },
-      "thumbnailRevision": "83fb144316743749",
+      "thumbnailRevision": "a57fd330ffdd760b",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "6b5087ea566d6dc2"
+        "revision": "4d02dd8c4352b39f"
       },
       "usedBy": [
         "giants",
@@ -822,13 +878,13 @@
         "middle": "library/thumbs/middle/tree.birch.webp",
         "far": "library/thumbs/far/tree.birch.webp"
       },
-      "thumbnailRevision": "f5654c2022bfbfd3",
+      "thumbnailRevision": "c092a5ec62df0cb8",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "290c8c20db1dfeee"
+        "revision": "3a56e7573091c1a6"
       },
       "usedBy": [
         "forest"
@@ -856,13 +912,13 @@
         "middle": "library/thumbs/middle/tree.larch.webp",
         "far": "library/thumbs/far/tree.larch.webp"
       },
-      "thumbnailRevision": "86b66b0765ab4aab",
+      "thumbnailRevision": "d93b9b1545e92b0b",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "98c38a2d238f9229"
+        "revision": "a81ad3e942b0450f"
       },
       "usedBy": [
         "forest"
@@ -890,13 +946,13 @@
         "middle": "library/thumbs/middle/tree.juniper.webp",
         "far": "library/thumbs/far/tree.juniper.webp"
       },
-      "thumbnailRevision": "0fd9ffb5f34265ba",
+      "thumbnailRevision": "603ac311c0568763",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 128,
         "variants": 1,
-        "revision": "545b398116f88f98"
+        "revision": "20ff85390a8327c7"
       },
       "usedBy": [
         "golden-field",
@@ -926,13 +982,13 @@
         "middle": "library/thumbs/middle/tree.black-pine.webp",
         "far": "library/thumbs/far/tree.black-pine.webp"
       },
-      "thumbnailRevision": "379bfd1840c3d817",
+      "thumbnailRevision": "6bdae707b6f267be",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "1bf5c455348c1b02"
+        "revision": "03ec985a58ef4355"
       },
       "usedBy": [
         "forest",
@@ -959,7 +1015,7 @@
         "middle": "library/thumbs/middle/plant.fern.webp",
         "far": "library/thumbs/far/plant.fern.webp"
       },
-      "thumbnailRevision": "ec9d7b68f6c6c6c7",
+      "thumbnailRevision": "3edca3f3393fbf45",
       "usedBy": [
         "giants",
         "forest",
@@ -986,7 +1042,7 @@
         "middle": "library/thumbs/middle/plant.sorrel.webp",
         "far": "library/thumbs/far/plant.sorrel.webp"
       },
-      "thumbnailRevision": "3e39f95ba35e4cad",
+      "thumbnailRevision": "1473fd03c44bd3b3",
       "usedBy": [
         "golden-field",
         "giants",
@@ -1013,7 +1069,7 @@
         "middle": "library/thumbs/middle/plant.tuft.webp",
         "far": "library/thumbs/far/plant.tuft.webp"
       },
-      "thumbnailRevision": "c45af3e4499dcbd2",
+      "thumbnailRevision": "3004ab9c19d803fa",
       "usedBy": [
         "golden-field",
         "giants",
@@ -1041,7 +1097,7 @@
         "middle": "library/thumbs/middle/plant.rosette.webp",
         "far": "library/thumbs/far/plant.rosette.webp"
       },
-      "thumbnailRevision": "bb4fc211e50af4db",
+      "thumbnailRevision": "66b56006315118cf",
       "usedBy": [
         "golden-field",
         "giants",
@@ -1068,7 +1124,7 @@
         "middle": "library/thumbs/middle/plant.aster.webp",
         "far": "library/thumbs/far/plant.aster.webp"
       },
-      "thumbnailRevision": "a891a2be2ddc6a1c",
+      "thumbnailRevision": "f3b3bbaca93bd06f",
       "usedBy": [
         "golden-field",
         "camp",
@@ -1096,12 +1152,157 @@
         "middle": "library/thumbs/middle/plant.lupine.webp",
         "far": "library/thumbs/far/plant.lupine.webp"
       },
-      "thumbnailRevision": "413c7776e67017dc",
+      "thumbnailRevision": "0ee30ed984bbd93c",
       "usedBy": [
         "camp",
         "meadow",
         "shrine"
       ]
+    },
+    {
+      "id": "plant.lime-mound",
+      "category": "plant",
+      "name": "细叶青团",
+      "en": "Lime Mound",
+      "group": "灌木",
+      "kind": "borderPlant",
+      "defaults": {
+        "plantHeight": 0.46,
+        "splay": 1,
+        "density": 1,
+        "seed": 416,
+        "wind": 0.3
+      },
+      "version": 1,
+      "form": "lime-mound",
+      "source": "library/models/border-plants.js",
+      "collection": "林缘植物",
+      "photo": "01",
+      "description": "细枝低伏，丛外露出枯叶和土面。暂按矮灌丛塑形，需看基部是否木质化才能进一步辨认。",
+      "thumbnail": "library/thumbs/plant.lime-mound.webp",
+      "thumbnails": {
+        "near": "library/thumbs/plant.lime-mound.webp",
+        "middle": "library/thumbs/middle/plant.lime-mound.webp",
+        "far": "library/thumbs/far/plant.lime-mound.webp"
+      },
+      "thumbnailRevision": "9a35f6731ec6ed4c",
+      "usedBy": []
+    },
+    {
+      "id": "plant.copper-bush",
+      "category": "plant",
+      "name": "铜褐枝灌",
+      "en": "Copper Brush",
+      "group": "灌木",
+      "kind": "borderPlant",
+      "defaults": {
+        "plantHeight": 0.75,
+        "splay": 1,
+        "density": 1,
+        "seed": 453,
+        "wind": 0.3
+      },
+      "version": 1,
+      "form": "copper-bush",
+      "source": "library/models/border-plants.js",
+      "collection": "林缘植物",
+      "photo": "05",
+      "description": "褐色细枝和鲜绿叶丛相邻，部分枝梢露出。褐色可能来自老叶或枯叶，单张照片无法判断季相。",
+      "thumbnail": "library/thumbs/plant.copper-bush.webp",
+      "thumbnails": {
+        "near": "library/thumbs/plant.copper-bush.webp",
+        "middle": "library/thumbs/middle/plant.copper-bush.webp",
+        "far": "library/thumbs/far/plant.copper-bush.webp"
+      },
+      "thumbnailRevision": "3aa76b5929cc66e7",
+      "usedBy": []
+    },
+    {
+      "id": "plant.shade-spray",
+      "category": "plant",
+      "name": "林下青枝",
+      "en": "Shade Sprays",
+      "group": "灌木",
+      "kind": "borderPlant",
+      "defaults": {
+        "plantHeight": 0.94,
+        "splay": 1,
+        "density": 1,
+        "seed": 635,
+        "wind": 0.3
+      },
+      "version": 1,
+      "form": "shade-spray",
+      "source": "library/models/border-plants.js",
+      "collection": "林缘植物",
+      "photo": "06",
+      "description": "树干间有成丛绿叶，地面仍有裸土和落叶。树冠遮光、根系争水及养护都可能使草层稀疏。",
+      "thumbnail": "library/thumbs/plant.shade-spray.webp",
+      "thumbnails": {
+        "near": "library/thumbs/plant.shade-spray.webp",
+        "middle": "library/thumbs/middle/plant.shade-spray.webp",
+        "far": "library/thumbs/far/plant.shade-spray.webp"
+      },
+      "thumbnailRevision": "9537dc8642a9a9f5",
+      "usedBy": []
+    },
+    {
+      "id": "plant.ribbon-grass",
+      "category": "plant",
+      "name": "垂带草",
+      "en": "Ribbon Tuft",
+      "group": "地被植物",
+      "kind": "borderPlant",
+      "defaults": {
+        "plantHeight": 0.66,
+        "splay": 1,
+        "density": 1,
+        "seed": 278,
+        "wind": 0.3
+      },
+      "version": 1,
+      "form": "ribbon-grass",
+      "source": "library/models/border-plants.js",
+      "collection": "林缘植物",
+      "photo": "02",
+      "description": "窄叶从基部成束弯垂。形态近麦冬或山麦冬类，需花果确认。单次日照无法说明耐阴程度。",
+      "thumbnail": "library/thumbs/plant.ribbon-grass.webp",
+      "thumbnails": {
+        "near": "library/thumbs/plant.ribbon-grass.webp",
+        "middle": "library/thumbs/middle/plant.ribbon-grass.webp",
+        "far": "library/thumbs/far/plant.ribbon-grass.webp"
+      },
+      "thumbnailRevision": "ad59e42e25f0ef60",
+      "usedBy": []
+    },
+    {
+      "id": "plant.sword-rosette",
+      "category": "plant",
+      "name": "银边剑叶",
+      "en": "Silver Rosette",
+      "group": "地被植物",
+      "kind": "borderPlant",
+      "defaults": {
+        "plantHeight": 0.56,
+        "splay": 1,
+        "density": 1,
+        "seed": 135,
+        "wind": 0.3
+      },
+      "version": 1,
+      "form": "sword-rosette",
+      "source": "library/models/border-plants.js",
+      "collection": "林缘植物",
+      "photo": "07",
+      "description": "硬挺剑叶围绕一个中心展开。可与丝兰类、龙舌兰类比较。判断水分和光照需求前还需确认叶厚及叶缘。",
+      "thumbnail": "library/thumbs/plant.sword-rosette.webp",
+      "thumbnails": {
+        "near": "library/thumbs/plant.sword-rosette.webp",
+        "middle": "library/thumbs/middle/plant.sword-rosette.webp",
+        "far": "library/thumbs/far/plant.sword-rosette.webp"
+      },
+      "thumbnailRevision": "898c660a79f15f9b",
+      "usedBy": []
     },
     {
       "id": "plant.hedgerow",
@@ -1125,13 +1326,13 @@
         "middle": "library/thumbs/middle/plant.hedgerow.webp",
         "far": "library/thumbs/far/plant.hedgerow.webp"
       },
-      "thumbnailRevision": "722d0c5166433e1f",
+      "thumbnailRevision": "4fdc40d0a1e266a8",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 48,
         "variants": 5,
-        "revision": "defe4b4f75b1d1a3"
+        "revision": "bbe196fca488ef05"
       },
       "usedBy": [
         "golden-field",
@@ -1159,7 +1360,7 @@
         "middle": "library/thumbs/middle/plant.golden-ears.webp",
         "far": "library/thumbs/far/plant.golden-ears.webp"
       },
-      "thumbnailRevision": "21fc855d324ed33d",
+      "thumbnailRevision": "ab351da7a656f158",
       "usedBy": [
         "golden-field"
       ]
@@ -1185,7 +1386,7 @@
         "middle": "library/thumbs/middle/plant.golden-awns.webp",
         "far": "library/thumbs/far/plant.golden-awns.webp"
       },
-      "thumbnailRevision": "26f98dcb7ca08c52",
+      "thumbnailRevision": "23bbc1295b0f7539",
       "usedBy": [
         "golden-field"
       ]
@@ -1212,7 +1413,7 @@
         "middle": "library/thumbs/middle/plant.wind-grass.webp",
         "far": "library/thumbs/far/plant.wind-grass.webp"
       },
-      "thumbnailRevision": "acbf3bcf41e8117a",
+      "thumbnailRevision": "caac35a8d1fd4781",
       "usedBy": [
         "giants"
       ]
@@ -1240,7 +1441,7 @@
         "middle": "library/thumbs/middle/plant.meadow-wash.webp",
         "far": "library/thumbs/far/plant.meadow-wash.webp"
       },
-      "thumbnailRevision": "c20fc9c7948f5f25",
+      "thumbnailRevision": "3ccb93756667c5fc",
       "usedBy": [
         "golden-field",
         "camp"
@@ -1840,13 +2041,13 @@
         "middle": "library/thumbs/middle/tree.longleaf.webp",
         "far": "library/thumbs/far/tree.longleaf.webp"
       },
-      "thumbnailRevision": "bfc529bae36f7044",
+      "thumbnailRevision": "3dbaa0904020b485",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 128,
         "variants": 1,
-        "revision": "fed3b87e67c8a16a"
+        "revision": "48c205d8b1d680af"
       },
       "usedBy": [
         "shrine"

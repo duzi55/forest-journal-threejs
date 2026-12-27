@@ -89,6 +89,21 @@ async function check(embedded){
  assert.deepEqual(errors,[])
  if(embedded)assert.equal(p.url(),'http://embed.invalid/app')
  else assert.equal(p.url(),url+'#asset/tree.apple')
+ if(!embedded){
+  const group='林缘植物',names=['细叶青团','垂带草','蜜色阔冠树','铜褐枝灌','林下青枝','银边剑叶']
+  await p.goto(url+'#assets/all/'+encodeURIComponent(group))
+  await p.waitForFunction(value=>document.querySelector('#query').value===value,group)
+  const titles=host.locator('#entries .caption strong')
+  assert.deepEqual(await titles.allTextContents(),names)
+  await open('plant.sword-rosette')
+  assert.equal(await host.locator('#inspect .usage').count(),0)
+  await click('#inspect .light-toggle')
+  assert.ok(await host.locator('.sun-field .orb').isVisible())
+  await click('#inspect .credit a')
+  await closed()
+  assert.deepEqual(await titles.allTextContents(),names)
+  assert.deepEqual(errors,[])
+ }
  await p.close()
  console.log('Preview navigation passed',embedded?'embedded':'standalone')
 }

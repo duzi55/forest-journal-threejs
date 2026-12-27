@@ -87,8 +87,12 @@ function render(){
   heading=categories[cat]||'全部素材'
   if(cat!=='all')groups=[...new Set(list.map(a=>a.group))]
  }else{
-  list=searching?[...assets,...scenes].filter(a=>[a.id,a.name,a.en,a.id==='shrine'?'枫影山门 青荫山门 春夏秋冬':'',a.group,a.license,categories[a.category],a.author].join(' ').toLowerCase().includes(term)):onlyScenes?sceneList.slice():[...assets,...scenes].filter(a=>liked.has(a.id))
+  list=searching?[...assets,...scenes].filter(a=>[a.id,a.name,a.en,a.id==='shrine'?'枫影山门 青荫山门 春夏秋冬':'',a.group,a.collection,a.license,categories[a.category],a.author].join(' ').toLowerCase().includes(term)):onlyScenes?sceneList.slice():[...assets,...scenes].filter(a=>liked.has(a.id))
   heading=searching?'搜索结果':onlyScenes?'全部场景':'已收藏'
+  if(searching&&list.length&&list.every(a=>a.collection===term)){
+   heading=list[0].collection
+   list.sort((a,b)=>a.photo.localeCompare(b.photo))
+  }
  }
  if(!groups.includes(group))group=''
  if(group)list=list.filter(a=>a.group===group)
@@ -140,7 +144,7 @@ function dismiss(){
 }
 function route(path,live){
  current=path||'#scenes'
- const [page,keyId]=current.slice(1).split('/')
+ const [page,keyId,collection]=current.slice(1).split('/')
  const summerLink=keyId==='shrine-green'
  const slug=summerLink?'shrine':keyId
  closeDialogs()
@@ -178,6 +182,10 @@ function route(path,live){
   if(source&&!assets.some(a=>a.category===cat&&matchSource(a))&&cat!=='all')source=''
   lastRoute=current
   window.scrollTo(0,0)
+ }
+ if(page==='assets'&&collection&&!query.value){
+  const match=assets.find(a=>a.collection&&(a.collection===collection||encodeURIComponent(a.collection)===collection))
+  if(match)query.value=match.collection
  }
  header();render()
 }
@@ -277,6 +285,7 @@ function details(a){
   return `<label class="row"><span>${label}</span><input aria-label="${label}" type="range" min="${min}" max="${max}" step="${step}" data-key="${key}" value="${value}"><output></output></label>`
  }).join('')}</div>
  ${a.license?`<p class="credit">营地手绘风格 · 原模型来自 ${a.author} 的 <a href="https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0" target="_blank" rel="noopener">KayKit</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></p>`:''}
+ ${a.collection?`<p class="credit"><a href="#assets/all/${encodeURIComponent(a.collection)}">${a.collection} ${I('right',14)}</a>图 ${a.photo}<br>${a.description}</p>`:''}
  ${parents.length?`<div class="usage">引用场景　${parents.map(s=>`<a href="${sceneUrl(s.id)}">${s.name} ${I('right',13)}</a>`).join('')}</div>`:''}
  <div class="actions"><button id="config" class="primary">${I('copy',16)}复制参数引用</button><button id="download" title="下载 JSON 配方">${I('download',17)}下载配方</button></div></div>`
  const box=$('.preview'),hint=$('.loading')

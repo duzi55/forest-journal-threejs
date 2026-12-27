@@ -66,6 +66,18 @@ const source=`
   if(both<15)throw Error('Empty or mismatched asset')
   return {overlap:both/area,difference:sum/(3*both),brightness:other/base}
  }
+ // A large pixel difference alone also accepts inverted normals. Check
+ // that each half of the plant brightens when the sun is on its side.
+ function sideLight(left,right){
+  const sum=[0,0],area=[0,0]
+  for(let i=0;i<left.length;i+=4){
+   if(left[i+3]<200||right[i+3]<200)continue
+   const half=(i>>2)%side<side/2?0:1
+   for(let j=i;j<i+3;j++)sum[half]+=left[j]-right[j]
+   area[half]+=3
+  }
+  return [sum[0]/area[0],-sum[1]/area[1]]
+ }
  const shape=root=>{
   const ids=[]
   root.traverse(o=>{if(o.geometry)ids.push(o.geometry.id)})
@@ -74,6 +86,7 @@ const source=`
  window.check=async id=>{
   const result=[]
   const a=byId[id],params='wind' in a.defaults?{wind:0}:{}
+  const border=a.kind==='honeyCrown'||a.kind==='borderPlant'
   let reference,fromAbove,bounds
   const levels=['near','middle','far']
   if(hasImpostor(a))levels.push('impostor')
@@ -110,13 +123,19 @@ const source=`
    // on white cloud presets authored with zero directional shading.
    if(a.kind==='cloudBank')model.update(0,camera,{shade:1})
    else model.update?.(0,camera)
+   if(border)shadows.attach(root,span*1.75)
    const images=directions.map(dir=>shoot(dir))
+   if(border)shadows.attach(null)
    const sun=Math.min(...images.slice(1).map(im=>compare(images[0],im).difference))
    if(a.kind==='cloudBank')model.update(0,camera)
    setHour(22)
    const night=compare(pixels,shoot()).brightness
    setHour(9)
    const sample={level,calls,triangles,...compare(reference,pixels),high:compare(fromAbove,elevated).overlap,sun,night}
+   if(border){
+    sample.sideLight=sideLight(images[0],images[1])
+    if(!sample.sideLight.every(change=>change>1))throw Error('Reversed plant lighting '+id+' / '+level+' '+sample.sideLight)
+   }
    if(a.kind==='cloudBank'){
     model.update(0,camera,{coverage:0})
     if(shoot().some((v,i)=>i%4===3&&v>0))throw Error('Dissipated cloud visible '+id)
@@ -139,7 +158,7 @@ const source=`
    }
    // In open country a surface must be sunlit until real occluding
    // geometry is introduced. The screen camera never sees the blocker.
-   if((hasImpostor(a)||a.category==='house')&&(level==='far'||level==='impostor')){
+   if(border||(hasImpostor(a)||a.category==='house')&&(level==='far'||level==='impostor')){
     // The side lit by the left sun can be entirely behind a facade.
     // Keep the side test and also shade the visible face of solid models.
     function block(x,z){
@@ -160,25 +179,30 @@ const source=`
     }
     sample.sideBlocked=block(-1,0)
     sample.blocked=a.category==='house'?block(0,1):sample.sideBlocked
-    if(level==='impostor'){
-     // Hide the visible panels and measure only the shadow they cast.
+    if(border||level==='impostor'){
+     // Hide the visible leaves and measure only the shadow they cast.
      // The depth pass must pick its own view when the sun crosses the sky.
      const paper=paperShadow(span*2)
      scene.add(paper);root.visible=false
      const top=new T.OrthographicCamera(-span*1.8,span*1.8,span*1.8,-span*1.8,.001,span*4)
      top.position.set(0,span*2,.001)
      top.lookAt(0,0,0)
-     function center(x){
-      const pixels=shoot([x,.85,0],top)
+     function center(x,z=0){
+      const pixels=shoot([x,.85,z],top)
       let sum=0,total=0
       for(let i=3;i<pixels.length;i+=4){
        total+=pixels[i]
-       sum+=pixels[i]*((i>>2)%side)
+       sum+=pixels[i]*(z?Math.floor((i>>2)/side):(i>>2)%side)
       }
       if(total<200)throw Error('Missing projected shadow '+id)
       return sum/total
      }
      sample.shadowTravel=center(-1)-center(1)
+     if(border){
+      const frontBack=center(0,1)-center(0,-1)
+      center(0,0) // Even the vertical sun must leave a nonempty footprint.
+      if(!(sample.shadowTravel>.5&&frontBack>.5))throw Error('Static plant shadow '+id+' / '+level)
+     }
      root.visible=true
      paper.removeFromParent();paper.material.dispose();paper.geometry.dispose()
     }
