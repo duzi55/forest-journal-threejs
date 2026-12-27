@@ -45,6 +45,8 @@
 
 在目录中登记参数和来源，复用或扩展对应分类生成器，并在使用场景的 `refs` 登记。新建分类还需在 `library/create.js` 登记动态加载函数，并在 `scripts/web.mjs` 的 `categoryOwners` 声明独占依赖。外部模型继续走 KayKit 加载和重绘流程。运行 `npm run build`，新增条目与变更的生成器会自动更新三档预览和中远景三维数据。
 
+[测试场景入口](scripts/test-scenes.mjs)只在本地测试中加载长风海岸和麦田林缘。网页、离线图库、录制器及场景切换菜单共用正式场景清单。
+
 ## 验证和发布
 
 ```sh
@@ -54,7 +56,7 @@ node scripts/check-flight.mjs
 node scripts/check-floor.mjs stable
 node scripts/check-giants.mjs
 node scripts/check-coast.mjs
-npm run build:offline -- giants shrine coast
+npm run build:offline -- giants shrine
 node scripts/check-giants.mjs --offline
 node scripts/check-coast.mjs --offline
 npm run test:golden

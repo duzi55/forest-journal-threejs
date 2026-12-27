@@ -1,5 +1,6 @@
 // Simulate the Pages subpath without a running server or network access.
 import {chromium} from 'playwright'
+import {openTestScene} from './test-scenes.mjs'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
@@ -45,7 +46,12 @@ try{
  assert.equal(await page.locator('h1').textContent(),'微缩场景集')
  assert.equal(await page.locator('nav [aria-current]').getAttribute('href'),'#scenes')
  const cards=await page.locator('#entries .hit').evaluateAll(links=>links.map(a=>a.hash.split('/')[1]))
- assert(cards.includes('hedgerow')&&!cards.includes('grove'))
+ assert(cards.includes('golden-field')&&!cards.includes('grove'))
+ for(const id of ['hedgerow','coast']){
+  assert(!cards.includes(id))
+  assert(!existsSync('dist/scenes/'+id+'.html'))
+  assert(!existsSync('dist/library/thumbs/'+id+'.webp'))
+ }
  assert(cards.includes('shrine')&&cards.includes('camp')&&cards.includes('forest'))
  assert.deepEqual(hits,['site'])
  assert.deepEqual(reads.sort(),cards.map(id=>'scene-'+id).sort())
@@ -176,14 +182,11 @@ try{
  assert.equal(await direct.locator('#mode').inputValue(),'trees')
  assert([...directFiles].some(f=>f.startsWith('js/scenes/trees-')))
  assert(![...directFiles].some(f=>f.startsWith('js/scenes/shrine-')||f.startsWith('js/scenes/giants-')))
- // The distant planting is present on the first draw. Only approaching
- // the grove may fetch medium records and eventually the tree generator.
- directFiles.clear()
+ for(const id of ['hedgerow','coast'])assert.equal(await direct.locator('#mode option[value="'+id+'"]').count(),0)
+ // The retired hedge walk remains a load-on-approach regression fixture.
  direct.setDefaultTimeout(90000)
- await direct.goto(base+'scenes/hedgerow.html')
- await direct.locator('.grove-loading').waitFor({state:'hidden'})
- assert.equal(await direct.locator('#mode').inputValue(),'hedgerow')
- assert(![...directFiles].some(f=>f.startsWith('js/assets/')||f.startsWith('js/levels/')))
+ const requested=await openTestScene(direct,'hedgerow')
+ assert(![...requested].some(f=>/^tree-|\.middle-|\.far-/.test(f)))
  async function seek(value,match){
   const arrival=direct.waitForRequest(r=>match.test(r.url()))
   await direct.locator('#distance').evaluate((bar,n)=>{
@@ -191,10 +194,10 @@ try{
   },value)
   await arrival
  }
- await seek(580,/\/js\/levels\/tree\..+\.middle-/)
- assert(![...directFiles].some(f=>f.startsWith('js/assets/tree-')))
- await seek(950,/\/js\/assets\/tree-/)
- assert(![...directFiles].some(f=>f.startsWith('js/levels/')&&!f.includes('.middle-')))
+ await seek(580,/\/tree\..+\.middle-/)
+ assert(![...requested].some(f=>f.startsWith('tree-')))
+ await seek(950,/\/tree-/)
+ assert(![...requested].some(f=>f.includes('.far-')))
  console.log('Distant, middle and original tree requests passed')
  await direct.close()
  console.log('Direct categorized scene page passed')

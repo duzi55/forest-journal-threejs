@@ -499,8 +499,7 @@
       "usedBy": [
         "camp",
         "trees",
-        "shrine",
-        "hedgerow"
+        "shrine"
       ]
     },
     {
@@ -535,8 +534,7 @@
       "usedBy": [
         "camp",
         "trees",
-        "shrine",
-        "hedgerow"
+        "shrine"
       ]
     },
     {
@@ -605,8 +603,7 @@
       },
       "usedBy": [
         "giants",
-        "forest",
-        "hedgerow"
+        "forest"
       ]
     },
     {
@@ -780,8 +777,7 @@
       },
       "usedBy": [
         "golden-field",
-        "forest",
-        "hedgerow"
+        "forest"
       ]
     },
     {
@@ -852,8 +848,7 @@
       },
       "usedBy": [
         "giants",
-        "forest",
-        "hedgerow"
+        "forest"
       ]
     },
     {
@@ -956,8 +951,7 @@
       },
       "usedBy": [
         "golden-field",
-        "forest",
-        "hedgerow"
+        "forest"
       ]
     },
     {
@@ -991,8 +985,7 @@
         "revision": "03ec985a58ef4355"
       },
       "usedBy": [
-        "forest",
-        "hedgerow"
+        "forest"
       ]
     },
     {
@@ -1335,8 +1328,7 @@
         "revision": "bbe196fca488ef05"
       },
       "usedBy": [
-        "golden-field",
-        "hedgerow"
+        "golden-field"
       ]
     },
     {
@@ -1628,8 +1620,7 @@
       },
       "thumbnailRevision": "98111b10957591c0",
       "usedBy": [
-        "golden-field",
-        "coast"
+        "golden-field"
       ]
     },
     {
@@ -2520,18 +2511,6 @@
       "thumbnail": "library/thumbs/giants.webp"
     },
     {
-      "id": "coast",
-      "name": "长风海岸",
-      "en": "Windward Coast",
-      "silent": true,
-      "refs": [
-        "nature.coast"
-      ],
-      "note": "从远处走到浪线，观察涌浪与退潮。拖动环顾，滚轮或 W / S 前后移动。",
-      "page": "scenes/coast.html",
-      "thumbnail": "library/thumbs/coast.webp"
-    },
-    {
       "id": "forest",
       "name": "秋日森径",
       "en": "Autumn Woodland",
@@ -2632,26 +2611,6 @@
       "note": "立在石阶前，看春花、夏荫、秋枫和冬雪。",
       "page": "scenes/shrine.html",
       "thumbnail": "library/thumbs/shrine.webp"
-    },
-    {
-      "id": "hedgerow",
-      "name": "麦田林缘",
-      "en": "Along the Hedgerow",
-      "silent": true,
-      "startupTrees": true,
-      "refs": [
-        "tree.pine",
-        "tree.silver-birch",
-        "tree.oak",
-        "tree.black-pine",
-        "tree.spruce",
-        "tree.fir",
-        "tree.juniper",
-        "plant.hedgerow"
-      ],
-      "note": "从金色田坡出发，穿过灌木篱走到青松与橙叶白桦间。拖动进度条靠近，拖动画面环顾。",
-      "page": "scenes/hedgerow.html",
-      "thumbnail": "library/thumbs/hedgerow.webp"
     }
   ],
   "planting": [
