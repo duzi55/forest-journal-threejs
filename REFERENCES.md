@@ -12,6 +12,17 @@
 
 这些参考是独立项目。它们和用户截图中的树没有已知的共同生成器。
 
+## 裂冠巨木
+
+先从溪谷对岸看断冠、斜枝和板根之间的空隙。沿溪走近后，再检查断面的切口和根部的裂隙。营地白桦上的少量深色短笔和松树叶簇的分组方式用于安排木面笔触。宽笔和翘起的笔尖顺着木纹走，背光处合并为冷灰大色块。
+
+- [MNPR 的风格化参数](https://github.com/semontesdeoca/MNPR#stylization-semantics) 将形状概括、局部细节和边缘处理分开。这里用板根的截面和断冠的缺口控制树形，用观看距离和笔触的屏幕尺寸控制细节。
+- [ToonTree 的调色方法](https://github.com/Yasu3D/coretoon-ToonTree#adjustable-colors) 分别控制亮暗色、覆盖范围和交界软硬。这里由场景光向决定木面上冷灰、暖灰和浅木色的分布。
+- [Three.js 的天空与地面漫反射](https://github.com/mrdoob/three.js/blob/dev/src/renderers/shaders/ShaderChunk/lights_pars_begin.glsl.js) 按法线朝向分配上下半球的辐照度。树木读取溪谷的太阳、云层透光率、环境光和实体投影。木脊朝上时多接收天光，朝下时多接收草地反光。
+- [Unity Toon Shader 的明暗交界](https://github.com/Unity-Technologies/com.unity.toonshader/blob/master/com.unity.toonshader/Documentation~/ShadingStepAndFeather.md) 将分档位置和过渡宽度分开。这里把分档用于受光角度，边缘宽度随屏幕像素覆盖范围调整。转动光向时，笔触位置和固有色保持不变。
+
+这些参考仅用于研究方法。模型和着色器由项目生成，没有引入外部模型、代码或贴图。
+
 ## 白狼的造型和动作
 
 - 对照 [Khronos Fox](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox) 的材质分区、关节和 Survey、Walk、Run 三组动作。该示例的原模型标注为 CC0，绑定、动画和转换部分标注为 CC BY 4.0。这里用顶点色画白狼的眉线、颈毛和背部明暗，轮廓和动作均由本项目生成。没有嵌入示例的模型、纹理或动画数据。

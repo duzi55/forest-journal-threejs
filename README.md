@@ -19,6 +19,8 @@
 
 [分类生成器](library/builders) 和 [共享模型](library/models) 同时服务素材预览与场景。新增场景、素材和离线入口请按[目录约定](ARCHITECTURE.md)执行。
 
+裂冠巨木、残桩和倒木的当前进度、受光复验方法与待办见[枯木素材交接](docs/riven-stump.md)。
+
 ## 场景一览
 
 | 场景 | 亮点 | 在线直达 |

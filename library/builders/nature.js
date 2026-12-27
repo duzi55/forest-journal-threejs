@@ -8,6 +8,7 @@ import {water} from '../../src/environment/water.js'
 import {paintedTerrain} from '../../src/environment/terrain.js'
 import {paintedTrail} from '../../src/environment/painted-trail.js'
 import {stoneGroup} from '../models/stone.js'
+import {rivenStump} from '../models/riven-stump.js'
 import {paint} from '../../src/materials/brush.js'
 
 function hillside(params){
@@ -35,6 +36,7 @@ export function buildCoast(options,site){
 }
 
 export const builders={
+ riven:(a,p,content)=>{content.add(rivenStump({variant:a.form,seed:p.seed}))},
  coast:(a,p,content)=>coast(content,p,{preview:true}).update,
  terrain:(a,p,content)=>{content.add(hillside(p).mesh)},
  trail:(a,p,content)=>{
