@@ -97,6 +97,7 @@ export function stage(canvas){
   scene.add(root)
   const dim=bounds.getSize(new T.Vector3())
   const views={
+   'nature.riven-stump':[-.18,.132],'nature.windfall':[.67,.32],'nature.snag':[-.25,.165],
    'house.hilltown':[-.115,.286],'house.farm':[-.485,.241],'house.barn':[-.536,.242],
    'house.belfry':[-.497,.143],'house.chapel':[-.527,.203],'house.gate':[-.383,.176],
    'plant.golden-ears':[-.19,.235],'plant.golden-awns':[-.33,.31],trail:[.18,.88],terrain:[-.55,.62],grassland:[-.22,.57],wolf:[.74,.17],plant:[.19,.38],gltf:[.7,.43],wheelbarrow:[1.02,.46],bucket_water:[.55,.59],resource_lumber:[.92,.51],coast:[-.41,.73],water:[-.68,.92],rock:[.4,.34],cloud:[0,.04],cloudBank:[0,-.055],tent:[.02,.26],fire:[0,.24]}
@@ -125,8 +126,8 @@ export function stage(canvas){
   // A wide village needs space to orbit, including the far corner at 1.45× scale.
   const house=a.category==='house'
   if(a.id==='house.hilltown')scale=1.03*Math.max(dim.x*.888,dim.z*.73,h)
-  // Fit a kilometre-wide cloud while retaining the gallery's ground distances.
-  distance=bank?scale*2:house?Math.max(22,dim.length()*.67):22
+  // Keep the near plane clear of the longest roots when orbiting.
+  distance=bank?scale*2:(house||a.kind==='riven')?Math.max(22,dim.length()*.67):22
   camera.far=bank?distance*2:Math.max(150,distance*2.1)
   let casts=false
   root.traverse(o=>{if(o.userData.treePart||o.userData.solidOccluder)casts=true})

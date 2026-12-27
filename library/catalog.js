@@ -94,6 +94,11 @@ add('nature.painted-ground','手绘地表','Painted Ground','地形刷','terrain
 add('nature.fern-rock','蕨苔岩','Fern & Moss Rock','山石','rock',{cover:.63,seed:232,wind:.3},{source:'src/environment/fern-rock.js'})
 add('nature.boulder','覆苔岩','Mossy Boulder','山石','rock',{width:1,tall:1,seed:92})
 add('nature.shale','溪边碎石','River Stones','山石','rock',{width:1,tall:1,seed:687})
+for(const [key,name,en,form,seed] of [
+ ['riven-stump','裂冠巨木','Riven Heartwood','hero',4711],
+ ['snag','枯木残桩','Weathered Snag','snag',278],
+ ['windfall','风折倒木','Windfall','log',432]
+])add('nature.'+key,name,en,'枯木','riven',{width:1,tall:1,seed},{form,source:'library/models/riven-stump.js'})
 add('nature.coast','潮汐海岸','Tidal Shore','水体','coast',{swell:1,speed:1,seed:7321},{source:'src/environment/coast.js'})
 add('nature.brook','浅溪','Brook','水体','water',{width:1,speed:1})
 add('camp.tent','暖光帐篷','Canvas Tent','营地装备','tent',{width:1,tall:1,lightPower:1,seed:278})
