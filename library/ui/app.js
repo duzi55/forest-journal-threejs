@@ -265,6 +265,7 @@ function details(a){
  inspect.innerHTML=`<div class="preview"><img src="${images[a.id]||images.placeholder}" alt="${a.name}">
   <div class="controls">${btn('turn','自动旋转','rotate','',22)}${btn('recenter','视角复位','reset')}<button id="capture" disabled>录制</button><span>拖动旋转 · 滚轮缩放</span></div>
   <div class="levels" role="group" aria-label="素材缩略预览">
+   <button data-level="auto" aria-pressed="false" title="自动 · 缩放时按画面大小平滑过渡">自动</button>
    <button data-level="near" aria-pressed="true" title="近景 · 原素材">近景</button>
    <button data-level="middle" aria-pressed="false" title="中景缩略">中景</button>
    <button data-level="far" aria-pressed="false" title="远景缩略">远景</button>
@@ -289,6 +290,21 @@ function details(a){
  ${parents.length?`<div class="usage">引用场景　${parents.map(s=>`<a href="${sceneUrl(s.id)}">${s.name} ${I('right',13)}</a>`).join('')}</div>`:''}
  <div class="actions"><button id="config" class="primary">${I('copy',16)}复制参数引用</button><button id="download" title="下载 JSON 配方">${I('download',17)}下载配方</button></div></div>`
  const box=$('.preview'),hint=$('.loading')
+ const buttons=box.querySelectorAll('[data-level]')
+ function indicate(weights){
+  for(const button of buttons){
+   const weight=weights?.[button.dataset.level]
+   if(weight){
+    const value=weight.toFixed(3)
+    if(button.dataset.weight===value)continue
+    button.dataset.weight=value
+    button.style.setProperty('--weight',value)
+   }else if(button.hasAttribute('data-weight')){
+    delete button.dataset.weight
+    button.style.removeProperty('--weight')
+   }
+  }
+ }
  const bank=a.kind==='cloudBank'
  if(bank){
   box.classList.add('cloud-sky')
@@ -341,6 +357,8 @@ function details(a){
   frame=0
   if(disposed)return
   const event=stage.draw(start?Math.min(.12,(t-start)/1000):0)
+  const weights=level==='auto'&&stage.levels
+  if(weights)indicate(weights)
   if(note){
    note.hidden=!event
    if(event){
@@ -352,17 +370,21 @@ function details(a){
   solar?.sync(stage.yaw)
   start=t
   let animated=bank?params.wind>0&&params.cloudCover>0:
-   'wind' in params?params.wind>0:a.kind==='coast'?params.speed>0:a.kind==='water'||level==='near'&&['wolf','fire'].includes(a.kind)
+   'wind' in params?params.wind>0:a.kind==='coast'?params.speed>0:a.kind==='water'||(level==='near'||weights?.near)&&['wolf','fire'].includes(a.kind)
   if(a.kind==='terrain')animated=params.wind>0&&params.shortGrass>0
   if(trail) animated=params.wind>0&&!trail.drawing&&trail.paths?.length!==0&&(params.leftGrass||params.rightGrass)
-  if(spin||animated)schedule()
+  if(spin||animated||stage.moving)schedule()
  }
  async function refresh(first=false){
   if(!stage||disposed)return
   $('#capture').disabled=true
   const current=++generation
   try{
-   await stage.show(a.id,params,ready&&!first,level,trail?.paths)
+   await stage.show(a.id,params,ready&&!first,level,trail?.paths,{wake:schedule,failed(error){
+    if(disposed||current!==generation)return
+    console.warn('预览层级载入失败',error)
+    notify('下一档载入失败，已保留当前画面。可重新缩放重试。')
+   }})
    if(disposed||current!==generation)return
    trail?.ready(level==='near')
    if(a.kind==='coast')stage.setTide(params)
@@ -434,7 +456,8 @@ function details(a){
   trail?.ready(false)
   clearTimeout(timer)
   if(!ready)showPoster()
-  for(const b of box.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b.dataset.level===value))
+  indicate(null)
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.level===value))
   hint.textContent='载入中…'
   hint.hidden=false
   refresh()

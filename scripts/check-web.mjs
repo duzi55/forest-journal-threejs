@@ -138,9 +138,59 @@ try{
    if(name!=='near')assert(levels().at(-1).startsWith('js/levels/tree.pine.'+name+'-'))
   }
  }
+ await page.setViewportSize({width:390,height:844})
+ const sun=page.locator('#inspect .orb')
+ await sun.press('ArrowRight')
+ await sun.blur()
+ await page.mouse.move(2,2)
+ const reset=page.locator('#inspect .reset-light')
+ await reset.waitFor()
+ const strip=await page.locator('#inspect .levels').boundingBox()
+ assert(strip.y+strip.height<=(await reset.boundingBox()).y,'light reset covers the level controls')
+ await reset.click()
  await page.locator('#inspect .light-toggle').click()
- assert(!await page.locator('#inspect .orb').isVisible())
+ assert(!await sun.isVisible())
+ // A single large wheel gesture must pass through each pair, even when
+ // the clock is stopped and a level still needs to arrive over the network.
+ async function zoomLevels(expected){
+  const wind=page.locator('#inspect [data-key=wind]')
+  if(await wind.count())await wind.fill('0')
+  await page.locator('[data-level=auto]').click()
+  await page.waitForSelector('#inspect .loading[hidden]',{state:'attached'})
+  const settled=level=>page.waitForFunction(level=>{
+   const active=document.querySelectorAll('#inspect [data-weight]')
+   return active.length===1&&active[0].dataset.level===level
+  },level)
+  await settled('near')
+  await page.evaluate(()=>{
+   const picker=document.querySelector('#inspect .levels')
+   const history=[]
+   function read(){
+    const group=Array.from(picker.querySelectorAll('[data-weight]'),el=>el.dataset)
+    const names=group.map(d=>d.level).join('+')
+    if(history.at(-1)!==names)history.push(names)
+    if(Math.abs(group.reduce((n,d)=>n+Number(d.weight),0)-1)>.0011)throw Error('Inconsistent level weights')
+   }
+   const observer=new MutationObserver(read)
+   observer.observe(picker,{attributes:true,attributeFilter:['data-weight'],subtree:true})
+   window.finishZoom=()=>{observer.disconnect();return history}
+   read()
+   document.querySelector('#inspect canvas').dispatchEvent(new WheelEvent('wheel',{deltaY:2400}))
+  })
+  await settled(expected.at(-1))
+  await page.locator('#inspect [data-cmd=recenter]').click()
+  await settled('near')
+  const history=await page.evaluate(()=>window.finishZoom())
+  assert.deepEqual(history,[...expected,...expected.slice(0,-1).reverse()])
+  assert.equal(await page.locator('[data-level=auto]').getAttribute('aria-pressed'),'true')
+  await page.locator('[data-level=middle]').click()
+  await page.waitForSelector('#inspect .loading[hidden]',{state:'attached'})
+  assert.equal(await page.locator('#inspect [data-weight]').count(),0)
+  console.log('Automatic zoom',history.join(' → '))
+ }
+ await zoomLevels(['near','near+middle','middle','middle+far','far','far+impostor','impostor'])
  await page.locator('#inspect .close').click()
+ await page.setViewportSize({width:1440,height:900})
  // Switching to camp category loads the camp chunk on demand.
  await page.locator('aside [href="#assets/camp"]').click()
  await page.locator('#entries [href="#asset/camp.pail"]').click()
@@ -149,6 +199,8 @@ try{
  assert.equal(await page.locator('[data-level=impostor]').count(),0)
  assert(assetChunks().some(f=>f.startsWith('js/assets/camp-')))
  assert(!assetChunks().some(f=>f.startsWith('js/assets/animal-')||f.startsWith('js/assets/shrine-')))
+ await zoomLevels(['near','near+middle','middle','middle+far','far'])
+ assert.equal(atlases().length,1,'an object with no impostor must stop at far')
  await page.locator('#inspect .close').click()
  await page.locator('aside [href="#assets/music"]').click()
  await page.locator('#entries .hit').first().click()

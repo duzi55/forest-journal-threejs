@@ -77,7 +77,7 @@ const fragmentShader=`
   uniform float rampCount;
   uniform float fade;
  #endif
- struct Surface {vec3 ink;vec3 normal;float depth;float amount;float material;float peak;};
+ struct Surface {vec3 ink;vec3 normal;float depth;float amount;float material;float peak;float paint;};
  vec3 normalOf(vec2 uv){
   vec2 p=uv*2.-1.;
   vec3 n=vec3(p,1.-abs(p.x)-abs(p.y));
@@ -99,22 +99,34 @@ const fragmentShader=`
   float cosine=max(.35,dot(sight,front));
   vec2 start=vec2(dot(plane,x),dot(plane,y));
   vec2 uv=address(tile,start);
-  vec4 form=textureLod(relief,uv,0.);
-  if(form.b==0.)return;
+  vec2 drift=vec2(dot(sight,x),dot(sight,y));
+  // Use one continuous parallax field across overlapping brush marks.
+  // Fine depth stays independent for the actual sun and depth tests.
+  float footprint=clamp(log2(1.+length(drift)*tileSide*.21),0.,2.75);
+  float reliefZ=textureLod(relief,uv,footprint).b;
+  if(reliefZ==0.||textureLod(relief,uv,0.).b==0.)return;
   float base=dot(plane,front);
+  float estimate=(reliefZ*2.-1.-base)/cosine;
+  uv=address(tile,start+estimate*drift);
+  vec4 form=textureLod(relief,uv,0.);
+  if(form.a==0.)return;
   float t=(form.b*2.-1.-base)/cosine;
-  vec2 moved=start+t*vec2(dot(sight,x),dot(sight,y));
-  vec2 corrected=address(tile,moved);
-  vec4 hit=textureLod(relief,corrected,0.);
-  if(hit.a==0.)return;
-  uv=corrected;form=hit;t=(form.b*2.-1.-base)/cosine;
+  float error=abs(t-estimate)*length(drift)*tileSide*.5;
+  w*=1.-smoothstep(1.3,3.5,error)*(form.a>.25?1.:.38);
   vec4 sampleInk=textureLod(pigment,uv,lod);
   float a=w*sampleInk.a;
   s.amount+=a;
   s.depth+=a*t;
   #ifndef DEPTH_PASS
    float key=floor(form.a*255.+.5);
-   if(a>s.peak){s.peak=a;s.material=key;}
+   // Pigment coordinates have no shared meaning across palette rows.
+   // Blend the silhouette, but only shade samples of the winning material.
+   if(key!=s.material){
+    if(a<=s.peak)return;
+    s.ink=vec3(0.);s.normal=vec3(0.);s.paint=0.;s.material=key;
+   }
+   s.peak=max(s.peak,a);
+   s.paint+=a;
    s.normal+=a*normalOf(form.rg);
    s.ink+=sampleInk.rgb*w;
   #endif
@@ -122,14 +134,19 @@ const fragmentShader=`
  void main(){
   vec3 dx=dFdx(plane),dy=dFdy(plane);
   float lod=clamp(.5*log2(max(dot(dx,dx),dot(dy,dy))*tileSide*tileSide*.25),0.,3.);
-  Surface s=Surface(vec3(0.),vec3(0.),0.,0.,0.,0.);
+  Surface s=Surface(vec3(0.),vec3(0.),0.,0.,0.,0.,0.);
   gatherView(s,choice.x,weights.x,lod);
   gatherView(s,choice.y,weights.y,lod);
   gatherView(s,choice.z,weights.z,lod);
   #ifdef DEPTH_PASS
    if(s.amount<.52)discard;
   #else
-   float coverage=brushCoverage(s.amount*fade,.43);
+   float coverage;
+   if(brushSamples==1){
+    // A transparent preview uses the atlas coverage exactly once.
+    if(s.amount*fade<.28)discard;
+    coverage=smoothstep(.28,.65,s.amount*fade);
+   }else coverage=brushCoverage(s.amount*fade,.43);
   #endif
   vec3 world=point+ray*(s.depth/s.amount);
   vec4 clip=projectionMatrix*viewMatrix*vec4(world,1.);
@@ -141,7 +158,7 @@ const fragmentShader=`
    float facing=dot(n,beam);
    bool bark=s.material>64.;
    float row=s.material-(bark?65.:1.);
-   vec3 ink=s.ink/s.amount;
+   vec3 ink=s.ink/s.paint;
    float value=ink.r*1.25-.25;
    vec2 radial=(ink.gb-.5)/.24;
    if(bark)value+=radial.x*facing;
@@ -167,6 +184,10 @@ export function impostorMaterials(record,maps,power){
   rampCount:{value:maps.ramps.image.height},brushSamples:{value:0},fade:{value:1}}
  const base={vertexShader,fragmentShader,uniforms,side:T.DoubleSide}
  const paint=new T.ShaderMaterial({...base,...brushEdges,defines:{GRADED_SPRAYS:1}})
+ paint.onBeforeRender=function(renderer){
+  brushEdges.onBeforeRender.call(this,renderer)
+  this.alphaToCoverage=this.uniforms.brushSamples.value===2
+ }
  const shadow=new T.ShaderMaterial({...base,colorWrite:false,defines:{DEPTH_PASS:1}})
  return {paint,shadow}
 }

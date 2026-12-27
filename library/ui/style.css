@@ -249,11 +249,10 @@ dialog::backdrop{background:#162e25a1;backdrop-filter:blur(5px)}
 .levels button{font-size:13px;line-height:30px;padding:0 13px;border-radius:20px;color:#536754}
 .levels button:hover{background:#e7ecdf}
 .levels button[aria-pressed=true]{color:white;background:var(--green)}
-@container (max-width:645px){
- .preview:has([data-level="impostor"]) .controls span{display:none}
-}
-@container (max-width:445px){
- .levels:has([data-level="impostor"]){bottom:auto;top:8px;right:54px}
+.levels button[data-weight]{position:relative;color:var(--green)}
+.levels button[data-weight]::after{content:'';position:absolute;left:22%;right:22%;height:2px;bottom:2px;border-radius:3px;background:currentColor;transform:scaleX(var(--weight))}
+@container (max-width:708px){
+ .controls span{display:none}
 }
 @container (max-width:575px){
  .controls{left:12px;bottom:10px}
@@ -267,8 +266,9 @@ dialog::backdrop{background:#162e25a1;backdrop-filter:blur(5px)}
  .levels{right:6px}
  .levels button{padding:0 7px}
 }
-@container (max-width:290px){
+@container (max-width:492px){
  .levels{bottom:auto;top:8px;right:54px}
+ .preview:has(.trail-tools) .levels{top:auto;bottom:52px;right:10px}
 }
 /* Cloud cycle adds one more control. Keep the level picker clear. */
 .cloud-sky .controls span{display:none}
@@ -277,6 +277,7 @@ dialog::backdrop{background:#162e25a1;backdrop-filter:blur(5px)}
  .cloud-sky .controls{gap:4px;left:9px}
  .cloud-sky .controls #cycle{padding:0 7px;font-size:12px}
  .cloud-sky .cycle-note{left:10px;max-width:calc(100% - 220px)}
+ .preview .sun-field.compact{top:79px}
 }
 
 /* Always visible in the gallery, including narrow, wrapped navigation. */

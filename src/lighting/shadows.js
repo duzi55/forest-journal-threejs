@@ -73,6 +73,17 @@ export function treeShadows(renderer){
   light.shadowScale.value=1/span
   light.crownMap.value=target.depthTexture
  }
+ // The gallery can render two alternatives into the same framebuffer.
+ // Restore this pass's uniforms without invalidating its cached depth.
+ function bind(){
+  const active=view.children.length>0
+  light.crownMap.value=active?target.depthTexture:null
+  light.shadowScale.value=active?1/(camera.right-camera.left):0
+  if(active){
+   light.shadowDepth.value=camera.far-camera.near
+   light.sunView.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+  }
+ }
  function update(){
   if(!view.children.length)return
   let dirty=!previous.equals(sun)
@@ -108,7 +119,7 @@ export function treeShadows(renderer){
   }finally{renderer.setRenderTarget(saved)}
  }
  function dispose(){attach(null);target.dispose();leaves.dispose();sprays.dispose();branches.dispose()}
- return {attach,update,dispose}
+ return {attach,bind,update,dispose}
 }
 
 // Catch reflected lamplight and the feathered solar shadow on white paper.
