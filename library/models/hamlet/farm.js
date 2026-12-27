@@ -1,20 +1,22 @@
 import {mason,rubble} from './mason.js'
 import {OAK,ROCK} from '../../../src/materials/house-paint.js'
-import {facade} from './wall.js'
+import {room} from './joinery.js'
+import {facade,doorway} from './wall.js'
 import {portico,hipRoof,chimney} from './tiles.js'
 const sage=0x51756b,blue=0x44616a,shale=0x6b6d51
-export function farm(root,mat,{seed=115,roofHeight=1,foot=0}={}){
+export function farm(root,mat,{seed=115,roofHeight=1,foot=0,walkable=false}={}){
  const m=mason(root,mat,53527+seed)
  const {local,box,brick,pick}=m
  if(foot>0)m.block(0,-foot*.5,0,8.22,foot+.088,5.56,0x978366,ROCK)
  // The half-closed shutters on the near corner frame the sunlit return.
- box(0,2.64,0,7.39,5.236,4.801,0x372c2a,OAK,0)
+ if(walkable)room(m,8.13,5.484,.328,3.15)
+ else box(0,2.64,0,7.39,5.236,4.801,0x372c2a,OAK,0)
  local(0,0,2.742,0,()=>{
   facade(m,8.13,[
-   [-2.72,1.143,.623,.959],[-.873,.328,1.403,2.244,'door'],[2.26,1.046,.872,1.157,'square',[2.887,2.38],blue],
+   [-2.72,1.143,.623,.959],[-.873,.328,1.403,walkable?2.32:2.244,walkable?doorway:'door'],[2.26,1.046,.872,1.157,'square',[2.887,2.38],blue],
    [-2.89,3.182,.864,1.188,'square',[2.573,2.872],shale],[-.723,3.136,.836,1.343,'arch'],[1.934,3.067,1.076,1.289,'square',[2.917,.543],sage]
   ])
-  portico(m,-1.179,2.318,4.693,1.548)
+  portico(m,-1.179,walkable?2.84:2.318,4.693,1.548)
   for(let j=0;j<3;j++){
    local(-.863,0,.105+j*.307,.018*j,()=>{
     const h=.342-.108*j

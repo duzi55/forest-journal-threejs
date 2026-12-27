@@ -105,7 +105,7 @@ function scatter(count,wash,bladeWidth){
  }
  return {offset,profile,index}
 }
-function fieldMaterial(wash){
+function fieldMaterial(wash,steady){
  return new T.ShaderMaterial({
   side:T.DoubleSide,
   ...(wash?{defines:{MEADOW_WASH:1},...brushEdges}:{}),
@@ -137,7 +137,7 @@ function fieldMaterial(wash){
     float wave=windPower*(currentAt(base)+puff(base));
     float angle=position.z+phi;
     vec2 side=vec2(cos(angle),sin(angle));
-    float h=patchData.z*profile.z*min(1.,blades);
+    float h=patchData.z*profile.z${steady?'':'*min(1.,blades)'};
     float sway=.61+.21*sin(1.85*base.x+.84*base.z)+.17*side.x+.59*wave;
     float bend=clamp(sway*(.58+.42*t),-.9,1.08);
     vec2 dir=normalize(vec2(.91,.41)+.29*side);
@@ -284,8 +284,8 @@ function fieldBrush(id,options={}){
     gl_FragColor.rgb=aerial(gl_FragColor.rgb);
    }`
  }
- function sow({bounds:[left,back,right,front],floorY,mask,tint,bladeWidth=1}){
-  const count=Math.round((64-34*fusion)*density),mat=fieldMaterial(fusion),blades=scatter(count,fusion,bladeWidth)
+ function sow({bounds:[left,back,right,front],floorY,mask,tint,bladeWidth=1,radius=9,steady=false}){
+  const count=Math.round((64-34*fusion)*density),mat=fieldMaterial(fusion,steady),blades=scatter(count,fusion,bladeWidth)
   const stride=11,tiles=[],steps=1/cell
   for(let i=Math.floor(left);i<right;i++)for(let j=Math.floor(back);j<front;j++){
    const r=random(seed^Math.imul(i,39041)^Math.imul(j,55291))
@@ -314,7 +314,7 @@ function fieldBrush(id,options={}){
   castGrass(tiles,stride,count,mat)
   // Compact only the visible roots into a few reusable buffers. The library
   // specimen uses a single static set so it can rotate freely about its pivot.
-  const radius=9,small=tiles.length<=20
+  const small=tiles.length<=20
   const levels=small?[]:[3,8,17,34].filter(n=>n<count)
   levels.push(count)
   const batches=levels.map((n,i)=>{

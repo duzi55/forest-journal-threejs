@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {texture} from './batches.js'
 import {dabGLSL} from './grain.js'
-import {brushEdges,coverageGLSL} from './coverage.js'
+import {brushEdges,coverageGLSL,strokeFadeGLSL} from './coverage.js'
 import {light,lightGLSL} from '../lighting/light.js'
 import {breeze,clock,gust,wind} from '../environment/wind.js'
 
@@ -69,7 +69,7 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
    attribute vec4 anchor,plot,stroke;
    attribute vec3 corners;
    attribute vec2 taper;
-   uniform float focal,reach;
+   uniform float focal;
    varying vec3 point,facing;
    varying vec4 pigment;
    varying vec2 cut;
@@ -78,8 +78,7 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     mat2 turn=mat2(plot.x,plot.y,-plot.y,plot.x);
     float t=uv.y;
     float range=max(.01,distance(anchor.xyz,cameraPosition));
-    float level=smoothstep(3.6,14.8,range/reach);
-    float h=anchor.w*mix(.158,1.,level);
+    float h=anchor.w;
     float width=length(plot.xy);
     float fine=1.-smoothstep(.39,.862,width);
     float pixels=focal*min(1.42,sqrt(width*anchor.w))/range;
@@ -109,6 +108,8 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
   fragmentShader:`
    ${lightGLSL}
    ${coverageGLSL}
+   ${strokeFadeGLSL}
+   uniform float reach;
    ${dabGLSL}
    uniform sampler2D ink,slopeInk,brush;
    uniform vec4 soilBounds;
@@ -129,6 +130,7 @@ export function standPaint(seed,{slopeInk,soilBounds,brush}){
     float clear=1.-smoothstep(.84,.992,pigment.x-.121*split);
     float cover=blade.a*(1.-smoothstep(.25,.484,edge))*clear;
     float coverage=brushCoverage(cover*(.42+.58*bristle),.47-.17*fine);
+    coverage*=strokeFade(smoothstep(5.,16.,pigment.w/reach));
     float t=pigment.x;
     float far=smoothstep(8.,39.,pigment.w);
     vec2 p=point.xz;

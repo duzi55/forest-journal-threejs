@@ -108,6 +108,14 @@ export function impasto(parent,coat,buildings=[parent],walkable=false){
     }
     if(pitch&&(q.y>peak-.136||q.y<rim+.156&&q.y>rim-.386||q.z>depth*.5+1.482))span*=.52
     if(pitch&&mesh.name==="窗台与屋檐")span*=.573
+    // Fit the brush and its secondary bristle inside the source face.
+    // Barycentric weights times the triangle altitudes give the three
+    // perpendicular distances. A bounding box would miss hipped edges.
+    if(walkable&&(pitch||wall||wood)){
+     const clearance=2*area*Math.min(x/ac.length(),y/ab.length(),(1-x-y)/b.distanceTo(c))
+     span=Math.min(span,clearance*1.13)
+     if(span<.016)continue
+    }
     const thickness=span*(r()<.42?r(.09,.204):r(.267,.648))
     const edge=r()<.102
     const texture=wall?pick([0xebd4a8,0xe1c9a1,0xd1b68c,0xc28c64,0xb7ada5,0xdcc197,0x9e8d72]):

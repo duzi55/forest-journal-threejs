@@ -1,11 +1,11 @@
 import {grassMargin,swale,headgate} from './country.js'
 import * as T from 'three'
-import {ascent,terraces,elevations,laneDistance as laneClear} from '../../../library/models/hamlet/terraces.js'
-import {houses} from '../../../library/models/hamlet/settlement.js'
+import {ascent,laneDistance as laneClear} from '../../../library/models/hamlet/terraces.js'
+import {town,rampart,streetDistance,streetLevel,staircase} from './village.js'
+export {town}
 
 const {sin,cos,abs,min,max,hypot}=Math
 const {smoothstep:smooth,lerp,clamp}=T.MathUtils
-export const town=terraces(houses)
 // One curved shore in coast-local coordinates for the waves, wet sand,
 // field margins and floor. The western inlet is accessible on foot.
 export const coastZ=-99,seaLevel=-4.12,unit=4.25
@@ -58,7 +58,8 @@ export function sown(x,z,stands=false){
   const bank=max(abs(x)*.83,z-7+1.3*sin(x*.65),-z+5.4)
   if(bank<21||!cultivated(x,z,stands?1.42:.63))return 0
   const limit=smooth(bank+.85*cos(x*1.63+z),stands?24:21,stands?33:26)
-  return end*limit*(1-paddock(x,z))
+  const border=streetDistance(x,z)+.139*sin(x*1.8-z*.54)+.107*cos(z*3.4+.67*x)
+  return end*limit*(1-paddock(x,z))*smooth(border,1.47,2.49)
  }
  if(z<106||x<1)return end
  let amount=end
@@ -112,15 +113,20 @@ export function land(x,z){
  const meadow=incline+shelf+folds*smooth(bank,1,22)+.24*waves*smooth(bank,2,37)-dip
  const low=.3+.48*waves+.27*folds+.32*sin(z*.125+x*.079)
  const townEdge=smooth(hypot(x*.97,max(0,abs(z-7)-2)),25,43)
- let y=lerp(low,meadow,smooth(z,45,62))
- if(townEdge<1)y=lerp(town.sample(x,z).y,y,townEdge)
+ let y=lerp(low,meadow,smooth(z,45,62)),edge=Infinity
+ if(townEdge<1){
+  const site=town.sample(x,z)
+  edge=site.edge
+  y=lerp(site.y,y,townEdge*smooth(site.edge,.48,3.85))
+ }
  const grit=.016*sin(x*1.51+z*2.24)+.009*cos(x*4.33-z*1.75)
  const lip=(.075+.06*cos(.75*z+sin(2*x)))*smooth(bank,.45,1.04)
  const grassy=.202*peak((z-106.83)/1.52)*smooth(a,.72,1.66)
  const west=smooth(-x,13,43)*(1-smooth(z,-24,62))
  const channel=.42*peak((x-swale(z))/2.25)*smooth(z,-15,7)
    +grassMargin(x,z)*smooth(bank,1.67,3.1)*(.096*cos(x*1.39-z)+.052*sin(z*2.16+x)+.037*sin(x*2.77+.45*z))
- return strand(x,z,y-channel+smooth(z,30,65)*(grit+lip+grassy)-west*(1.92+.43*sin(x*.29+z*.14)))
+ const bankY=y-channel+smooth(z,30,65)*(grit+lip+grassy)-west*(1.92+.43*sin(x*.29+z*.14))
+ return strand(x,z,streetLevel(x,z,lerp(y,bankY,smooth(edge,.31,2.38)),edge))
 }
 
 // Continue the same terrain at the precise seam. Beyond the walkable
@@ -148,17 +154,17 @@ export function eyeFloor(heightAt,x,z){
  }
  // Follow the ramp inside the stair treads without bobbing on each riser.
  if(z>9.46&&z<21.15&&x>2.3&&x<10){
-  let distance=Infinity,step=y
-  for(let k=7;k<10;k++){
-   const [u,v]=ascent[k],[w,h]=ascent[k+1]
-   const dx=w-u,dz=h-v,t=clamp(((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz),0,1)
-   const delta=hypot(x-u-t*dx,z-v-t*dz)
-   if(delta<distance){
-    distance=delta
-    step=lerp(elevations[k],elevations[k+1],t)+.108
-   }
-  }
+  const {distance,height}=staircase(x,z)
+  const step=height+.108
   y=lerp(y,max(y,step),(1-smooth(distance,.78,1.23))*smooth(z,9.47,10.45)*(1-smooth(z,20.17,21.14)))
+ }
+ if(z<39)for(const q of town.lots){
+  if(!q.door)continue
+  const dx=x-q.x,dz=z-q.z
+  const u=dx*q.c-dz*q.s,v=dx*q.s+dz*q.c
+  if(Math.abs(u)>q.a||v< -q.b||v>q.b+1.02)continue
+  if(v>q.b&&abs(u-q.door.u)>q.door.radius+.48)continue
+  return lerp(q.y+.01+q.door.sill,y,smooth(v-q.b,.01,1.02))
  }
  return y
 }
@@ -166,7 +172,7 @@ export function eyeFloor(heightAt,x,z){
 // stone apron below a shuttered facade. A plant on it reads as a hole.
 export function cultivated(x,z,margin=0){
  if(z>43)return true
- if(laneClear(x,z)<1.15+margin)return false
+ if(laneClear(x,z)<1.15+margin||streetDistance(x,z)<1.02+margin||rampart(x,z,-Infinity))return false
  for(const q of town.lots){
   const dx=x-q.x,dz=z-q.z
   if(abs(dx*q.c-dz*q.s)>q.a+.12+margin)continue
@@ -179,12 +185,18 @@ export function cultivated(x,z,margin=0){
 export function blocked(x,z,y){
  if(z<0&&coastDistance(x,z)<-.48&&y<seaLevel+3.5)return true
  if(z>42)return false
+ if(rampart(x,z,y))return true
  for(const q of town.lots){
   const dx=x-q.x,dz=z-q.z
-  const u=abs(dx*q.c-dz*q.s),v=abs(dx*q.s+dz*q.c)
-  if(u>q.a+.14||v>q.b+.14)continue
-  if(q.kind==='gate'&&u<1.08&&y<q.y+3.32)continue
-  if(y<q.y+(q.kind==='belfry'?19:q.kind==='chapel'?11:6.5))return true
+  const u=dx*q.c-dz*q.s,v=dx*q.s+dz*q.c
+  if(abs(u)>q.a+.14||abs(v)>q.b+.14||y>q.y+q.top+.12)continue
+  const h=y-q.y
+  if(q.kind==='gate'&&abs(u)<1.16&&h<3.19-.49*u*u)continue
+  if(!q.door)return true
+  const door=q.door,lateral=abs(u-door.u)
+  if(abs(u)<q.a-.51&&abs(v)<q.b-.51&&h<2.88)continue
+  if(v>q.b-.57&&lateral<door.radius-.13&&h<door.sill+door.height-.052-.77*lateral*lateral)continue
+  return true
  }
  return false
 }

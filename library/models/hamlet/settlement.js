@@ -59,17 +59,18 @@ export const houses=[
  ['barn',29.683,26.391,-.671,.698]
 ]
 
-function walls(m){
+function walls(m,paths){
  // Endpoints carry separate elevations so the parapet descends in flights.
  const walls=[
   [[4.83,9,14.235],[-.67,8.91,14.153],[-7.466,8.661,13.891],[-15.762,7.187,13.816],[-16.176,-7.42,12.949],[-13.84,-9.684,13.16],[6.778,-10.27,13.275],[13.097,-6.447,13.398],[15.773,-3.631,12.936],[15.362,6.971,13.069],[10.094,9.461,13.851]],
   [[-10.62,13.287,11.145],[-15.48,14.158,10.44],[-19.267,15.625,8.014],[-23.968,15.977,5.893],[-26.879,14.149,4.828],[-24.887,9.871,7.886],[-22.223,5.6,9.331],[-19.613,-.09,10.892],[-16.261,-3.869,12.82]],
   [[13.278,9.655,12.065],[18.794,7.389,10.876],[21.398,3.55,10.69],[21.893,-3.327,10.466],[16.191,-6.35,11.953]]
  ]
- for(const line of walls)for(let i=1;i<line.length;i++){
+ for(const line of paths??walls)for(let i=1;i<line.length;i++){
   const a=line[i-1],b=line[i]
   curtain(m,a,b,a[2],b[2],grade(...a)-1.27,grade(...b)-1.27,.736)
  }
+ if(paths)return
  for(const [x,z,h,w] of [[-26.88,14.15,5.131,1.032],[-23.968,15.977,6.491,1.147],[-19.267,15.625,8.47,1.18],
   [-15.55,14.16,10.87,1.678],[-.33,9.033,14.67,1.52],[15.3,6.94,13.46,1.59],[21.893,-3.3,11.231,1.52]]){
   const base=grade(x,z)-1
@@ -116,8 +117,8 @@ export function buildHouses(parent,type,{seed=568,roofHeight=1,cutout=false,land
  // A transparent plate still needs the slope to hide underground masonry.
  const base=cutout?new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false}):paint
  hillside(parent,base,seed,ground,cutout,!!landscape)
- const blocks=new Map(),parts=[]
- for(const [i,[kind,x,z,yaw,scale,p={}]] of houses.entries()){
+ const blocks=new Map(),parts=[],walkable=!!ground.houses
+ for(const [i,[kind,x,z,yaw,scale,p={}]] of (ground.houses??houses).entries()){
   const block=z>25?'农庄':z>10?'下街':x<-15?'西坡':x>12?'礼堂':'主堡'
   if(!blocks.has(block))blocks.set(block,[])
   const building=new T.Group(),lot=ground.lots[i]
@@ -127,7 +128,7 @@ export function buildHouses(parent,type,{seed=568,roofHeight=1,cutout=false,land
   if(kind==='hero'){
    building.scale.set(p.w/8.13,p.h/4.899,p.d/5.484)
    const height=p.rise/building.scale.y/2.542
-   farm(building,paint,{seed:seed-453,foot,roofHeight:height})
+   farm(building,paint,{seed:seed-453,foot,roofHeight:height,walkable})
    ornaments(building,paint,height,true)
    building.userData.art={hero:true,strength:.77,scale:1.251}
    building.updateMatrix()
@@ -137,7 +138,7 @@ export function buildHouses(parent,type,{seed=568,roofHeight=1,cutout=false,land
    }
   }else{
    const m=mason(building,paint,seed+367*i,kind,true)
-   plans[kind](m,{...p,foot})
+   plans[kind](m,{...p,foot,walkable})
    m.finish()
    building.userData.art={...describe(kind,p,true),seed:seed+17681*i}
   }
@@ -146,7 +147,7 @@ export function buildHouses(parent,type,{seed=568,roofHeight=1,cutout=false,land
  }
  const rampart=new T.Group()
  const masonWall=mason(rampart,paint,seed,'围墙',true)
- walls(masonWall)
+ walls(masonWall,ground.wallPaths)
  streets(masonWall,ground,seed)
  masonWall.finish()
  rampart.userData.art={strength:.13,scale:1.65,width:52,depth:39}

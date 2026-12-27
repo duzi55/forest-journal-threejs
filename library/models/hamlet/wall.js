@@ -86,7 +86,9 @@ function windowBay(m,{w,h,flags,paint,arch=false,mullion=true}){
  brick(0,-.074,.024,w+.373,.146,.493,0xb69a73,ROCK,.08)
  if(w>.68)for(const s of [-1,1])brick(s*X*.732,-.183,.053,.115,.138,.187,0x958165)
 }
-function door(m,w,h){
+export function doorway(m,{w,h}){door(m,w,h,true)}
+
+function door(m,w,h,open=false){
  const {box,bar,brick,face,cyl,pick,r,fine,contact}=m
  const R=w/2,cy=h-R,Z=-.272,count=11
  const P=(i,k,z)=>V((R+k)*Math.cos(i*Math.PI/count),cy+(R+k)*Math.sin(i*Math.PI/count),z)
@@ -107,6 +109,14 @@ function door(m,w,h){
    brick(s*(R+width*.44),(i+.5)*cy/6,-.054,width,cy/6,.440,pick(rubble),ROCK,.041)
   }
   brick(s*(R+.122),cy-.016,-.011,.344,.126,.41,0xc2a77d)
+ }
+ if(open){
+  // Recess the two oak leaves against the inside reveals.
+  for(const s of [-1,1]){
+   for(let j=0;j<4;j++)box(s*(R+.032),cy*.5,Z-(j+.5)*R/4,.068,cy,R*.241,0x74432b,OAK)
+   for(const t of [.19,.81])box(s*(R-.023),cy*t,Z-R*.5,.059,.092,R,0x412c2a,OAK)
+  }
+  return
  }
  const back=[V(-R,-.008,Z),V(R,-.008,Z)]
  for(let j=0;j<=count;j++)back.push(P(j,0,Z))

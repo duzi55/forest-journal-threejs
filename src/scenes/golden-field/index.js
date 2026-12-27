@@ -11,9 +11,10 @@ import {meadowGreen} from '../../environment/land.js'
 import {meadowWash} from '../../environment/grassland.js'
 import {margins,flattened,grassMargin,paintBanks} from './country.js'
 import {pasture,pastureSoil,pastureTurf,pastureTint} from './pasture.js'
+import {streets,streetDistance} from './village.js'
 import {orchard} from './orchard.js'
 import {reflectSky,skyline} from './sky.js'
-import {land,town,sown,trail,route,eyeFloor,blocked,cultivated} from './landscape.js'
+import {land,coastDistance,town,sown,trail,route,eyeFloor,blocked,cultivated} from './landscape.js'
 
 const {smoothstep:smooth,lerp,clamp}=T.MathUtils
 export {trail}
@@ -71,6 +72,7 @@ export function build(season,request){
   bounds,segments:[192,288],floorY:land,metresPerUnit:1,seed:712,
   groundStyle:1,ochre:39,strokeScale:.92,shortGrass:56
  })
+ streets(ground.mesh,coastDistance)
  surface=ground.heightAt
  paintBanks(ground,pastureSoil)
  margins(ground.mesh.material.uniforms.slopeInk.value,bounds)
@@ -78,7 +80,7 @@ export function build(season,request){
  const townRoot=new T.Group()
  scene.add(townRoot)
  const sites=[]
- const landscape={...town,heightAt:surface,rootedCover:true,plantThicket:(...site)=>sites.push(site)}
+ const landscape={...town,streetDistance,heightAt:surface,rootedCover:true,plantThicket:(...site)=>sites.push(site)}
  const detail=buildHouses(townRoot,'hilltown',{...recipe('house.hilltown').params,landscape})
  reflectSky(townRoot)
  const slices=visibleIndices()
@@ -88,7 +90,8 @@ export function build(season,request){
  const lane=paintedTrail(ground,[route],{
   seed:712,pathStyle:0,trailWidth:.948,leftGrass:77,rightGrass:89
  },{
-  range:23,margin:.61,tint:t=>meadowGreen(t+.128),coverage(x,z,d){
+  range:31,margin:.61,tint:t=>meadowGreen(t+.128),coverage(x,z,d){
+   if(z<44&&streetDistance(x,z)<1.01)return 0
    const meadow=1-smooth(z,31,46)
    return .87+.31*Math.sin(z*1.67+.96*x)+.14*Math.cos(3.19*z+3.6*x)-meadow*(.36+.38*Math.sin(.73*z+2.2*x)+.21*Math.cos(.81*z-.47*x)-.11*(d-.19))
   }
@@ -97,7 +100,7 @@ export function build(season,request){
  // margins. Leave the sandy strand, path and building aprons alone.
  const meadow=meadowWash({seed:961,tone:.391,fusion:.824,density:.72,bladeHeight:.139})
  const banks=meadow.sow({
-  bounds:[-62,-15,62,137],floorY:surface,tint:pastureTint,bladeWidth:.532,
+  bounds:[-62,-15,62,137],floorY:surface,tint:pastureTint,bladeWidth:.532,radius:13,steady:true,
   mask(x,z){
    const wet=Math.max(grassMargin(x,z),pastureTurf(x,z))
    if(!wet||lane.clearance(x,z)<.47||!cultivated(x,z))return 0

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {scene,r,resetSeed,TAU} from '../materials/batches.js'
+import {brushEdges} from '../materials/coverage.js'
 import {breeze} from './wind.js'
 import {light} from '../lighting/light.js'
 import {grainStands} from './grain-stands.js'
@@ -9,10 +10,9 @@ const {sin,cos,min,max,floor,exp,abs}=Math
 const {smoothstep:smooth}=T.MathUtils
 
 // Clumps and their continuous underpainting share one metrical wind field.
-// The rank on a shoot is permanent. As its projected size falls it sinks
-// into the wash below it, without changing orientation or the field's colour.
-// The CPU visibility cut must be beyond the shader's last faded root.
-const lastStem=16,lastFold=40
+// Keep roots, heads and wind displacement fixed at every distance.
+// growth.w stores normalised reach with an offset of one for folds.
+const lastStem=23,lastFold=56
 const vertex=`
  ${breeze}
  uniform float reach;
@@ -21,7 +21,7 @@ const vertex=`
   attribute vec4 root,growth;
  #endif
  varying vec4 mark;
- varying float maturity;
+ varying float maturity,visibility;
  varying vec3 world,rest,axis;
  void main(){
   mark=paint;
@@ -29,40 +29,25 @@ const vertex=`
    maturity=smoothstep(.21,.83,root.w);
    float d=distance(cameraPosition,root.xyz)/reach;
    bool folded=growth.w>1.;
-   float end=folded?min(${lastFold}.,9.+8.95*inversesqrt(growth.w-.99)):min(${lastStem}.,2.72+4.1*inversesqrt(growth.w+.01));
-   float fade=1.-smoothstep(.68*end,end,d);
+   float end=64.*(growth.w-float(folded));
+   visibility=1.-smoothstep(.53*end,end,d);
    mat2 turn=mat2(growth.x,growth.y,-growth.y,growth.x);
-   // Narrow the blades within reach. The middle-distance folds can
-   // only spread out once neighbouring stalks cover their lower edge.
-   // Reduce stalk count continuously, widening the surviving
-   // ribbons just enough to retain coverage at the same pixel size.
-   float fill=smoothstep(3.9,10.7,d);
-   float spread=folded?mix(.31,1.,smoothstep(3.4,12.,d)):1.+.22*fill;
-   vec2 local=turn*position.xz*5.75*mix(.51,1.,maturity)*spread;
+   vec2 local=turn*position.xz*5.75*mix(.51,1.,maturity)*(folded?.81:1.);
    float t=position.y/.21;
-   // Keep a shorter tier between the full heads at walking height.
-   // It also carries the intersecting cut edges seen from overhead.
-   if(folded)fade*=.853+.147*smoothstep(2.2,7.,d);
-   // The last silhouettes merge laterally with the crop below them.
-   // Leave only short, broken crests along the brow of a hill.
-   float h=root.w*t*sqrt(fade)*(folded?1.-.69*smoothstep(10.,35.,d):1.);
+   float h=root.w*t*(folded?.91:1.);
    float lean=t*(.53+.47*t);
    local+=vec2(growth.z*lean,(.053*sin(root.x*5.+root.z*7.)+.045*growth.y)*t*t);
-   float span=folded?sqrt(fade)*(1.+.44*smoothstep(11.,32.,d)):fade;
-   world=root.xyz+vec3(local.x*span,h,local.y*span);
-   rest=vec3(world.x/5.75,position.y*fade,world.z/5.75);
+   world=root.xyz+vec3(local.x,h,local.y);
+   rest=vec3(world.x/5.75,position.y,world.z/5.75);
    vec2 n=turn*normal.xz;
    axis=vec3(n.x,normal.y,n.y);
-   mark.x*=fade;
    mark.w+=.132*sin(dot(root.xz,vec2(3.68,5.9)))+.084*growth.x;
   #else
    world=position;axis=mix(normal*sign(normal.y),vec3(0.,1.,0.),.76);
    float dist=distance(position,cameraPosition)/reach;
    float distanceFade=smoothstep(7.,15.,dist);
    maturity=smoothstep(.24,.88,mark.z);
-   // Let the far paint show through the thinning tips. A full-height
-   // opaque shell here looks like a raised slab viewed down the slope.
-   world.y+=.083*mark.z*mark.x*distanceFade-.89*smoothstep(12.,22.,dist);
+   visibility=1.-smoothstep(9.,22.,dist);
    mark.z=0.;
    mark.x=mix(mark.x,.682+.092*distanceFade,.84*maturity);
    mark.y+=.04*distanceFade;
@@ -161,7 +146,7 @@ export function wheatField(ground,trail,lane,{seed,sowing,earHeight},sown=()=>1,
  const {slopeInk,soilBounds}=ground.mesh.material.uniforms
  Object.assign(coat.uniforms,{slopeInk,soilBounds,reach:{value:1}})
  const stalks=new T.ShaderMaterial({
-  side:T.DoubleSide,uniforms:coat.uniforms,defines:{...coat.defines,SHOOTS:1},
+  ...brushEdges,side:T.DoubleSide,uniforms:coat.uniforms,defines:{...coat.defines,SHOOTS:1},
   vertexShader:vertex,fragmentShader:coat.fragmentShader
  })
  resetSeed(seed)
@@ -275,7 +260,10 @@ export function wheatField(ground,trail,lane,{seed,sowing,earHeight},sown=()=>1,
     const form=folded?2*patterns+3+j%3:fringe?2*patterns+(j%15===0?2:j%2):floor(random()*patterns)+(random()<.395?patterns:0)
     const bend=max(-.527*h,h*(-.205-.261*lodging(x,z)+.055*sin(4.32*x)+.068*cos(1.38*x)+.112*sin(x*5.53+z*2.93)+.096*sin(7.59*z)+random(-.139,.125)))
     const rank=random()
-    const limit=folded?min(lastFold,9.01+8.95/Math.sqrt(rank+.01)):min(lastStem,2.73+4.1/Math.sqrt(rank+.01))
+    // Long tails keep isolated heads in front of the distant painted
+    // stands. Use the same cutoff for the CPU window and GPU coverage.
+    const limit=folded?min(lastFold,10.4+9.8/Math.sqrt(rank+.01)):
+     min(lastStem,3.14+4.12/Math.sqrt(rank+.01))
     // No broad silhouette on an exposed cut. Keep the full stem
     // distribution here, including localised breaks at field drains.
     // Perform the test after the last draw from the seeded sequence.
@@ -290,7 +278,7 @@ export function wheatField(ground,trail,lane,{seed,sowing,earHeight},sown=()=>1,
     }
     const rootY=y-.042
     const drift=bend+h*(1-fullness)*sin(a)*.37
-    data.push(x,rootY,z,h,cos(a),sin(a),drift,rank+(folded?1:0),shape,limit*limit)
+    data.push(x,rootY,z,h,cos(a),sin(a),drift,limit/64+(folded?1:0),shape,limit*limit)
    }
   }
   scatter(block*block*(folded?8.45:56),false)

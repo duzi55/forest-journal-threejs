@@ -90,10 +90,10 @@ function upperLane(m,{heightAt,lots},r){
 
 export function streets(m,ground,seed){
  const r=roller(seed+3101)
- for(const [i,e,h,door] of [[18,.087,1.88],[21,.096,2.679,true],[22,.066,3.64],[24,.044,2.71],
+ if(!ground.houses)for(const [i,e,h,door] of [[18,.087,1.88],[21,.096,2.679,true],[22,.066,3.64],[24,.044,2.71],
   [25,.113,1.69,true],[27,.073,1.23],[28,.134,3.03],[29,.165,1.197],[30,.186,1.63,true]]){
   terrace(m,ground.lots[i],e,h,r,door)
  }
  for(const i of [7,8,9])flight(m,i,1.692,r)
- if(ground.heightAt)upperLane(m,ground,r)
+ if(ground.heightAt&&!ground.houses)upperLane(m,ground,r)
 }

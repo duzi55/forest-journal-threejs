@@ -76,6 +76,10 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
    #ifdef WHEAT_FLOOR
     attribute float cropLevel;
    #endif
+   #ifdef SIDE_LANES
+    attribute float shoreDepth;
+    varying float beach;
+   #endif
    #ifdef PAINTED_BANKS
     attribute float bankGrass;
     varying float bankCover;
@@ -98,6 +102,9 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
     #ifdef WHEAT_FLOOR
      heightOfStand=cropLevel;
     #endif
+    #ifdef SIDE_LANES
+     beach=shoreDepth;
+    #endif
     #ifdef PAINTED_BANKS
      bankCover=bankGrass;
     #endif
@@ -109,6 +116,11 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
    ${coverageGLSL}
    ${trailLookupGLSL}
    uniform sampler2D brush,soilInk,paintAtlas;
+   #ifdef SIDE_LANES
+    uniform sampler2D lanes,laneInk;
+    uniform vec4 laneBounds;
+    varying float beach;
+   #endif
    uniform vec4 routeBounds,soilBounds;
    uniform sampler2D slopeInk;
    uniform vec2 verge;
@@ -204,11 +216,21 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
     #endif
     // The trail is a second coat on this same surface. Stamps from both
     // palettes break through the margin, never a strip with a hard seam.
+    float pathCover=0.;
     if(halfWidth>0.){
      vec2 uv=(soil-routeBounds.xy)*routeBounds.zw;
      vec4 route=texture2D(paintAtlas,uv);
      float d=route.r*${reach}-halfWidth;
      float density=mix(verge.x,verge.y,route.g);
+     #ifdef SIDE_LANES
+      vec2 laneUV=(soil-laneBounds.xy)*laneBounds.zw;
+      float street=texture2D(lanes,laneUV).r;
+      float stone=smoothstep(1.,6.,world.y)*(1.-smoothstep(17.,21.,soil.y));
+      float side=street*${reach}-(.595+.249*stone);
+      float joint=1.-smoothstep(-.32,.32,side-d);
+      d=min(d,side);
+      route.r=min(route.r,street);
+     #endif
      float seam=.27*(turf.g-.4)+.14*tone+.17*tooth;
      if(drawing){
       vec3 guide=trailColor+.41*(turf-.42);
@@ -227,6 +249,12 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
        float load=dab(across*vec2(9.,37.))-.5;
        vec2 skip=vec2(.024*(tooth+load),.032*(tone+load)+.021*(turf.r-.4));
        vec3 body=trailSample(soilInk,uv+skip*routeBounds.zw,uv);
+       #ifdef SIDE_LANES
+        // One pigment at a junction, even across the two atlas scales.
+        vec3 branch=texture2D(laneInk,laneUV+skip*laneBounds.zw).rgb;
+        paint=mix(paint,branch,joint);
+        body=mix(body,branch,joint);
+       #endif
        paint+=.82*(body-paint)+.059*load;
        float rake=texture2D(brush,vec2(p.x,p.y-.15*p.x)*vec2(1.91,5.8)).g-.406;
        float chip=dab(p*vec2(35.,63.))-.5;
@@ -234,7 +262,9 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
        float bank=smoothstep(-.24,.41,d+seam);
        float worn=smoothstep(.022,.139,footprint);
        paint+=vec3(1.,.94,.84)*(.35*rake+.108*chip+.131*bed+.011);
-       paint=mix(paint,base,(.42+.53*bank)*worn);
+       #ifndef WHEAT_FLOOR
+        paint=mix(paint,base,(.42+.53*bank)*worn);
+       #endif
        #ifdef WHEAT_FLOOR
         float herb=1.-smoothstep(.009,.177,paint.r-paint.g);
         vec3 moss=mix(vec3(.146,.23,.159),vec3(.732,.754,.344),smoothstep(.21,.68,paint.g));
@@ -246,15 +276,36 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
         vec3 thatch=mix(vec3(.188,.264,.181),vec3(.521,.581,.275),smoothstep(.204,.614,turf.g+.31*bed));
         base=mix(base,thatch+tooth*.241,rim*(1.-.84*worn));
         paint=mix(paint,thatch+.29*tooth,.91*rim*bank*(1.-worn));
-        // Recover the light dust in the path centre once the atlas
-        // mip starts picking up green pigment from both verges.
-        float middle=1.-smoothstep(-.26,.09,d+.127*group+.091*bed);
-        paint=mix(paint,vec3(.972,.791,.539)+.24*bed+.172*rake,.63*middle*worn);
+        // The long-range coat has its own broad broken strokes, in
+        // metres. It survives when mipmaps average the narrower track
+        // with the darker verges. Hold the path clear of the slope wash.
+        vec2 drag=mat2(.929,.37,-.37,.929)*p;
+        float ochre=texture2D(brush,drag*vec2(.065,.174),-.67).g-.4;
+        float dust=texture2D(brush,twist*.147+.219,-.45).r-.4;
+        float daub=clamp(.56+1.53*ochre+.91*dust+.64*bed+.23*group,0.,1.);
+        vec3 earth=mix(vec3(.48,.334,.242),vec3(.904,.683,.427),smoothstep(.1,.58,daub));
+        earth=mix(earth,vec3(1.,.921,.72),smoothstep(.565,.915,daub));
+        float shoulder=smoothstep(-.079,.294,d+.247*group+.315*bed+.34*ochre);
+        vec3 border=mix(thatch+vec3(.172,.112,.023)+.25*dust,base,smoothstep(.09,.786,d+.536*ochre));
+        vec3 gravel=mix(earth+.048,border,shoulder);
+        #ifdef SIDE_LANES
+         // Broken warm grey stone on the lanes inside the walls.
+         vec2 block=p*vec2(1.92,3.19)+vec2(.134*tone,.073*bed);
+         block.x+=.461*floor(block.y);
+         vec2 lip=abs(fract(block)-.5);
+         float slab=1.-smoothstep(.418,.498,max(lip.x,lip.y)+.092*ochre);
+         float rock=dab(floor(block)*5.71);
+         vec3 paving=mix(vec3(.48,.421,.366),vec3(.877,.771,.625),.228+.36*rock+.363*daub);
+         float flags=stone*joint*(1.-smoothstep(-.31,.13,d+.096*bed))*(1.-smoothstep(.027,.128,footprint));
+         paint=mix(paint,paving+.19*tooth,flags*(.31+.497*slab));
+        #endif
+        paint=mix(paint,gravel,worn*.883);
        #endif
        seam+=.195*group+.247*bed+.26*(turf.r-.41)-.26;
       }
       float amount=1.-smoothstep(.012+.34*density,.29+.73*density,d+seam);
-      base=mix(base,paint+.134*tooth+.091*tooth2,amount*(1.-smoothstep(.94,1.,route.r)));
+      pathCover=amount*(1.-smoothstep(.94,1.,route.r));
+      base=mix(base,paint+.134*tooth+.091*tooth2,pathCover);
      }
     }
     vec3 receiver=world;
@@ -270,7 +321,14 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
      vec3 loam=mix(vec3(.191,.153,.104),vec3(.364,.389,.172),smoothstep(.19,.58,turf.g+.37*bed));
      base=mix(base,loam+.143*tooth,.838*rootCover);
      base=mix(base,ripe,.157*stand*straw);
-     base=mix(base,slope+.62*vec3(1.,.88,.57)*grain,.54*(1.-straw)*distantField);
+     base=mix(base,slope+.62*vec3(1.,.88,.57)*grain,.54*(1.-straw)*distantField*(1.-pathCover));
+    #endif
+    #ifdef SIDE_LANES
+     if(beach<6.2){
+      float tide=beach+.48*bed+.74*tone+.26*tooth;
+      vec3 sand=mix(vec3(.466,.342,.239),vec3(.756,.607,.436),smoothstep(.2,.61,turf.g+.268*bed));
+      base=mix(sand+.124*tooth,base,smoothstep(3.81,5.68,tide+.56*pathCover));
+     }
     #endif
     vec3 n=normalize(axis);
     float face=dot(n,beam);

@@ -10,7 +10,11 @@ import canopies from './canopies.json'
 
 export function orchard(ground,sites,request,outerFloor){
  const rows=[],rootBeds=[]
- const standards=[...hillOrchard,...headland.map(p=>['oak',...p]),
+ const standards=[...hillOrchard,
+  ['apple',-.377,25.96,2.39,1.18],['apple',9.084,25.956,2.7,1.26],
+  ['juniper',17.91,22.37,3.49,.84],['oak',28.55,19.76,2.7,1.56],
+  ['juniper',-11.51,9.84,3.89,.71],['oak',-13.6,26.61,2.26,.91],
+  ...headland.map(p=>['oak',...p]),
   ['oak',swale(81),81,3.46,1.57],['oak',swale(79),79,2.1,1.17],
   ['apple',27.93,east(27.93),2.48,1.28],['oak',-52,west(-52),3.9,1.98]]
  // Break the inland crest with little stands above the arable boundary.
@@ -25,11 +29,14 @@ export function orchard(ground,sites,request,outerFloor){
   for(let i=0;i<k;i++)standards.push(['oak',x+1.67*i,z-.71*i+Math.cos(i*3.72),1.74+.85*Math.sin(.78*i+z),1.25])
  }
  for(const [i,[name,x,z,height,w]] of standards.entries()){
+  if(z<44&&!cultivated(x,z,Math.max(.18,w*.736)))continue
   const id='tree.'+name
   rows.push({id,x,z,scale:height/canopies[id].size[1],yaw:(i*2.39)%TAU})
   if(ground.heightAt(x,z)!==null)rootBeds.push([x,z,w])
  }
  function hedge(x,z,yaw,bushHeight,hedgeLength,seed){
+  if(z<44&&[-.46,-.23,0,.23,.46].some(f=>
+   !cultivated(x+f*hedgeLength*Math.cos(yaw),z+f*hedgeLength*Math.sin(yaw),.18)))return
   rows.push({id:'plant.hedgerow',x,z,yaw,params:{bushHeight,hedgeLength,seed,density:.88}})
   for(let i=-1;i<=1;i++)rootBeds.push([x+i*.34*hedgeLength*Math.cos(yaw),z+i*.34*hedgeLength*Math.sin(yaw),bushHeight*.81])
  }
@@ -205,7 +212,7 @@ export function orchard(ground,sites,request,outerFloor){
   sampleLand(paint(),({flower})=>{for(const [p,t,h] of bloom)flower(p,t,h,false)})
   litSolids()
  }
- const roots=plants.finish(17)
+ const roots=plants.finish(22)
  const plantsByDistance=fieldVegetation(rows,(x,z)=>ground.heightAt(x,z)??outerFloor(x,z),request,canopies,{impostors:true})
  scene.add(plantsByDistance.root)
  return {prepare:plantsByDistance.prepare,update(eye){

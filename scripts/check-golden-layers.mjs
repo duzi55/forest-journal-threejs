@@ -8,7 +8,7 @@ import {levelPlugin} from './prepare-levels.mjs'
 import {impostorPlugin} from './prepare-impostors.mjs'
 import {options} from './options.mjs'
 
-async function inspect({scene,field,startCamera,trail,ground,sown,blocked,camera,Raycaster,Vector3}){
+async function inspect({scene,field,startCamera,trail,ground,sown,town,lanes,strandPath,streetDistance,coastDistance,blocked,camera,Raycaster,Vector3}){
  const {animate,sky,prepare}=field(null,()=>{})
  // Resolve exactly the opening shot. Loading a panel after the first
  // draw should not turn a foreground oak into a different tree.
@@ -154,6 +154,48 @@ async function inspect({scene,field,startCamera,trail,ground,sown,blocked,camera
   const z=Math.max(3.55,112-i*.02),x=trail(z),y=ground(x,z)
   if(!Number.isFinite(y)||blocked(x,z,y+1.655))throw Error('Lane obstructed at '+x+', '+z)
  }
+ // Check all lane centrelines, then cast through the real doorway
+ // triangles. A passable collision box alone can still hide a solid door.
+ // Separating axes in the two local frames, allowing for roof overhang.
+ for(const [i,q] of town.lots.entries())for(const other of town.lots.slice(i+1)){
+  const gap=[q,other].some(({c,s})=>[[c,-s],[s,c]].some(([a,b])=>{
+   const span=p=>(p.a+.53)*Math.abs(p.c*a-p.s*b)+(p.b+.53)*Math.abs(p.s*a+p.c*b)
+   return Math.abs((q.x-other.x)*a+(q.z-other.z)*b)>span(q)+span(other)
+  }))
+  if(!gap)throw Error('Overlapping roofs at '+q.x+', '+q.z)
+ }
+ const rooms=town.lots.filter(q=>q.door)
+ const masonry=[]
+ scene.traverse(o=>{if(o.isMesh&&o.userData.fixed&&o.userData.lod)masonry.push(o)})
+ if(!masonry.length||rooms.length<1)throw Error('No village meshes')
+ for(const lane of lanes){
+  for(let i=1;i<lane.length;i++){
+   const [a,b]=lane[i-1],[c,d]=lane[i]
+   const steps=Math.ceil(Math.hypot(c-a,d-b)/.096)
+   for(let j=0;j<=steps;j++){
+    const x=a+(c-a)*j/steps,z=b+(d-b)*j/steps,y=ground(x,z)
+    if(!Number.isFinite(y)||streetDistance(x,z)>.001||blocked(x,z,y+1.655)||blocked(x,z,y+2.085))
+     throw Error('Lane blocked at '+x+', '+z)
+   }
+  }
+ }
+ if(Math.abs(coastDistance(...strandPath.at(-1)))>.3)throw Error('Beach path misses tide line')
+ for(const q of rooms){
+  const [x,z]=q.mouth(1.72)
+  if(streetDistance(...q.mouth(.04))>.001)throw Error('Lane misses doorstep')
+  for(let j=-15;j<=16;j++){
+   const [u,v]=q.mouth(j*.1)
+   for(const h of [1.655,2.085])if(blocked(u,v,ground(u,v)+h))throw Error('Door blocked at '+u+', '+v)
+  }
+  ray.ray.direction.set(-q.s,0,-q.c)
+  ray.far=3.2
+  for(const h of [1.23,2.085]){
+   ray.ray.origin.set(x,q.y+q.door.sill+h,z)
+   const hit=ray.intersectObjects(masonry,false)[0]
+   if(hit)throw Error('Closed doorway at '+x+', '+z+' by '+hit.object.name+' at '+hit.distance)
+  }
+  if(!blocked(q.x-q.s*q.b,q.z-q.c*q.b,q.y+1.6))throw Error('Open rear wall')
+ }
  // The two pages overlapping at each atlas seam must paint the
  // same patch. Ignore gutters and sub-pixel canvas rounding.
  const ctx=roadMap.getContext('2d'),w=roadMap.width/3,h=roadMap.height/4
@@ -248,7 +290,7 @@ async function inspect({scene,field,startCamera,trail,ground,sown,blocked,camera
   approach(d);read(d)
  }
  if(last[0]<.999)throw Error('No far atlas on return')
- return {landed,covered,minCover,opening:initial.length,samples,zoom:windows[1],maxRootError,maxOuterError,cuts,maxSeam,detailed,maxReducedPixels,
+ return {doors:rooms.length,lanes:lanes.length,landed,covered,minCover,opening:initial.length,samples,zoom:windows[1],maxRootError,maxOuterError,cuts,maxSeam,detailed,maxReducedPixels,
   bank:{distant,close,overlap,worst,least}}
 }
 
@@ -313,11 +355,12 @@ const bundle=await build({...options,plugins,stdin:{resolveDir:process.cwd(),con
  import {fieldVegetation} from './src/environment/vegetation.js'
  import canopies from './src/scenes/golden-field/canopies.json'
  import {scene} from './src/materials/batches.js'
- import {sown} from './src/scenes/golden-field/landscape.js'
+ import {town,lanes,strandPath,streetDistance} from './src/scenes/golden-field/village.js'
+ import {sown,coastDistance} from './src/scenes/golden-field/landscape.js'
  import {build as field,startCamera,trail,floorY as ground,view} from './src/scenes/golden-field/index.js'
  const camera=new PerspectiveCamera(62,804/485,.03,view.far)
  window.inspectDelay=()=> (${delayed})({Group,camera,atlases,fieldVegetation,canopies,disposeObject})
- window.inspectField=()=> (${inspect})({scene,field,startCamera,trail,ground,sown,blocked:view.flight.blocked,camera,Raycaster,Vector3})
+ window.inspectField=()=> (${inspect})({scene,field,startCamera,trail,ground,sown,town,lanes,strandPath,streetDistance,coastDistance,blocked:view.flight.blocked,camera,Raycaster,Vector3})
 `}})
 const browser=await chromium.launch({
  executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
@@ -330,6 +373,7 @@ try{
  await page.addScriptTag({content:bundle.outputFiles[0].text})
  console.log('Late atlas overlap and cancelled start passed',await page.evaluate(()=>window.inspectDelay()))
  const result=await page.evaluate(()=>window.inspectField())
+ console.log('Walkable lanes, shore and open doors',result.lanes,result.doors)
  console.log('Raised wheat underpainting at the swale',result.covered,result.minCover)
  assert(result.covered>200&&result.minCover>.4)
  console.log('Direct seek to first hedge',result.landed)

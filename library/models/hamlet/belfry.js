@@ -1,8 +1,8 @@
 import {V,mix,tint,TAU,rubble,timber} from './mason.js'
 import {CHALK,ROCK,OAK,IRON,SLATE,GLASS} from '../../../src/materials/house-paint.js'
-import {walls,steps,oak,beam,iron,ashlar} from './joinery.js'
+import {walls,steps,room,oak,beam,iron,ashlar} from './joinery.js'
 import {roof,slate} from './roof.js'
-import {facade} from './wall.js'
+import {facade,doorway} from './wall.js'
 
 const brass=0xb88240,stone=0xdbc6a1
 const {sin,cos,PI}=Math
@@ -109,15 +109,16 @@ function spire(m,y,w,tall,ink){
  })
 }
 
-export function belfry(m,{w=4.14,h=13.05,foot=0,ink=0x523444}={}){
+export function belfry(m,{w=4.14,h=13.05,foot=0,walkable=false,ink=0x523444}={}){
  const {block,brick,r,bar,pick}=m
  const sill=h-3.828
 
- block(0,(sill-foot-.16)*.5,0,w-.724,sill+foot-.16,w-.724,0x3f3028,OAK)
+ if(walkable)room(m,w,w,.39,4.22,true)
+ else block(0,(sill-foot-.16)*.5,0,w-.724,sill+foot-.16,w-.724,0x3f3028,OAK)
  block(0,(.246-foot)*.5,0,w+.159,.246+foot,w+.158,ashlar,ROCK)
  walls(m,w,w,(span,side)=>{
   const holes=[[0,sill,1.14,2.175,bellWindow],[r(-.147,.111),h*.374,.227,.761],[r(-.086,.154),h*.546,.239,.906]]
-  if(!side)holes.push([0,.39,1.53,2.733,'door'])
+  if(!side)holes.push([0,.39,1.53,2.733,walkable?doorway:'door'])
   facade(m,span,holes,h,stone)
   if(!side)steps(m,0,1.928,3)
   for(const s of [-1,1]){
@@ -199,9 +200,10 @@ function rose(m,y){
  rod(V(0,y,.101),V(0,y,.196),.231,ashlar,.198,12)
  rod(V(0,y,.171),V(0,y,.268),.135,brass,.114,10,IRON)
 }
-export function chapel(m,{w=4.76,d=7.35,h=5.52,foot=0}={}){
+export function chapel(m,{w=4.76,d=7.35,h=5.52,foot=0,walkable=false}={}){
  const {block,at,brick,bar,pick}=m
- block(0,(h-foot)/2,0,w-.727,h+foot,d-.713,0x392e2c,OAK)
+ if(walkable)room(m,w,d,.292,h-.12,true)
+ else block(0,(h-foot)/2,0,w-.727,h+foot,d-.713,0x392e2c,OAK)
  block(0,(.27-foot)*.5,0,w+.13,.27+foot,d+.157,ashlar,ROCK)
  at(0,0,0,PI/2,()=>roof(m,h,d,w,2.585,0x834136,0,stone,.329))
  walls(m,w,d,(span,i)=>{
@@ -214,7 +216,7 @@ export function chapel(m,{w=4.76,d=7.35,h=5.52,foot=0}={}){
     brick(x,4.291,.214,.464,.184,.655,0x904939)
    }
   }else if(!i){
-   facade(m,span,[[0,.277,1.591,2.519,'door'],[-1.554,1.777,.422,1.797,'arch'],[1.554,1.777,.422,1.797,'arch']],h,stone)
+   facade(m,span,[[0,.277,1.591,2.519,walkable?doorway:'door'],[-1.554,1.777,.422,1.797,'arch'],[1.554,1.777,.422,1.797,'arch']],h,stone)
    steps(m,0,2.23)
    rose(m,4.547)
    for(const s of [-1,1])bar(V(0,7.928,.027),V(s*2.237,5.644,.051),.161,.19,pick(timber))

@@ -1,4 +1,4 @@
-import {brushEdges,coverageGLSL} from '../materials/coverage.js'
+import {brushEdges,coverageGLSL,strokeFadeGLSL} from '../materials/coverage.js'
 import {light} from '../lighting/light.js'
 import * as T from 'three'
 import {scene,texture,air,depthTint,sin,cos,TAU,floor,sat,r} from '../materials/batches.js'
@@ -242,6 +242,7 @@ export function understory(grass,relight=false,stream=false){
    side:T.DoubleSide,...brushEdges,defines:{...(terrain?.paged?{TRAIL_COLUMNS:1}:{}),...(relight?{LIT_UNDERSTORY:1}:{}),...(terrainScale?{ON_TERRAIN:1}:{}),...(terrain?.paint?{ROOT_PAINT:1}:{})},
    uniforms:{...light,air,...(terrain?.paint?{underpaint:terrain.paint,region:terrain.region,...(terrain.paged?{trailWindows:terrain.windows}:{})}:{}),terrainScale:{value:terrainScale},range:{value:range},brushSamples:{value:0},brush:{value:atlas},seconds:clock,windPower:wind,gustPoint:gust},
    vertexShader:`
+    varying float weight;
     ${breeze}
     uniform float range,terrainScale;
     #ifdef ROOT_PAINT
@@ -276,9 +277,10 @@ export function understory(grass,relight=false,stream=false){
        world=(modelMatrix*vec4(p,1.)).xyz;
       #endif
      #endif
+     weight=1.;
      if(range>0.){
-      float fade=1.-smoothstep(.63*range,range,distance(anchor,cameraPosition));
-      p=mix(anchor,p,fade);
+      float fade=1.-smoothstep(${stream?'.49':'.63'}*range,range,distance(anchor,cameraPosition));
+      ${stream?'weight=fade;':'p=mix(anchor,p,fade);'}
      }
      rise=t;
      tex=(vec2(mod(facing.w,4.),3.-floor(.25*facing.w))+vec2(.018+.964*uv.x,.018+.964*t))*.25;
@@ -287,6 +289,8 @@ export function understory(grass,relight=false,stream=false){
    fragmentShader:`
     ${depthTint}
     ${coverageGLSL}
+    ${strokeFadeGLSL}
+    varying float weight;
     uniform sampler2D brush;
     #ifdef ROOT_PAINT
      varying vec2 soilUV;
@@ -298,7 +302,7 @@ export function understory(grass,relight=false,stream=false){
     varying float rise; varying vec3 world;
     void main(){
      vec4 paint=texture2D(brush,tex);
-     float coverage=brushCoverage(paint.a,.36);
+     float coverage=brushCoverage(paint.a,.36)*strokeFade(weight);
      float v=clamp(paint.r/max(.38,paint.a),.07,.98);
      float lightness=clamp(.12+.83*rise+.82*(v-.50),.01,1.);
      lightness=mix(lightness,floor(lightness*6.+.5)/6.,.57);

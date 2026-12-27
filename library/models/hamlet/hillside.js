@@ -27,7 +27,7 @@ export function hillside(parent,paint,seed,terrain,depthOnly=false,planted=false
  const {r,pick,face}=m
  const step=.419,N=200
  const node=(x,z)=>{
-  const site=sample(x,z),lane=laneDistance(x,z)
+  const site=sample(x,z),lane=Math.min(laneDistance(x,z),terrain.streetDistance?.(x,z)??Infinity)
   if(terrain.heightAt)site.y=terrain.heightAt(x,z)
   return {p:V(x,site.y,z),ink:field(x,z,site,lane),lane,...site}
  }

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {scene,texture,r,resetSeed,TAU} from '../materials/batches.js'
+import {brushEdges,coverageGLSL,strokeFadeGLSL} from '../materials/coverage.js'
 import {grainGLSL} from '../materials/grain.js'
 import {light,lightGLSL} from '../lighting/light.js'
 import {wind,clock,breeze,gust} from './wind.js'
@@ -28,8 +29,8 @@ export function meadowPaint(earHeight,field=false){
  })
  ink.wrapS=ink.wrapT=T.RepeatWrapping
  const material=new T.ShaderMaterial({
-  side:T.DoubleSide,defines:field?{WHEAT_FIELD:1}:{},
-  uniforms:{...light,seconds:clock,windPower:wind,gustPoint:gust,ink:{value:ink},height:{value:earHeight}},
+  ...(field?brushEdges:{}),side:T.DoubleSide,defines:field?{WHEAT_FIELD:1}:{},
+  uniforms:{...light,brushSamples:{value:0},seconds:clock,windPower:wind,gustPoint:gust,ink:{value:ink},height:{value:earHeight}},
   vertexShader:`
   ${breeze}
   uniform float height;
@@ -53,12 +54,17 @@ export function meadowPaint(earHeight,field=false){
   varying vec4 mark;
   varying vec3 world,rest,axis;
   #ifdef WHEAT_FIELD
-   varying float maturity;
+   ${coverageGLSL}
+   ${strokeFadeGLSL}
+   varying float maturity,visibility;
    uniform float reach;
    uniform sampler2D slopeInk;
    uniform vec4 soilBounds;
   #endif
   void main(){
+   #ifdef WHEAT_FIELD
+    float density=strokeFade(visibility);
+   #endif
    vec3 p=rest;
    float s=p.y-.57*p.z;
    vec2 uv=vec2(p.x+.286*s+.006*sin(27.*p.x+11.*s)+.0022*sin(56.*p.x-19.*s),s);
@@ -136,7 +142,7 @@ export function meadowPaint(earHeight,field=false){
     distant+=vec3(1.,.855,.579)*(.154*(parcel-.43)+.33*swish+.31*stain+.087*(marks-.5));
     float blend=mix(.278*(1.-maturity),.95,far);
     pigment=mix(pigment,distant*(.803+.213*sun),blend);
-    gl_FragColor=vec4(wash(pigment,.29+.71*sun,1.),1.);
+    gl_FragColor=vec4(wash(pigment,.29+.71*sun,1.),density);
    #else
     float top=smoothstep(.034,.18,depth);
     float sun=(1.-shadowAt(world))*(.48*diffuse+.52*clamp(beam.y+.27,0.,1.));

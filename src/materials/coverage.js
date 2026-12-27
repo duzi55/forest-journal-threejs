@@ -32,3 +32,18 @@ export const coverageGLSL=`
   return brushSamples==1?sqrt(area):area;
  }
 `
+
+// Thin a fixed silhouette by sample coverage. On single-sample targets
+// interleave fragments instead of dropping a complete blade or clump.
+export const strokeFadeGLSL=`
+ float strokeFade(float amount){
+  if(amount<=0.)discard;
+  if(amount>=1.)return 1.;
+  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+  if(brushSamples==0){
+   if(amount<grain)discard;
+   return 1.;
+  }
+  return clamp(amount+.24*(grain-.5),0.,1.);
+ }
+`

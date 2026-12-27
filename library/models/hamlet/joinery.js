@@ -11,6 +11,27 @@ export function walls(m,w,d,visit){
  }
 }
 
+// A solid sill to stand on, individual boards, ceiling and roof joists.
+// Everything uses the exterior timber and stone palette and shadow pass.
+export function room(m,w,d,sill,ceiling,stone=false){
+ const {block}=m
+ const span=w-.16,depth=d-.16,rows=Math.ceil(depth/(stone?.56:.32))
+ block(0,sill-.19,0,span,.34,depth,0x5a4634,ROCK)
+ for(let i=0;i<rows;i++){
+  const z=depth*((i+.5)/rows-.5)
+  block(0,sill-.033,z,span,.066,depth/rows-.008,tint(stone?ashlar:0x976949,1+.074*Math.sin(i*8)),stone?ROCK:OAK)
+ }
+ block(0,ceiling,0,span,.14,depth,beam,OAK)
+ const count=Math.ceil(depth/1.25)
+ for(let j=0;j<count;j++)block(0,ceiling-.13,depth*((j+.5)/count-.5),span,.17,.19,oak,OAK)
+ for(const sign of [-1,1]){
+  const x=sign*(w*.5-.65)
+  block(x,sill+.072,0,.18,.144,d-.67,oak,OAK)
+  for(const z of [-.34,.34])block(x,sill+.34,z*depth,.14,.58,.26,beam,OAK)
+  block(x,sill+.677,0,.478,.123,depth*.75,0x865532,OAK)
+ }
+}
+
 // Ring of stone voussoirs and a recessed opening. Each cap projects from
 // the wall, so the inner reveals, frame and sill all have their own normals.
 export function arch(m,x,y,w,h,ink=ashlar,depth=.14,thick=.115,door=false){

@@ -1,18 +1,19 @@
 import {V,tint,timber} from './mason.js'
 import {OAK,ROCK} from '../../../src/materials/house-paint.js'
-import {walls,steps,chimney,oak,beam} from './joinery.js'
+import {walls,steps,room,chimney,oak,beam} from './joinery.js'
 import {roof,leanTo,clay} from './roof.js'
-import {facade} from './wall.js'
+import {facade,doorway} from './wall.js'
 const shutters=[0x526553,0x436769,0x686944,0x744330,0x476766,0x5f6758]
 
 export function dwelling(m,{w=10,d=6.2,h=5.45,rise=2.55,hip=.88,story=true,
- porch=true,flue=true,render=0xd8c199,tiles=clay,foot=0,formal=false}={}){
+ porch=true,flue=true,render=0xd8c199,tiles=clay,foot=0,formal=false,walkable=false}={}){
  const {r,block,at,bar,pick}=m
  const ink=tint(render,r(.931,1.04)),col=tint(tiles,r(.852,1.087))
  const paint=pick(shutters)
  // The exterior has real openings on all four sides. A smaller, dark
  // interior closes the reveals without bringing the glazing forward.
- block(0,h*.5,0,w-.713,h-.06,d-.707,0x382b2d,OAK)
+ if(walkable)room(m,w,d,.256,Math.min(3.19,h-.04))
+ else block(0,h*.5,0,w-.713,h-.06,d-.707,0x382b2d,OAK)
  block(0,(.154-foot)/2,0,w+.096,.154+foot,d+.092,tint(0x99866b,r(.933,1.077)),ROCK)
  walls(m,w,d,(span,side)=>{
   const main=side===0
@@ -31,7 +32,7 @@ export function dwelling(m,{w=10,d=6.2,h=5.45,rise=2.55,hip=.88,story=true,
     const flags=arch||r()<.19?null:board()
     bays.push([x+r(-.052,.073),h-H-.602+r(-.094,.042),size,H,arch?'arch':'square',flags,paint])
    }
-   if(door===j)bays.push([x,.256,1.36,2.125,'door'])
+   if(door===j)bays.push([x,.256,1.36,walkable?2.37:2.125,walkable?doorway:'door'])
    else if(main||r()<.743){
     const upper=story&&h<4.89
     const tall=formal&&!upper||r()<.322
@@ -58,10 +59,11 @@ export function dwelling(m,{w=10,d=6.2,h=5.45,rise=2.55,hip=.88,story=true,
 
 // A timber threshing barn with projecting purlins, louvres and heavy braces.
 // The ridge runs into the depth of the scene, the doorway faces +Z.
-export function barn(m,{w=5.71,h=2.96,d=6.42,rise=2.14,foot=0}={}){
+export function barn(m,{w=5.71,h=2.96,d=6.42,rise=2.14,foot=0,walkable=false}={}){
  const {r,block,rod,at,level,pick,bar}=m
  const wood=tint(0x784831,r(.8,1.16)),tiles=tint(0x9f4f36,r(.9,1.08))
- block(0,h/2,0,w,h,d,tint(wood,.67),OAK)
+ if(walkable)room(m,w,d,.285,h)
+ else block(0,h/2,0,w,h,d,tint(wood,.67),OAK)
  block(0,(.27-foot)/2,0,w+.139,.27+foot,d+.13,0x827566,ROCK)
  at(0,0,0,Math.PI/2,()=>roof(m,h,d,w,rise,tiles,0,beam,.374))
  walls(m,w,d,(span,i)=>{
@@ -91,9 +93,9 @@ export function barn(m,{w=5.71,h=2.96,d=6.42,rise=2.14,foot=0}={}){
   }
   if(!i){
    const b=span*.486,k=h-.258
-   block(0,k*.5,.105,b,k,.089,0x291f20)
+   if(!walkable)block(0,k*.5,.105,b,k,.089,0x291f20)
    for(const s of [-1,1]){
-    at(s*b*.5,0,.189,s*r(.015,.29),()=>{
+    at(s*b*.5,0,.189,s*(walkable?1.68:r(.015,.29)),()=>{
      block(-s*b*.238,k*.51,0,b*.467,k*.972,.102,wood,OAK)
      for(const j of [.116,.859])block(-s*b*.238,k*j,.063,b*.469,.134,.078,oak)
      rod(V(-s*b*.442,.11*k,.08),V(-s*b*.036,k*.866,.08),.083,oak,.083,4)
