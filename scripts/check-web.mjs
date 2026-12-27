@@ -132,7 +132,7 @@ try{
   assert.equal(levels().length,name==='far'?1:2)
   if(name==='impostor'){
    assert.equal(atlases().length,1)
-   assert(atlases()[0].startsWith('js/impostors/tree.pine-'))
+   assert.match(atlases()[0],/^js\/impostors\/tree\.pine-[A-Z0-9]{8}\.js$/)
   }else{
    assert.equal(atlases().length,0)
    if(name!=='near')assert(levels().at(-1).startsWith('js/levels/tree.pine.'+name+'-'))

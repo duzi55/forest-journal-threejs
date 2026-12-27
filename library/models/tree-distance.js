@@ -4,6 +4,7 @@ import {renderMarks,paint,canopyAtlas,needleAtlas,blades} from '../../src/materi
 import {clusterBrush} from '../../src/materials/leaf-clusters.js'
 import {crownColours} from '../../src/materials/tree-colours.js'
 import {paletteRow} from '../../src/lighting/light.js'
+import {leafBrush} from './leaf-brushes.js'
 import {wood,barks,pome,apple} from '../../presets/风格化的树/trees.js'
 
 const customRamps=new Map()
@@ -44,7 +45,7 @@ export function crownBrushes(shared){
  return (plan,level=0)=>{
   const mask=plan.data?.mask
   const type=mask?plan.id:plan.data?.brushType||'canopyAtlas'
-  const brush=mask?()=>restoreMask(mask):brushes[type]
+  const brush=mask?()=>restoreMask(mask):type.startsWith('foliage/')?()=>leafBrush(type.slice(8)):brushes[type]
   if(!brush)throw Error('未知树冠笔刷 '+type)
   const seed=brush===paint||brush===blades?plan.data.brushSeed:0
   const needle=!!plan.data?.needle

@@ -53,6 +53,7 @@ async function check(embedded){
  const closed=()=>host.waitForFunction(()=>!document.querySelector('dialog[open]')&&!location.hash.startsWith('#asset/'))
  await click('[data-cmd="filter:针叶树"]')
  await open('tree.pine')
+ assert.equal(await host.locator('#branch').count(),0,'Changed the legacy inspector')
  await click('[data-cmd=turn]')
  const [seed,uploads]=await host.evaluate(()=>[document.querySelector('#seed').value,window.uploads])
  await click('#random')
@@ -102,6 +103,38 @@ async function check(embedded){
   await click('#inspect .credit a')
   await closed()
   assert.deepEqual(await titles.allTextContents(),names)
+  const collection='树种叶形'
+  await p.goto(url+'#assets/all/'+encodeURIComponent(collection))
+  await p.waitForFunction(value=>document.querySelector('#query').value===value,collection)
+  assert.ok(await titles.count()>=20)
+  await open('tree.windswept-pine')
+  assert.ok(!/undefined/.test(await host.locator('.credit').textContent()))
+  await host.evaluate(()=>{
+   const wind=document.querySelector('[data-key=wind]')
+   wind.value=0
+   wind.dispatchEvent(new Event('input',{bubbles:true}))
+  })
+  const sample=()=>host.evaluate(async()=>{
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=36
+   const ctx=canvas.getContext('2d')
+   ctx.drawImage(document.querySelector('.preview canvas'),0,0,36,36)
+   return {pixels:canvas.toDataURL(),uploads:window.uploads}
+  })
+  const before=await sample()
+  await click('#branch')
+  const after=await sample()
+  assert.notEqual(before.pixels,after.pixels,'Branch shortcut did not move the camera')
+  assert.equal(before.uploads,after.uploads,'Opening a close-up rebuilt the model')
+  await click('[data-cmd=recenter]')
+  assert.equal((await sample()).pixels,before.pixels,'Could not return to the complete tree')
+  await click('#inspect .credit a')
+  await closed()
+  await open('tree.ginkgo-ink')
+  await click('#branch')
+  await click('#inspect .close')
+  await closed()
   assert.deepEqual(errors,[])
  }
  await p.close()

@@ -23,10 +23,16 @@ for(const {id} of scenes){
 }
 const levels=readdirSync('dist/js/levels').filter(file=>file.endsWith('.js'))
 const atlases=readdirSync('dist/js/impostors').filter(file=>file.endsWith('.js'))
+// Strip only the bundler's final hash. A new asset such as tree.pine-ink
+// and its parent tree.pine must each have exactly one independently named file.
+const atlasIds=atlases.map(file=>{
+ assert.match(file,/-[A-Z0-9]{8}\.js$/)
+ return file.slice(0,file.lastIndexOf('-'))
+})
+assert.deepEqual(atlasIds.slice().sort(),assets.filter(a=>a.impostor).map(a=>a.id).sort())
 for(const {category,kind,id,thumbnail,thumbnails,thumbnailRevision,impostor} of assets){
  const foliage=category==='tree'||kind==='hedgerow'
  assert.equal(Boolean(impostor),foliage,id+' unexpected atlas declaration')
- assert.equal(atlases.filter(file=>file.startsWith(id+'-')).length,Number(foliage),id+' missing or duplicate atlas')
  if(impostor){
   assert.equal(impostor.level,'impostor')
   assert(impostor.views>=25&&impostor.tileSize>=48&&impostor.variants>0)

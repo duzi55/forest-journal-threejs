@@ -158,7 +158,7 @@ export async function buildWeb(){
   'library/models/wolf.js':['animal'],
   'src/environment/terrain.js':['nature'],'src/environment/field-grass.js':['nature'],'src/environment/painted-trail.js':['nature'],
   'src/environment/trail-field.js':['nature'],'src/materials/trail-paint.js':['nature'],
-  'src/materials/dry-stroke.js':['nature'],'src/materials/slope-wash.js':['nature'],'src/materials/terrain.js':['nature'],
+  'src/materials/dry-stroke.js':['nature','tree'],'src/materials/slope-wash.js':['nature'],'src/materials/terrain.js':['nature'],
   'src/environment/fern-rock.js':['nature'],'src/environment/water.js':['nature'],
   'library/models/camp.js':['camp'],'library/models/canvas.js':['camp'],'library/kaykit/load.js':['camp'],
   'src/environment/cloud.js':['sky'],'src/environment/cloud-bank.js':['sky'],
