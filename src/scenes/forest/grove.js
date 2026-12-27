@@ -1,11 +1,9 @@
-import {light} from '../../lighting/light.js'
+import {woodland} from './leaves.js'
 import {understory} from '../../environment/understory.js'
 import {dryBrush} from '../../materials/fringe.js'
-import * as T from 'three'
-import {wind,gust} from '../../environment/wind.js'
-import {scene,V,C,r,choose,sin,cos,exp,abs,sqrt,TAU,max,min,floor,sat,palette,tri,stem,heightAt,solids,resetSeed} from '../../materials/batches.js'
+import {V,C,r,sin,cos,exp,abs,sqrt,TAU,max,min,floor,sat,palette,tri,stem,heightAt,solids,resetSeed} from '../../materials/batches.js'
 import {paint,renderMarks,fir,autumn} from '../../materials/brush.js'
-import {forestTrees,grove} from '../../../presets/风格化的树/forest.js'
+import {grove} from '../../../presets/风格化的树/forest.js'
 import {meadowGreen as grass} from '../../environment/land.js'
 const earth=palette('433033 604033 835533 a7753e c6934f deb66a f6d48c fde7b0')
 const rx=12.6,rz=9.55
@@ -18,7 +16,7 @@ export const inBounds=(x,z,pad=0)=>Math.hypot(x/rx,z/rz)<reach(Math.atan2(z/rz,x
 export function forest(){
  resetSeed(437216)
  const brush=paint()
- forestTrees(floorY)
+ const leaves=woodland(floorY,inBounds)
  resetSeed(581177)
  const plants=understory(grass)
  const offsets=[],ink=[],angles=[],sizes=[]
@@ -160,13 +158,16 @@ export function forest(){
  plants.finish()
  resetSeed(402774)
  // A scatter of fallen leaves and small brushy shrubs around the trunks.
- for(const [species,x,z,h,w] of grove){
+ for(const tree of grove){
+  const [species,x,z,,w]=tree
   const flame=['红枫','白桦','银杏','落叶松'].includes(species)
   for(let i=0;i<88;i++){
    const a=r(0,TAU),s=w*r(.087,1.53),u=x+cos(a)*s,v=z+sin(a)*s
    if(!inBounds(u,v,.027))continue
-   const q=ground(u,v,r(.024,.044)),color=flame?autumn(r(.36,.96)):earth(r(.33,.91))
-   onSoil(q,r(.064,.143),r(.036,.094),r(-2,2),color)
+   const q=ground(u,v,r(.024,.044)),tone=flame?r(.36,.96):r(.33,.91)
+   const width=r(.064,.143),height=r(.036,.094),angle=r(-2,2)
+   if(leaves.sheds(tree))leaves.drop(tree,q,width,height,angle,tone,floor(r(0,16)))
+   else onSoil(q,width,height,angle,earth(tone))
   }
   for(let i=0;i<3;i++){
    const u=x+r(-.91,.86),v=z+r(-.85,.75)
@@ -187,7 +188,7 @@ export function forest(){
   const z=r(-9.24,9.36),x=trail(z)+r(-.84,.84)
   if(!inBounds(x,z,.035))continue
   const p=ground(x,z,.036)
-  onSoil(p,r(.072,.165),r(.044,.092),r(-2,2),autumn(r(.36,.99)))
+  leaves.drop(null,p,r(.072,.165),r(.044,.092),r(-2,2),r(.36,.99),floor(r(0,16)))
  }
  for(let i=0;i<54;i++){
   const a=TAU*(.515+.47*i/54),radius=r(.80,.945)*reach(a)
@@ -207,41 +208,5 @@ export function forest(){
  }
  renderMarks(offsets,ink,angles,sizes,brush)
  solids()
- return {brush,animate:fallingLeaves()}
-}
-
-// Fallen leaves lift, rotate and settle near the trees that shed them.
-function fallingLeaves(){
- const origins=grove.filter(([s])=>['红枫','栎树','白桦','银杏','落叶松','山樱'].includes(s))
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute([-.81,0,0,-.14,.17,-.41,1,0,0,-.81,0,0,1,0,0,.04,-.17,.52],3))
- g.setAttribute('color',new T.Float32BufferAttribute([1,.94,.83,1,1,1,1,.96,1,.65,.6,.56,.61,.58,.57,.74,.68,.63],3))
- const mesh=new T.InstancedMesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),42)
- const leaves=[]
- for(let i=0;i<mesh.count;i++){
-  const [kind,x,z,h,w]=choose(origins)
-  const a=r(0,TAU),u=x+cos(a)*w*.87,v=z+sin(a)*w
-  mesh.setColorAt(i,C(kind==='山樱'?0xffaf8e:kind==='红枫'?0xf2591a:choose([0xffca44,0xff9622,0xe99920])))
-  leaves.push({u,v,h:h*r(.48,.77),a,phase:r(),speed:r(.08,.184),size:r(.047,.096)})
- }
- mesh.frustumCulled=false;scene.add(mesh)
- let time=0,last=0
- const o=new T.Object3D()
- return t=>{
-  mesh.material.color.setScalar(.094+.906*light.sky.value.x)
-  time+=min(.24,t-last)*wind.value*2.3;last=t
-  for(let i=0;i<leaves.length;i++){
-   const {u,v,h,a,phase,speed,size}=leaves[i]
-   const k=(phase+time*speed)%1,theta=k*TAU
-   const x=u+.43*sin(theta*1.72+a)+.8*k,z=v+.39*sin(theta*1.28-a)
-   const y=floorY(x,z)+(1-k)*h+.07
-   const distance=(x-gust.value[0])**2+(z-gust.value[2])**2
-   const puff=gust.value[3]*exp(-distance*.37)
-   o.position.set(x+.36*puff,y+.13*puff,z)
-   o.rotation.set(a+theta*2.4,theta*3,theta*.45+.43*sin(theta*4.25))
-   o.scale.setScalar(size*min(1,k*6,(1-k)*7)*(inBounds(x,z)?1:0))
-   o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
-  }
-  mesh.instanceMatrix.needsUpdate=true
- }
+ return {brush,animate:leaves.finish()}
 }

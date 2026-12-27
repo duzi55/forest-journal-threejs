@@ -11,6 +11,10 @@ const source=`
  import {assets,byId} from './library/catalog.js'
  import {createAsset} from './library/create.js'
  import {leafBrush} from './library/models/leaf-brushes.js'
+ import {grove,planting,sceneById} from './library/scenes.js'
+ import {build,roam,identify} from './src/scenes/forest/index.js'
+ import {scene,V} from './src/materials/batches.js'
+ import {light} from './src/lighting/light.js'
  function check(value,message){
   if(!value)throw Error(message)
  }
@@ -33,6 +37,52 @@ const source=`
   let both=0,either=0
   for(let i=0;i<a.length;i++){both+=a[i]&b[i];either+=a[i]|b[i]}
   return both/either
+ }
+ window.inspectWoodland=()=>{
+  document.body.innerHTML='<div id="joystick"><span></span></div>'
+  const wolf=roam(document.createElement('canvas'),()=>{})
+  const built=build()
+  const {crown,atlas,anchor,shape,leafNormal}=read({content:scene})
+  const species=crown.userData.species
+  const [cols,rows]=atlas.userData.grid
+  const tiles=grove.map(()=>new Set())
+  check(grove.length===light.transmission.value.length,'wolf and grove indices differ')
+  check(species.length===new Set(planting.map(p=>p.id)).size,'shared leaf family')
+  check(crown.material.defines.WOODLAND_AIR,'canopy must share haze with trunks')
+  for(let i=0;i<shape.count;i++){
+   const slot=shape.getW(i),owner=leafNormal.getW(i)
+   const block=(rows/4-1-Math.floor(slot/(cols*4)))*cols/4+Math.floor((slot%cols)/4)
+   check(species[block]===grove[owner][5].foliage,'leaf on wrong tree')
+   tiles[owner].add(slot)
+  }
+  for(const [i,{id}] of planting.entries()){
+   check(sceneById.forest.refs.includes(id)&&byId[id].foliage===grove[i][5].foliage,'lost recipe '+id)
+   check(tiles[i].size===16,'unused grove tiles '+i)
+  }
+  const litter=scene.children.find(obj=>obj.isInstancedMesh&&obj.material.uniforms.brush?.value===atlas)
+  check(litter?.count>42,'missing fallen leaves')
+  built.animate(.13)
+  const before=litter.instanceMatrix.array.slice()
+  built.animate(.35)
+  check(before.every((v,i)=>i<42*16||v===litter.instanceMatrix.array[i]),'litter moved')
+  check(before.some((v,i)=>v!==litter.instanceMatrix.array[i]),'no leaves flutter')
+  wolf.attach(true);wolf.open(true)
+  let fade=0,detected=false
+  for(let i=0;i<60;i++){
+   wolf.look(.105,0)
+   const eye=wolf.update(.075,i*.075)
+   fade=Math.max(fade,...light.transmission.value)
+   if(!detected)for(let j=0;j<anchor.count;j+=301){
+    const ndc=V().fromBufferAttribute(anchor,j).project(eye)
+    if(Math.abs(ndc.x)<1&&Math.abs(ndc.y)<1&&identify(ndc,eye)===grove[leafNormal.getW(j)][0]){
+     detected=true;break
+    }
+   }
+  }
+  check(fade>.35&&detected,'wolf visibility or tree identification failure')
+  wolf.open(false);wolf.attach(false)
+  check(light.transmission.value.every(v=>v===0),'tree stayed hidden')
+  return {trees:grove.length,species:species.length,stamps:anchor.count,litter:litter.count,fade}
  }
  window.inspectTrees=async()=>{
   const variants=assets.filter(a=>a.foliage)
@@ -101,4 +151,8 @@ try{
  assert.equal(stats.tiles,16*stats.count)
  assert(stats.closest<.9)
  assert.deepEqual(stats.missing,[])
+ const woodland=await page.evaluate(()=>window.inspectWoodland())
+ console.log(woodland)
+ assert.equal(woodland.trees,32)
+ assert.equal(woodland.species,11)
 }finally{await browser.close()}

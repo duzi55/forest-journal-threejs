@@ -25,7 +25,7 @@
 | **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/mygames/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
 | **四季山门** (`shrine`) | 春花/夏荫/秋枫/冬雪实时平滑换季、唐破风山门与夜间暖灯 | [进入场景](https://duzi55.github.io/mygames/scenes/shrine.html) |
 | **溪畔营地** (`camp`) | 风格化溪流、暖光帐篷、跳动篝火、灯串与连绵草甸 | [进入场景](https://duzi55.github.io/mygames/scenes/camp.html) |
-| **秋日森径** (`forest`) | 32 株多树种批量种植、白狼自主探索与跟随漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/forest.html) |
+| **秋日森径** (`forest`) | 32 株树、11 种枝叶笔触与随风落叶、白狼自主探索与跟随漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/forest.html) |
 | **风格化的树** (`trees`) | 橙叶白桦与青松双树形态、枝层与风动观察 | [进入场景](https://duzi55.github.io/mygames/scenes/trees.html) |
 | **溪石与草** (`meadow`) | 削面苔岩、河道笔触与动态水流高光 | [进入场景](https://duzi55.github.io/mygames/scenes/meadow.html) |
 

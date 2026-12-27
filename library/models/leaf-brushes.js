@@ -156,11 +156,30 @@ function evergreen(c,stroke,r,key,tile){
   if(tile%3!==1)tuft(12,9,r(.08,.43),67,6,.29,4,-8,load+.025)
   if(tile%4===2)tuft(-16,8,-2.91,64,6,.21,3,-4,load+.02)
  }else if(key==='black-pine'){
-  midrib(-79,31,44,-17,-12)
-  tuft(-31,7,-2.16,66,14,.84,9,6)
-  tuft(-4,-3,-1.02,78,13,.65,10,9,load+.09)
-  tuft(21,0,.18,68,12,.6,7,-7,load-.055)
-  tuft(-35,9,.48,72,10,.58,5,-5)
+  // A crooked twig with paired black-pine needles. Begin with the linked
+  // mass of pigment. Let only a few curved tips escape the loaded brush.
+  midrib(-80,31,58,-14,-15)
+  brush(-74,28,52,-17,31,-18,load-.074,.29)
+  brush(-42,19,53,20,28,-25,load-.01,.32)
+  const bud=(x,y,a,d,b)=>{
+   const aim=a+r(-.31,.28),length=d*r(.72,1)
+   const t=load+r(-.093,.11)
+   for(let j=-1;j<=1;j++){
+    const theta=aim+j*.34+r(-.1,.1),h=length*r(.7,.95)
+    brush(x,y,x+cos(theta)*h,y+sin(theta)*h,r(12,21),b+r(-7,6),t+r(-.105,.105),.23)
+   }
+   for(let k=0;k<=1+tile%3;k++){
+    const theta=aim+r(-.63,.68),h=length*r(.93,1.18)
+    for(const s of [-1,1]){
+     const angle=theta+s*r(.03,.095),l=h*r(.82,1)
+     brush(x,y,x+cos(angle)*l,y+sin(angle)*l,r(3,6),b+r(-2,3),t+r(-.19,.18),.12)
+    }
+   }
+  }
+  bud(-41,15,-1.98,64,-6);bud(-14,5,-1.27,79,-16)
+  if(tile%4!==3)bud(16,-10,-.59,68,9)
+  bud(15,2,.26,69,13)
+  if(tile%3!==0)bud(-40,13,.77,51,-7)
  }else if(key==='larch'){
   // Soft, short rosettes hang at intervals on a fine arching spur.
   midrib(-84,-6,71,14,-20)

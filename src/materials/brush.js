@@ -129,6 +129,7 @@ export function pigment(ramp,value){
 export function renderMarks(offsets,ink,directions,shape,brush,foliage=false,layered=false,normals=null,radials=null,rooted=false){
  const g=new T.InstancedBufferGeometry()
  const quad=new T.PlaneGeometry(1,1)
+ const grid=brush.userData.grid
  g.index=quad.index
  g.setAttribute('position',quad.attributes.position)
  g.setAttribute('uv',quad.attributes.uv)
@@ -198,7 +199,9 @@ export function renderMarks(offsets,ink,directions,shape,brush,foliage=false,lay
      float facingBand=floor(4.*facingLight+.5)*.25;
      col*=mix(vec3(.68,.81,.94),vec3(1.27,1.19,1.05),.49+.5*facingBand);
     #endif
-    coord=(vec2(mod(shape.w,4.),floor(shape.w*.25))+uv)*.25;
+    ${grid?`vec2 atlasSize=vec2(${grid[0]}.,${grid[1]}.);
+    coord=(vec2(mod(shape.w,atlasSize.x),floor(shape.w/atlasSize.x))+uv)/atlasSize;`:
+    'coord=(vec2(mod(shape.w,4.),floor(shape.w*.25))+uv)*.25;'}
     vec3 place=anchor;
     float roll=0.;
     ${foliage?`
@@ -300,7 +303,13 @@ export function renderMarks(offsets,ink,directions,shape,brush,foliage=false,lay
    varying vec3 world;varying float facingLight;
    void main(){
     vec4 mark=texture2D(brush,coord);
-    float coverage=brushCoverage(mark.a,.42);
+    ${grid?`
+    // Filter the actual brush at its projected size. A distant needle
+    // group keeps its mass as the mip level merges the spaces between tips.
+    vec2 width=fwidth(coord)*vec2(${grid[0]}.,${grid[1]}.);
+    float pixels=1./max(.0001,max(width.x,width.y));
+    float coverage=brushCoverage(mark.a,mix(.36,.42,smoothstep(2.,8.,pixels)));`:
+    'float coverage=brushCoverage(mark.a,.42);'}
     vec3 c=col;
     #ifdef LEAF_CLUSTER
      mark.rgb/=max(.08,mark.a);
@@ -313,6 +322,7 @@ export function renderMarks(offsets,ink,directions,shape,brush,foliage=false,lay
      #ifdef GRADED_SPRAYS
       nearLeaf=1.-.76*smoothstep(4.,40.,1./gl_FragCoord.w);
      #endif
+     ${grid?'nearLeaf*=smoothstep(4.,16.,pixels);':''}
      float value=clamp(mark.r/mark.a,.13,.91)-.53;
      c*=1.+value*(.25+.79*nearLeaf);
      c+=vec3(.031,.017,.006)*max(0.,value)*nearLeaf;

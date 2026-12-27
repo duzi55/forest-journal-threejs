@@ -18,7 +18,7 @@ export function identify(ndc,camera){
  }
  return tree
 }
-export function forestTrees(ground,rows=grove,upright=false){
+export function forestTrees(ground,rows=grove,upright=false,atlas){
  const grove=rows,modelOnly=rows.length===1
  const fruitSites=[]
  const orchardTree=i=>grove[i][5].id==='tree.apple'
@@ -330,5 +330,5 @@ export function forestTrees(ground,rows=grove,upright=false){
   offsets.push(...p);directions.push(...dir,k)
   shape.push(s*(k?1.61:1.27),s*r(.64,1.05),r(-.44,.44),floor(r(0,16)))
  }
- renderMarks(offsets,ink,directions,shape,canopyAtlas(),true,true,normals,side,rooted)
+ return renderMarks(offsets,ink,directions,shape,atlas||canopyAtlas(),true,true,normals,side,rooted)
 }

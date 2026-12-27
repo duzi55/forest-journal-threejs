@@ -28,6 +28,34 @@ const habit={
  'mist-fir':[1.12,1.32,.68,.12,.06]
 }
 
+// A grove uses the same leaf habit as the single-tree inspector. The
+// fourth component stays the tree index used by the wolf's fade shader.
+export function dressLeaves(crown,keys,cell){
+ const {anchor,leafNormal,shape,direction}=crown.geometry.attributes
+ for(let i=0;i<anchor.count;i++){
+  const key=keys[leafNormal.getW(i)]
+  const [length,span,splay,pitch,extend]=habit[key]
+  const width=shape.getX(i),roll=shape.getZ(i),tile=shape.getW(i)
+  const nx=leafNormal.getX(i),ny=leafNormal.getY(i),nz=leafNormal.getZ(i)
+  const dy=pitch*(.74+.021*tile)
+  const taper=.98+.1*roll
+  const shift=width*extend
+  anchor.setXYZ(i,anchor.getX(i)+shift*nx,anchor.getY(i)+shift*(ny+dy),anchor.getZ(i)+shift*nz)
+  if(direction.getW(i)){
+   const x=direction.getX(i),y=direction.getY(i)+dy,z=direction.getZ(i)
+   const m=Math.hypot(x,y,z)||1
+   direction.setXYZ(i,x/m,y/m,z/m)
+  }
+  // Real tilts affect relighting and the proxy normals. The cards of a
+  // broad crown can still turn toward the eye as in the campsite trees.
+  const tilt=dy*.43+roll*.17,inv=1/(Math.hypot(nx,ny+tilt,nz)||1)
+  leafNormal.setXYZ(i,nx*inv,(ny+tilt)*inv,nz*inv)
+  const fan=direction.getW(i)?0:dy+(key==='ginkgo'?.9:nx*.93)
+  shape.setXYZ(i,width*length*taper,shape.getY(i)*span,roll*splay+fan)
+  if(cell)shape.setW(i,cell(key,tile))
+ }
+}
+
 // Assemble a private copy from the old branch scaffold. Never mutate a
 // cached instance, a material in a live scene or the parent recipe.
 export function withFoliage(forms){
@@ -38,26 +66,7 @@ export function withFoliage(forms){
   const trunk=content.children.find(o=>o.userData.treePart==='wood')
   const {anchor,leafNormal,radial,ink,shape,direction}=crown.geometry.attributes
   const key=asset.foliage
-  const [length,span,splay,pitch,extend]=habit[key]
-  for(let i=0;i<anchor.count;i++){
-   const width=shape.getX(i),roll=shape.getZ(i),tile=shape.getW(i)
-   const nx=leafNormal.getX(i),ny=leafNormal.getY(i),nz=leafNormal.getZ(i)
-   const dy=pitch*(.74+.021*tile)
-   const taper=.98+.1*roll
-   const shift=width*extend
-   anchor.setXYZ(i,anchor.getX(i)+shift*nx,anchor.getY(i)+shift*(ny+dy),anchor.getZ(i)+shift*nz)
-   if(direction.getW(i)){
-    const x=direction.getX(i),y=direction.getY(i)+dy,z=direction.getZ(i)
-    const m=Math.hypot(x,y,z)||1
-    direction.setXYZ(i,x/m,y/m,z/m)
-   }
-   // Real tilts affect relighting and the proxy normals. The cards of a
-   // broad crown can still turn toward the eye as in the campsite trees.
-   const tilt=dy*.43+roll*.17,inv=1/(Math.hypot(nx,ny+tilt,nz)||1)
-   leafNormal.setXYZ(i,nx*inv,(ny+tilt)*inv,nz*inv)
-   const fan=direction.getW(i)?0:dy+(key==='ginkgo'?.9:nx*.93)
-   shape.setXYZ(i,width*length*taper,shape.getY(i)*span,roll*splay+fan)
-  }
+  dressLeaves(crown,[key])
   const rooted=!!crown.material.defines.ROOTED_SPRAYS
   if(rooted)trunk.userData.preserveStructure=true
   const atlas=leafBrush(key)
