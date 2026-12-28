@@ -18,7 +18,7 @@ export function createGrowth(model,asset){
   set(age,state='auto'){
    if(typeof state==='string')growth.set(age,state)
    else if(state.decline>=1)growth.set(age,'auto',1)
-   else growth.set(age,state.season,state.decline,state.transition)
+   else growth.set(age,state.season,state.decline,state.transition,state.settled)
   },
   dispose(){growth.dispose()}
  }

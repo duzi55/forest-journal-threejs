@@ -114,7 +114,7 @@
 
 ### 花草导览的生长依据
 
-18 项花草按 [library/catalog.js](../library/catalog.js) 的 ID 核对。下文省略共同前缀 `plant.`。四段说明用来读懂形态和变化顺序，未从模型反推年龄、速度或逐月物候。
+18 项花草按 [library/catalog.js](../library/catalog.js) 的 ID 核对。下文省略共同前缀 `plant.`。前四个阶段说明发育，后两个阶段描述衰老与地上残体。未从模型反推年龄、速度或逐月物候。
 
 - **林下蕨与酢浆草**。`fern` 参考 OpenStax《生物学》的[真蕨生活史](https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66570/index.cnxml#L69-L93)，说明孢子、心形原叶体、水膜受精及新孢子体。`sorrel` 借[黄花酢浆草资料](https://github.com/denson/colorado-weed-field-guide/blob/91a9ea9ec24aa3eca62f2f4ea4e7e933a08e4971/content/plants/creeping-woodsorrel.md#L130-L151)的心形小叶、匍匐茎和弹射种子。[上海大金山岛群落调查](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-202105.00035V1.md#L88-L108)也在部分林下草本层记录了酢浆草和蕨类，不能据此推定所有蕨类都长在同一生境。
 - **两种野花**。`aster` 依图中的黄花参照[野菊形态记录](https://github.com/kriby2/ctm_kg/blob/0e94d15cafd616bf1c981a885fbf2e61dc76f342/__001__clawler/中药/野菊花.txt#L13-L15)，取有地下枝的多年生草本、外圈舌状花、中央管状花和瘦果。英文美术名 Golden Aster 无法确定属种。`lupine` 借[多叶羽扇豆的标本馆资料摘要](https://github.com/NeerajCodz/LC/blob/d487ada55fc80419ca25a5f56e5c2310e0b1a681/docs/research/lupine.md#L8-L27)说明掌状复叶、直立总状花序及蝶形花，紫花不足以区分野生种和园艺杂交种。

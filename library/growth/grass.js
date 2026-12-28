@@ -34,7 +34,7 @@ function grainColour(age,s,crop){
  const ripe=grow(age,crop?.79:.62,1)
  return crop?s.ripe??ripe:s===neutral?ripe:s.ripe*(.66+.34*ripe)
 }
-const mix=(a,b,t)=>a+(b-a)*t
+const mix=(a,b,t)=>t===1?b:a+(b-a)*t
 const straw=[1.01,.68,.87]
 function pose(age,from,to,t,decline,crop){
  if(t===0)to=from
@@ -45,8 +45,14 @@ function pose(age,from,to,t,decline,crop){
  // even where the green fraction has already fallen to zero.
  const dry=grow(decline,0,.69),fall=grow(decline,.18,1)
  const tint=straw.map((v,i)=>mix(mix(from.tint?.[i]??1,to.tint?.[i]??1,t),v,dry))
+ // Keep the reproductive stage capped by the season, even while dying.
+ // Existing ears weather away. A winter tiller has no ear to expose.
+ const limit=mix(from.limit??1,to.limit??1,t)
  return {
-  dry,fall,tint,limit:value('limit'),
+  dry,fall,tint,limit,
+  stubble:crop?fall:0,
+  earScale:crop?1-grow(decline,.26,.89):1,
+  age,
   height:value('height')*(1-.62*fall),
   width:value('width')*(1-.33*dry),
   cover:value('cover')*(1-.49*fall),
@@ -213,14 +219,18 @@ function wheat(g,save){
   // animation windows, with no assumption about accumulated thermal time.
   for(const s of strips){
    const {x,z,tipX,tipY,tipZ,delay:d}=s
-   const length=(.13+.3*grow(age+.13,d,.39+d)+.57*grow(age,.34+.65*d,.79+.51*d))*season.height
-   const opening=(.31+.69*grow(age,.09+d,.85+.51*d))*season.width
+   // Blend culm dimensions directly into short, lodged straw. Advancing
+   // development to a shared adult age here would sprout ears in winter.
+   const stubble=season.stubble||0,earScale=season.earScale??1
+   const length=mix(.13+.3*grow(age+.13,d,.39+d)+.57*grow(age,.34+.65*d,.79+.51*d),
+    .13+.35*(season.age??age),stubble)*season.height
+   const opening=mix(.31+.69*grow(age,.09+d,.85+.51*d),.31+.11*(season.age??age),stubble)*season.width
    // The two ribbons, ear and grain bend together about the same foot.
    // Exposed patches lodge early while some dry stems remain upright.
    const lodge=(season.fall||0)*(.68+4.1*d)
-   const ear=s.head?grow(age,.53+.37*d,.685+.28*d):0
-   const expansion=s.grain?grow(age,.67+.28*d,.8+.26*d):ear
-   const width=s.grain?.27*expansion+.73*grow(age,.8+.26*d,.975+.1*d):ear
+   const ear=s.head?grow(age,.53+.37*d,.685+.28*d)*earScale:0
+   const expansion=s.grain?grow(age,.67+.28*d,.8+.26*d)*earScale:ear
+   const width=s.grain?.27*expansion+.73*grow(age,.8+.26*d,.975+.1*d)*earScale:ear
    // The grain lengthens along the spike before filling out sideways.
    const dx=s.grain?(p[s.base]-tipX)*(ear-width):0
    const dy=s.grain?(p[s.base+1]-tipY)*(ear-expansion):0
@@ -246,7 +256,7 @@ function wheat(g,save){
 function canopy({position,extent,paint},save){
  const p=save(position),weight=save(extent||paint)
  return (age,s)=>{
-  const h=(.045+.955*grow(age,.14,.92))*s.height
+  const h=mix(.045+.955*grow(age,.14,.92),.045+.16*(s.age??age),s.stubble||0)*s.height
   for(let i=0;i<position.count;i++){
    if(extent){
     const height=weight[2*i+1]

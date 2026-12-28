@@ -13,7 +13,7 @@ export function growthControls(root,stages,{near,apply,wake,seasons}){
   <input id="age" type="range" min="0" max="${end}" value="1000" aria-label="${seasons?'一生进度':'生长进度'}">
   <div class="phases">${stages.map(([label])=>`<button type="button">${label}</button>`).join('')}</div>`
  if(seasons)box.insertAdjacentHTML('beforeend',`<div class="seasons" role="group" aria-label="季节">
-  <span>季节</span>${Object.entries(names).map(([id,name])=>`<button type="button" data-season="${id}" title="${id==='auto'?'跟随生长演示，成树时恢复素材原色':'保持生长进度，查看'+name+'季'}">${name}</button>`).join('')}
+  <span>季节</span>${Object.entries(names).map(([id,name])=>`<button type="button" data-season="${id}" title="${id==='auto'?'跟随生长演示，长成时恢复素材原色':'保持生长进度，查看'+name+'季'}">${name}</button>`).join('')}
   <button type="button" class="year-play"></button></div>`)
  root.querySelector('details').before(box)
  const play=box.querySelector('.play-growth'),range=box.querySelector('input')
@@ -22,6 +22,7 @@ export function growthControls(root,stages,{near,apply,wake,seasons}){
  const choices=box.querySelectorAll('[data-season]'),loop=box.querySelector('.year-play')
  let time=1000,last,index=-1,active=false,season='auto'
  let playing=false,transition=null,cycling=false,turning=false,until=end,pending=null
+ let settled=0,resume=null
  function buttons(){
   play.innerHTML=icon(playing?'pause':'play',15)+(playing?'暂停':seasons?'播放一生':'播放生长')
   if(!loop)return
@@ -32,15 +33,17 @@ export function growthControls(root,stages,{near,apply,wake,seasons}){
  }
  function pause(){
   playing=turning=false
+  resume=null
   last=null
   buttons()
  }
  function render(){
   if(!active)return
-  const state=transition||time>1000?{season,transition,decline:Math.max(0,(time-1000)/500)}:season
+  const state=transition||time>1000?{season,transition,decline:Math.max(0,(time-1000)/500),settled}:season
   apply(Math.min(time/1000,1),createGrowth,state)
  }
  function sample(value){
+  if(value<time)settled=0
   time=value
   const tick=Math.round(time)
   range.value=tick
@@ -68,6 +71,7 @@ export function growthControls(root,stages,{near,apply,wake,seasons}){
  }
  function start(to,repeat){
   playing=false
+  resume=null
   near()
   cycling=repeat
   // Finish the current flight before a new season can open buds.
@@ -87,18 +91,22 @@ export function growthControls(root,stages,{near,apply,wake,seasons}){
   if(turning)return pause()
   start(transition?season:next(),transition?cycling:true)
  }
+ function advance(from,to){
+  if(transition){
+   // Complete the ongoing flight before starting the lifetime clock.
+   start(season,false)
+   resume={from,to}
+   return
+  }
+  seek(from)
+  playing=true;until=to;buttons();wake()
+ }
  labels.forEach((b,i)=>b.onclick=()=>{
-  if(time>=1000&&times[i]>time){
-   pause();near();playing=true;until=times[i];buttons();wake()
-  }else seek(times[i])
+  if(time>=1000&&times[i]>time)advance(time,times[i])
+  else seek(times[i])
  })
  range.oninput=()=>seek(+range.value)
- play.onclick=()=>{
-  if(playing)return pause()
-  seek(time===end||time===1000?0:time)
-  playing=true;until=end
-  buttons()
- }
+ play.onclick=()=>playing?pause():advance(time===end||time===1000?0:time,end)
  buttons();sample(1000)
  return {
   get playing(){return (playing||turning)&&active},
@@ -124,7 +132,9 @@ export function growthControls(root,stages,{near,apply,wake,seasons}){
     const span=cycling?4800:season==='winter'?4100:2300
     transition.progress=Math.min(1,transition.progress+dt/span)
     if(transition.progress===1){
+     settled=Math.max(0,(time-1000)/500)
      transition=null;turning=false
+     if(resume)return advance(resume.from,resume.to)
      if(pending){const to=pending;pending=null;return start(to,false)}
      if(cycling)return start(next(),true)
      buttons()

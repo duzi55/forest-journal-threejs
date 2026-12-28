@@ -213,8 +213,9 @@ export function treeGrowth(model,asset){
  }
  function pose(t,season){
   const p=position.array,c=anchor.array,s=shape.array
+  direction.array.set(axes)
   if(t===1){
-   p.set(bark);c.set(leaves);s.set(sizes);ink.array.set(pigment);direction.array.set(axes)
+   p.set(bark);c.set(leaves);s.set(sizes);ink.array.set(pigment)
   }else{
    const height=.145+.855*(1-(1-t)**1.47)
    const girth=.086+.914*t**thickness
@@ -319,7 +320,7 @@ export function treeGrowth(model,asset){
      shade=mature*(1+ease(t,turn,Math.min(.995,turn+.147)))
     }
     ink.array[j]=row+shade
-    s[k]=length
+    s[k]=buds[i].length=length
     s[k+1]=length*(sizes[k+1]/sizes[k])*(.135+.865*unfold)
     s[k+2]=sizes[k+2]+(1-unfold)*(i%2?-.64:.64)
     direction.array[k+1]=axes[k+1]+(1-unfold)*.84
@@ -327,13 +328,13 @@ export function treeGrowth(model,asset){
   }
   if(season!=='auto')seasonalPose(t,season,p,s)
  }
- function set(t,season='auto',decline=0,transition){
+ function set(t,season='auto',decline=0,transition,settled){
   if(transition){
    pose(t,transition.from)
    fall.save()
   }
   pose(t,season)
-  fall.apply(t,season,decline,transition)
+  fall.apply(t,season,decline,transition,settled)
   position.needsUpdate=anchor.needsUpdate=shape.needsUpdate=ink.needsUpdate=direction.needsUpdate=true
  }
  return {set,dispose(){set(1)}}

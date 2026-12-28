@@ -136,6 +136,9 @@ const source=`
      check(landed&&flight&&attached,'expected leaves on tree, in flight and on soil')
      check(!equal(moving.crown,winter.crown),'winter canopy vanished instantly')
      if(species==='larch'){
+      const spring=seek(.45,'spring')
+      seek(.45,'winter')
+      check(equal(spring.all,seek(.45,'spring').all),'young needles retained the litter direction')
       const wind=crown.material.uniforms.windPower,original=wind.value
       const fall=progress=>seek(1,{season:'winter',transition:{from:'autumn',progress}})
       wind.value=0
@@ -151,10 +154,18 @@ const source=`
       for(let i=0;i<shape.count;i++){
        check(!shape.getX(i)||anchor.getY(i)<=soil+.04,'old litter rose before budbreak')
       }
+      const afterWinter=seek(1,{season:'spring',decline:.53,transition:{from:'winter',progress:1}})
+      check(equal(afterWinter.crown,seek(1,{season:'spring',decline:.53,settled:.53}).crown),'old litter reentered flight')
      }
     }
    }
    const summer=seek(1,'summer')
+   if(category==='plant'&&asset.group==='灌木'){
+    const sample=progress=>seek(1,{season:'winter',transition:{from:'autumn',progress}})
+    const falling=sample(.54)
+    check(!equal(falling.shape,winter.shape)&&!equal(falling.shape,sample(0).shape),'missing shrub fall')
+    check(equal(falling.all,sample(.54).all),'shrub fall did not rewind')
+   }
    check(!equal(winter.all,summer.all),'summer and winter identical')
    check(!equal(seek(1,'spring').all,summer.all),'spring and summer identical')
    seek(.4,'autumn')

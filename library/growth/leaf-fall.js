@@ -20,6 +20,7 @@ export function leafFall(model,crown,wood,{buds,h,dry,yellow,evergreen,key,limbs
  const c=anchor.array,s=shape.array,p=position.array,d=direction.array
  const floor=-model.content.position.y-crown.position.y+.024
  const bark=color.array.slice(),rest=s.slice()
+ const rooted=crown.material.defines?.ROOTED_SPRAYS
  const wind=crown.material.uniforms.windPower
  const needles=evergreen||key==='larch'
  const density=Math.min(1,780/anchor.count)
@@ -48,7 +49,7 @@ export function leafFall(model,crown,wood,{buds,h,dry,yellow,evergreen,key,limbs
    for(let i=j+3;i<j+limb.bindings.length*3;i++)p[i]=mix(p[j+i%3],p[i],f)
   }
  }
- function apply(t,season,decline,transition){
+ function apply(t,season,decline,transition,settled=0){
   const blend=transition?.progress??1,from=transition?.from
   if(transition){
    const q=smooth(blend,0,1)
@@ -106,10 +107,15 @@ export function leafFall(model,crown,wood,{buds,h,dry,yellow,evergreen,key,limbs
    }
    if(!loss)continue
    const duration=.115+.09*Math.sqrt(level)+.033*turn
-   const u=clamp((loss-release)/duration)
+   // When the age clock pauses, the season clock may still finish a
+   // flight. Do not bring that litter back into the air on the next tick.
+   let u=clamp((loss-release)/duration)
+   if(release<=settled)u=1
+   else if(transition&&release<=decline)u=mix(u,1,smooth(blend,0,.36))
    // Keep the original maple / larch colours while still on the tree.
    // A green summer canopy must first lose chlorophyll before shedding.
-   const autumn=from==='autumn'||from==='auto'&&ink.array[j]>buds[i].row+1.5
+   const origin=from??season
+   const autumn=origin==='autumn'||origin==='auto'&&!evergreen
    if(loss>release-.17-.07*turn&&(!autumn||u>.65))ink.array[j]=yellow
    if(loss>release-.08*tilt&&(!bare||turn<.42||u>.84))ink.array[j]=dry
    if(!u)continue
@@ -127,12 +133,20 @@ export function leafFall(model,crown,wood,{buds,h,dry,yellow,evergreen,key,limbs
    const fraction=mix(1,visible?(needles?.24:.47)*(.67+.65*tilt):0,opening)
    const width=mix(1,(needles?.66:1)*(.69+.31*Math.cos(seed+u*(13+8*tilt))),opening)
    const retain=visible&&wave(i*19+16)<.36
-   s[k]=mix(s[k]*fraction,retain?rest[k]*(needles?.19:.27)*soil:0,flat)
-   s[k+1]=mix(s[k+1]*fraction*width,retain?rest[k+1]*(needles?.085:.15)*soil:0,flat)
+   const litter=retain?soil*(t===1?1:Math.min(1,buds[i].length/(rest[k]||1))):0
+   s[k]=mix(s[k]*fraction,rest[k]*(needles?.19:.27)*litter,flat)
+   s[k+1]=mix(s[k+1]*fraction*width,rest[k+1]*(needles?.085:.15)*litter,flat)
    s[k+2]=mix(s[k+2]+(tilt-.5)*10*u+1.1*sweep,0,flat)
    d[k]=mix(d[k],Math.cos(seed),flat)
    d[k+1]=mix(d[k+1]+.83*sweep,0,flat)
    d[k+2]=mix(d[k+2],Math.sin(seed),flat)
+   // The existing ground brush uses direction.xz as terrain slope.
+   // Rooted needle sprays instead use a full 3D axis throughout.
+   if(!rooted&&flat>.91){
+    d[k]=d[k+2]=0
+    d[k+3]=-1
+    s[k+2]=seed
+   }
   }
  }
  return {save,apply}

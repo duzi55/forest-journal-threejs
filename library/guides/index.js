@@ -16,8 +16,8 @@ function lastStages(asset){
   ['枯秆','这一茬茎叶已干枯。部分草秆仍站立，其余伏在地面。']
  ]
  if(['plant.copper-bush','plant.shade-spray','plant.lime-mound','plant.hedgerow'].includes(asset.id))return [
-  ['衰老','枝头的叶片渐渐失去绿色，叶丛由密变疏。'],
-  ['枯枝','枝架和少量残叶留在原处，不再长出新叶。']
+  ['衰老','枝头的叶片渐渐失去绿色，分批离枝，随风翻落。'],
+  ['枯枝','枯枝留在原处，地面还散着一些落叶。换季也不会再长出新叶。']
  ]
  return [
   ['衰老','叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。'],

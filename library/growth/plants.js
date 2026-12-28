@@ -195,10 +195,52 @@ function flowers(stems,disc,spike,save,tint){
  }
 }
 
+// One clock per leaf. Seasonal loss and permanent dieback can overlap,
+// but the same leaf can only detach once. Evaluate the flight analytically
+// so dragging the timeline backwards does not change the gust or landing.
+function release(q,season,h){
+ const {from,to,progress,decline,wind}=season
+ const old=q.rank>=from.keep,bare=q.rank>=to.keep
+ const turn=phase(q.rank*13+3),seed=turn*Math.PI*2
+ const level=Math.max(0,Math.min(1,q.y/h))
+ const front=Math.cos(q.cohort*19-(q.x*6+q.z*2)/h-3*level)
+ const start=.21+.44*q.cohort+.06*(1-level)-wind*(.045+.029*front)
+ const duration=.135+.079*Math.sqrt(level)+.04*turn
+ let loss=decline
+ q.scale=1
+ if(old&&!bare&&decline<start){
+  // Old litter fades in place. Reuse the invisible blade for a fresh bud.
+  if(progress<.3){
+   loss=1
+   q.scale=1-grow(progress,0,.3)
+  }else q.scale=grow(progress,.31+.22*turn,.76+.24*turn)
+ }else if(old||bare)loss=Math.max(loss,old?1:progress)
+ q.u=Math.min(1,Math.max(0,(loss-start)/duration))
+ // Switching seasons pauses the age clock. Finish any airborne dead
+ // leaves, then leave them on the soil when that clock resumes.
+ if(start<=season.settled)q.u=1
+ else if(from!==to&&start<=decline)q.u=mix(q.u,1,grow(progress,0,.36))
+ q.dry=Math.max(q.u,grow(loss,start-.18,start+.04))
+ if(!q.u)return
+ const u=q.u,arc=Math.sin(Math.PI*u)
+ const travel=(u-.2*(1-Math.exp(-5*u)))/(.8+.2*Math.exp(-5))
+ const swing=arc*Math.sin(seed+(10+7*q.rank)*u)
+ const glide=h*.116*Math.sqrt(level)
+ const drift=wind*(3.6+1.4*front)
+ q.sweep=glide*(travel*(Math.cos(seed)+drift)+swing)
+ q.cross=glide*(travel*(Math.sin(seed)+.39*drift)+.7*arc*Math.cos(seed+11*u))
+ q.travel=travel
+ q.flat=grow(u,.77,1)
+ q.spin=(turn-.5)*9*u+1.14*swing
+ q.roll=1.22*swing
+ // A few distinct leaves stay visible between patches of bare soil.
+ q.scale*=mix(1,phase(q.rank*23+5)<.36?.66:0,q.flat)
+}
+
 // border-plants emits contiguous UV strips, each starting at (0,0).
 // Three rings identify a main stem, two a side twig. Remember this hierarchy
 // once so even the shortest copper shoots carry their own leaves as they move.
-function border({position,stroke,uv,color,cool,warm},form,save,tint){
+function border({position,stroke,uv,color,cool,warm},form,h,save,tint){
  const p=save(position),s=save(stroke),out=position.array
  const sword=form==='sword-rosette',basal=sword||form==='ribbon-grass'
  const parts=[]
@@ -241,7 +283,7 @@ function border({position,stroke,uv,color,cool,warm},form,save,tint){
   for(const q of parts){
    if(q.wood)continue
    const age=basal?.14+q.rank:.72+.26*q.rank
-   const fade=fading(season.decline,q.cohort)
+   const fade=basal?fading(season.decline,q.cohort):q.dry
    for(let i=q.a;i<q.b;i++)leafTint(attr,colors,i,season,age*(.53+.47*uv.getY(i)),fade)
   }
  })
@@ -253,16 +295,18 @@ function border({position,stroke,uv,color,cool,warm},form,save,tint){
    const length=grow(t,q.start,q.wood?.86:1)
    let growth=length,width=length*(basal?.23+.77*length:q.wood?.59+.41*length:.4+.6*length)
    let lift=0
-   if(!q.wood){
+   if(!q.wood&&!basal){
+    release(q,season,h)
+    width*=q.scale*mix(season.size,1,q.u)
+    growth*=q.scale*mix(season.height,1,q.u)
+    lift=-.025*h*q.dry*width
+   }else if(basal){
     const fall=wilt(season.decline,q.cohort)
-    const kept=basal&&q.rank<(sword?.88:.72)
+    const kept=q.rank<(sword?.88:.72)
     const weight=retained(season,q.rank)*(kept?1:1-shed(season.decline,q.cohort))
-    // Long blades lose their arch. The stiffer sword rosette retains
-    // more height in the centre. Shrubs shed leaves from intact wood.
-    if(basal)lift=q.arc*(growth*season.height-width*season.size)*(sword?1.25:1.06)*weight*(1-fall)
+    lift=q.arc*(growth*season.height-width*season.size)*(sword?1.25:1.06)*weight*(1-fall)
     growth*=weight*mix(season.height,sword?.48-.26*q.rank:.15,fall)
-    width*=weight*mix(season.size,basal?.79:.57,fall)
-    if(!basal)lift=-fall*width*.018
+    width*=weight*mix(season.size,.79,fall)
    }
    // Compose the child's expansion with its attachment point on the
    // already-grown parent. This also handles leaves midway along a twig.
@@ -270,6 +314,23 @@ function border({position,stroke,uv,color,cool,warm},form,save,tint){
    const dy=parent?parent.dy+parent.height*(y-parent.y):y
    const dz=parent?parent.dz+parent.width*(z-parent.z):z
    q.dx=dx;q.dy=dy;q.dz=dz;q.width=width;q.height=growth
+   if(q.u){
+    // Keep the folded blade intact while it banks. Flatten its arch at
+    // touchdown, with a small height offset to separate overlapping ink.
+    const c=Math.cos(q.spin),r=Math.sin(q.spin),co=Math.cos(q.roll),si=Math.sin(q.roll)
+    const floor=season.floor+h*(.004+.008*q.cohort)
+    const base=mix(dy,floor,q.travel)
+    for(let i=a;i<b;i++){
+     const j=3*i,X=(p[j]-x)*width,Z=(p[j+2]-z)*width
+     const Y=((p[j+1]-y)*growth+uv.getY(i)*lift)*(1-q.flat)
+     const side=Z*co-Y*si
+     out[j]=dx+q.sweep+X*c-side*r
+     out[j+1]=Math.max(season.floor,base+Y*co+Z*si)
+     out[j+2]=dz+q.cross+X*r+side*c
+     stroke.array[j]=s[j]*growth*(1-q.travel)
+    }
+    continue
+   }
    for(let i=a;i<b;i++){
     const j=3*i
     out[j]=dx+(p[j]-x)*width
@@ -301,6 +362,9 @@ function hedge(wood,crown,params,save,tint){
  const plants=Math.max(3,Math.ceil(params.hedgeLength/(params.bushHeight*.83)))
  const w=save(wood.position),p=save(crown.anchor),s=save(crown.shape)
  const stems=w.length/(6*plants),marks=crown.anchor.count/(6*plants)
+ const leaves=Array.from({length:crown.anchor.count},(_,i)=>({
+  x:p[3*i],y:p[3*i+1],z:p[3*i+2],rank:phase(i),cohort:phase(i*7)
+ }))
  const roots=[]
  for(let i=0;i<plants;i++){
   let x=0,z=0
@@ -316,7 +380,7 @@ function hedge(wood,crown,params,save,tint){
  tint(crown.ink,(colors,season)=>{
   const tone=mix(tones[season.from.name],tones[season.to.name],season.f)
   for(let i=0;i<crown.ink.count;i++){
-   const rank=phase(i*7),fade=fading(season.decline,rank)
+   const {cohort:rank,dry:fade}=leaves[i]
    const dry=mix(+(rank<season.from.dry),+(rank<season.to.dry),season.f)
    const row=hedgeBlend(colors[3*i],mix(dry,1,fade))
    crown.ink.setXY(i,row,colors[3*i+1]+mix(tone,-.098,fade))
@@ -333,10 +397,22 @@ function hedge(wood,crown,params,save,tint){
     wood.position.array[j+2]=z+(w[j+2]-z)*width
    }
    for(let j=i*marks;j<(i+1)*marks;j++){
-    const rank=phase(j*7),lost=shed(season.decline,rank)
-    const spread=grow(t,delay+.055+.14*((j%marks)/marks))*retained(season,phase(j))*season.size*(1-lost)
-    crown.anchor.setXYZ(j,x+(p[3*j]-x)*width,(p[3*j+1]+.035)*height-.035,z+(p[3*j+2]-z)*width)
-    crown.shape.setXY(j,s[4*j]*spread,s[4*j+1]*spread*season.height*(1-.5*wilt(season.decline,rank)))
+    const q=leaves[j],k=4*j
+    release(q,season,params.bushHeight)
+    const spread=grow(t,delay+.055+.14*((j%marks)/marks))*q.scale
+    const px=x+(q.x-x)*width,py=(q.y+.035)*height-.035,pz=z+(q.z-z)*width
+    // A hedge dab stands for a spray. Narrow it into one turning leaf
+    // after release and a low, nearly horizontal stroke on the ground.
+    if(q.u){
+     const size=spread*mix(season.size,.38,grow(q.u,0,.25))
+     const bank=mix(season.height,1,q.u)*Math.cos(q.roll)
+     const floor=season.floor+.014+.008*q.cohort
+     crown.anchor.setXYZ(j,px+q.sweep,mix(py,floor,q.travel),pz+q.cross)
+     crown.shape.setXYZ(j,s[k]*size,s[k+1]*size*mix(bank,.32,q.flat),mix(s[k+2]+q.spin,.22*(q.rank-.5),q.flat))
+    }else{
+     crown.anchor.setXYZ(j,px,py,pz)
+     crown.shape.setXYZ(j,s[k]*spread*season.size,s[k+1]*spread*season.size*season.height,s[k+2])
+    }
    }
   }
  }
@@ -364,7 +440,7 @@ export function plantGrowth(model,asset){
  for(const mesh of model.content.children){
   const a=mesh.geometry.attributes
   if(a.dims)steps.push(groundLeaves(a,asset.id,save,tint))
-  else if(a.stroke)steps.push(border(a,asset.form,save,tint))
+  else if(a.stroke)steps.push(border(a,asset.form,model.recipe.params.plantHeight,save,tint))
   else if(mesh.userData.treePart==='wood')wood=a
   else if(mesh.userData.treePart==='crown')crown=a
   else if(a.shape)disc=a
@@ -372,23 +448,31 @@ export function plantGrowth(model,asset){
  }
  if(stems)steps.push(flowers(stems,disc,asset.id==='plant.lupine',save,tint))
  if(wood&&crown)steps.push(hedge(wood,crown,model.recipe.params,save,tint))
+ const leaves=model.content.children.find(m=>m.geometry.attributes.stroke||m.userData.treePart==='crown')
+ const wind=leaves?.material?.uniforms?.windPower
  const states=Object.fromEntries(['auto','spring','summer','autumn','winter'].map(name=>[name,foliageAt(asset.id,name)]))
  let last=1,pose=sample(states.auto,states.auto,1,0)
- function set(age,season='auto',decline=0,transition){
+ function set(age,season='auto',decline=0,transition,settled=0){
   let from=states[transition?.from]||states[season],to=states[season]
   let progress=transition?.progress??1
   if(progress<=0)to=from
+  if(progress>=1&&from!==to)settled=decline
   if(progress>=1)from=to
   if(from===to)progress=1
-  const changed=pose.from!==from||pose.to!==to||pose.progress!==progress||pose.decline!==decline
+  const power=wind?.value??0
+  const changed=pose.from!==from||pose.to!==to||pose.progress!==progress||pose.decline!==decline||
+   pose.wind!==power||pose.settled!==settled
   if(last===age&&!changed)return
   last=age
   if(changed){
    pose=sample(from,to,progress,decline)
-   for(const paint of tints)paint(pose)
+   pose.wind=power
+   pose.settled=settled
+   pose.floor=-model.content.position.y-(leaves?.position.y||0)
   }
   const original=age>=1&&to.name==='auto'&&progress===1&&!decline
   if(!original)for(const step of steps)step(.33+.67*Math.max(0,age),pose)
+  if(changed)for(const paint of tints)paint(pose)
   for(const [attr,rest] of saved){
    if(original)attr.array.set(rest)
    attr.needsUpdate=true
