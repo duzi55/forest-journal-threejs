@@ -15,7 +15,7 @@ for(const path of ['library/models/valley-slate','src/environment/valley-facets'
  'src/environment/crag','src/environment/rock-habitat','src/environment/valley-rocks',
  'src/materials/slate'])read(path+'.js')
 const bridge="export {slate,slateBed} from './valley-slate.js'\n"
-if(model===bridge&&grove.includes('plantRockShelves(scene,herbs,heightAt)')&&
+if(model===bridge&&grove.includes('plantRockShelves(scene,herbs,heightAt')&&
  brook.includes('writeValleyRock(faces,ids')&&paint.includes('return slatePaint(true)')){
  console.log('巨木溪谷已接入岩石生成器')
  process.exit(0)

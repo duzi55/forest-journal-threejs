@@ -27,7 +27,7 @@ export function brushNormals(){
 // have completely different rhythms, without rings or a radial fan.
 const slab={
  rim:[
-  [-.79,.53,.954],[-.755,.226,.989],[-.691,-.071,1.004],[-.606,-.521,1.014],
+  [-.79,.47,.919],[-.743,.226,.967],[-.691,-.071,1.004],[-.606,-.521,.988],
   [-.564,-.561,1.021],[-.443,-.537,1.016],[-.208,-.572,1.01],
   [-.138,-.548,1.005],[-.054,-.492,1.01],[.143,-.47,.99],
   [.36,-.435,.965],[.424,-.47,.96],[.517,-.422,.948],
@@ -36,10 +36,10 @@ const slab={
   [.592,.058,.892],[.426,-.047,.942],[.367,.084,.957],
   [.355,.159,.936],[.313,.205,.95],[.24,.552,.946],
   [.162,.485,.963],[.105,.46,.97],[.041,.5,.976],
-  [-.09,.615,.945],[-.148,.584,.961],[-.224,.52,.976],
+  [-.078,.558,.914],[-.148,.498,.945],[-.224,.52,.976],
   [-.282,.55,.975],[-.328,.542,.985],[-.417,.467,.983],
-  [-.497,.461,.984],[-.522,.409,.993],[-.558,.443,.99],
-  [-.654,.495,.985],[-.715,.48,.978]
+  [-.487,.452,.979],[-.532,.344,.969],[-.559,.38,.95],
+  [-.651,.485,.956],[-.714,.404,.934]
  ],
  // Ridge, broad back, broken lip and the slumped right toe.
  inner:[[-.498,.154,1.011],[-.246,.131,1.002],[.066,.105,.986],
@@ -62,31 +62,11 @@ const slab={
   [28,.018,.79],[31,-.171,.69],[36,-.467,.536]]
 }
 
-const wedge={
- rim:[
-  [-.975,.021,.584],[-.768,-.396,.713],[-.504,-.624,.831],
-  [.025,-.804,.953],[.219,-.745,.985],[.614,-.552,1.026],
-  [.846,-.204,.961],[.873,.165,.805],[.732,.49,.718],
-  [.471,.587,.677],[.325,.546,.712],[.123,.681,.673],
-  [-.035,.652,.678],[-.178,.709,.613],[-.337,.627,.63],
-  [-.559,.641,.542],[-.786,.517,.485],[-.845,.279,.546]
- ],
- inner:[[-.579,.237,.752],[-.265,.208,.851],[.025,.296,.876],
-  [.487,.068,.971],[.714,-.068,.981],[.113,-.212,.961]],
- plates:[
-  [0,1,2,18,17],[2,3,4,23,19,18],[4,5,6,22,21,23],
-  [6,7,8,22],[8,9,10,20,21,22],[10,11,12,13,20],
-  [13,14,15,16,18,19,20],[16,17,18],[19,23,21,20]
- ],
- base:[[0,-.89,-.233],[2,-.59,-.78],[4,.27,-.778],[6,.774,-.176],
-  [8,.85,.566],[11,.242,.765],[14,-.389,.853],[16,-.994,.431]]
-}
-
 // Build the visible plates and the buried shell together. All polygons
 // use their whole area normal, so tessellating a plane cannot paint
 // diagonals across it. The same vertices go to depth, picking and colour.
-export function outcrop(kind,place,index,emit,niche){
- const {rim,inner,plates,base}=kind==='slab'?slab:wedge
+export function outcrop(place,index,emit,niche){
+ const {rim,inner,plates,base}=slab
  const coords=[...rim,...inner,...base.map(([,u,v])=>[u,v,0])]
  const points=coords.map(([x,z,h])=>place(x,h,z))
  const start=rim.length+inner.length
@@ -105,7 +85,7 @@ export function outcrop(kind,place,index,emit,niche){
   const ids=ring.map(i=>{
    const [x,z,h]=coords[i]
    let grain=null
-   if(kind==='slab'&&!reverse){
+   if(!reverse){
     if(project===top)grain=[x,z,1]
     else if(ring[0]>=20)grain=[x,h===0?.9:-.9,-1]
    }
@@ -114,39 +94,47 @@ export function outcrop(kind,place,index,emit,niche){
   for(const [a,b,c] of tris)index.push(ids[a],ids[reverse?b:c],ids[reverse?c:b])
  }
  const top=([u,v])=>new Vector2(u,v)
- // A small, low bed in the recess of the broken lip. It finishes at
- // three actual corners of the ledge. There is no green on the dry plane.
- const lip=[
-  [.327,.102,.96],[.307,.108,.962],[.296,.115,.964],[.278,.118,.966],
-  [.269,.125,.967],[.245,.141,.969],[.231,.145,.971],[.204,.128,.974],
-  [.182,.144,.975],[.193,.158,.976],[.149,.172,.978],[.157,.204,.978],
-  [.19,.218,.974],[.208,.208,.974],[.202,.249,.971],[.235,.261,.968],
-  [.247,.296,.965],[.279,.281,.96],[.274,.236,.961],[.299,.252,.954]
- ]
- function mossLip(ring){
-  const seam=lip.map(([x,z,t])=>{
-   coords.push([x,z,t])
-   return points.push(place(x,t,z))-1
-  })
-  panel([21,...seam,...ring.slice(2)],top,0)
-  const rim=[21,22,23,...seam.reverse()]
-  const center=place(.249,.977,.181)
-  const edge=rim.map(i=>emit(points[i],points[i].clone().sub(center).normalize()
-    .multiplyScalar(.24).add(new Vector3(.155,1,.037)).normalize(),0,1,0))
-  const raised=rim.map(i=>points[i].clone().lerp(center,.215))
-  const cap=raised.map((p,i)=>{
-   p.y+=.029+.012*Math.sin(4*i)
-   return emit(p,new Vector3(.149+Math.sin(i)*.062,1,.028+.059*Math.cos(i)).normalize(),.072*Math.sin(i*1.65),1,1)
-  })
-  for(let i=0;i<edge.length;i++){
-   const j=(i+1)%edge.length
-   index.push(edge[i],cap[i],edge[j],edge[j],cap[i],cap[j])
+ // Keep a few torn, raised moss islands in the joint. Cut the holes
+ // and the rims from identical coordinates, including under magnification.
+ function pocket(ring){
+  const loops=[],holes=[]
+  for(const [x,z,w,d] of [[.247,.193,.038,.022],[.186,.22,.025,.009],
+   [.242,.26,.023,.012],[.198,.174,.012,.006],[.158,.19,.01,.007]]){
+   const loop=[]
+   for(const [a,b] of [[-1,-.05],[-.55,-.74],[-.22,-.51],[.14,-1],
+    [.42,-.6],[1,.22],[.65,.84],[.32,.75],[.16,1],[-.51,.66]]){
+    const u=x+w*a,v=z+d*b+.29*w*a
+    const h=.995-.112*u-.04*v
+    coords.push([u,v,h])
+    loop.push(points.push(place(u,h,v))-1)
+   }
+   loops.push(loop)
+   holes.push(loop.map(i=>top(coords[i])))
   }
-  for(const [a,b,c] of ShapeUtils.triangulateShape(rim.map(i=>top(coords[i])),[]))
-   index.push(cap[a],cap[c],cap[b])
+  const ids=[...ring,...loops.flat()].map(i=>{
+   const [x,z]=coords[i]
+   return emit(points[i],new Vector3(.18,1,.09).normalize(),ring.includes(i)?0:-.046,0,0,[x,z,1])
+  })
+  for(const [a,b,c] of ShapeUtils.triangulateShape(ring.map(i=>top(coords[i])),holes))
+   index.push(ids[a],ids[c],ids[b])
+  for(const loop of loops){
+   const middle=loop.reduce((v,i)=>v.add(points[i]),new Vector3()).divideScalar(loop.length)
+   const edge=loop.map(i=>emit(points[i],new Vector3(.15,1,.04).normalize(),0,1,0))
+   const cap=loop.map((i,j)=>{
+    const p=points[i].clone().lerp(middle,.34)
+    p.y+=Math.min(.024,.22*middle.distanceTo(points[i]))*(.83+.17*Math.sin(3*j))
+    return emit(p,new Vector3(.19,1,.11).normalize(),.06*Math.sin(i*1.65),1,1)
+   })
+   for(let i=0;i<edge.length;i++){
+    const j=(i+1)%edge.length
+    index.push(edge[i],cap[i],edge[j],edge[j],cap[i],cap[j])
+   }
+   for(const [a,b,c] of ShapeUtils.triangulateShape(loop.map(i=>top(coords[i])),[]))
+    index.push(cap[a],cap[c],cap[b])
+  }
  }
  for(const ring of plates){
-  if(kind==='slab'&&ring[0]===21&&niche.moss>.13)mossLip(ring)
+  if(ring[0]===21&&niche.moss>.13)pocket(ring)
   else panel(ring,top,0)
  }
  for(let j=0;j<base.length;j++){
@@ -168,7 +156,7 @@ function mossBeds(faces,cover,radius,seed,clearance){
  const beds=[]
  for(const [id,face] of faces.entries()){
   const water=clearance?Math.min(...face.corners.map(q=>clearance(q.p))):Infinity
-  if(water<.18||face.triangles)continue
+  if(water<.18)continue
   const {moss}=rockNiche(radius,face.normal.y,cover,0,0,water)
   if(moss<.29||face.area<.24)continue
   // Water running down a broad face accumulates on its lower rim.

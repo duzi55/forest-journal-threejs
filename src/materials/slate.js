@@ -182,7 +182,7 @@ export function slatePaint(wet=false){
    varying vec3 world,local,axis,rest,sweep;
    varying vec4 material;
    varying vec2 bed;
-   varying float pebble,growth;
+   varying float pebble,growth,foot;
    attribute vec3 brushNormal;
    attribute vec4 bedding;
    #ifdef WET_STONE
@@ -202,9 +202,11 @@ export function slatePaint(wet=false){
     sweep=(vec4(normalMatrix*brushNormal,0.)*viewMatrix).xyz;
     axis=normalize((vec4(normalMatrix*normal,0.)*viewMatrix).xyz);
     #ifdef WET_STONE
+     foot=0.;
      growth=tint.z*smoothstep(.02,.18,tint.y);
      material=vec4(.095*(tint.x-.45),step(.49,tint.w),max(0.,2.*tint.w-1.),tint.y);
     #else
+     foot=1.-smoothstep(.1,.91,bedding.y);
      growth=retention;
      material=load;
     #endif
@@ -215,8 +217,27 @@ export function slatePaint(wet=false){
    varying vec3 world,local,axis,rest,sweep;
    varying vec4 material;
    varying vec2 bed;
-   varying float pebble,growth;
+   varying float pebble,growth,foot;
    uniform sampler2D brush;
+   #ifdef ROCK_CONTACTS
+    uniform vec4 sole[5],rootLine[12];
+    float pressure(vec3 p){
+     float occlusion=0.;
+     for(int i=0;i<5;i++){
+      vec3 d=(p-sole[i].xyz)/sole[i].w;
+      occlusion=max(occlusion,1.-smoothstep(.28,1.22,length(d*vec3(1.,2.,.87))));
+     }
+     for(int i=0;i<12;i+=2){
+      vec4 a=rootLine[i],b=rootLine[i+1];
+      vec3 v=b.xyz-a.xyz;
+      float f=clamp(dot(p-a.xyz,v)/dot(v,v),0.,1.);
+      vec4 q=mix(a,b,f);
+      float gap=length((p-q.xyz)*vec3(1.,.65,1.))-q.w;
+      occlusion=max(occlusion,1.-smoothstep(-.015,.144,gap));
+     }
+     return occlusion;
+    }
+   #endif
    // Lay long strokes along the shelf, and lean into the fault
    // on the returns. Blend paint, never the projection coordinates.
    vec2 stoneGrain(vec3 p,vec3 n){
@@ -263,10 +284,14 @@ export function slatePaint(wet=false){
     vec3 mineral=${paintStop(stone,.488)}+vec3(.004,.001,.024);
     mineral+=material.x+chip*(1.+.19*pebble);
     #ifdef WET_STONE
-     // Only the short contact at the moving waterline can change the
-     // pigment. Never use a vertical ramp to model the lighting.
-     mineral+=vec3(-.025,-.006,.006);
-     mineral*=mix(vec3(.57,.69,.78),vec3(1.),smoothstep(.002,.128,material.w+.07*tip.g));
+     // tint.y is signed clearance from the local (sloping) stream.
+     // Break the high-water mark into short dabs, leaving the toe cold.
+     float h=material.w;
+     float wet=1.-smoothstep(.187,.245,h+.14*drag+.097*dab);
+     float drowned=1.-smoothstep(-.115,.005,h);
+     mineral+=vec3(.052,.047,.035)*(1.-wet);
+     mineral*=mix(vec3(1.),vec3(.49,.61,.726),wet);
+     mineral=mix(mineral,vec3(.099,.233,.263)+.34*mineral,drowned);
     #endif
     float clump=band(.013,tip.r+.67*tip.g+.36*drag);
     float crust=band(.268,.82*tip.r-.41*block.g+.81*tip.g);
@@ -277,6 +302,13 @@ export function slatePaint(wet=false){
      mineral+=vec3(.061,.021,-.061)+.052*dry+.062*(tuft-.5);
     }
     mineral+=vec3(.035,.044,-.062)*crust*smoothstep(.35,.82,growth)*(1.-moss);
+    #ifdef WET_STONE
+     // Only sheltered ledges with deep retained soil can support a sod
+     // edge. The broken edge wraps over the lip under the rooted tufts.
+     float shelf=band(.948,growth+.29*dab+.16*drag);
+     float sod=shelf*smoothstep(.48,.84,up)*smoothstep(1.16,1.39,h)*(1.-moss);
+     mineral=mix(mineral,vec3(.342,.349,.197)+.078*flake+.054*dry,.84*sod);
+    #endif
     // Offset with the receiving plane rather than its smoothed normal.
     float incidence=dot(face,beam);
     float reach=.13;
@@ -296,7 +328,7 @@ export function slatePaint(wet=false){
     // Cel values follow the same sun and sky as the meadow. Quantise
     // the orientation, keeping the moving canopy and cloud masks intact.
     float facing=max(0.,dot(n,beam));
-    float turn=up+(.051*flake+.028*dry)*(1.-slab);
+    float turn=up+(.068*flake+.038*dry)*(1.-slab);
     float shoulder=smoothstep(.225,.36,turn);
     float cap=smoothstep(.64,.774,turn);
     float skyView=.482+.204*shoulder+.314*cap;
@@ -309,6 +341,32 @@ export function slatePaint(wet=false){
     vec3 key=sunColour*vec3(.775,.859,.873)*direct*(1.-.43*moss);
     vec3 paint=mineral*(diffuse+key);
     paint+=direct*vec3(.046,.044,.027)+vec3(.01,.018,.024)*cap*(1.-moss);
+    #ifdef WET_STONE
+     float scuff=band(.092,drag+tip.r*.35);
+     float sheen=(.036+.107*scuff)*smoothstep(.13,.61,up+.115*flake);
+     float rim=1.-smoothstep(.012,.047,abs(h-.162+.105*drag));
+     paint+=wet*vec3(.32,.72,1.)*(sheen+.069*rim*scuff)*(.67+.33*gap);
+     paint=mix(paint,vec3(.059,.134,.164)+.23*paint,.76*drowned);
+    #else
+     // The surrounding meadow returns a little ochre on low facets,
+     // strongest where the grass sees the sun.
+     float bounce=(.25+.75*foot)*(1.-.84*cap)*(.49+.51*gap)*(1.-.54*shade);
+     paint+=vec3(.113,.111,.046)*bounce;
+     if(slab>.5&&lip<.5){
+      vec2 p=(bed*2.-1.-vec2(.252,.192))*vec2(6.4,6.1);
+      float pocket=1.-smoothstep(.27,1.14,length(p)+.53*drag);
+      paint*=1.-.149*pocket;
+      float lichen=band(.168,dab+.24*drag)*pocket;
+      paint=mix(paint,paint*vec3(.85,1.05,.52),.68*lichen);
+     }
+     #ifdef ROCK_CONTACTS
+      float joint=pressure(world);
+      float grit=band(.083,drag+.64*tip.r);
+      float loam=joint*grit*smoothstep(.64,.89,growth+.27*joint);
+      paint=mix(paint,paint*vec3(1.12,.83,.47),loam);
+      paint*=1.-(.51+.12*grit)*joint;
+     #endif
+    #endif
     paint=wash(paint,direct,moss);
     #ifdef SUN_FILTER
      float d=length(cameraPosition-world);

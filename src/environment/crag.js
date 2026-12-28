@@ -61,6 +61,20 @@ function shear(faces,yaw,dip,offset,taper,depth){
  return parts
 }
 
+// A secondary seam dies into the shoulder at both ends. The two
+// bevels share the same tip, independent of the underlying face count.
+function fissure(faces,z,y,dip,length,width){
+ const across=p=>p.z-z+dip*(p.y-y)
+ const extent=p=>width*(1-Math.abs(p.y-y)/length)
+ faces=partition(partition(faces,p=>p.y-y),across)
+ faces=partition(partition(faces,p=>extent(p)+across(p)),p=>extent(p)-1.74*across(p))
+ for(const p of new Set(faces.flat())){
+  const span=across(p)
+  p.x-=1.18*Math.max(0,extent(p)+Math.min(span,-1.74*span))
+ }
+ return faces
+}
+
 // Weather a long, exposed edge. Strike across its middle obliquely,
 // tipping the broken part both sideways and vertically. A second,
 // shorter facet returns to the original plane beyond the chip.
@@ -102,7 +116,7 @@ function wear(faces,rand){
 
 // Build the crown, shoulder and foot from intersecting oblique planes.
 // No shared run of pillars, no regular divisions in either direction.
-export function crag(seed,place){
+export function crag(seed,place,split=false){
  seed=Math.imul(seed^1763,0x9e3779b1)
  const rand=(a,b)=>a+(b-a)*((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const shape=block(2)
@@ -132,6 +146,40 @@ export function crag(seed,place){
  faces=shear(faces,bearing-rand(.43,1.12),rand(.38,.99),rand(-.26,.5),.077,.91)
  faces=shear(faces,bearing+rand(1.55,2.88),rand(-.38,.32),rand(-.61,.22),.068,-.55)
  for(let i=0;i<6;i++)faces=wear(faces,rand)
+ if(split){
+  faces=fissure(faces,.512,.883,.72,.072,.047)
+  faces=fissure(faces,.307,.836,-1.02,.082,.034)
+ }
+ const result=rockFaces(faces,place,false,true)
+ for(const f of result)f.roof=f.normal.y>.51
+ return result
+}
+
+// Low beds break across the bedding and shed thin wedges along the toe.
+// Keep the interior of the crown level enough to stand on. Side normals
+// start on a different bearing at each height and never align to a box.
+export function bedrock(seed,place,depth=1){
+ const r=(a,b)=>a+(b-a)*((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const shape=block(2),phase=r(-3,3)
+ for(let j=0;j<3;j++){
+  const count=[8,7,5][j]
+  for(let i=0;i<count;i++){
+   const a=phase+j*.51+(i+r(-.21,.21))*Math.PI*2/count
+   const dip=[r(.05,.45),r(.78,1.68),r(-.84,-.35)][j]
+   const span=[r(.82,1.03)+.35*dip,r(.35,.68)+dip,r(.55,.81)][j]
+   shape.cut(Math.cos(a),dip,Math.sin(a),span)
+  }
+ }
+ let faces=shape.faces
+ if(depth>0){
+  faces=shear(faces,r(-.5,.7),r(.9,1.28),r(.19,.43),.084,-.77)
+  faces=wear(faces,r)
+ }
+ if(depth>1){
+  faces=shear(faces,r(1.17,1.87),r(-.43,.14),r(-.31,.26),.092,-1.11)
+  faces=wear(wear(faces,r),r)
+  if(depth>2)faces=shear(faces,-.88,.46,.267,.122,1.15)
+ }
  const result=rockFaces(faces,place,false,true)
  for(const f of result)f.roof=f.normal.y>.51
  return result

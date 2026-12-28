@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {facetedRock} from './valley-facets.js'
+import {bedrock} from './crag.js'
+import {riverPebble} from './valley-facets.js'
 import {writeValleyRock,brushNormals} from './valley-rocks.js'
 import {scene} from '../materials/batches.js'
 import {tideInk} from '../materials/tide-ink.js'
@@ -62,12 +63,16 @@ const ledges=[
  [-37.7,.64,.13,.09,.07],[-36.1,-.96,.48,.31,.34],
  [-30.2,.86,.35,.29,.18],[-28.6,.92,.31,.19,.18],
  [-27.5,.49,.2,.16,.09],[-27.3,.82,.14,.12,.12],[-26.5,.96,.49,.42,.32],
- [-26.2,1.17,.42,.28,.28],[-25.96,.23,.27,.17,.22],
- [-25.35,-.05,.16,.12,.13],[-25.22,-.94,.72,.61,.54],
- [-24.87,-.41,.32,.16,.15],[-24.17,-.84,.51,.24,.24],[-23.45,.73,.32,.26,.19],
- [-22.97,.94,.67,.5,.33],[-22.55,.72,.43,.28,.29],[-22.35,.91,.84,.67,.6],
+ [-26.2,1.17,.42,.28,.28],[-25.81,.07,.29,.21,.16],
+ [-25.68,.14,.12,.086,.067],[-25.22,-.94,.72,.61,.54],
+ [-24.98,-.61,.37,.24,.18],[-24.17,-.84,.51,.24,.24],[-23.45,.73,.32,.26,.19],
+ [-22.97,.94,.67,.5,.33],[-22.55,.72,.43,.28,.29],[-22.35,.91,.93,.655,.53],
  [-22.1,1.36,.71,.7,.35],[-21.38,.96,.39,.22,.23],[-20.87,.22,.31,.25,.16],
- [-20.43,.08,.41,.24,.12],[-20.13,.82,.59,.46,.39],[-20.899,1.213,1.858,.927,1.585,[.898,.05,-.149,114,'bank']],
+ [-20.43,.08,.41,.24,.12],[-20.13,.82,.59,.46,.39],// Four beds of a single outcrop, independently inclined and fractured.
+ [-20.899,1.213,1.38,1.06,1.51,[.31,.11,-.146,114]],
+ [-20.55,1.28,1.08,.84,1.16,[-.34,-.23,-.073,149]],
+ [-20.825,1.033,.84,.68,.88,[.45,.106,-.175,119]],
+ [-20.13,1.042,1.28,.63,.57,[-.14,-.13,-.096,435]],
  [-19.64,.81,.67,.66,.41],[-18.95,-.97,.68,.42,.47],[-17.84,-1.13,1.33,.76,.67],
  [-15.3,.81,.56,.38,.29],[-13,-.94,1.21,.87,.92],[-12.4,-.7,.22,.19,.13],
  [-9.46,.76,.49,.32,.27],[-7.51,.88,.72,.55,.59],[-3,-.95,.65,.42,.37],
@@ -101,17 +106,22 @@ function cutStones({section,seed,heightAt,sample},root){
   if(bed==null)return
   const offset=Math.abs(x-channel.x)-channel.half
   if(sample?offset>.03:w<.41&&offset>.38&&bed>channel.y+.14)return
-  const base=Math.max(channel.y,bed-.26*h)
-  // Draw the same number of random samples even when the silhouette
-  // of a foreground block is directed by the scene.
   const angles=[rand(-.73,.73),rand(-.21,.27),rand(-.21,.18),seed]
-  const [angle,tilt,pitch,shape,profile]=plane||angles
-  const c=Math.cos(angle),s=Math.sin(angle),tint=rand(-.08,.08)
-  const lichen=Math.abs(x-channel.x)>.78*channel.half?rand(.28,1):0
+  const [angle,tilt,pitch,shape]=plane||angles
+  const tint=rand(-.08,.08)
+  const lichen=plane ? .97:Math.abs(x-channel.x)>.78*channel.half?rand(.28,.62):0
+  const base=Math.max(channel.y,bed-.26*h)
+  // Rotate the long axis towards the current before applying the two
+  // radii. The wet section continues below the water to a broader heel.
+  const slope=(section(z+.07).x-section(z-.07).x)/.14
+  const yaw=plane?angle:Math.atan2(-1,slope)+angle*.54
+  const c=Math.cos(yaw),s=Math.sin(yaw)
   const bottom=Math.min(bed,channel.y,base-.31*h)-.11
-  const faces=facetedRock(shape,(u,t,v)=>new T.Vector3(
-   x+w*(u*c+v*s),bottom+(base+h-bottom)*t+h*(u*tilt+v*pitch),z+d*(v*c-u*s)
-  ),true,profile)
+  const faces=plane?bedrock(shape,(u,t,v)=>new T.Vector3(
+   x+w*u*c+d*v*s,bottom+(base+h-bottom)*t+h*(u*tilt+v*pitch),z+d*v*c-w*u*s
+  ),h>1.3?3:2):riverPebble(shape,(u,t,v)=>new T.Vector3(
+   x+w*u*c+d*v*s,base+h*((t-.51)*2+.32*(u*tilt+v*pitch)),z+d*v*c-w*u*s
+  ),w<.305)
   const radius=Math.sqrt(w*d)
   writeValleyRock(faces,ids,(p,normal,ink,moss,crest,grain,local)=>{
    normals.push(normal.x,normal.y,normal.z)
@@ -135,17 +145,28 @@ function cutStones({section,seed,heightAt,sample},root){
   }
   if(edges.length<3)return
   edges.sort((a,b)=>Math.atan2(a[1]-z,a[0]-x)-Math.atan2(b[1]-z,b[0]-x))
-  stones.push({x,z,w,d,h,edges})
+  const across=Math.max(...edges.map(([u])=>Math.abs(u-x)))
+  const along=Math.max(...edges.map(([,v])=>Math.abs(v-z)))
+  stones.push({x,z,w:across,d:along,h,edges})
  }
  for(const [z,f,w,d,h,plane] of sample?example:ledges){
   const bank=section(z),x=bank.x+f*bank.half
   cut(x,z,w,d,h,plane)
-  for(let j=0;j<Math.min(5,Math.floor(w*5));j++){
-   const a=rand(-Math.PI,Math.PI),b=rand(.89,1.58)
-   const r=Math.min(.34,w*rand(.13,.43))
-   cut(x+w*b*Math.cos(a),z+d*b*Math.sin(a),r,r*rand(.52,.89),r*rand(.31,.72))
+  // Let a pair collect on just one shoulder of a parent stone.
+  // The companion offsets follow the tangent, including on bends.
+  if(plane||w<.255)continue
+  const side=rand(0,1)<.5?-1:1
+  const yaw=Math.atan2(1,(section(z+.07).x-section(z-.07).x)/.14)
+  const c=Math.cos(yaw),s=Math.sin(yaw)
+  for(let j=0;j<2;j++){
+   const u=w*(j?rand(.68,.98):rand(-.11,.36)),v=d*side*(j?1.04:1.23)
+   const r=Math.min(.32,w*(j?rand(.16,.26):rand(.28,.44)))
+   cut(x+u*c-v*s,z+u*s+v*c,r,r*rand(.62,.93),r*rand(.36,.68))
   }
  }
+ // A slumped shoulder meets the vertical joint just above the wash.
+ // Build it last to keep the downstream scatter independent of this cut.
+ if(!sample)cut(14.32,-20.303,.731,.49,.714,[-.42,.29,-.138,891])
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
  g.setAttribute('bedding',new T.Float32BufferAttribute(bedding,4))

@@ -25,7 +25,7 @@ export function rockNiche(radius,up,cover,root=0,shelter=0,water=Infinity){
 // Index upward-facing triangles, including the caps of the moss beds.
 // Sampling the topmost surface rejects buried shelves and the inside of
 // overlapping rock groups. Only used during construction.
-function surfaces(root){
+export function rockSurfaces(root){
  const cells=new Map(),faces=[]
  const key=(x,z)=>x*65536+z
  root.updateWorldMatrix(true,true)
@@ -85,6 +85,8 @@ function surfaces(root){
 // Use the bottom of the real trunk and spreading roots. Branches
 // passing high overhead cannot seed tufts on the stone below.
 function rootsOf(root){
+ // Shelves may have been indexed before the trees were placed.
+ root.updateWorldMatrix(true,true)
  const cells=new Map()
  root.traverse(o=>{
   if(!['wood','trunk'].includes(o.userData.treePart)||!o.geometry?.attributes.position)return
@@ -120,8 +122,8 @@ function rootsOf(root){
 // Both stream stones and dry ledges feed the same undergrowth batches.
 // The colony has to find purchase at every individual root, including
 // at a broken edge. It can span a joint, but not an unsupported gap.
-export function plantRockShelves(root,herbs,heightAt){
- const {faces,surface}=surfaces(root),nearRoot=rootsOf(root)
+export function plantRockShelves(root,herbs,heightAt,chart=rockSurfaces(root)){
+ const {faces,surface}=chart,nearRoot=rootsOf(root)
  const nearest=v(),footprint=v()
  const beds=[]
  const count={turf:0,fern:0,herb:0}

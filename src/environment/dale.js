@@ -66,6 +66,10 @@ function daleMaterial(seed,plot,strokeScale,bands){
     }
     float bank,chip;
     vec3 pigment=slopeInk(brush,local/strokeScale,normalize(localAxis),field,moving,bank,chip);
+    #ifdef STREAM_BANK
+     float damp=1.-smoothstep(.081,.32,bank+.19*chip);
+     pigment=mix(pigment,vec3(.19,.184,.151)+.118*chip,.84*damp);
+    #endif
     #ifdef INSPECT_TURF
      if(rawTurf){gl_FragColor=vec4(pigment,1.);return;}
     #endif

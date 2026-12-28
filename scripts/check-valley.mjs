@@ -8,12 +8,13 @@ import {valleyPlugins} from './valley-plugins.mjs'
 import {options} from './options.mjs'
 
 async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,clock,wind,
- miniature,treeShadows,clearScene,facetedRock,writeRock,valleyOverhang}){
+ miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang}){
  function require(ok,msg){if(!ok)throw Error(msg)}
  // A cut has one shared boundary. Every edge has a neighbour and every
  // triangle winds outward, including the bevels of water-worn stones.
  for(const worn of [true,false])for(let seed=0;seed<256;seed++){
-  const faces=facetedRock(seed,(x,y,z)=>new T.Vector3(3*x+.13*y,y-.27*x,z),worn)
+  const place=(x,y,z)=>new T.Vector3(3*x+.13*y,y-.27*x,z)
+  const faces=worn?riverPebble(seed,place,seed%2===0):facetedRock(seed,place)
   const vertices=new Map(),edges=new Map(),index=[],points=[]
   const id=v=>{
    if(!vertices.has(v))vertices.set(v,vertices.size)
@@ -28,6 +29,15 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
    }
   }
   require(vertices.size-edges.size+faces.length===2&&[...edges.values()].every(n=>n===2),'Open cut '+seed)
+  if(worn){
+   const local=[...vertices.keys()].map(q=>q.local)
+   const reach=pts=>Math.max(...pts.map(p=>Math.hypot(p.x,p.z)))
+   const belt=reach(local.filter(p=>p.y>.36&&p.y<.53))
+   require(belt>.9&&reach(local.filter(p=>p.y>.90))<.8*belt,'Flat cobble crown '+seed)
+   require(reach(local.filter(p=>p.y<.16))<.9*belt,'Vertical cobble heel '+seed)
+   for(const f of faces)for(const n of f.normals)
+    require(n.dot(f.normal)>0,'Inverted cobble normal '+seed)
+  }
   writeRock(faces,index,({p},normal)=>points.push({p,normal})-1)
   for(let i=0;i<index.length;i+=3){
    const {p:a,normal}=points[index[i]],b=points[index[i+1]].p,c=points[index[i+2]].p
@@ -61,7 +71,9 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   steps++
  }
  require(maxRise<.03&&minEye>1.25,'Camera jumps or clips the route')
- const {position,section}=scene.getObjectByName('银溪 · 碎光与回水').geometry.attributes
+ const water=scene.getObjectByName('银溪 · 碎光与回水')
+ require(water.material.transparent,'Lost submerged rock pass')
+ const {position,section}=water.geometry.attributes
  const widthOfRow=position.count/561
  require(widthOfRow%2===1,'Missing midstream station')
  let reaches=0,wet=false
@@ -528,9 +540,9 @@ const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolv
  import {miniature} from './src/core/lens.js'
  import {clearScene} from './src/core/resources.js'
  import {wind,clock} from './src/environment/wind.js'
- import {facetedRock,writeRock} from './src/environment/valley-facets.js'
+ import {facetedRock,riverPebble,writeRock} from './src/environment/valley-facets.js'
  window.runValley=()=> (${inspect})({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,
-  clock,wind,miniature,treeShadows,clearScene,facetedRock,writeRock,valleyOverhang})
+  clock,wind,miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang})
 `}})
 const browser=await chromium.launch({
  executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
