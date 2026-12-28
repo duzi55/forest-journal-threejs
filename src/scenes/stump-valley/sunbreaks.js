@@ -27,7 +27,9 @@ export const lobes=[
  // Thin trailing shreds between the broad decks.
  [7.6,1.4,16.84,11.7,1.49,1.63,-.08,.14],
  [21.1,3.5,-20,16.2,1.52,3.43,.14,.24],
- [-20.4,3.1,-23.9,16.7,1.48,4.13,-.15,-.29]
+ [-20.4,3.1,-23.9,16.7,1.48,4.13,-.15,-.29],
+ [27.2,.8,-11.4,13.2,3.4,6.8,-.05,.17],
+ [16.8,-1.3,-1.04,9.8,1.8,3.13,.09,-.22]
 ]
 
 export function overhead(world){
@@ -61,6 +63,6 @@ export function valleySun(scene,ground,banks){
   banks,beam:light.beam,center:[0,5,-55],span:252,size:384,
   // Warm direct sun, with a cooler diffuse sky under the moving banks.
   // Wood, water, grass and rock all receive the same illuminants.
-  key:[1.347,1.016,.708],ambient:[.543,.529,.502]
+  key:[1.338,1.011,.786],ambient:[.527,.51,.485]
  })
 }

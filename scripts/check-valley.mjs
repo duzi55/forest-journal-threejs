@@ -217,6 +217,31 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const meshes=[]
  for(const root of [scene,model.sky.scene])root.traverse(o=>{if(o.isMesh)meshes.push([o,o.geometry,o.material])})
  const directions={dawn:null,left:[-1,.72,.05],right:[1,.72,.05],front:[0,.72,1],back:[0,.72,-1],top:[0,1,0],restore:null}
+ // Look through the left saddle from the reference camera. The fog can
+ // move, but the geometry behind it must step back at least twice.
+ const survey=new T.Raycaster()
+ const ridge=scene.getObjectByName('苍岭与高坡')
+ function trace(obj,x,y){
+  survey.setFromCamera({x:x/720-1,y:1-y/405},camera)
+  const hit=survey.intersectObject(obj,false)[0]
+  require(hit,'No terrain at '+x+','+y)
+  return hit
+ }
+ const ranges=[247,203,170].map(y=>trace(ridge,449,y).distance)
+ require(ranges[1]-ranges[0]>80&&ranges[2]-ranges[1]>140,'Western pass collapsed '+ranges)
+ // A second silhouette used to bisect the western rock face.
+ // Sample both sides of that edge and the ledge below the fog.
+ const gaps=[135,175,215].map(x=>Math.abs(trace(ridge,x,179).distance-trace(ridge,x,190).distance))
+ require(Math.max(...gaps)<30,'Double silhouette across the west face '+gaps)
+ const normalY=[283,296,311].map(y=>trace(ridge,206,y).normal.y)
+ require(normalY[0]>.75&&normalY[1]<.7&&normalY[2]>.8,'Lost shoulder, scarp or foot '+normalY)
+ // A continuous steep shoulder selects bare rock across the right bend.
+ // Keep some exposed cuts, with gentler ground between them.
+ let verge=0
+ for(let x=948;x<1090;x+=10){
+  if(trace(soil,x,636+.147*(x-975)).normal.y>.81)verge++
+ }
+ require(verge>=6,'Unbroken rock along the meadow bank '+verge)
  const passes=[],frames=[]
  let withoutFine
  const info=renderer.info.render
@@ -273,7 +298,8 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  require(specks<4,'Non-finite slate pigment '+specks)
  const change={}
  for(const [key,box] of Object.entries({
-  cliff:[.02,.51,.16,.76],wood:[.61,.25,.73,.47],meadow:[.71,.69,.86,.78],
+  highRock:[.113,.217,.166,.265],foothill:[.124,.36,.216,.402],
+  clearing:[.464,.521,.756,.569],cliff:[.02,.51,.16,.76],wood:[.61,.25,.73,.47],meadow:[.71,.69,.86,.78],
   slab:[.105,.807,.252,.867],pine:[.085,.035,.224,.089],hedge:[.552,.59,.611,.615],
   leftLog:[.27,.51,.343,.543],rightLog:[.863,.584,.96,.629],
   brook:[.474,.8,.552,.832],sky:[.36,.043,.51,.15],traveller:[.348,.644,.36,.688]
@@ -557,7 +583,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {buildMs,steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,cycle}
+ return {buildMs,terrain:{ranges,gaps,normalY,verge},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`
