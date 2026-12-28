@@ -15,8 +15,8 @@ void vertex(){
  float cover=bed.b*step(h,bed.g);
  world=p;
  float t=age_at(p);
- float rain=rate(t)*(1.-.86*cover);
- float wet=cover*(smoothstep(33.,48.,t)-smoothstep(60.,79.,t));
+ float rain=rate(t)*(1.-.83*cover);
+ float wet=cover*(smoothstep(33.,49.,t)-smoothstep(60.,79.,t));
  float fade=1.-smoothstep(.69,1.0,length(xz*vec2(.153,.21)));
  fade*=1.-smoothstep(4.6,6.2,h);
  fade*=smoothstep(bed.r,bed.r+.10,h);

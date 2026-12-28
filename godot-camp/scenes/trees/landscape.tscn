@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/solids.gdshader" id="wood"]
+[ext_resource type="Shader" path="res://shaders/strokes.gdshader" id="ink"]
+[ext_resource type="Shader" path="res://shaders/paper_shadow.gdshader" id="paper"]
+[ext_resource type="Texture2D" path="res://art/brush.res" id="brush"]
+[ext_resource type="Texture2D" path="res://art/swatches.res" id="palette"]
+[ext_resource type="ArrayMesh" path="res://art/BirchWood.res" id="birch"]
+[ext_resource type="ArrayMesh" path="res://art/PineWood.res" id="pine"]
+[ext_resource type="ArrayMesh" path="res://art/PairCrown.res" id="leaves"]
+[ext_resource type="ArrayMesh" path="res://art/Cloud.res" id="sky"]
+
+[sub_resource type="ShaderMaterial" id="Bark"]
+shader = ExtResource("wood")
+shader_parameter/kind = 0
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/swatches = ExtResource("palette")
+
+[sub_resource type="ShaderMaterial" id="Canopy"]
+shader = ExtResource("ink")
+shader_parameter/kind = 0
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/brush = ExtResource("brush")
+shader_parameter/swatches = ExtResource("palette")
+
+[sub_resource type="ShaderMaterial" id="Cirrus"]
+shader = ExtResource("ink")
+shader_parameter/kind = 3
+shader_parameter/brush = ExtResource("brush")
+
+[sub_resource type="ShaderMaterial" id="Shade"]
+shader = ExtResource("paper")
+
+[sub_resource type="PlaneMesh" id="Sheet"]
+size = Vector2(18,18)
+
+[node name="Landscape" type="Node3D"]
+
+[node name="Birch" type="MeshInstance3D" parent="."]
+mesh = ExtResource("birch")
+material_override = SubResource("Bark")
+cast_shadow = 2
+
+[node name="Pine" type="MeshInstance3D" parent="."]
+mesh = ExtResource("pine")
+material_override = SubResource("Bark")
+cast_shadow = 2
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+mesh = ExtResource("leaves")
+material_override = SubResource("Canopy")
+cast_shadow = 2
+extra_cull_margin = 2.0
+
+[node name="Cloud" type="MeshInstance3D" parent="."]
+position = Vector3(0.29,5.88,0.4)
+mesh = ExtResource("sky")
+material_override = SubResource("Cirrus")
+cast_shadow = 0
+extra_cull_margin = 2.0
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+mesh = SubResource("Sheet")
+material_override = SubResource("Shade")
+cast_shadow = 0

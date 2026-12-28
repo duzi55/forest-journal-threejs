@@ -1,5 +1,24 @@
 extends CanvasLayer
 
+const Shower = preload("res://world/shower.gd")
+const Season = preload("res://world/season.gd")
+signal choose_scene(id: String)
+
+func list_scenes(scenes: Dictionary, current: String):
+	var row:=HBoxContainer.new()
+	row.name="Scenes"
+	add_child(row)
+	row.position=Vector2(16,18)
+	for id in scenes:
+		if not scenes[id].path: continue
+		var item:=Button.new()
+		button(row,item,scenes[id].name,choose_scene.emit.bind(id))
+		item.disabled=(id==current)
+		item.add_theme_stylebox_override("disabled",panel_style(Color("fff9ebea"),14,15))
+		item.add_theme_color_override("font_disabled_color",Color("715034"))
+		item.tooltip_text=scenes[id].note
+
+
 signal change_time(time:float)
 signal play
 signal sound
@@ -65,13 +84,7 @@ func _ready():
 
 func refresh(time:float, running:bool, audible:bool):
 	slider.set_value_no_signal(minf(90.,time))
-	var label:="雨后放晴"
-	if time<4.: label="晴间多云"
-	elif time<25.: label="雨云渐近"
-	elif time<37.: label="初雨"
-	elif time<55.: label="阵雨"
-	elif time<67.: label="雨势渐弱"
-	elif time<81.: label="云开见日"
+	var label:=Shower.phase(time)
 	status.text="%s   %02d s" % [label,mini(90,int(time))]
 	action.text="暂停" if running else "播放"
 	volume.text="关闭雨声" if audible else "开启雨声"
@@ -113,7 +126,5 @@ func build_calendar():
 
 func show_year(value:float, running:bool):
 	year_slider.set_value_no_signal(value)
-	season.text=["春","夏","秋","冬","春"][int(value)]
-	if value>2.08 and value<2.88: season.text="落叶"
-	if value>3.08 and value<3.94: season.text="萌芽"
+	season.text=Season.phase(value)
 	cycle.text="暂停换季" if running else "播放四季"

@@ -1,0 +1,1872 @@
+{
+  "schema": 1,
+  "sourceSchema": 1,
+  "seeds": {
+    "trees": 369621,
+    "stream": 82162
+  },
+  "scenes": {
+    "stump-valley": {
+      "name": "巨木溪谷",
+      "refs": [
+        "nature.riven-stump",
+        "nature.snag",
+        "nature.windfall",
+        "nature.valley-brook",
+        "nature.slate-ledge",
+        "nature.dale",
+        "plant.wind-swath",
+        "sky.valley",
+        "tree.black-pine-ink",
+        "tree.windswept-pine",
+        "plant.hedgerow",
+        "plant.fern",
+        "plant.tuft",
+        "plant.sorrel"
+      ],
+      "note": "从松荫下走到溪边岩台，涉过银蓝浅滩，在风草和层云间仰望巨大的断木。",
+      "path": null
+    },
+    "golden-field": {
+      "name": "金穗原野",
+      "refs": [
+        "tree.oak",
+        "tree.juniper",
+        "tree.apple",
+        "plant.hedgerow",
+        "nature.painted-ground",
+        "nature.painted-trail",
+        "plant.golden-ears",
+        "plant.golden-awns",
+        "plant.meadow-wash",
+        "plant.aster",
+        "plant.sorrel",
+        "plant.tuft",
+        "plant.rosette",
+        "nature.coast",
+        "sky.cumulus",
+        "sky.stratus",
+        "sky.fractus",
+        "house.hilltown",
+        "house.farm",
+        "house.belfry",
+        "house.gate",
+        "house.chapel",
+        "house.barn"
+      ],
+      "note": "从麦田出发，沿着海边的土径走进红瓦山城。自由漫游或切换到沿途漫步。",
+      "path": null
+    },
+    "giants": {
+      "name": "巨木森径",
+      "refs": [
+        "tree.redwood",
+        "tree.sun-pine",
+        "tree.mist-fir",
+        "nature.fern-rock",
+        "plant.wind-grass",
+        "plant.sorrel",
+        "tree.spruce",
+        "tree.blue-spruce",
+        "tree.fir",
+        "plant.tuft",
+        "plant.fern",
+        "plant.rosette",
+        "nature.boulder"
+      ],
+      "note": "在高耸的松杉之间沿径漫步。拖动环顾，滚轮或 W / S 前后移动。",
+      "path": null
+    },
+    "forest": {
+      "name": "秋日森径",
+      "refs": [
+        "tree.blue-spruce-ink",
+        "tree.spruce-ink",
+        "tree.fir-ink",
+        "tree.larch-ink",
+        "tree.juniper-ink",
+        "tree.birch-ink",
+        "tree.oak-ink",
+        "tree.ginkgo-ink",
+        "tree.maple-ink",
+        "tree.black-pine-ink",
+        "tree.cherry-ink",
+        "plant.tuft",
+        "plant.sorrel",
+        "plant.fern",
+        "plant.rosette",
+        "animal.wolf",
+        "sky.cloud"
+      ],
+      "note": "从黑松下走到枫树旁，认一认路上的扇形银杏叶。也可以跟随白狼穿过树林。",
+      "path": null
+    },
+    "camp": {
+      "name": "溪畔营地",
+      "refs": [
+        "tree.silver-birch",
+        "tree.pine",
+        "plant.aster",
+        "plant.lupine",
+        "nature.boulder",
+        "nature.shale",
+        "nature.brook",
+        "plant.meadow-wash",
+        "camp.tent",
+        "camp.fire",
+        "sky.cloud"
+      ],
+      "note": "帐篷旁的篝火、树间的灯串与缓流的溪水。",
+      "path": "res://camp.tscn"
+    },
+    "trees": {
+      "name": "风格化的树",
+      "refs": [
+        "tree.silver-birch",
+        "tree.pine",
+        "sky.cloud"
+      ],
+      "note": "旋转观察白桦与青松的枝层、叶色和迎风姿态。",
+      "path": "res://scenes/trees/trees.tscn"
+    },
+    "meadow": {
+      "name": "溪石与草",
+      "refs": [
+        "plant.aster",
+        "plant.lupine",
+        "nature.boulder",
+        "nature.shale",
+        "nature.brook",
+        "sky.cloud"
+      ],
+      "note": "沿溪岸观察草叶、苔石和水面笔触。",
+      "path": "res://scenes/meadow/meadow.tscn"
+    },
+    "shrine": {
+      "name": "四季山门",
+      "refs": [
+        "tree.longleaf",
+        "shrine.stairs",
+        "shrine.gate",
+        "shrine.fox",
+        "shrine.lantern",
+        "tree.maple",
+        "tree.silver-birch",
+        "tree.pine",
+        "nature.boulder",
+        "nature.shale",
+        "shrine.paving",
+        "plant.fern",
+        "plant.tuft",
+        "plant.lupine",
+        "plant.aster"
+      ],
+      "note": "立在石阶前，看春花、夏荫、秋枫和冬雪。",
+      "path": null
+    }
+  },
+  "assets": {
+    "tree.redwood": {
+      "name": "巨杉",
+      "category": "tree",
+      "kind": "highland",
+      "source": "presets/风格化的树/highland.js",
+      "defaults": {
+        "stature": 26,
+        "spread": 3.6,
+        "girth": 0.55,
+        "skirt": 0.36,
+        "seed": 712,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "巨杉原生于北美内华达山脉西坡。站在树下，最先看到的是向四周扩开的干基和厚厚的红褐色树皮，粗大的横枝远在头顶。"
+    },
+    "tree.sun-pine": {
+      "name": "金芽松",
+      "category": "tree",
+      "kind": "highland",
+      "source": "presets/风格化的树/highland.js",
+      "defaults": {
+        "stature": 9.4,
+        "spread": 1.84,
+        "girth": 0.112,
+        "seed": 892,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "金芽松借了欧洲赤松疏朗的树冠。它的原型能在干燥开阔的坡地生长，枝间露出橙褐色的树皮。枝头那一点浅金是画里的配色。"
+    },
+    "tree.mist-fir": {
+      "name": "雾蓝冷杉",
+      "category": "tree",
+      "kind": "highland",
+      "source": "presets/风格化的树/highland.js",
+      "defaults": {
+        "stature": 15.7,
+        "spread": 2.42,
+        "girth": 0.23,
+        "seed": 96,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "雾蓝冷杉的轮廓取自北美山地的白冷杉。冷凉的坡地上，长而扁的针叶向上弯，枝层从近地面一路收窄到尖顶。"
+    },
+    "tree.pine": {
+      "name": "青松",
+      "category": "tree",
+      "kind": "signature",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 369621,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "营地青松的树形取自北美乔松。它的原型喜欢凉爽湿润的林地，几根枝条从同一高度向四面伸开，层与层之间能望见天空。"
+    },
+    "tree.silver-birch": {
+      "name": "橙叶白桦",
+      "category": "tree",
+      "kind": "signature",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 369621,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "沿着浅色树干往上看，大枝斜着伸出，末端细梢才向下垂。垂枝桦喜欢日照充足的湿润地段，秋叶通常金黄，营地里则画成了橙金色。"
+    },
+    "tree.ginkgo": {
+      "name": "银杏",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 5.9,
+        "radius": 1.8,
+        "density": 1,
+        "seed": 115,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "银杏的叶脉从叶柄顶端一分再分，铺满整片小扇面。在阳光充足的庭院或路旁，到了深秋，满树黄叶常在短短几天里落下。"
+    },
+    "tree.spruce": {
+      "name": "云杉",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 7,
+        "radius": 1.51,
+        "density": 1,
+        "seed": 386,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "在冷凉湿润的山林里，沿着云杉的枝条看过去，主枝从笔直的树干横向伸出，细枝却一串串垂下来。长球果也朝下挂。"
+    },
+    "tree.maple": {
+      "name": "红枫",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 4.9,
+        "radius": 2.16,
+        "density": 1,
+        "seed": 162,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "在溪畔或湿地边缘，早春便能看到美国红枫的小红花。稍后长出的掌状叶两两相对，到了秋天，一树叶子能同时呈现红、橙、黄几种颜色。"
+    },
+    "tree.blue-spruce": {
+      "name": "蓝杉",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 6.5,
+        "radius": 1.48,
+        "density": 1,
+        "seed": 414,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "蓝杉原生于北美落基山一带，常见于湿润的溪谷。针叶绕着枝条向四面伸出，尖而硬。叶面蜡质让不同植株显出深浅不一的蓝绿。"
+    },
+    "tree.cherry": {
+      "name": "山樱",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 4.2,
+        "radius": 1.64,
+        "density": 1,
+        "seed": 296,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "山樱的枝条先向上长，再向两侧舒展。它参考的关山樱喜欢向阳、排水好的地方。花期过后，树皮上一道道横纹仍然很醒目。"
+    },
+    "tree.apple": {
+      "name": "苹果树",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 3.7,
+        "radius": 1.7,
+        "density": 1,
+        "fruit": 38,
+        "seed": 891,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "苹果树喜欢阳光充足、通风又不积水的果园。叶丛里能找到许多短短的结果枝。树长多高、枝条铺多开，也和砧木及修剪有关。"
+    },
+    "tree.oak": {
+      "name": "栎树",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 4.9,
+        "radius": 2.05,
+        "density": 1,
+        "seed": 552,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "这株栎树借了北美白栎的圆裂叶和宽冠。它的原型喜欢湿润、排水良好的土壤。在开阔处，低位的大枝能伸出很远。"
+    },
+    "tree.honey-crown": {
+      "name": "蜜色阔冠树",
+      "category": "tree",
+      "kind": "honeyCrown",
+      "source": "presets/风格化的树/honey-crown.js",
+      "defaults": {
+        "height": 5.05,
+        "radius": 2.77,
+        "density": 1,
+        "flush": 0.45,
+        "seed": 7112,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "林缘照片里，几片宽冠彼此交叠，拱起的长枝之间漏下点点天光。枝端有一簇簇蜜色的亮斑，仅凭照片还看不清是花还是新叶。"
+    },
+    "tree.fir": {
+      "name": "冷杉",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 6.6,
+        "radius": 1.34,
+        "density": 1,
+        "seed": 879,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "冷杉能在湿润阴凉的林下度过幼年。扁平的针叶向枝条两边铺开，叶背有两道浅色的纹路。抬头看，树顶附近的球果直立在枝上。"
+    },
+    "tree.birch": {
+      "name": "白桦",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 5.6,
+        "radius": 1.24,
+        "density": 1,
+        "seed": 680,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "白桦是喜光的先锋树种，常成片出现在采伐迹地或林间空地。细长的树干披着白皮，横向的深色短纹在远处也很显眼。"
+    },
+    "tree.larch": {
+      "name": "落叶松",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 6.32,
+        "radius": 1.24,
+        "density": 1,
+        "seed": 288,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "落叶松喜欢明亮的林地。细软的针叶在短枝上围成小簇。秋天针叶转黄，入冬后落尽，露出向两侧平展的枝条。"
+    },
+    "tree.juniper": {
+      "name": "圆柏",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 4.3,
+        "radius": 0.73,
+        "density": 1,
+        "seed": 772,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "圆柏喜欢向阳、排水好的地方，也能耐旱。顺着枝梢细看，一对对鳞片状的小叶紧贴细枝，层层相叠，围出一道窄长的常绿树冠。"
+    },
+    "tree.black-pine": {
+      "name": "黑松",
+      "category": "tree",
+      "kind": "tree",
+      "source": null,
+      "defaults": {
+        "height": 4.7,
+        "radius": 1.84,
+        "density": 1,
+        "seed": 389,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "日本黑松能在海边向阳的沙地生长，也耐盐雾。粗硬的深绿长针两枚一束，聚在横枝末端。枝下常露出一段弯曲上扬的深色树干。"
+    },
+    "plant.fern": {
+      "name": "林下蕨",
+      "category": "plant",
+      "kind": "plant",
+      "source": null,
+      "defaults": {
+        "count": 5,
+        "tone": 0.58,
+        "seed": 461,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "林下的蕨把一片片羽状叶伸向透光处。翻过成熟的叶片，有时能看见一排排小点，那是许多孢子囊聚在一起的地方。"
+    },
+    "plant.sorrel": {
+      "name": "酢浆草",
+      "category": "plant",
+      "kind": "plant",
+      "source": null,
+      "defaults": {
+        "count": 16,
+        "tone": 0.66,
+        "seed": 461,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "酢浆草把三枚心形小叶托在细长的叶柄上，每枚叶尖都缺了一小口。低头看林间小径，常能在落叶的缝隙间找到它。"
+    },
+    "plant.tuft": {
+      "name": "细叶草",
+      "category": "plant",
+      "kind": "plant",
+      "source": null,
+      "defaults": {
+        "count": 32,
+        "tone": 0.66,
+        "seed": 461,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "细叶草把一束窄叶挤在同一个根脚上。叶尖被啃短或割去后，只要基部仍在生长，过些日子就能看见新绿。"
+    },
+    "plant.rosette": {
+      "name": "阔叶草",
+      "category": "plant",
+      "kind": "plant",
+      "source": null,
+      "defaults": {
+        "count": 7,
+        "tone": 0.58,
+        "seed": 461,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "阔叶草的茎很短，叶片在地面附近围成一圈。把目光从外缘移到叶心，就能看到宽阔的老叶和还没摊开的嫩叶。"
+    },
+    "plant.aster": {
+      "name": "金色野菊",
+      "category": "plant",
+      "kind": "plant",
+      "source": null,
+      "defaults": {
+        "count": 19,
+        "tone": 0.62,
+        "seed": 461,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "草坡上点点金黄，凑近看，每一朵野菊其实都由许多小花聚成。外圈的小花像花瓣，中央的小花挤成一面圆盘。"
+    },
+    "plant.lupine": {
+      "name": "紫花羽扇豆",
+      "category": "plant",
+      "kind": "plant",
+      "source": null,
+      "defaults": {
+        "count": 15,
+        "tone": 0.64,
+        "seed": 461,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "紫花羽扇豆的叶片像一只张开的手掌。直立的花序高出叶丛，常能同时看到底部已开的紫花和顶端紧闭的花苞。"
+    },
+    "plant.lime-mound": {
+      "name": "细叶青团",
+      "category": "plant",
+      "kind": "borderPlant",
+      "source": "library/models/border-plants.js",
+      "defaults": {
+        "plantHeight": 0.46,
+        "splay": 1,
+        "density": 1,
+        "seed": 416,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "一丛小叶从地面向四面铺开，枝梢连成浅绿色的小丘。顺着外沿看过去，几根更长的细枝已经探到了草丛上方。"
+    },
+    "plant.copper-bush": {
+      "name": "铜褐枝灌",
+      "category": "plant",
+      "kind": "borderPlant",
+      "source": "library/models/border-plants.js",
+      "defaults": {
+        "plantHeight": 0.75,
+        "splay": 1,
+        "density": 1,
+        "seed": 453,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "铜褐色的枝丛里穿插着几簇鲜绿。顺着一根细枝从下往上看，基部的枝杈清楚可见，梢头却藏在密密的小叶里。"
+    },
+    "plant.shade-spray": {
+      "name": "林下青枝",
+      "category": "plant",
+      "kind": "borderPlant",
+      "source": "library/models/border-plants.js",
+      "defaults": {
+        "plantHeight": 0.94,
+        "splay": 1,
+        "density": 1,
+        "seed": 635,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "树冠的缝隙把阳光分成几小片。林下青枝的叶丛也有高有低，有些枝梢探向树干之间，给较矮的叶片留下空隙。"
+    },
+    "plant.ribbon-grass": {
+      "name": "垂带草",
+      "category": "plant",
+      "kind": "borderPlant",
+      "source": "library/models/border-plants.js",
+      "defaults": {
+        "plantHeight": 0.66,
+        "splay": 1,
+        "density": 1,
+        "seed": 278,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "垂带草的窄叶在根脚处挨得很紧，向上长出一截后才散开。最外面的长叶弯向地面，叶心还能看见直立的短叶。"
+    },
+    "plant.sword-rosette": {
+      "name": "银边剑叶",
+      "category": "plant",
+      "kind": "borderPlant",
+      "source": "library/models/border-plants.js",
+      "defaults": {
+        "plantHeight": 0.56,
+        "splay": 1,
+        "density": 1,
+        "seed": 135,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "银边剑叶从一个中心向四面伸出，叶缘泛着一线浅色。侧看最容易分清层次，内圈的叶尖朝上，外圈的长叶接近水平。"
+    },
+    "plant.hedgerow": {
+      "name": "田埂灌丛",
+      "category": "plant",
+      "kind": "hedgerow",
+      "source": "library/models/hedgerow.js",
+      "defaults": {
+        "bushHeight": 1.25,
+        "hedgeLength": 4.6,
+        "density": 1,
+        "seed": 318,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "沿着田埂延伸的绿篱，走近能找到好几处独立的根脚。邻近灌木的枝叶在半空搭接，篱下还留着高低不一的透光口。"
+    },
+    "plant.golden-ears": {
+      "name": "金穗长草甸",
+      "category": "plant",
+      "kind": "grassland",
+      "source": "src/environment/golden-ears.js",
+      "defaults": {
+        "earHeight": 0.21,
+        "sowing": 1,
+        "seed": 932,
+        "wind": 0.25
+      },
+      "version": 1,
+      "intro": "金穗原野的麦秆顶着一支支沉甸甸的穗。沿着穗轴能看到交错排列的小穗，麦粒藏在里面，短芒从谷壳间伸出来。"
+    },
+    "plant.golden-awns": {
+      "name": "金芒野草",
+      "category": "plant",
+      "kind": "grassland",
+      "source": "src/environment/golden-awns.js",
+      "defaults": {
+        "grassHeight": 0.29,
+        "sowing": 1,
+        "seed": 407,
+        "wind": 0.25
+      },
+      "version": 1,
+      "intro": "金芒野草从一丛丛长叶里抽出细秆，穗上的长芒比叶尖还纤细。风从坡上经过时，最先闪动的是那一层浅金色的细线。"
+    },
+    "plant.wind-grass": {
+      "name": "风草地",
+      "category": "plant",
+      "kind": "grassland",
+      "source": "src/environment/grassland.js",
+      "defaults": {
+        "density": 1,
+        "bladeHeight": 0.115,
+        "tone": 0.5,
+        "seed": 961,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "贴地的小草也能显出风向。叶片靠近土面的部分动得很少，越到细长的叶尖，摆动越明显，风停后又慢慢抬起来。"
+    },
+    "plant.meadow-wash": {
+      "name": "连绵草甸",
+      "category": "plant",
+      "kind": "grassland",
+      "source": "src/environment/grassland.js",
+      "defaults": {
+        "fusion": 0.85,
+        "density": 1,
+        "bladeHeight": 0.115,
+        "tone": 0.58,
+        "seed": 961,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "远处的草甸像一片连绵的绿色，走近才看出深浅不同的小簇。借会横向蔓延的草来想象，几丛草怎样把裸土连成草坡。"
+    },
+    "plant.wind-swath": {
+      "name": "风痕草甸",
+      "category": "plant",
+      "kind": "grassland",
+      "source": "src/environment/wind-swath.js",
+      "defaults": {
+        "grassHeight": 0.41,
+        "sowing": 1,
+        "fusion": 0.85,
+        "tone": 0.56,
+        "seed": 3751,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "高草在坡面上长成一片，风经过时，相邻的草梢接连低下头。顺着明暗移动的方向看，能跟上一阵风走过的路。"
+    },
+    "plant.valley-grass": {
+      "name": "溪谷风草",
+      "category": "plant",
+      "kind": "grassland",
+      "source": "src/environment/valley-grass.js",
+      "defaults": {
+        "grassHeight": 0.28,
+        "sowing": 1,
+        "tone": 0.6,
+        "seed": 1873,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "溪谷里的草顺着岩块和土坡铺开。石缝旁只有几束短叶，土层连起来的地方却能长成大片，草边也跟着地势转弯。"
+    },
+    "animal.wolf": {
+      "name": "白狼",
+      "category": "animal",
+      "kind": "wolf",
+      "source": null,
+      "defaults": {
+        "tail": 1,
+        "ears": 1,
+        "pace": 1
+      },
+      "version": 1,
+      "intro": "白狼走动时会转动耳朵，也会停下来闻一闻。气味能告诉它谁从这里经过，耳朵和尾巴的姿势还能向同伴传递信号。"
+    },
+    "nature.painted-trail": {
+      "name": "手绘土径",
+      "category": "nature",
+      "kind": "trail",
+      "source": "src/environment/painted-trail.js",
+      "defaults": {
+        "pathStyle": 0,
+        "trailWidth": 1.2,
+        "leftGrass": 63,
+        "rightGrass": 84,
+        "seed": 712,
+        "wind": 0.25
+      },
+      "version": 1,
+      "intro": "一条土径从草丛间拐过去，路心露着土，两边的草有高有低。看草叶往哪儿倒，就能发现常有脚步经过的地方。"
+    },
+    "nature.painted-ground": {
+      "name": "手绘地表",
+      "category": "nature",
+      "kind": "terrain",
+      "source": "src/environment/terrain.js",
+      "defaults": {
+        "groundStyle": 1,
+        "plotSize": 72,
+        "strokeScale": 1,
+        "ochre": 43,
+        "shortGrass": 58,
+        "seed": 712,
+        "wind": 0
+      },
+      "version": 1,
+      "intro": "缓坡上，短草和黄褐色的土斑交错分布。哪怕只隔几步，雨水停留的时间和草根能扎进的土层厚度也可能很不一样。"
+    },
+    "nature.fern-rock": {
+      "name": "蕨苔岩",
+      "category": "nature",
+      "kind": "rock",
+      "source": "src/environment/fern-rock.js",
+      "defaults": {
+        "cover": 0.63,
+        "seed": 232,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "岩面上有贴得很平的地衣，也有鼓起的小片苔藓。蕨叶从石缝里向外伸展，根就藏在缝中积下的湿土里。"
+    },
+    "nature.boulder": {
+      "name": "覆苔岩",
+      "category": "nature",
+      "kind": "rock",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 92
+      },
+      "version": 1,
+      "intro": "几块大小不一的岩石挨在一起，石顶和凹处覆着绿苔。石面上一道细小的起伏，就能把容易干的地方和湿处隔开。"
+    },
+    "nature.shale": {
+      "name": "溪边碎石",
+      "category": "nature",
+      "kind": "rock",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 687
+      },
+      "version": 1,
+      "intro": "溪边的石子有大有小，有些还带着棱角，有些边缘已经磨圆。水涨水落时，它们能走多远，和石头大小、流速都有关系。"
+    },
+    "nature.coast": {
+      "name": "潮汐海岸",
+      "category": "nature",
+      "kind": "coast",
+      "source": "src/environment/coast.js",
+      "defaults": {
+        "swell": 1,
+        "speed": 1,
+        "seed": 7321
+      },
+      "version": 1,
+      "intro": "海浪一阵阵漫上沙滩，再沿斜坡退回去。盯住一块湿沙看久一点，还能发现涨潮和落潮让整条水边慢慢挪动。"
+    },
+    "nature.brook": {
+      "name": "浅溪",
+      "category": "nature",
+      "kind": "water",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "speed": 1
+      },
+      "version": 1,
+      "intro": "浅溪贴着起伏的溪床流过，一段平缓，一段又泛起细碎的亮纹。水面微微倾斜，映出的天光也跟着晃动。"
+    },
+    "nature.valley-brook": {
+      "name": "银蓝山溪",
+      "category": "nature",
+      "kind": "water",
+      "source": "src/environment/valley-brook.js",
+      "defaults": {
+        "speed": 1,
+        "seed": 764
+      },
+      "version": 1,
+      "intro": "银蓝色的山溪绕着岩块转弯，狭窄处挤出一道急流，石头背后却有小小的回旋。溪面忽明忽暗，水势也跟着变。"
+    },
+    "nature.dale": {
+      "name": "青岚坡地",
+      "category": "nature",
+      "kind": "terrain",
+      "source": "src/environment/dale.js",
+      "defaults": {
+        "strokeScale": 1,
+        "tone": 0.56,
+        "seed": 5191
+      },
+      "version": 1,
+      "intro": "青绿的坡面从高处缓缓落向谷底。坡上有圆缓的隆起，也有细长的浅沟，下雨时水会沿着这些低处汇到一起。"
+    },
+    "nature.slate-ledge": {
+      "name": "青黛岩台",
+      "category": "nature",
+      "kind": "slate",
+      "source": "library/models/slate.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "seed": 817
+      },
+      "version": 1,
+      "intro": "这块青灰色的岩台顶部宽平，侧面却有错开的薄边。沿着一条裂缝看过去，能看到岩面怎样从平整的一片断成几级。"
+    },
+    "nature.riven-stump": {
+      "name": "裂冠巨木",
+      "category": "nature",
+      "kind": "riven",
+      "source": "library/models/riven-stump.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 4711
+      },
+      "version": 1,
+      "intro": "粗大的树根向四周撑开，树干上端却裂成高低不齐的木片。往断口里面看，木心已经凹下去，外圈还立着一层厚壁。"
+    },
+    "nature.snag": {
+      "name": "枯木残桩",
+      "category": "nature",
+      "kind": "riven",
+      "source": "library/models/riven-stump.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 278
+      },
+      "version": 1,
+      "intro": "树冠已经折去，短短一截枯干还立在原地。树皮剥开的地方会露出木纹，松动的皮层下面也给小虫留出了藏身处。"
+    },
+    "nature.windfall": {
+      "name": "风折倒木",
+      "category": "nature",
+      "kind": "riven",
+      "source": "library/models/riven-stump.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 432
+      },
+      "version": 1,
+      "intro": "一段折断的树干横卧在地面上。朝上的一侧经常晒干，贴地的一侧却能长久保持潮湿，连同一段木头也会烂得有快有慢。"
+    },
+    "camp.tent": {
+      "name": "暖光帐篷",
+      "category": "camp",
+      "kind": "tent",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "lightPower": 1,
+        "seed": 278
+      },
+      "version": 1,
+      "intro": "两片斜面从帐脊一直垂到地面。天暗下来，帐内的暖光透过布面，入口的三角形轮廓就格外清楚。"
+    },
+    "camp.fire": {
+      "name": "篝火",
+      "category": "camp",
+      "kind": "fire",
+      "source": null,
+      "defaults": {
+        "flame": 1,
+        "pace": 1,
+        "seed": 462
+      },
+      "version": 1,
+      "intro": "几块深色石头围着一小堆柴。明亮的火舌在木柴间跳动，底下那层红炭在火焰变小时依然发光。"
+    },
+    "camp.barrow": {
+      "name": "独轮车",
+      "category": "camp",
+      "kind": "gltf",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1
+      },
+      "version": 1,
+      "intro": "一只前轮托着木车斗，两根长柄从后方伸出。抬起车柄时，重量落在轮轴和推车人手上，窄车身方便穿过林间小路。"
+    },
+    "camp.barrel": {
+      "name": "橡木桶",
+      "category": "camp",
+      "kind": "gltf",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1
+      },
+      "version": 1,
+      "intro": "橡木板条在桶腰处向外鼓起，两道深色桶箍紧扣着板条。顺着木纹看，能找到每块桶板相接的细缝。"
+    },
+    "camp.logs": {
+      "name": "木柴堆",
+      "category": "camp",
+      "kind": "gltf",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1
+      },
+      "version": 1,
+      "intro": "短木料的切面朝向同一边，深色绳索绕过两头。切面上能看到一圈圈年轮，侧面的木纹却沿着柴身延伸。"
+    },
+    "camp.pail": {
+      "name": "小水桶",
+      "category": "camp",
+      "kind": "gltf",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1
+      },
+      "version": 1,
+      "intro": "敞口的小木桶有宽宽的桶箍，弧形提梁跨过水面。提梁在桶口两侧转动，放平以后就能从桶中舀水。"
+    },
+    "sky.cloud": {
+      "name": "流云",
+      "category": "sky",
+      "kind": "cloud",
+      "source": null,
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 21973
+      },
+      "version": 1,
+      "intro": "一带流云顺风铺开，中间鼓起几团，边缘拖着细细的云丝。远看整片云一起移动，细看每一缕的形状都在变。"
+    },
+    "sky.cumulus": {
+      "name": "晴日积云",
+      "category": "sky",
+      "kind": "cloudBank",
+      "source": "src/environment/cloud-bank.js",
+      "defaults": {
+        "cloudSpan": 3.6,
+        "tall": 1,
+        "depth": 1,
+        "billow": 1,
+        "cloudShade": 0.75,
+        "opticalDepth": 1,
+        "cloudCover": 1,
+        "seed": 4729,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "晴日积云的底部像沿着一条线铺开，顶部却一团团向上冒。每个新鼓起的白色云头下面，都可能有一股暖空气在上升。"
+    },
+    "sky.swept": {
+      "name": "阔笔积云",
+      "category": "sky",
+      "kind": "cloudBank",
+      "source": "src/environment/cloud-bank.js",
+      "defaults": {
+        "cloudSpan": 4.8,
+        "tall": 1,
+        "depth": 1,
+        "billow": 1,
+        "cloudShade": 0.95,
+        "opticalDepth": 1,
+        "cloudCover": 1,
+        "seed": 1307,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "宽阔的积云一排接着一排，后面的高云头从前排上方探出来。风让云顶偏向一侧，几团云看起来像挤在了一起。"
+    },
+    "sky.valley": {
+      "name": "山谷光云",
+      "category": "sky",
+      "kind": "cloudBank",
+      "source": "src/environment/valley-clouds.js",
+      "defaults": {
+        "cloudSpan": 12,
+        "tall": 1,
+        "depth": 1,
+        "billow": 1,
+        "cloudShade": 0.95,
+        "opticalDepth": 1,
+        "cloudCover": 1,
+        "seed": 7257,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "山谷上空，厚云的暗底和明亮的云缘挨在一起。云团之间只要露出一道缝，阳光就能穿过去，照亮一小片山坡。"
+    },
+    "sky.stratus": {
+      "name": "天际层云",
+      "category": "sky",
+      "kind": "cloudBank",
+      "source": "src/environment/cloud-bank.js",
+      "defaults": {
+        "cloudSpan": 7.2,
+        "tall": 1,
+        "depth": 1,
+        "billow": 1,
+        "cloudShade": 0.7,
+        "opticalDepth": 1,
+        "cloudCover": 1,
+        "seed": 578,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "天际的层云低低铺开，远看像一条灰白色的长带。云顶少有高高鼓起的部分，透过云层的日光也显得柔和。"
+    },
+    "sky.fair": {
+      "name": "素白浮云",
+      "category": "sky",
+      "kind": "cloudBank",
+      "source": "src/environment/cloud-bank.js",
+      "defaults": {
+        "cloudSpan": 1.8,
+        "tall": 1,
+        "depth": 1,
+        "billow": 1,
+        "cloudShade": 0,
+        "opticalDepth": 1,
+        "cloudCover": 1,
+        "seed": 2108,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "几朵小小的白云隔着大片蓝天，云底平缓，云头也长得不高。晴天午后常能看见这样的云，一朵散了，旁边又冒出一朵。"
+    },
+    "sky.fractus": {
+      "name": "随风碎云",
+      "category": "sky",
+      "kind": "cloudBank",
+      "source": "src/environment/cloud-bank.js",
+      "defaults": {
+        "cloudSpan": 3.2,
+        "tall": 1,
+        "depth": 1,
+        "billow": 1,
+        "cloudShade": 0.35,
+        "opticalDepth": 1,
+        "cloudCover": 1,
+        "seed": 6132,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "碎云的边缘像被撕开，几小片云一会儿分开，一会儿又连上。风里不断有湿空气和干空气混在一起，轮廓很难保持原样。"
+    },
+    "sky.cirrus": {
+      "name": "羽状卷云",
+      "category": "sky",
+      "kind": "cloudBank",
+      "source": "src/environment/cloud-bank.js",
+      "defaults": {
+        "cloudSpan": 6.4,
+        "tall": 1,
+        "depth": 1,
+        "billow": 1,
+        "cloudShade": 0.2,
+        "opticalDepth": 1,
+        "cloudCover": 1,
+        "seed": 1827,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "羽状卷云高悬在空中，细白的云丝有时还带着小弯钩。组成它的是一颗颗微小的冰晶，它们下落时会遇到不同方向的风。"
+    },
+    "tree.longleaf": {
+      "name": "高干羽叶树",
+      "category": "tree",
+      "kind": "longleaf",
+      "source": "presets/风格化的树/longleaf.js",
+      "defaults": {
+        "canopy": 11,
+        "radius": 2.4,
+        "density": 1,
+        "green": 0,
+        "seed": 4141,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "这株高干阔叶树在林间留出一段通直的树身。仰头看，斜向上的大枝托起高冠，细长的叶片沿着叶轴分开，远看像一束束羽毛。"
+    },
+    "tree.windswept-pine": {
+      "name": "横枝崖松",
+      "category": "tree",
+      "kind": "windswept",
+      "source": "presets/风格化的树/windswept.js",
+      "defaults": {
+        "stature": 12.4,
+        "spread": 4.6,
+        "girth": 0.85,
+        "density": 1,
+        "seed": 4749,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "这株松树立在风口的岩台上。粗根沿石面伸开，两根主枝在低处分道，较长的一侧横探出崖。针叶聚成几层，枝下仍能望见远山。"
+    },
+    "tree.maple-ink": {
+      "name": "红枫 · 掌裂叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 4.9,
+        "radius": 2.16,
+        "density": 1,
+        "seed": 162,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "在溪畔或湿地边缘，早春便能看到美国红枫的小红花。稍后长出的掌状叶两两相对，到了秋天，一树叶子能同时呈现红、橙、黄几种颜色。"
+    },
+    "tree.ginkgo-ink": {
+      "name": "银杏 · 扇叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 5.9,
+        "radius": 1.8,
+        "density": 1,
+        "seed": 115,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "银杏的叶脉从叶柄顶端一分再分，铺满整片小扇面。在阳光充足的庭院或路旁，到了深秋，满树黄叶常在短短几天里落下。"
+    },
+    "tree.oak-ink": {
+      "name": "栎树 · 圆裂叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 4.9,
+        "radius": 2.05,
+        "density": 1,
+        "seed": 552,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "这株栎树借了北美白栎的圆裂叶和宽冠。它的原型喜欢湿润、排水良好的土壤。在开阔处，低位的大枝能伸出很远。"
+    },
+    "tree.birch-ink": {
+      "name": "白桦 · 垂叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 5.6,
+        "radius": 1.24,
+        "density": 1,
+        "seed": 680,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "白桦是喜光的先锋树种，常成片出现在采伐迹地或林间空地。细长的树干披着白皮，横向的深色短纹在远处也很显眼。"
+    },
+    "tree.cherry-ink": {
+      "name": "山樱 · 披针叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 4.2,
+        "radius": 1.64,
+        "density": 1,
+        "seed": 296,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "山樱的枝条先向上长，再向两侧舒展。它参考的关山樱喜欢向阳、排水好的地方。花期过后，树皮上一道道横纹仍然很醒目。"
+    },
+    "tree.apple-ink": {
+      "name": "苹果树 · 短枝卵叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 3.7,
+        "radius": 1.7,
+        "density": 1,
+        "fruit": 38,
+        "seed": 891,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "苹果树喜欢阳光充足、通风又不积水的果园。叶丛里能找到许多短短的结果枝。树长多高、枝条铺多开，也和砧木及修剪有关。"
+    },
+    "tree.honey-crown-ink": {
+      "name": "蜜色阔冠树 · 匙形叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 5.05,
+        "radius": 2.77,
+        "density": 1,
+        "flush": 0.45,
+        "seed": 7112,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "林缘照片里，几片宽冠彼此交叠，拱起的长枝之间漏下点点天光。枝端有一簇簇蜜色的亮斑，仅凭照片还看不清是花还是新叶。"
+    },
+    "tree.silver-birch-ink": {
+      "name": "橙叶白桦 · 金叶细枝",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 369621,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "沿着浅色树干往上看，大枝斜着伸出，末端细梢才向下垂。垂枝桦喜欢日照充足的湿润地段，秋叶通常金黄，营地里则画成了橙金色。"
+    },
+    "tree.longleaf-ink": {
+      "name": "高干羽叶树 · 长羽叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "canopy": 11,
+        "radius": 2.4,
+        "density": 1,
+        "green": 0,
+        "seed": 4141,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "这株高干阔叶树在林间留出一段通直的树身。仰头看，斜向上的大枝托起高冠，细长的叶片沿着叶轴分开，远看像一束束羽毛。"
+    },
+    "tree.black-pine-ink": {
+      "name": "黑松 · 长针束",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 4.7,
+        "radius": 1.84,
+        "density": 1,
+        "seed": 389,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "日本黑松能在海边向阳的沙地生长，也耐盐雾。粗硬的深绿长针两枚一束，聚在横枝末端。枝下常露出一段弯曲上扬的深色树干。"
+    },
+    "tree.juniper-ink": {
+      "name": "圆柏 · 鳞叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 4.3,
+        "radius": 0.73,
+        "density": 1,
+        "seed": 772,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "圆柏喜欢向阳、排水好的地方，也能耐旱。顺着枝梢细看，一对对鳞片状的小叶紧贴细枝，层层相叠，围出一道窄长的常绿树冠。"
+    },
+    "tree.spruce-ink": {
+      "name": "云杉 · 垂枝",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 7,
+        "radius": 1.51,
+        "density": 1,
+        "seed": 386,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "在冷凉湿润的山林里，沿着云杉的枝条看过去，主枝从笔直的树干横向伸出，细枝却一串串垂下来。长球果也朝下挂。"
+    },
+    "tree.blue-spruce-ink": {
+      "name": "蓝杉 · 短针轮生",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 6.5,
+        "radius": 1.48,
+        "density": 1,
+        "seed": 414,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "蓝杉原生于北美落基山一带，常见于湿润的溪谷。针叶绕着枝条向四面伸出，尖而硬。叶面蜡质让不同植株显出深浅不一的蓝绿。"
+    },
+    "tree.fir-ink": {
+      "name": "冷杉 · 双列针叶",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 6.6,
+        "radius": 1.34,
+        "density": 1,
+        "seed": 879,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "冷杉能在湿润阴凉的林下度过幼年。扁平的针叶向枝条两边铺开，叶背有两道浅色的纹路。抬头看，树顶附近的球果直立在枝上。"
+    },
+    "tree.larch-ink": {
+      "name": "落叶松 · 放射针簇",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "height": 6.32,
+        "radius": 1.24,
+        "density": 1,
+        "seed": 288,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "落叶松喜欢明亮的林地。细软的针叶在短枝上围成小簇。秋天针叶转黄，入冬后落尽，露出向两侧平展的枝条。"
+    },
+    "tree.pine-ink": {
+      "name": "青松 · 弯针",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "seed": 369621,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "营地青松的树形取自北美乔松。它的原型喜欢凉爽湿润的林地，几根枝条从同一高度向四面伸开，层与层之间能望见天空。"
+    },
+    "tree.redwood-ink": {
+      "name": "巨杉 · 羽状短枝",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "stature": 26,
+        "spread": 3.6,
+        "girth": 0.55,
+        "skirt": 0.36,
+        "seed": 712,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "巨杉原生于北美内华达山脉西坡。站在树下，最先看到的是向四周扩开的干基和厚厚的红褐色树皮，粗大的横枝远在头顶。"
+    },
+    "tree.sun-pine-ink": {
+      "name": "金芽松 · 芽簇",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "stature": 9.4,
+        "spread": 1.84,
+        "girth": 0.112,
+        "seed": 892,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "金芽松借了欧洲赤松疏朗的树冠。它的原型能在干燥开阔的坡地生长，枝间露出橙褐色的树皮。枝头那一点浅金是画里的配色。"
+    },
+    "tree.mist-fir-ink": {
+      "name": "雾蓝冷杉 · 疏针",
+      "category": "tree",
+      "kind": "foliage",
+      "source": "library/models/tree-foliage.js",
+      "defaults": {
+        "stature": 15.7,
+        "spread": 2.42,
+        "girth": 0.23,
+        "seed": 96,
+        "wind": 0.3
+      },
+      "version": 1,
+      "intro": "雾蓝冷杉的轮廓取自北美山地的白冷杉。冷凉的坡地上，长而扁的针叶向上弯，枝层从近地面一路收窄到尖顶。"
+    },
+    "shrine.gate": {
+      "name": "唐破风山门",
+      "category": "shrine",
+      "kind": "shrine",
+      "source": "library/models/shrine-kit.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "lightPower": 1,
+        "seed": 219
+      },
+      "version": 1,
+      "intro": "深蓝色的大屋顶下，门楣上方还有一道小小的曲檐。它从正中隆起，向两侧舒展开来，这道曲线就是唐破风的辨认线索。"
+    },
+    "shrine.paving": {
+      "name": "苔青石地板",
+      "category": "shrine",
+      "kind": "shrine",
+      "source": "library/models/shrine-stone.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "seed": 219
+      },
+      "version": 1,
+      "intro": "青灰色石板错缝铺开，边缘散落着黄绿色苔斑。板缝里积下的细土比平整的石面更容易留住水分。"
+    },
+    "shrine.stairs": {
+      "name": "双层苔石阶",
+      "category": "shrine",
+      "kind": "shrine",
+      "source": "library/models/shrine-stone.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "seed": 219
+      },
+      "version": 1,
+      "intro": "两段石阶在平台上相接。常走的地方露出浅色石面，转角和阶沿的苔色更浓，沿着台阶一层层向上延伸。"
+    },
+    "shrine.lantern": {
+      "name": "木格石灯",
+      "category": "shrine",
+      "kind": "shrine",
+      "source": "library/models/shrine-kit.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "lightPower": 1
+      },
+      "version": 1,
+      "intro": "方形灯室立在层层收进的台座上。细木格把暖光分成几块，小屋檐向外挑出，灯下的路面也跟着亮起来。"
+    },
+    "shrine.fox": {
+      "name": "石狐",
+      "category": "shrine",
+      "kind": "shrine",
+      "source": "library/models/shrine-kit.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1
+      },
+      "version": 1,
+      "intro": "石狐端坐在方座上，耳尖朝上，长尾从身后翘起。颈间一圈暖色装饰，在灰青色石身上格外醒目。"
+    },
+    "house.hilltown": {
+      "name": "赤瓦山城",
+      "category": "house",
+      "kind": "house",
+      "source": "library/models/hamlet/settlement.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "seed": 568
+      },
+      "version": 1,
+      "intro": "一片赤瓦屋顶顺着山坡层层叠起，钟塔高出屋脊，坡脚的道路穿过城门。沿街看过去，前排屋顶只遮住了后排的一部分。"
+    },
+    "house.farm": {
+      "name": "红瓦石屋",
+      "category": "house",
+      "kind": "house",
+      "source": "library/models/hamlet/farm.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "roofHeight": 1,
+        "seed": 115
+      },
+      "version": 1,
+      "intro": "低矮的石屋顶着宽大的红瓦屋面，门前另有一小片遮雨的檐。窗扇和檐下的阴影把厚实的浅色石墙分成了几段。"
+    },
+    "house.barn": {
+      "name": "木板谷仓",
+      "category": "house",
+      "kind": "house",
+      "source": "library/models/hamlet/dwelling.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "seed": 671
+      },
+      "version": 1,
+      "intro": "谷仓把宽门开在屋脊下方，门外能直接停靠运货的车。深色立柱和斜撑围住一片片竖板，山墙上还留有小窗。"
+    },
+    "house.belfry": {
+      "name": "尖顶钟塔",
+      "category": "house",
+      "kind": "house",
+      "source": "library/models/hamlet/belfry.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "seed": 281
+      },
+      "version": 1,
+      "intro": "细长的石塔收在一顶陡峭的尖屋顶下。塔身下方只开小窗，接近塔顶时，宽大的拱窗让钟声传向四周。"
+    },
+    "house.chapel": {
+      "name": "石砌礼堂",
+      "category": "house",
+      "kind": "house",
+      "source": "library/models/hamlet/belfry.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "seed": 163
+      },
+      "version": 1,
+      "intro": "礼堂正面有一扇圆窗，沿侧墙可以看到一列高窗。屋脊一端升起小钟楼，从街巷远处也能认出入口的方向。"
+    },
+    "house.gate": {
+      "name": "拱券城门",
+      "category": "house",
+      "kind": "house",
+      "source": "library/models/hamlet/curtain.js",
+      "defaults": {
+        "width": 1,
+        "tall": 1,
+        "depth": 1,
+        "seed": 354
+      },
+      "version": 1,
+      "intro": "厚实的门楼下方贯穿着一条拱形通道。沿洞口向上看，楔形石块排成一道弧线，把上方的重量传到两边的石墩。"
+    },
+    "music.steps": {
+      "name": "山门小调",
+      "category": "music",
+      "kind": "audio",
+      "source": "library/music/steps.mp3",
+      "defaults": {},
+      "version": 1,
+      "intro": "拨弦、竹笛与轻巧的木拍。木拍衬着轻快的脚步，适合沿石阶走向山门时听。"
+    },
+    "music.brook": {
+      "name": "溪畔晴日",
+      "category": "music",
+      "kind": "audio",
+      "source": "library/music/brook.mp3",
+      "defaults": {},
+      "version": 1,
+      "intro": "指弹吉他、手鼓与清脆的钟琴。适合白天的溪畔营地，清亮的琴声和水声相映。"
+    },
+    "music.leaves": {
+      "name": "叶间圆舞",
+      "category": "music",
+      "kind": "audio",
+      "source": "library/music/leaves.mp3",
+      "defaults": {},
+      "version": 1,
+      "intro": "钢琴、拨奏弦乐与单簧管。适合在林间缓步漫游，听着圆舞曲看树影掠过小径。"
+    },
+    "music.wheat-steps": {
+      "name": "麦田小步",
+      "category": "music",
+      "kind": "audio",
+      "source": "library/music/wheat-steps.mp3",
+      "defaults": {},
+      "version": 1,
+      "intro": "长笛、尼龙弦吉他与轻快的拨弦。适合沿着田埂散步，跟着轻快的节拍看麦穗起伏。"
+    },
+    "music.shells": {
+      "name": "拾贝小曲",
+      "category": "music",
+      "kind": "audio",
+      "source": "library/music/shells.mp3",
+      "defaults": {},
+      "version": 1,
+      "intro": "马林巴、单簧管与明亮的钟琴。适合海岸漫步，清脆的钟琴让人想起潮水退去后露出的贝壳。"
+    },
+    "music.pine-wind": {
+      "name": "松林晚风",
+      "category": "music",
+      "kind": "audio",
+      "source": "library/music/pine-wind.mp3",
+      "defaults": {},
+      "version": 1,
+      "intro": "钢琴、中音长笛与温暖的弦乐。适合傍晚停在林边，伴着柔和的弦乐看天色慢慢暗下来。"
+    }
+  },
+  "planting": [
+    {
+      "id": "tree.blue-spruce-ink",
+      "x": -8.55,
+      "z": -5.4,
+      "height": 6.22,
+      "radius": 1.32
+    },
+    {
+      "id": "tree.spruce-ink",
+      "x": -6.35,
+      "z": -6.7,
+      "height": 8.34,
+      "radius": 1.68
+    },
+    {
+      "id": "tree.fir-ink",
+      "x": -4.98,
+      "z": -7.67,
+      "height": 5.82,
+      "radius": 1.05
+    },
+    {
+      "id": "tree.larch-ink",
+      "x": -2.68,
+      "z": -7.95,
+      "height": 6.55,
+      "radius": 1.27
+    },
+    {
+      "id": "tree.spruce-ink",
+      "x": -0.87,
+      "z": -8.29,
+      "height": 3.9,
+      "radius": 0.99
+    },
+    {
+      "id": "tree.fir-ink",
+      "x": 1.9,
+      "z": -8.32,
+      "height": 5.07,
+      "radius": 1.31
+    },
+    {
+      "id": "tree.blue-spruce-ink",
+      "x": 3.72,
+      "z": -7.06,
+      "height": 7.86,
+      "radius": 1.69
+    },
+    {
+      "id": "tree.juniper-ink",
+      "x": 5.16,
+      "z": -6.38,
+      "height": 4.76,
+      "radius": 0.72
+    },
+    {
+      "id": "tree.birch-ink",
+      "x": 7.71,
+      "z": -5.77,
+      "height": 5.72,
+      "radius": 1.21
+    },
+    {
+      "id": "tree.spruce-ink",
+      "x": 9.27,
+      "z": -4.61,
+      "height": 5.63,
+      "radius": 1.3
+    },
+    {
+      "id": "tree.oak-ink",
+      "x": -10.41,
+      "z": -1.89,
+      "height": 4.64,
+      "radius": 1.99
+    },
+    {
+      "id": "tree.ginkgo-ink",
+      "x": -6.27,
+      "z": -1.28,
+      "height": 5.94,
+      "radius": 1.89
+    },
+    {
+      "id": "tree.birch-ink",
+      "x": -4.34,
+      "z": -3.31,
+      "height": 4.93,
+      "radius": 1.07
+    },
+    {
+      "id": "tree.birch-ink",
+      "x": -4.22,
+      "z": -2.1,
+      "height": 3.59,
+      "radius": 0.74
+    },
+    {
+      "id": "tree.juniper-ink",
+      "x": -3.35,
+      "z": -5.38,
+      "height": 3.18,
+      "radius": 0.56
+    },
+    {
+      "id": "tree.maple-ink",
+      "x": 0.18,
+      "z": -3.59,
+      "height": 4.73,
+      "radius": 1.88
+    },
+    {
+      "id": "tree.black-pine-ink",
+      "x": 6.92,
+      "z": -2.81,
+      "height": 4.44,
+      "radius": 1.77
+    },
+    {
+      "id": "tree.larch-ink",
+      "x": 10.66,
+      "z": -0.84,
+      "height": 4.14,
+      "radius": 0.96
+    },
+    {
+      "id": "tree.cherry-ink",
+      "x": 3.46,
+      "z": -0.12,
+      "height": 3.92,
+      "radius": 1.56
+    },
+    {
+      "id": "tree.spruce-ink",
+      "x": 1.96,
+      "z": -4.02,
+      "height": 2.68,
+      "radius": 0.66
+    },
+    {
+      "id": "tree.maple-ink",
+      "x": -5.06,
+      "z": 3.47,
+      "height": 4.87,
+      "radius": 2.35
+    },
+    {
+      "id": "tree.juniper-ink",
+      "x": -10.6,
+      "z": 1.73,
+      "height": 3.12,
+      "radius": 0.61
+    },
+    {
+      "id": "tree.juniper-ink",
+      "x": -9.64,
+      "z": 2.42,
+      "height": 2.14,
+      "radius": 0.45
+    },
+    {
+      "id": "tree.blue-spruce-ink",
+      "x": -7.76,
+      "z": 5.19,
+      "height": 2.84,
+      "radius": 0.87
+    },
+    {
+      "id": "tree.black-pine-ink",
+      "x": -2.25,
+      "z": 5.88,
+      "height": 2.67,
+      "radius": 1.32
+    },
+    {
+      "id": "tree.spruce-ink",
+      "x": -1.52,
+      "z": 2.05,
+      "height": 2.27,
+      "radius": 0.62
+    },
+    {
+      "id": "tree.fir-ink",
+      "x": 7.17,
+      "z": 2.66,
+      "height": 6.2,
+      "radius": 1.61
+    },
+    {
+      "id": "tree.oak-ink",
+      "x": 10.35,
+      "z": 2.72,
+      "height": 3.14,
+      "radius": 1.44
+    },
+    {
+      "id": "tree.maple-ink",
+      "x": 6.58,
+      "z": 5.94,
+      "height": 2.61,
+      "radius": 1.42
+    },
+    {
+      "id": "tree.ginkgo-ink",
+      "x": 2.23,
+      "z": 7.42,
+      "height": 1.83,
+      "radius": 0.62
+    },
+    {
+      "id": "tree.juniper-ink",
+      "x": -3.82,
+      "z": 6.87,
+      "height": 1.56,
+      "radius": 0.38
+    },
+    {
+      "id": "tree.spruce-ink",
+      "x": 8.93,
+      "z": 4.18,
+      "height": 2.77,
+      "radius": 0.73
+    }
+  ]
+}

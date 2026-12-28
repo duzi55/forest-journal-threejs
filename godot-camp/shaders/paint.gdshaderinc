@@ -8,6 +8,8 @@ uniform vec3 sun;
 uniform float moment;
 uniform vec4 weather; // front clock, cloud, gust, veil
 uniform float fire;
+uniform bool has_canopy = false;
+uniform bool has_hearth = false;
 varying vec3 world;
 
 vec3 display_paint(vec3 c){
@@ -37,6 +39,7 @@ float cover_tile(vec2 uv,float i){
 vec4 site(vec3 p){
  vec2 uv=clamp(p.xz/14.+.5,vec2(.0001),vec2(.9999));
  vec4 bed=textureLod(exposure_map,uv,0.);
+ if(!has_canopy)return bed;
  if(year>2.){
   float i=year<3.?clamp((year-2.)/.58,0.,1.)*15.:16.+15.*(year-3.);
   bed.b=mix(cover_tile(uv,floor(i)),cover_tile(uv,ceil(i)),fract(i));
@@ -58,6 +61,7 @@ vec3 wash_sky(vec3 c,vec3 p){
  float far_bank=smoothstep(-3.5,4.8,-p.z);
  c*=mix(vec3(1.),vec3(.655,.756,.902),weather.y);
  c=mix(c,vec3(.59,.731,.799),weather.w*(.031+.18*far_bank));
+ if(!has_hearth)return c;
  vec3 d=p-vec3(.81,.632,2.11);
  vec3 lantern=p-vec3(1.80,1.72,1.53);
  float warmth=(.59+.36*weather.y)*fire*exp(-1.92*dot(d,d))+(.31+.32*weather.y)*exp(-2.41*dot(lantern,lantern));

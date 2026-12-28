@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="林间集 · 溪畔营地"
+config/name="林间集"
 run/main_scene="res://camp.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

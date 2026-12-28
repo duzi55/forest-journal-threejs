@@ -6,6 +6,9 @@ import * as T from 'three'
 import {scene,resetSeed,palette} from './src/materials/batches.js'
 import {cirrus} from './src/environment/cloud.js'
 import {build} from './src/scenes/camp/index.js'
+import {build as meadow} from './src/scenes/meadow/index.js'
+import {build as twins} from './src/scenes/trees/index.js'
+import {collectCamp} from './godot-camp/tools/batches.mjs'
 import {measureScene,frameOverview} from './src/camera/framing.js'
 import {light,paletteRow} from './src/lighting/light.js'
 import {rank} from './src/scenes/forest/crown-year.js'
@@ -27,17 +30,53 @@ window.rows=[lime,fern,spring,bronze,duff].map(paletteRow)
 window.eco={rank,evergreenTree,deposits,floorY:campGrass(()=>1).floorY,bank:(x,z)=>Math.abs(x-mid(z))-span(z)}
 window.meshes=[];window.light=light
 scene.traverseVisible(o=>{if(o.geometry)meshes.push(o)})
+window.roles=collectCamp(meshes)
+const reversed=collectCamp([...meshes].reverse())
+for(const [key,o] of Object.entries(roles)){
+ if(key==='Flame'){
+  const other=reversed[key].geometry.attributes.position.array
+  if(!o.geometry.attributes.position.array.every((v,i)=>v===other[i]))throw Error('Non-uniform flame geometry')
+ }else if(reversed[key]!==o)throw Error('Order-dependent batch '+key)
+}
+// Delay the meadow build until the camp's floor and litter have been sampled.
+// Both original generators use the module-level stream state in land.js.
+window.makeMeadow=()=>{
+ scene.clear()
+ resetSeed()
+ const {brush}=meadow()
+ const group={}
+ for(const o of scene.children){
+  const a=o.geometry.attributes
+  const role=a.stoneDist?'MeadowBrook':a.flex?'MeadowBank':a.anchor?(o.userData.fixed?'MeadowMarks':'MeadowFringe'):null
+  if(!role||group[role])throw Error('meadow: unexpected or duplicate '+role)
+  group[role]=o
+ }
+ measureScene(scene,[],bounds,{})
+ frameOverview(cam,bounds,{},0,.73,1,{x:0,y:0})
+ console.log('Meadow focus',cam.position.y-22*Math.sin(.73),'fit',cam.zoom)
+ return {group,brush}
+}
+scene.clear()
+twins()
+scene.updateMatrixWorld(true)
+const wood=scene.children.filter(o=>o.userData.treePart==='wood')
+if(wood.length!==2)throw Error('trees: expected two trunks')
+window.pair={crown:scene.children.find(o=>o.userData.treePart==='crown'),
+ birch:wood.find(o=>o.position.x>0),pine:wood.find(o=>o.position.x<0)}
+if(!pair.birch||!pair.pine||!pair.crown)throw Error('trees: missing original specimen')
+
 `}})
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
 try{
  const page=await browser.newPage()
+ page.on('console',m=>console.log(m.text()))
  page.on('pageerror',e=>console.error(e.message,e.stack))
  await page.addScriptTag({content:result.outputFiles[0].text})
  // The source painters run in an empty browser only for Canvas2D brush creation.
  // Transfer the mesh attributes, never a rendering of the scene.
  const dst='godot-camp/.godot/'
  mkdirSync(dst,{recursive:true})
- const {names,lights,brush,rug,rows}=await page.evaluate(()=>{
+ const {names,lights,brush,rug,rows,meadowBrush}=await page.evaluate(()=>{
   const buf=[]
   const put=arr=>buf.push(new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength))
   const int=n=>put(new Int32Array([n]))
@@ -53,7 +92,7 @@ try{
   const floats=(n,fn)=>{const out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=fn(i);return out}
   const N=320,dx=N/14,heights=new Float32Array(N*N*4)
   for(let i=0;i<heights.length;i+=4)heights[i]=-3
-  function surface(pos,idx,roof){
+  function surface(pos,idx,roof,field=heights){
    for(let k=0;k<idx.length;k+=3){
     let a=idx[k]*3,b=idx[k+1]*3,c=idx[k+2]*3
     const x=pos[a],z=pos[a+2],u=pos[b]-x,v=pos[b+2]-z,m=pos[c]-x,n=pos[c+2]-z,d=u*n-m*v
@@ -64,29 +103,40 @@ try{
      const px=(i+.5)/dx-7-x,pz=(j+.5)/dx-7-z,l=(px*n-pz*m)/d,r=(pz*u-px*v)/d
      if(l<0||r<0||l+r>1)continue
      const h=pos[a+1]*(1-l-r)+pos[b+1]*l+pos[c+1]*r,q=4*(i+j*N)
-     if(roof&&h>.47)heights[q+3]=Math.max(h,heights[q+3])
-     heights[q]=Math.max(h,heights[q])
+     if(roof&&h>.47)field[q+3]=Math.max(h,field[q+3])
+     field[q]=Math.max(h,field[q])
     }
    }
   }
   const attr=(arr,n)=>floats(n*4,i=>i%4<3?arr[Math.floor(i/4)*3+i%4]:0)
-  for(const [id,name] of [[0,'Wood'],[2,'Bank'],[3,'Rug'],[15,'Tent'],[18,'Brook'],[19,'Flowers'],[4,'Flame']]){
-   const g=meshes[id].geometry,a=g.attributes,p=a.position.array,n=p.length/3
+  function solid(name,o,field){
+   const g=o.geometry,a=g.attributes,p=a.position.array,n=p.length/3
    const indices=g.index?Int32Array.from(g.index.array):Int32Array.from({length:n},(_,i)=>i)
    const pigment=a.color?attr(a.color.array,n):null
    if(pigment)for(let i=0;i<n;i++)pigment[i*4+3]=a.flex?.getX(i)??a.stoneDist?.getX(i)??0
-   if([2,15,18].includes(id))surface(p,indices,id===15)
+   if(field)surface(p,indices,name==='Tent',field)
    mesh(name,{position:p,normal:a.normal?.array,uv:a.uv?.array,a:pigment,indices:g.index?indices:null})
   }
-  const crown=meshes.find(o=>o.userData.treePart==='crown')
-  for(const [o,name] of [[crown,'Crown'],[meshes[16],'Fringe'],[meshes[17],'Marks'],[meshes.at(-1),'Cloud']]){
+  for(const name of ['Wood','Bank','Rug','Tent','Brook','Flowers','Flame']){
+   solid(name,roles[name],['Bank','Tent','Brook'].includes(name)?heights:null)
+  }
+  for(const [label,o] of [['BirchWood',pair.birch],['PineWood',pair.pine]]){
+   const a=o.geometry.attributes
+   const position=a.position.clone().applyMatrix4(o.matrixWorld).array
+   mesh(label,{position,normal:a.normal.array,a:attr(a.color.array,a.position.count)})
+  }
+  const crown=roles.Crown
+  const canopies={}
+  function strokes(o,name){
    const g=o.geometry,s=g.attributes,n=s.anchor.count
    const repeat=(src,stride)=>floats(n*4*stride,i=>src[Math.floor(i/(4*stride))*stride+i%stride])
    const vec4=(a,b)=>floats(n*16,i=>i%4<3?a.getComponent(i>>4,i%4):b?.getX(i>>4)??0)
    const indices=Int32Array.from({length:n*6},(_,i)=>(i/6|0)*4+g.index.getX(i%6))
    const ink=vec4(s.ink)
    const normals=s.leafNormal||s.cloudNormal?vec4(s.leafNormal||s.cloudNormal):null
-   if(name==='Crown'){
+   if(name==='Crown'||name==='PairCrown'){
+    const pairView=name==='PairCrown'
+    const field=pairView?new Float32Array(heights.length):heights
     const {rank,evergreenTree,deposits,floorY,bank}=eco
     const seeds=[]
     const smooth=(a,b,t)=>{let q=Math.max(0,Math.min(1,(t-a)/(b-a)));return q*q*(3-2*q)}
@@ -117,32 +167,40 @@ try{
      for(let j=Math.floor(v-r);j<v+r;j++)for(let i=Math.floor(u-r);i<u+r;i++){
       const w=1-((i+.5-u)**2+(j+.5-v)**2)/(r*r),p=4*(i+N*j)
       if(w<=0)continue
-      heights[p+1]=Math.max(y,heights[p+1])
-      heights[p+2]+=(1-heights[p+2])*.28*w
+      field[p+1]=Math.max(y,field[p+1])
+      field[p+2]+=(1-field[p+2])*.28*w
       for(let f=0;f<32;f++){
        const idx=(j+N*(f>>3))*N*8+i+(f%8)*N
        intercept[idx]+=(1-intercept[idx])*.28*w*sizes[f]
       }
      }
     }
-    window.coverage=Uint8Array.from(intercept,v=>Math.round(255*v))
-    const ok=(x,z)=>x*x/29+z*z/16<1&&bank(x,z)>.12&&!(x>.4&&z>-.94&&z<2.77)
-    deposits(seeds,[[0,-3.02,-.61],[0,2.95,-1.76]],floorY,ok,bank)
+    canopies[name]=[Uint8Array.from(intercept,v=>Math.round(255*v)),field]
+    const ok=pairView?()=>true:(x,z)=>x*x/29+z*z/16<1&&bank(x,z)>.12&&!(x>.4&&z>-.94&&z<2.77)
+    const height=pairView?()=>0:floorY
+    deposits(seeds,pairView?[[0,-2.28,0],[0,2.28,0]]:[[0,-3.02,-.61],[0,2.95,-1.76]],height,ok,pairView?()=>10:bank)
     const landed=seeds.filter(a=>ok(a.x+a.dx,a.z+a.dz))
     const items=landed.map((a,i)=>{
      const x=a.x+a.dx,z=a.z+a.dz
-     const slope=(u,v)=>(floorY(x+u,z+v)-floorY(x-u,z-v))/.12
+     const slope=(u,v)=>(height(x+u,z+v)-height(x-u,z-v))/.12
      return [[a.x,a.y,a.z],[a.dx,a.land,a.dz,a.release],[a.row,a.tile,a.duration,rank(i+60)],
       [slope(.06,0),slope(0,.06),rank(i+6000),a.needle?1:0]]
     })
     const data=(field,size=4)=>floats(items.length*4*size,i=>items[Math.floor(i/(size*4))][field][i%size])
-    mesh('Litter',{position:data(0,3),a:data(1),b:data(2),c:data(3),uv:floats(items.length*8,i=>s.uv.array[i%8]),indices:indices.slice(0,6*items.length)})
+    mesh(pairView?'PairLitter':'Litter',{position:data(0,3),a:data(1),b:data(2),c:data(3),uv:floats(items.length*8,i=>s.uv.array[i%8]),indices:indices.slice(0,6*items.length)})
    }
    mesh(name,{position:repeat(s.anchor.array,3),uv:floats(n*8,i=>s.uv.array[i%8]),
     uv2:s.radial?repeat(s.radial.array,2):null,a:ink,b:repeat(s.shape.array,4),
     c:repeat(s.direction.array,4),d:normals,indices})
   }
-  for(const o of meshes.filter(o=>o.userData.grass)){
+  for(const name of ['Crown','Fringe','Marks','Cloud'])strokes(roles[name],name)
+  strokes(pair.crown,'PairCrown')
+  const {group,brush:meadowBrush}=makeMeadow()
+  const meadowField=new Float32Array(heights.length)
+  for(let i=0;i<meadowField.length;i+=4)meadowField[i]=-3
+  for(const name of ['MeadowBank','MeadowBrook'])solid(name,group[name],meadowField)
+  for(const name of ['MeadowFringe','MeadowMarks'])strokes(group[name],name)
+  for(const o of [roles.Grass45,roles.Grass120,roles.Grass255]){
    const g=o.geometry,s=g.attributes,n=g.instanceCount,L=g.index.count/15*7
    const fill=(fn,size)=>floats(n*L*size,i=>fn(Math.floor(i/size/L),Math.floor(i/size)%L,i%size))
    mesh('Grass'+g.index.count,{position:fill((i,k,d)=>s.anchor.getComponent(i,d),3),
@@ -152,18 +210,18 @@ try{
     d:fill((i,k,d)=>d<3?s.position.getComponent(k,d):0,4),
     indices:Int32Array.from({length:n*g.index.count},(_,i)=>L*Math.floor(i/g.index.count)+g.index.getX(i%g.index.count))})
   }
-  const lights=Array.from({length:22},(_,i)=>Array.from(meshes[14].instanceMatrix.array.slice(16*i+12,16*i+15)))
-  put(coverage)
-  put(heights)
+  const lights=Array.from({length:22},(_,i)=>Array.from(roles.Lights.instanceMatrix.array.slice(16*i+12,16*i+15)))
+  for(const [cover,field] of [canopies.Crown,canopies.PairCrown]){put(cover);put(field)}
+  put(meadowField)
   put(light.swatches.value.image.data)
   window.blob=new Blob(buf)
-  return {names,rows,lights,brush:crown.material.uniforms.brush.value.image.toDataURL(),rug:meshes[3].material.uniforms.brush.value.image.toDataURL()}
+  return {names,rows,lights,meadowBrush:meadowBrush.image.toDataURL(),brush:crown.material.uniforms.brush.value.image.toDataURL(),rug:roles.Rug.material.uniforms.brush.value.image.toDataURL()}
  })
  console.log(names,rows)
  writeFileSync('godot-camp/art/rows.gd','extends RefCounted\nconst PALETTES='+JSON.stringify(rows)+'\n')
- writeFileSync(dst+'names.json',JSON.stringify(names))
+ writeFileSync(dst+'names.json',JSON.stringify({schema:3,names}))
  writeFileSync('godot-camp/art/lanterns.json',JSON.stringify(lights))
- for(const [name,url] of Object.entries({brush,rug}))writeFileSync(dst+name+'.png',Buffer.from(url.split(',')[1],'base64'))
+ for(const [name,url] of Object.entries({brush,rug,meadowBrush}))writeFileSync(dst+name+'.png',Buffer.from(url.split(',')[1],'base64'))
  const total=await page.evaluate(()=>blob.size)
  const parts=[]
  for(let i=0;i<total;i+=2**20)parts.push(Buffer.from(await page.evaluate(async i=>{

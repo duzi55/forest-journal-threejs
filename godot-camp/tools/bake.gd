@@ -7,8 +7,12 @@ func keep(res: Resource, label: String):
 
 func _init():
 	var f := FileAccess.open("res://.godot/data.bin", FileAccess.READ)
-	var names = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/names.json"))
-	for label in names:
+	var manifest = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/names.json"))
+	if manifest.schema != 3:
+		push_error("Re-run export.mjs to update the batch schema")
+		quit(1)
+		return
+	for label in manifest.names:
 		var mesh := ArrayMesh.new()
 		var a := []
 		a.resize(Mesh.ARRAY_MAX)
@@ -28,15 +32,19 @@ func _init():
 		mesh.resource_name=label
 		print(label, " vertices ", a[0].size())
 		keep(mesh,label)
-	var coverage := Image.create_from_data(2560,1280,false,Image.FORMAT_R8,f.get_buffer(320*320*32))
-	keep(ImageTexture.create_from_image(coverage),"cover")
-	var field := Image.create_from_data(320,320,false,Image.FORMAT_RGBAF,f.get_buffer(320*320*16))
-	field.convert(Image.FORMAT_RGBAH)
-	keep(ImageTexture.create_from_image(field),"exposure")
+	for prefix in ["","pair_"]:
+		var coverage := Image.create_from_data(2560,1280,false,Image.FORMAT_R8,f.get_buffer(320*320*32))
+		keep(ImageTexture.create_from_image(coverage),prefix+"cover")
+		var field := Image.create_from_data(320,320,false,Image.FORMAT_RGBAF,f.get_buffer(320*320*16))
+		field.convert(Image.FORMAT_RGBAH)
+		keep(ImageTexture.create_from_image(field),prefix+"exposure")
+	var meadow := Image.create_from_data(320,320,false,Image.FORMAT_RGBAF,f.get_buffer(320*320*16))
+	meadow.convert(Image.FORMAT_RGBAH)
+	keep(ImageTexture.create_from_image(meadow),"meadow_exposure")
 	var swatches := Image.create_from_data(256,32,false,Image.FORMAT_RGBA8,f.get_buffer(256*32*4))
 	keep(ImageTexture.create_from_image(swatches),"swatches")
 	assert(f.get_position()==f.get_length())
-	for label in ["brush","rug"]:
+	for label in ["brush","rug","meadowBrush"]:
 		var img := Image.load_from_file("res://.godot/"+label+".png")
 		img.flip_y()
 		img.generate_mipmaps()

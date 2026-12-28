@@ -19,12 +19,19 @@ func check_scene():
 	assert(camp.rain.multimesh.instance_count==3750)
 	var floor_map:Texture2D=load("res://art/exposure.res")
 	var field=floor_map.get_image()
+	var probes:Dictionary={}
 	var roof:=0
 	var leaves:=0
 	for y in field.get_height():
 		for x in field.get_width():
 			var cell:=field.get_pixel(x,y)
-			if cell.a>1.: roof+=1
+			var point:=Vector3((x+.5)*14./320.-7.,.75,(y+.5)*14./320.-7.)
+			if cell.a>1.:
+				roof+=1
+				probes.roof=point
+			elif cell.b>.85 and cell.g>2. and cell.r<1.15:
+				point.y=1.2
+				probes["birch" if x<160 else "pine"]=point
 			if cell.b>.55 and cell.g>cell.r: leaves+=1
 	assert(roof>400 and leaves>1000)
 	var cover:Texture2D=load("res://art/cover.res")
@@ -57,6 +64,16 @@ func check_scene():
 	assert(not camp.playing and camp.elapsed==43.)
 	var first=mat.get_shader_parameter("weather")
 	assert(first==Vector4(43.,1.,1.,1.) and camp.rain.visible)
+	assert(camp.rain_at(probes.roof).shelter and camp.rain_at(probes.roof).through==0.)
+	assert(camp.rain_at(probes.roof+Vector3.UP*8.).through==1.)
+	var autumn:Dictionary=camp.rain_at(probes.birch)
+	var evergreen:Dictionary=camp.rain_at(probes.pine)
+	assert(autumn.canopy>.85 and autumn.drip>0. and autumn.through<1.)
+	camp.set_year(3.)
+	assert(camp.rain_at(probes.birch).through==1.)
+	assert(absf(camp.rain_at(probes.pine).through-evergreen.through)<.003)
+	camp.set_year(2.)
+	assert(camp.rain_at(probes.birch)==autumn)
 	var crown=camp.get_node("Landscape/Crown")
 	var original=crown.mesh
 	var litter=camp.get_node("Litter")
@@ -71,7 +88,7 @@ func check_scene():
 	assert(not camp.cycling)
 	for season in [2.24,2.33,2.24,3.,3.75,4.,1.,2.]:
 		camp.set_year(season)
-		for brush in [crown.material_override,litter.material_override,camp.depth_paint,camp.rain.material_override]:
+		for brush in [crown.material_override,litter.material_override,camp.depth.pigment,camp.rain.material_override]:
 			assert(is_equal_approx(brush.get_shader_parameter("year"),fposmod(season,4.)))
 		assert(mat.get_shader_parameter("weather")==first and crown.mesh==original)
 	for sun in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK,Vector3.UP,camp.SUN]:
@@ -89,6 +106,18 @@ func check_scene():
 	assert(not camp.rain.visible and mat.get_shader_parameter("weather")==Vector4(90.,0.,0.,0.))
 	key(camp,KEY_2)
 	assert(mat.get_shader_parameter("weather")==first)
+	var right:=InputEventMouseButton.new()
+	right.button_index=MOUSE_BUTTON_RIGHT
+	right.pressed=true
+	camp._unhandled_input(right)
+	var drag:=InputEventMouseMotion.new()
+	drag.button_mask=MOUSE_BUTTON_MASK_RIGHT
+	drag.relative=Vector2(70.,-15.)
+	camp._unhandled_input(drag)
+	assert(not camp.get_node("Sun").basis.z.is_equal_approx(camp.SUN))
+	assert(camp.yaw==0. and camp.year==2. and camp.elapsed==43.)
+	key(camp,KEY_K)
+	assert(camp.get_node("Sun").basis.z.is_equal_approx(camp.SUN.normalized()))
 	key(camp,KEY_R)
 	for frame in 1150: camp._process(.1)
 	assert(not camp.rain.visible and camp.get_child_count()==count)
