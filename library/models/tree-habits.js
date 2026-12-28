@@ -73,7 +73,7 @@ export const growth={
  fir:{...conifer,tiers:7,girth:.022,rough:.044,sag:.044,lift:-.038},
  spruce:{...conifer,tiers:8,girth:.021,rough:.076,sag:.215,lift:-.135},
  'blue-spruce':{...conifer,tiers:8,girth:.024,rough:.069,sag:.041,lift:.102},
- larch:{...conifer,tiers:9,girth:.016,rough:.096,sag:.132,lift:.193},
+ larch:{...conifer,tiers:9,girth:.016,rough:.096,sag:.024,lift:.24},
  juniper:{...conifer,girth:.025,rough:.115,stem:juniperStem},
  'black-pine':{...conifer,girth:.044,rough:.113,stem:blackPineStem}
 }

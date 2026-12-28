@@ -104,9 +104,9 @@ export function treeShadows(renderer){
    light.sunView.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
   }
  }
- function update(){
+ function update(geometryChanged=false){
   if(!view.children.length)return
-  let dirty=!previous.equals(sun)
+  let dirty=geometryChanged||!previous.equals(sun)
   for(const proxy of view.children){
    // A streamed planting has a permanent caster, with an optional finer
    // source. Only a change of geometry, transform or sun dirties the map.

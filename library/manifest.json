@@ -381,19 +381,50 @@
       },
       "version": 1,
       "source": "presets/风格化的树/highland.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "巨杉原生于北美内华达山脉西坡。站在树下，最先看到的是向四周扩开的干基和厚厚的红褐色树皮，粗大的横枝远在头顶。",
+        "reference": "巨杉 · Sequoiadendron giganteum",
+        "stages": [
+          [
+            "萌发",
+            "林火过后，林下露出的土面和透进来的阳光有利于幼苗生长。"
+          ],
+          [
+            "拔高",
+            "主梢直向上长，下方的枝条逐层伸开，幼冠像一座尖塔。"
+          ],
+          [
+            "增粗",
+            "树干逐渐加粗，低处的枯枝脱落，露出一段高大的树身。"
+          ],
+          [
+            "成树",
+            "粗壮的主干继续增厚，上部的侧枝向外伸展，撑起高大的树冠。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.redwood.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.redwood.webp",
         "middle": "library/thumbs/middle/tree.redwood.webp",
         "far": "library/thumbs/far/tree.redwood.webp"
       },
-      "thumbnailRevision": "5becee0ce4714627",
+      "thumbnailRevision": "126fc1bfee36c568",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "7713ad503c0800ad"
+        "revision": "7aaa6d56525698db"
       },
       "usedBy": [
         "giants"
@@ -415,19 +446,50 @@
       },
       "version": 1,
       "source": "presets/风格化的树/highland.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "金芽松借了欧洲赤松疏朗的树冠。它的原型能在干燥开阔的坡地生长，枝间露出橙褐色的树皮。枝头那一点浅金是画里的配色。",
+        "reference": "欧洲赤松 · 形态推演，未定种",
+        "stages": [
+          [
+            "出苗",
+            "透光的坡面上，幼苗先展开一圈细长的子叶，随后抽出新针。"
+          ],
+          [
+            "抽梢",
+            "枝端的芽伸长，新梢上长出针叶，主梢下方分出一轮侧枝。"
+          ],
+          [
+            "开冠",
+            "受遮挡的下枝逐渐枯落，向光的长枝把树冠撑向两侧。"
+          ],
+          [
+            "成树",
+            "树顶渐平，粗枝间留出空隙，上部树皮一片片剥落。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.sun-pine.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.sun-pine.webp",
         "middle": "library/thumbs/middle/tree.sun-pine.webp",
         "far": "library/thumbs/far/tree.sun-pine.webp"
       },
-      "thumbnailRevision": "b1e31f6748e87014",
+      "thumbnailRevision": "00c33ac3383d9903",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "3e9484efd66a4756"
+        "revision": "bb2b6e89d2a5ef94"
       },
       "usedBy": [
         "giants"
@@ -449,19 +511,50 @@
       },
       "version": 1,
       "source": "presets/风格化的树/highland.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "雾蓝冷杉的轮廓取自北美山地的白冷杉。冷凉的坡地上，长而扁的针叶向上弯，枝层从近地面一路收窄到尖顶。",
+        "reference": "白冷杉 · 形态推演，未定种",
+        "stages": [
+          [
+            "幼苗",
+            "幼苗能在疏荫下生长，贴近地面的小枝托着几排扁针。"
+          ],
+          [
+            "立梢",
+            "顶芽抽出挺直的新梢，周围的侧芽伸成较短的一层枝。"
+          ],
+          [
+            "成塔",
+            "下方长枝向外铺开，上方新枝较短，树冠呈细长的锥形。"
+          ],
+          [
+            "成树",
+            "树皮逐渐加厚开裂，树顶的尖角也可能变得圆钝。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.mist-fir.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.mist-fir.webp",
         "middle": "library/thumbs/middle/tree.mist-fir.webp",
         "far": "library/thumbs/far/tree.mist-fir.webp"
       },
-      "thumbnailRevision": "2640f04a87096acc",
+      "thumbnailRevision": "a929de48406580a9",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "59b15d4cc405edf6"
+        "revision": "dfdb45cb593cf629"
       },
       "usedBy": [
         "giants"
@@ -482,19 +575,50 @@
       },
       "version": 1,
       "part": 1,
+      "guide": {
+        "title": "一生的变化",
+        "intro": "营地青松的树形取自北美乔松。它的原型喜欢凉爽湿润的林地，几根枝条从同一高度向四面伸开，层与层之间能望见天空。",
+        "reference": "北美乔松 · 形态推演，未定种",
+        "stages": [
+          [
+            "幼苗",
+            "小松苗能忍受半日树荫，在排水良好的湿润土里扎根。"
+          ],
+          [
+            "轮生",
+            "一个主梢领着幼树往上长，几根侧枝从主梢下方同时伸出。"
+          ],
+          [
+            "分层",
+            "树冠进入阳光充足的上层，横枝拉长，针叶集中在枝梢。"
+          ],
+          [
+            "成树",
+            "几根大枝各自向上长出分叉，原先整齐的尖顶逐渐散开。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.pine.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.pine.webp",
         "middle": "library/thumbs/middle/tree.pine.webp",
         "far": "library/thumbs/far/tree.pine.webp"
       },
-      "thumbnailRevision": "96a097b2d18a69a4",
+      "thumbnailRevision": "8ed8338b90326c05",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "5c8396b9fe3a78e0"
+        "revision": "58d25461f4575ad7"
       },
       "usedBy": [
         "camp",
@@ -517,19 +641,50 @@
       },
       "version": 1,
       "part": 0,
+      "guide": {
+        "title": "一生的变化",
+        "intro": "沿着浅色树干往上看，大枝斜着伸出，末端细梢才向下垂。垂枝桦喜欢日照充足的湿润地段，秋叶通常金黄，营地里则画成了橙金色。",
+        "reference": "垂枝桦 · 形态参照，未定种",
+        "stages": [
+          [
+            "出苗",
+            "细小的带翅种子随风散开，落到明亮湿润的裸土上容易出苗。"
+          ],
+          [
+            "幼树",
+            "细干向上抽长，幼时偏褐的树皮逐渐显出白色。"
+          ],
+          [
+            "垂梢",
+            "伸向外侧的大枝上垂下纤细小枝，光能穿过疏松的树冠。"
+          ],
+          [
+            "成树",
+            "干基的深色裂纹逐渐加宽，往上还能看到大片白色树皮。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.silver-birch.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.silver-birch.webp",
         "middle": "library/thumbs/middle/tree.silver-birch.webp",
         "far": "library/thumbs/far/tree.silver-birch.webp"
       },
-      "thumbnailRevision": "b5ea852de72e1f90",
+      "thumbnailRevision": "c06d2d9b2142db81",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "389cbb19a9c21d3a"
+        "revision": "c0581af7d0a2fe5e"
       },
       "usedBy": [
         "camp",
@@ -553,19 +708,50 @@
       },
       "version": 1,
       "form": "broad",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "银杏的叶脉从叶柄顶端一分再分，铺满整片小扇面。在阳光充足的庭院或路旁，到了深秋，满树黄叶常在短短几天里落下。",
+        "reference": "银杏 · Ginkgo biloba",
+        "stages": [
+          [
+            "萌发",
+            "种子里的幼根先向下扎，随后嫩茎钻出土面，展开小扇叶。"
+          ],
+          [
+            "幼树",
+            "主干直立，细长的新枝上叶片彼此分开，枝间很透亮。"
+          ],
+          [
+            "短枝",
+            "老枝上长出许多短枝，一簇簇扇叶挤在短枝顶端，冠内渐密。"
+          ],
+          [
+            "成树",
+            "有的粗大侧枝会转而向上生长，远看像是树上又长了一棵树。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.ginkgo.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.ginkgo.webp",
         "middle": "library/thumbs/middle/tree.ginkgo.webp",
         "far": "library/thumbs/far/tree.ginkgo.webp"
       },
-      "thumbnailRevision": "9d43273b0201c571",
+      "thumbnailRevision": "27a7c188b209e530",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "6ff6fcaa20d5e892"
+        "revision": "5ac5d22aef766b27"
       },
       "usedBy": []
     },
@@ -585,19 +771,50 @@
       },
       "version": 1,
       "form": "spire",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "在冷凉湿润的山林里，沿着云杉的枝条看过去，主枝从笔直的树干横向伸出，细枝却一串串垂下来。长球果也朝下挂。",
+        "reference": "挪威云杉 · 同属参照",
+        "stages": [
+          [
+            "幼苗",
+            "浅根在湿润的表土里伸展，小苗能在林下的散射光中生长。"
+          ],
+          [
+            "幼树",
+            "顶梢直立，侧枝向四周平伸，树冠上窄下宽，顶端尖细。"
+          ],
+          [
+            "垂枝",
+            "横枝拉长，细枝在下方垂成一排，长短不一，随风轻摆。"
+          ],
+          [
+            "成树",
+            "保留下来的低枝变得粗壮，有些老树的冠顶开始透出天光。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.spruce.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.spruce.webp",
         "middle": "library/thumbs/middle/tree.spruce.webp",
         "far": "library/thumbs/far/tree.spruce.webp"
       },
-      "thumbnailRevision": "db9f1ab12176ead1",
+      "thumbnailRevision": "ff315910641bff31",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "f77146bb5e0e6e14"
+        "revision": "e325abeaa59ac9dc"
       },
       "usedBy": [
         "giants"
@@ -619,19 +836,50 @@
       },
       "version": 1,
       "form": "broad",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "在溪畔或湿地边缘，早春便能看到美国红枫的小红花。稍后长出的掌状叶两两相对，到了秋天，一树叶子能同时呈现红、橙、黄几种颜色。",
+        "reference": "美国红枫 · 候选原型，未定种",
+        "stages": [
+          [
+            "幼苗",
+            "春末落下的翅果在湿润处萌发，幼苗最先展开两片细长的子叶。"
+          ],
+          [
+            "幼树",
+            "细干迅速拔高，对生的芽抽出侧枝，新叶在枝条两侧展开。"
+          ],
+          [
+            "展冠",
+            "几根斜向上的大枝穿入冠内，靠近林窗的一侧能伸得更远。"
+          ],
+          [
+            "成树",
+            "光滑的灰树皮逐渐裂成纵向的长片，粗枝在叶隙间显露出来。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.maple.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.maple.webp",
         "middle": "library/thumbs/middle/tree.maple.webp",
         "far": "library/thumbs/far/tree.maple.webp"
       },
-      "thumbnailRevision": "2234b681e88467bb",
+      "thumbnailRevision": "f1d38d818d7b7ea4",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "eebc4f5bc5c12fd0"
+        "revision": "3cb2b21947f6490b"
       },
       "usedBy": [
         "shrine"
@@ -653,19 +901,50 @@
       },
       "version": 1,
       "form": "spire",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "蓝杉原生于北美落基山一带，常见于湿润的溪谷。针叶绕着枝条向四面伸出，尖而硬。叶面蜡质让不同植株显出深浅不一的蓝绿。",
+        "reference": "蓝杉 · Picea pungens",
+        "stages": [
+          [
+            "出苗",
+            "细小的幼苗在湿润土面扎根，初生的针叶还很柔软。"
+          ],
+          [
+            "抽针",
+            "嫩针从芽里成簇钻出，舒展后渐渐变硬，针尖朝向四周。"
+          ],
+          [
+            "成冠",
+            "横枝一层层向外伸，阳光充足时低枝也能留住浓密的针叶。"
+          ],
+          [
+            "成树",
+            "下层粗枝逐渐低垂，树干外层的灰褐色树皮裂成鳞片。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.blue-spruce.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.blue-spruce.webp",
         "middle": "library/thumbs/middle/tree.blue-spruce.webp",
         "far": "library/thumbs/far/tree.blue-spruce.webp"
       },
-      "thumbnailRevision": "3218fb3766442aab",
+      "thumbnailRevision": "95e7e4493492f27d",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "693fc992826e1e8e"
+        "revision": "57de646107396901"
       },
       "usedBy": [
         "giants"
@@ -687,19 +966,50 @@
       },
       "version": 1,
       "form": "broad",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "山樱的枝条先向上长，再向两侧舒展。它参考的关山樱喜欢向阳、排水好的地方。花期过后，树皮上一道道横纹仍然很醒目。",
+        "reference": "关山樱 · 栽培树形参照，未定种",
+        "stages": [
+          [
+            "幼苗",
+            "幼苗的主梢向上伸展，带锯齿的嫩叶沿着细茎交替展开。"
+          ],
+          [
+            "分枝",
+            "几根斜生枝从主干两侧向上伸，枝间留出一个敞开的角。"
+          ],
+          [
+            "开花",
+            "侧枝渐渐铺宽，到了春天，花朵在短枝上一簇簇开放。"
+          ],
+          [
+            "成树",
+            "树皮逐渐粗糙，横纹在较年轻的枝上更清楚，老枝末梢渐低。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.cherry.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.cherry.webp",
         "middle": "library/thumbs/middle/tree.cherry.webp",
         "far": "library/thumbs/far/tree.cherry.webp"
       },
-      "thumbnailRevision": "b453feb62e7be108",
+      "thumbnailRevision": "dd9f60da945ca5a5",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "2ec10bdc12dab4da"
+        "revision": "64fcaddebefb2567"
       },
       "usedBy": []
     },
@@ -720,19 +1030,50 @@
       },
       "version": 1,
       "form": "broad",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "苹果树喜欢阳光充足、通风又不积水的果园。叶丛里能找到许多短短的结果枝。树长多高、枝条铺多开，也和砧木及修剪有关。",
+        "reference": "栽培苹果 · 以嫁接果树为例",
+        "stages": [
+          [
+            "接苗",
+            "接穗和砧木愈合后，接穗上的芽抽成新梢，根系由砧木提供。"
+          ],
+          [
+            "整枝",
+            "果农留下几根朝向不同的主枝，让阳光照进树冠中间。"
+          ],
+          [
+            "展冠",
+            "枝条向两侧展开，光线照进枝间。许多品种在短枝顶端形成花芽。"
+          ],
+          [
+            "结果",
+            "春花授粉后，幼果慢慢膨大。苹果成熟时，较细的枝梢被果实压低。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.apple.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.apple.webp",
         "middle": "library/thumbs/middle/tree.apple.webp",
         "far": "library/thumbs/far/tree.apple.webp"
       },
-      "thumbnailRevision": "b1e1bb5685abac59",
+      "thumbnailRevision": "ced0f108d77259b6",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "6944afe8156e574b"
+        "revision": "c1e1bc8534c54eab"
       },
       "usedBy": [
         "golden-field"
@@ -754,19 +1095,50 @@
       },
       "version": 1,
       "form": "broad",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "这株栎树借了北美白栎的圆裂叶和宽冠。它的原型喜欢湿润、排水良好的土壤。在开阔处，低位的大枝能伸出很远。",
+        "reference": "北美白栎 · 形态参照",
+        "stages": [
+          [
+            "萌发",
+            "秋天落地的橡实遇到合适的湿度就能发根，主根先向土里深扎。"
+          ],
+          [
+            "幼树",
+            "主干向上伸，嫩叶逐片展开，叶缘显出一处处圆钝的深裂。"
+          ],
+          [
+            "展冠",
+            "粗壮的侧枝从主干分出，越往外分叉越多，连成宽圆的树冠。"
+          ],
+          [
+            "成树",
+            "干基向四周隆起，树皮裂成浅灰色厚片，长枝的末端逐渐下垂。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.oak.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.oak.webp",
         "middle": "library/thumbs/middle/tree.oak.webp",
         "far": "library/thumbs/far/tree.oak.webp"
       },
-      "thumbnailRevision": "2cb31b21c5fe8040",
+      "thumbnailRevision": "bdd0a79d354e3914",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "13b87babc8447490"
+        "revision": "7a224ae2c4d7ae8d"
       },
       "usedBy": [
         "golden-field"
@@ -792,19 +1164,50 @@
       "collection": "林缘植物",
       "photo": "03、04",
       "description": "阔冠交叠，枝间透光。浅色叶簇取自照片里的色差，未确认是新叶还是花。树冠会改变林下光照。",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "林缘照片里，几片宽冠彼此交叠，拱起的长枝之间漏下点点天光。枝端有一簇簇蜜色的亮斑，仅凭照片还看不清是花还是新叶。",
+        "reference": "借榔榆的拱枝形态推演 · 未定种",
+        "stages": [
+          [
+            "幼苗",
+            "设想小苗在林缘的空隙里扎根，几片叶子向亮处展开。"
+          ],
+          [
+            "分杈",
+            "主干还不高就分出几根斜枝，从不同方向伸向林缘的空处。"
+          ],
+          [
+            "拱枝",
+            "长枝向上拱起又在末端稍稍下垂，相邻的叶簇连成一片宽冠。"
+          ],
+          [
+            "成树",
+            "粗枝之间留下宽窄不同的空隙，外缘新梢继续向有光处延伸。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.honey-crown.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.honey-crown.webp",
         "middle": "library/thumbs/middle/tree.honey-crown.webp",
         "far": "library/thumbs/far/tree.honey-crown.webp"
       },
-      "thumbnailRevision": "0d99a8f0bb6e35c9",
+      "thumbnailRevision": "2327e5c68e1056bf",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "07c1096145890d0b"
+        "revision": "1a66ff0df1bd7f20"
       },
       "usedBy": []
     },
@@ -824,19 +1227,50 @@
       },
       "version": 1,
       "form": "spire",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "冷杉能在湿润阴凉的林下度过幼年。扁平的针叶向枝条两边铺开，叶背有两道浅色的纹路。抬头看，树顶附近的球果直立在枝上。",
+        "reference": "香脂冷杉 · 同属参照",
+        "stages": [
+          [
+            "幼苗",
+            "幼苗能在浓荫下缓慢生长，几根短枝向两侧摊开承接微光。"
+          ],
+          [
+            "见光",
+            "上方树冠间透进更多阳光，主梢生长加快，树顶渐渐拔尖。"
+          ],
+          [
+            "成塔",
+            "靠近树顶的嫩枝还很短，下方的枝条已经展开，树冠呈窄锥形。"
+          ],
+          [
+            "成树",
+            "幼时平滑的树皮渐渐粗裂，林内受遮挡的下枝逐渐枯落。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.fir.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.fir.webp",
         "middle": "library/thumbs/middle/tree.fir.webp",
         "far": "library/thumbs/far/tree.fir.webp"
       },
-      "thumbnailRevision": "5d36a8f9dd6a8b62",
+      "thumbnailRevision": "f3697f1b3d781398",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "5e69371ead4c8d09"
+        "revision": "8c032b3232d0acca"
       },
       "usedBy": [
         "giants"
@@ -858,19 +1292,50 @@
       },
       "version": 1,
       "form": "broad",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "白桦是喜光的先锋树种，常成片出现在采伐迹地或林间空地。细长的树干披着白皮，横向的深色短纹在远处也很显眼。",
+        "reference": "白桦 · Betula platyphylla",
+        "stages": [
+          [
+            "出苗",
+            "细小的带翅种子被风吹到空地，露出的湿润土面适合出苗。"
+          ],
+          [
+            "拔高",
+            "小树在阳光下快速长高，细长的枝条从主干两侧斜向上伸。"
+          ],
+          [
+            "展冠",
+            "树冠在高处展开，下方见光少的枝条容易枯落，露出一段白色树干。"
+          ],
+          [
+            "成树",
+            "根颈附近逐渐变粗、开裂，上方的白色树皮仍会横向剥成薄片。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.birch.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.birch.webp",
         "middle": "library/thumbs/middle/tree.birch.webp",
         "far": "library/thumbs/far/tree.birch.webp"
       },
-      "thumbnailRevision": "47fe71dd80cbbc7d",
+      "thumbnailRevision": "0229c58beb965498",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "ad31bff5389a8ef2"
+        "revision": "7f6c5711ab409e7f"
       },
       "usedBy": []
     },
@@ -890,19 +1355,50 @@
       },
       "version": 1,
       "form": "spire",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "落叶松喜欢明亮的林地。细软的针叶在短枝上围成小簇。秋天针叶转黄，入冬后落尽，露出向两侧平展的枝条。",
+        "reference": "兴安落叶松 · 同属参照",
+        "stages": [
+          [
+            "出苗",
+            "种子落到光照充足的空地，幼苗展开一圈细长的子叶。"
+          ],
+          [
+            "长枝",
+            "主梢向上抽长，侧枝向外伸展。新长出的长枝上，细针一枚枚分散着生长。"
+          ],
+          [
+            "短枝",
+            "长枝上又生出许多短枝，每年春天从同一处抽出一簇新针。"
+          ],
+          [
+            "成树",
+            "树皮加厚，裂成一道道深沟，老枝上能看到历年留下的小球果。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.larch.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.larch.webp",
         "middle": "library/thumbs/middle/tree.larch.webp",
         "far": "library/thumbs/far/tree.larch.webp"
       },
-      "thumbnailRevision": "7c5db571eface8b3",
+      "thumbnailRevision": "f17cd05d16cb3ea4",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "9e10c5c920895a74"
+        "revision": "15c3afe156cbd9ac"
       },
       "usedBy": []
     },
@@ -922,19 +1418,50 @@
       },
       "version": 1,
       "form": "column",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "圆柏喜欢向阳、排水好的地方，也能耐旱。顺着枝梢细看，一对对鳞片状的小叶紧贴细枝，层层相叠，围出一道窄长的常绿树冠。",
+        "reference": "圆柏 · 上扬枝形参考龙柏品种",
+        "stages": [
+          [
+            "幼苗",
+            "小苗先长出尖尖的刺形叶，和成树紧贴枝梢的鳞叶很不一样。"
+          ],
+          [
+            "幼树",
+            "枝条向上伸，鳞叶逐渐增多，有些嫩枝上还能见到刺形叶。"
+          ],
+          [
+            "成冠",
+            "密集的枝梢围住主干，阳面长得紧密，半荫处的枝叶较疏。"
+          ],
+          [
+            "成树",
+            "窄锥形的树冠慢慢展开，原本藏在绿叶里的上扬粗枝显露出来。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.juniper.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.juniper.webp",
         "middle": "library/thumbs/middle/tree.juniper.webp",
         "far": "library/thumbs/far/tree.juniper.webp"
       },
-      "thumbnailRevision": "077d74d01258ed71",
+      "thumbnailRevision": "44db07545ace6dc2",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "2144238426b1c95b"
+        "revision": "207a7ccc1d6e557f"
       },
       "usedBy": [
         "golden-field"
@@ -956,19 +1483,50 @@
       },
       "version": 1,
       "form": "umbrella",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "日本黑松能在海边向阳的沙地生长，也耐盐雾。粗硬的深绿长针两枚一束，聚在横枝末端。枝下常露出一段弯曲上扬的深色树干。",
+        "reference": "日本黑松 · Pinus thunbergii",
+        "stages": [
+          [
+            "出苗",
+            "小苗在透光的沙土里生根，起初长出单生的初生针叶。"
+          ],
+          [
+            "抽梢",
+            "新梢从枝端向上生长，成束的长针沿着新梢逐渐展开。"
+          ],
+          [
+            "偏冠",
+            "有的侧枝长得比主梢还高，几根横枝分别托起高低不同的针叶层。"
+          ],
+          [
+            "成树",
+            "深色树皮裂成厚块，粗枝末端略向下垂，枝上的新梢仍朝上长。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.black-pine.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.black-pine.webp",
         "middle": "library/thumbs/middle/tree.black-pine.webp",
         "far": "library/thumbs/far/tree.black-pine.webp"
       },
-      "thumbnailRevision": "34054aa6d7ffab15",
+      "thumbnailRevision": "441b8af28ca60aad",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "af11f550df798a10"
+        "revision": "05d4f984230b0941"
       },
       "usedBy": []
     },
@@ -986,13 +1544,44 @@
         "wind": 0.3
       },
       "version": 1,
+      "guide": {
+        "title": "一生的变化",
+        "intro": "林下的蕨把一片片羽状叶伸向透光处。翻过成熟的叶片，有时能看见一排排小点，那是许多孢子囊聚在一起的地方。",
+        "reference": "常见林下蕨类 · 幼蕨展叶",
+        "stages": [
+          [
+            "幼蕨",
+            "孢子萌发形成原叶体，受精后，幼蕨才从原叶体上长出来。"
+          ],
+          [
+            "抽叶",
+            "一支支嫩叶从根茎上向上抽出，叶尖起初还卷在一起。"
+          ],
+          [
+            "舒展",
+            "羽状的叶片沿叶轴逐渐舒展，长叶开始向外弯。"
+          ],
+          [
+            "成丛",
+            "相邻的羽叶伸向不同方向，成熟的叶背有时能看到孢子囊群。"
+          ],
+          [
+            "衰老",
+            "叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。"
+          ],
+          [
+            "枯萎",
+            "地上部分枯干，留下残叶或茎秆。地下根茎的状态需另行判断。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.fern.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.fern.webp",
         "middle": "library/thumbs/middle/plant.fern.webp",
         "far": "library/thumbs/far/plant.fern.webp"
       },
-      "thumbnailRevision": "a2331eaec4fad89a",
+      "thumbnailRevision": "ddd05d6b8b259ab4",
       "usedBy": [
         "stump-valley",
         "giants",
@@ -1014,13 +1603,44 @@
         "wind": 0.3
       },
       "version": 1,
+      "guide": {
+        "title": "一生的变化",
+        "intro": "酢浆草把三枚心形小叶托在细长的叶柄上，每枚叶尖都缺了一小口。低头看林间小径，常能在落叶的缝隙间找到它。",
+        "reference": "酢浆草 · 参考黄花酢浆草",
+        "stages": [
+          [
+            "初叶",
+            "子叶张开以后，小小的真叶从地面附近探出头来。"
+          ],
+          [
+            "展叶",
+            "叶柄从嫩茎上伸出来，顶端的三枚小叶逐渐摊开。"
+          ],
+          [
+            "蔓延",
+            "细茎沿地面向外爬，有些茎节接触湿土后又扎下了根。"
+          ],
+          [
+            "连片",
+            "不同位置长出的叶片彼此搭接，低低地盖住了土面。"
+          ],
+          [
+            "衰老",
+            "叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。"
+          ],
+          [
+            "枯萎",
+            "地上部分枯干，留下残叶或茎秆。地下根茎的状态需另行判断。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.sorrel.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.sorrel.webp",
         "middle": "library/thumbs/middle/plant.sorrel.webp",
         "far": "library/thumbs/far/plant.sorrel.webp"
       },
-      "thumbnailRevision": "5b29c1a709a39766",
+      "thumbnailRevision": "52110b4e97761c36",
       "usedBy": [
         "golden-field",
         "giants",
@@ -1041,13 +1661,44 @@
         "wind": 0.3
       },
       "version": 1,
+      "guide": {
+        "title": "一生的变化",
+        "intro": "细叶草把一束窄叶挤在同一个根脚上。叶尖被啃短或割去后，只要基部仍在生长，过些日子就能看见新绿。",
+        "reference": "丛生禾草 · 分蘖与再生",
+        "stages": [
+          [
+            "破土",
+            "幼芽顶开表土，第一片细叶从包住它的叶鞘中抽出。"
+          ],
+          [
+            "伸长",
+            "细叶从基部继续伸长，叶尖向上探出，根脚仍挨得很紧。"
+          ],
+          [
+            "分蘖",
+            "靠近地面的茎节冒出侧芽，每个芽都能长成一根新枝。"
+          ],
+          [
+            "成丛",
+            "新枝挨着老枝往四周添，草丛的中心渐密，外缘向下弯。"
+          ],
+          [
+            "衰老",
+            "叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。"
+          ],
+          [
+            "枯萎",
+            "地上部分枯干，留下残叶或茎秆。地下根茎的状态需另行判断。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.tuft.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.tuft.webp",
         "middle": "library/thumbs/middle/plant.tuft.webp",
         "far": "library/thumbs/far/plant.tuft.webp"
       },
-      "thumbnailRevision": "d596c55fa39b2d97",
+      "thumbnailRevision": "501841fd1cf042b4",
       "usedBy": [
         "stump-valley",
         "golden-field",
@@ -1070,13 +1721,44 @@
         "wind": 0.3
       },
       "version": 1,
+      "guide": {
+        "title": "一生的变化",
+        "intro": "阔叶草的茎很短，叶片在地面附近围成一圈。把目光从外缘移到叶心，就能看到宽阔的老叶和还没摊开的嫩叶。",
+        "reference": "莲座状草本 · 叶丛形态推演",
+        "stages": [
+          [
+            "扎根",
+            "幼苗扎稳后，最早几片真叶贴近地面向两侧展开。"
+          ],
+          [
+            "聚叶",
+            "茎节之间的距离很短，接连长出的叶片围住了中心。"
+          ],
+          [
+            "扩展",
+            "外圈叶片长宽，叶柄向外斜伸，新叶从中间的空隙钻出。"
+          ],
+          [
+            "换叶",
+            "最外层的叶片渐老伏地，原先直立的内层叶也舒展开来。"
+          ],
+          [
+            "衰老",
+            "叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。"
+          ],
+          [
+            "枯萎",
+            "地上部分枯干，留下残叶或茎秆。地下根茎的状态需另行判断。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.rosette.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.rosette.webp",
         "middle": "library/thumbs/middle/plant.rosette.webp",
         "far": "library/thumbs/far/plant.rosette.webp"
       },
-      "thumbnailRevision": "3d00c4981c862e21",
+      "thumbnailRevision": "7b9511c0115c333b",
       "usedBy": [
         "golden-field",
         "giants",
@@ -1097,13 +1779,44 @@
         "wind": 0.3
       },
       "version": 1,
+      "guide": {
+        "title": "一生的变化",
+        "intro": "草坡上点点金黄，凑近看，每一朵野菊其实都由许多小花聚成。外圈的小花像花瓣，中央的小花挤成一面圆盘。",
+        "reference": "黄色野菊 · 菊科头状花序示例",
+        "stages": [
+          [
+            "萌芽",
+            "多年生野菊留下的地下芽抽出新枝，嫩叶在茎上逐片展开。"
+          ],
+          [
+            "抽茎",
+            "新枝的节间逐渐拉长，细茎从密密的叶丛中探出头来。"
+          ],
+          [
+            "现蕾",
+            "茎尖的花苞渐渐鼓起，最早长出的几朵先露出一点金黄。"
+          ],
+          [
+            "开花",
+            "枝头的花苞张开，外圈的舌状花围着一簇簇细小的管状花。"
+          ],
+          [
+            "衰老",
+            "叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。"
+          ],
+          [
+            "枯萎",
+            "地上部分枯干，留下残叶或茎秆。地下根茎的状态需另行判断。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.aster.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.aster.webp",
         "middle": "library/thumbs/middle/plant.aster.webp",
         "far": "library/thumbs/far/plant.aster.webp"
       },
-      "thumbnailRevision": "6a99f4d16cbdf50a",
+      "thumbnailRevision": "4d3c28742bf86939",
       "usedBy": [
         "golden-field",
         "camp",
@@ -1125,13 +1838,44 @@
         "wind": 0.3
       },
       "version": 1,
+      "guide": {
+        "title": "一生的变化",
+        "intro": "紫花羽扇豆的叶片像一只张开的手掌。直立的花序高出叶丛，常能同时看到底部已开的紫花和顶端紧闭的花苞。",
+        "reference": "多叶羽扇豆 · 形态与花期参照",
+        "stages": [
+          [
+            "幼苗",
+            "子叶展开后，真叶陆续长出，几枚小叶向四周摊开。"
+          ],
+          [
+            "抽茎",
+            "叶丛渐渐长密，一根直立的花茎从叶片之间抽高。"
+          ],
+          [
+            "现蕾",
+            "花茎上部出现一串紧密的花苞，下面的花苞先膨大。"
+          ],
+          [
+            "开花",
+            "蝶形的小花从下往上陆续开放，花穗的顶端最后才展开。"
+          ],
+          [
+            "衰老",
+            "叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。"
+          ],
+          [
+            "枯萎",
+            "地上部分枯干，留下残叶或茎秆。地下根茎的状态需另行判断。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.lupine.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.lupine.webp",
         "middle": "library/thumbs/middle/plant.lupine.webp",
         "far": "library/thumbs/far/plant.lupine.webp"
       },
-      "thumbnailRevision": "a3c9a05091216c8a",
+      "thumbnailRevision": "b796b536caf0bfce",
       "usedBy": [
         "camp",
         "meadow",
@@ -1158,13 +1902,44 @@
       "collection": "林缘植物",
       "photo": "01",
       "description": "细枝低伏，丛外露出枯叶和土面。暂按矮灌丛塑形，需看基部是否木质化才能进一步辨认。",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "一丛小叶从地面向四面铺开，枝梢连成浅绿色的小丘。顺着外沿看过去，几根更长的细枝已经探到了草丛上方。",
+        "reference": "低矮灌丛 · 按枝叶轮廓推演",
+        "stages": [
+          [
+            "起枝",
+            "以矮灌木为例，近地面的芽先抽出几根向外斜伸的短枝。"
+          ],
+          [
+            "分杈",
+            "短枝上陆续长出侧枝，细小的叶片渐渐遮住枝杈。"
+          ],
+          [
+            "铺开",
+            "外侧的小枝伸向空处，各自带着一团嫩叶，丛幅逐渐加宽。"
+          ],
+          [
+            "成丘",
+            "相邻枝梢彼此搭接，顶面略高，边缘的细枝低低地垂下来。"
+          ],
+          [
+            "衰老",
+            "枝头的叶片渐渐失去绿色，叶丛由密变疏。"
+          ],
+          [
+            "枯枝",
+            "枝架和少量残叶留在原处，不再长出新叶。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.lime-mound.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.lime-mound.webp",
         "middle": "library/thumbs/middle/plant.lime-mound.webp",
         "far": "library/thumbs/far/plant.lime-mound.webp"
       },
-      "thumbnailRevision": "1d717bab1e778d02",
+      "thumbnailRevision": "406043b5e55efe4b",
       "usedBy": []
     },
     {
@@ -1187,13 +1962,44 @@
       "collection": "林缘植物",
       "photo": "05",
       "description": "褐色细枝和鲜绿叶丛相邻，部分枝梢露出。褐色可能来自老叶或枯叶，单张照片无法判断季相。",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "铜褐色的枝丛里穿插着几簇鲜绿。顺着一根细枝从下往上看，基部的枝杈清楚可见，梢头却藏在密密的小叶里。",
+        "reference": "灌木新梢与侧枝 · 形态推演",
+        "stages": [
+          [
+            "芽动",
+            "枝条上的芽渐渐膨大，芽鳞间露出一点卷拢的嫩叶。"
+          ],
+          [
+            "抽梢",
+            "新梢从旧枝上向外延伸，梢头的叶片一对对或交错着展开。"
+          ],
+          [
+            "硬化",
+            "新枝从基部开始变硬，靠近梢头的部分还保留着柔软的弧度。"
+          ],
+          [
+            "成丛",
+            "细枝向四面散开，铜褐色的叶片连成几层，枝间还能看见新绿。"
+          ],
+          [
+            "衰老",
+            "枝头的叶片渐渐失去绿色，叶丛由密变疏。"
+          ],
+          [
+            "枯枝",
+            "枝架和少量残叶留在原处，不再长出新叶。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.copper-bush.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.copper-bush.webp",
         "middle": "library/thumbs/middle/plant.copper-bush.webp",
         "far": "library/thumbs/far/plant.copper-bush.webp"
       },
-      "thumbnailRevision": "c8c2d3f4cb4b088f",
+      "thumbnailRevision": "14beb30b8b608154",
       "usedBy": []
     },
     {
@@ -1216,13 +2022,44 @@
       "collection": "林缘植物",
       "photo": "06",
       "description": "树干间有成丛绿叶，地面仍有裸土和落叶。树冠遮光、根系争水及养护都可能使草层稀疏。",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "树冠的缝隙把阳光分成几小片。林下青枝的叶丛也有高有低，有些枝梢探向树干之间，给较矮的叶片留下空隙。",
+        "reference": "林下灌木 · 疏荫下的生长推演",
+        "stages": [
+          [
+            "立苗",
+            "散射光透过树冠，幼株在落叶间展开最初几片叶子。"
+          ],
+          [
+            "伸枝",
+            "枝端继续延长，分出的侧枝在不同高度托起新叶。"
+          ],
+          [
+            "展丛",
+            "林冠出现空隙时，能接到更多光的枝梢有机会长得更远。"
+          ],
+          [
+            "萌生",
+            "有些林下木本能从基部再发新枝，幼枝逐渐填补老枝旁的空缺。"
+          ],
+          [
+            "衰老",
+            "枝头的叶片渐渐失去绿色，叶丛由密变疏。"
+          ],
+          [
+            "枯枝",
+            "枝架和少量残叶留在原处，不再长出新叶。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.shade-spray.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.shade-spray.webp",
         "middle": "library/thumbs/middle/plant.shade-spray.webp",
         "far": "library/thumbs/far/plant.shade-spray.webp"
       },
-      "thumbnailRevision": "d021f9d1df905fae",
+      "thumbnailRevision": "34eb3ebb87103026",
       "usedBy": []
     },
     {
@@ -1245,13 +2082,44 @@
       "collection": "林缘植物",
       "photo": "02",
       "description": "窄叶从基部成束弯垂。形态近麦冬或山麦冬类，需花果确认。单次日照无法说明耐阴程度。",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "垂带草的窄叶在根脚处挨得很紧，向上长出一截后才散开。最外面的长叶弯向地面，叶心还能看见直立的短叶。",
+        "reference": "沿阶草类 · 借用带状叶丛形态",
+        "stages": [
+          [
+            "出芽",
+            "参考沿阶草类，地下茎上的芽在老叶旁钻出土面。"
+          ],
+          [
+            "抽叶",
+            "几片细长的新叶靠拢在一起，从叶丛中央向上伸长。"
+          ],
+          [
+            "弯垂",
+            "长叶向外舒展，叶尖渐渐下垂，整丛叶子围成一道道弧线。"
+          ],
+          [
+            "扩丛",
+            "侧面的新芽各自长成小叶丛，几簇长叶交叠，盖住其间的土面。"
+          ],
+          [
+            "衰老",
+            "叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。"
+          ],
+          [
+            "枯萎",
+            "地上部分枯干，留下残叶或茎秆。地下根茎的状态需另行判断。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.ribbon-grass.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.ribbon-grass.webp",
         "middle": "library/thumbs/middle/plant.ribbon-grass.webp",
         "far": "library/thumbs/far/plant.ribbon-grass.webp"
       },
-      "thumbnailRevision": "7b3131b93981eb10",
+      "thumbnailRevision": "5d7f5d942211e2c3",
       "usedBy": []
     },
     {
@@ -1274,13 +2142,44 @@
       "collection": "林缘植物",
       "photo": "07",
       "description": "硬挺剑叶围绕一个中心展开。可与丝兰类、龙舌兰类比较。判断水分和光照需求前还需确认叶厚及叶缘。",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "银边剑叶从一个中心向四面伸出，叶缘泛着一线浅色。侧看最容易分清层次，内圈的叶尖朝上，外圈的长叶接近水平。",
+        "reference": "剑形莲座叶丛 · 仅推演叶序",
+        "stages": [
+          [
+            "初叶",
+            "最早的几片叶紧贴在一起，叶尖向上，基部彼此包叠。"
+          ],
+          [
+            "添叶",
+            "新叶从中心抽出，与先前的叶片错开，渐渐围成一圈。"
+          ],
+          [
+            "开张",
+            "叶片长到一定长度后向外斜展，直立的叶心慢慢露出来。"
+          ],
+          [
+            "叠层",
+            "外层老叶的位置渐低，内层不断添叶，叶丛呈放射状展开。"
+          ],
+          [
+            "衰老",
+            "叶片分批失绿，叶尖下垂，柔软的部分先萎蔫。"
+          ],
+          [
+            "枯萎",
+            "地上部分枯干，留下残叶或茎秆。地下根茎的状态需另行判断。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.sword-rosette.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.sword-rosette.webp",
         "middle": "library/thumbs/middle/plant.sword-rosette.webp",
         "far": "library/thumbs/far/plant.sword-rosette.webp"
       },
-      "thumbnailRevision": "de0b4864c084b869",
+      "thumbnailRevision": "a6fe84c5e26dae66",
       "usedBy": []
     },
     {
@@ -1299,19 +2198,50 @@
       },
       "version": 1,
       "source": "library/models/hedgerow.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "沿着田埂延伸的绿篱，走近能找到好几处独立的根脚。邻近灌木的枝叶在半空搭接，篱下还留着高低不一的透光口。",
+        "reference": "田间灌木篱 · 多株相连的过程",
+        "stages": [
+          [
+            "定植",
+            "一排幼灌木沿田埂扎根，植株之间还露着一段段土面。"
+          ],
+          [
+            "分枝",
+            "每株从较低的位置分出侧枝，枝梢向上也向两边伸长。"
+          ],
+          [
+            "交错",
+            "相邻灌木的长枝向彼此伸去，最外层的枝梢先接在一起。"
+          ],
+          [
+            "合篱",
+            "下方的侧枝逐渐长满叶片，几团独立的叶丛连成一道矮篱。"
+          ],
+          [
+            "衰老",
+            "枝头的叶片渐渐失去绿色，叶丛由密变疏。"
+          ],
+          [
+            "枯枝",
+            "枝架和少量残叶留在原处，不再长出新叶。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.hedgerow.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.hedgerow.webp",
         "middle": "library/thumbs/middle/plant.hedgerow.webp",
         "far": "library/thumbs/far/plant.hedgerow.webp"
       },
-      "thumbnailRevision": "c9ccffb28a78ffe6",
+      "thumbnailRevision": "7e328a5176c1ac67",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 48,
         "variants": 5,
-        "revision": "1191f33195545870"
+        "revision": "b0ff8e3630f63f2f"
       },
       "usedBy": [
         "stump-valley",
@@ -1333,13 +2263,44 @@
       },
       "version": 1,
       "source": "src/environment/golden-ears.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "金穗原野的麦秆顶着一支支沉甸甸的穗。沿着穗轴能看到交错排列的小穗，麦粒藏在里面，短芒从谷壳间伸出来。",
+        "reference": "小麦 · 从出苗到籽粒成熟",
+        "stages": [
+          [
+            "出苗",
+            "麦粒吸水后先长出幼根，嫩芽顶出土面，露出第一片绿叶。"
+          ],
+          [
+            "分蘖",
+            "主茎基部陆续抽出侧枝，一棵麦苗渐渐长成一小丛。"
+          ],
+          [
+            "拔节抽穗",
+            "茎节之间迅速伸长，把藏在最上方叶鞘里的麦穗送到叶丛上方。"
+          ],
+          [
+            "灌浆",
+            "开花受精后，籽粒逐渐饱满，麦穗和茎叶从青绿转为金黄。"
+          ],
+          [
+            "衰老",
+            "草叶逐渐失绿，秆向一侧倾斜。不同位置的植株先后枯黄。"
+          ],
+          [
+            "枯秆",
+            "这一茬茎叶已干枯。部分草秆仍站立，其余伏在地面。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.golden-ears.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.golden-ears.webp",
         "middle": "library/thumbs/middle/plant.golden-ears.webp",
         "far": "library/thumbs/far/plant.golden-ears.webp"
       },
-      "thumbnailRevision": "6f1f597a9f70bcec",
+      "thumbnailRevision": "44f6a9ada4ed7460",
       "usedBy": [
         "golden-field"
       ]
@@ -1359,13 +2320,44 @@
       },
       "version": 1,
       "source": "src/environment/golden-awns.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "金芒野草从一丛丛长叶里抽出细秆，穗上的长芒比叶尖还纤细。风从坡上经过时，最先闪动的是那一层浅金色的细线。",
+        "reference": "具长芒的野生禾草 · 穗形参照",
+        "stages": [
+          [
+            "返青",
+            "多年生丛生禾草的基部冒出新叶，穿过上一季留下的枯草。"
+          ],
+          [
+            "抽秆",
+            "有些枝条的节间拉长，纤细的花秆逐渐高出周围的叶丛。"
+          ],
+          [
+            "露芒",
+            "花序从叶鞘中伸出来，小穗上的细长芒也随之露出。"
+          ],
+          [
+            "成熟",
+            "籽粒成熟后，带芒的小穗或小花陆续脱落，草秆慢慢枯黄。"
+          ],
+          [
+            "衰老",
+            "草叶逐渐失绿，秆向一侧倾斜。不同位置的植株先后枯黄。"
+          ],
+          [
+            "枯秆",
+            "这一茬茎叶已干枯。部分草秆仍站立，其余伏在地面。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.golden-awns.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.golden-awns.webp",
         "middle": "library/thumbs/middle/plant.golden-awns.webp",
         "far": "library/thumbs/far/plant.golden-awns.webp"
       },
-      "thumbnailRevision": "6408ec477f3ba061",
+      "thumbnailRevision": "d642f28ef1020c9c",
       "usedBy": [
         "golden-field"
       ]
@@ -1386,13 +2378,44 @@
       },
       "version": 1,
       "source": "src/environment/grassland.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "贴地的小草也能显出风向。叶片靠近土面的部分动得很少，越到细长的叶尖，摆动越明显，风停后又慢慢抬起来。",
+        "reference": "低矮禾草 · 单片草叶的生长",
+        "stages": [
+          [
+            "新叶",
+            "一片卷拢的新叶从老叶鞘中冒出，只露出细细的叶尖。"
+          ],
+          [
+            "伸长",
+            "叶片靠近基部的地方不断生长，叶尖被一点点送高。"
+          ],
+          [
+            "舒展",
+            "伸出叶鞘的部分向两侧摊开，叶身逐渐弯成柔和的弧线。"
+          ],
+          [
+            "更替",
+            "较老的外叶从叶尖开始枯黄，中心又有一片新叶伸了出来。"
+          ],
+          [
+            "衰老",
+            "草叶逐渐失绿，秆向一侧倾斜。不同位置的植株先后枯黄。"
+          ],
+          [
+            "枯秆",
+            "这一茬茎叶已干枯。部分草秆仍站立，其余伏在地面。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.wind-grass.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.wind-grass.webp",
         "middle": "library/thumbs/middle/plant.wind-grass.webp",
         "far": "library/thumbs/far/plant.wind-grass.webp"
       },
-      "thumbnailRevision": "5cc1fdf7296cbb51",
+      "thumbnailRevision": "a668379ff9e29824",
       "usedBy": [
         "giants"
       ]
@@ -1414,13 +2437,44 @@
       },
       "version": 1,
       "source": "src/environment/grassland.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "远处的草甸像一片连绵的绿色，走近才看出深浅不同的小簇。借会横向蔓延的草来想象，几丛草怎样把裸土连成草坡。",
+        "reference": "匍匐型草地 · 地表覆盖推演",
+        "stages": [
+          [
+            "落脚",
+            "零散的幼草先在有土的地方扎根，草丛之间留着裸地。"
+          ],
+          [
+            "匍匐",
+            "有些草从基部伸出贴着地面生长的茎，越过相邻的空隙。"
+          ],
+          [
+            "生根",
+            "匍匐茎的节碰到合适的土面后，向下长根，向上抽出新叶。"
+          ],
+          [
+            "连片",
+            "新旧草簇的边缘逐渐相接，原本分散的小块绿地连成草甸。"
+          ],
+          [
+            "衰老",
+            "草叶逐渐失绿，秆向一侧倾斜。不同位置的植株先后枯黄。"
+          ],
+          [
+            "枯秆",
+            "这一茬茎叶已干枯。部分草秆仍站立，其余伏在地面。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.meadow-wash.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.meadow-wash.webp",
         "middle": "library/thumbs/middle/plant.meadow-wash.webp",
         "far": "library/thumbs/far/plant.meadow-wash.webp"
       },
-      "thumbnailRevision": "123d08e2beb339b9",
+      "thumbnailRevision": "fb0443ee2cb5df6b",
       "usedBy": [
         "golden-field",
         "camp"
@@ -1443,13 +2497,44 @@
       },
       "version": 1,
       "source": "src/environment/wind-swath.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "高草在坡面上长成一片，风经过时，相邻的草梢接连低下头。顺着明暗移动的方向看，能跟上一阵风走过的路。",
+        "reference": "高草群落 · 草层形成与风动",
+        "stages": [
+          [
+            "萌动",
+            "老草间的芽陆续返青，较早伸出的新叶先占住一小片空地。"
+          ],
+          [
+            "拔高",
+            "各丛的长叶和茎秆先后升高，草面出现高低起伏的轮廓。"
+          ],
+          [
+            "相接",
+            "邻丛的长叶在上方相互交叠，近地处还能分清各自的根脚。"
+          ],
+          [
+            "成浪",
+            "长成的草层遇到阵风，草梢依次弯下又弹起，波纹便扫过坡面。"
+          ],
+          [
+            "衰老",
+            "草叶逐渐失绿，秆向一侧倾斜。不同位置的植株先后枯黄。"
+          ],
+          [
+            "枯秆",
+            "这一茬茎叶已干枯。部分草秆仍站立，其余伏在地面。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.wind-swath.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.wind-swath.webp",
         "middle": "library/thumbs/middle/plant.wind-swath.webp",
         "far": "library/thumbs/far/plant.wind-swath.webp"
       },
-      "thumbnailRevision": "ed3fa1497381cca0",
+      "thumbnailRevision": "3266723cf811d516",
       "usedBy": [
         "stump-valley"
       ]
@@ -1470,13 +2555,44 @@
       },
       "version": 1,
       "source": "src/environment/valley-grass.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "溪谷里的草顺着岩块和土坡铺开。石缝旁只有几束短叶，土层连起来的地方却能长成大片，草边也跟着地势转弯。",
+        "reference": "溪谷草坡 · 按地形推演斑块",
+        "stages": [
+          [
+            "入隙",
+            "种子落进石缝积下的细土，水分和光照合适时便开始萌发。"
+          ],
+          [
+            "扎根",
+            "幼根沿着有土的缝隙伸长，草叶从岩块边缘探出来。"
+          ],
+          [
+            "分丛",
+            "土面较宽的地方，新枝贴着原有的草丛长出，逐渐占满小块坡地。"
+          ],
+          [
+            "镶边",
+            "相邻的草丛沿土带相接，露出的岩面仍把草地分成大小不一的斑块。"
+          ],
+          [
+            "衰老",
+            "草叶逐渐失绿，秆向一侧倾斜。不同位置的植株先后枯黄。"
+          ],
+          [
+            "枯秆",
+            "这一茬茎叶已干枯。部分草秆仍站立，其余伏在地面。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/plant.valley-grass.webp",
       "thumbnails": {
         "near": "library/thumbs/plant.valley-grass.webp",
         "middle": "library/thumbs/middle/plant.valley-grass.webp",
         "far": "library/thumbs/far/plant.valley-grass.webp"
       },
-      "thumbnailRevision": "8cc055d54b3f45fe",
+      "thumbnailRevision": "bf494511a63942ef",
       "usedBy": []
     },
     {
@@ -1492,13 +2608,36 @@
         "pace": 1
       },
       "version": 1,
+      "guide": {
+        "title": "生长过程",
+        "intro": "白狼走动时会转动耳朵，也会停下来闻一闻。气味能告诉它谁从这里经过，耳朵和尾巴的姿势还能向同伴传递信号。",
+        "reference": "灰狼 · 仅凭白色毛皮难以辨认亚种",
+        "stages": [
+          [
+            "幼狼",
+            "幼狼早期靠母乳长大，四肢还短，头和脚爪显得格外大。"
+          ],
+          [
+            "出洞",
+            "脚步稳了，幼狼开始在洞口玩耍，渐渐吃起成狼带回的肉。"
+          ],
+          [
+            "随行",
+            "腿脚长壮后，小狼能跟着狼群走得更远，学着循气味追踪猎物。"
+          ],
+          [
+            "成年",
+            "有的狼留下来照看下一窝幼崽，有的离开出生的狼群，寻找伴侣。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/animal.wolf.webp",
       "thumbnails": {
         "near": "library/thumbs/animal.wolf.webp",
         "middle": "library/thumbs/middle/animal.wolf.webp",
         "far": "library/thumbs/far/animal.wolf.webp"
       },
-      "thumbnailRevision": "6861df883207d180",
+      "thumbnailRevision": "085badcb1ca61e77",
       "usedBy": [
         "forest"
       ]
@@ -1520,13 +2659,31 @@
       },
       "version": 1,
       "source": "src/environment/painted-trail.js",
+      "guide": {
+        "title": "形成过程",
+        "intro": "一条土径从草丛间拐过去，路心露着土，两边的草有高有低。看草叶往哪儿倒，就能发现常有脚步经过的地方。",
+        "stages": [
+          [
+            "踏出浅痕",
+            "人或动物反复沿着同一条线通过，草茎被压弯，露出零星土斑。"
+          ],
+          [
+            "路心压实",
+            "踩踏让表土变紧，新芽难以长出，几块裸地渐渐连成一条路。"
+          ],
+          [
+            "边缘变化",
+            "路边踩得轻，草还能向内长。遇到泥泞，人绕着走又会把路踩宽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.painted-trail.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.painted-trail.webp",
         "middle": "library/thumbs/middle/nature.painted-trail.webp",
         "far": "library/thumbs/far/nature.painted-trail.webp"
       },
-      "thumbnailRevision": "d7e144418698b1b9",
+      "thumbnailRevision": "02bb4f78e6bac83d",
       "usedBy": [
         "golden-field"
       ]
@@ -1549,13 +2706,31 @@
       },
       "version": 1,
       "source": "src/environment/terrain.js",
+      "guide": {
+        "title": "演变过程",
+        "intro": "缓坡上，短草和黄褐色的土斑交错分布。哪怕只隔几步，雨水停留的时间和草根能扎进的土层厚度也可能很不一样。",
+        "stages": [
+          [
+            "积土",
+            "风化的碎屑混着枯枝落叶分解后的有机质，逐渐形成表土。"
+          ],
+          [
+            "出芽",
+            "雨后，落在湿润土缝里的草籽萌发，细根把身边的土粒拢住。"
+          ],
+          [
+            "连片",
+            "草丛向外扩大，枝叶挡住雨滴。土薄、容易干的地方仍会露出地面。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.painted-ground.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.painted-ground.webp",
         "middle": "library/thumbs/middle/nature.painted-ground.webp",
         "far": "library/thumbs/far/nature.painted-ground.webp"
       },
-      "thumbnailRevision": "676a1bdb32a5e75e",
+      "thumbnailRevision": "f0b634a0629d3c10",
       "usedBy": [
         "golden-field"
       ]
@@ -1574,13 +2749,35 @@
       },
       "version": 1,
       "source": "src/environment/fern-rock.js",
+      "guide": {
+        "title": "定殖过程",
+        "intro": "岩面上有贴得很平的地衣，也有鼓起的小片苔藓。蕨叶从石缝里向外伸展，根就藏在缝中积下的湿土里。",
+        "stages": [
+          [
+            "苔藓落脚",
+            "苔藓孢子落进潮湿的小凹处，萌发后长出绿芽，靠假根附着在岩面。"
+          ],
+          [
+            "苔丛留土",
+            "密密的苔丛留住水分，也拦下细土和落叶碎屑，石缝里的土越积越厚。"
+          ],
+          [
+            "蕨芽初生",
+            "蕨类孢子在湿土上长成一片小小的原叶体，受精后，幼蕨从上面长出来。"
+          ],
+          [
+            "新叶舒展",
+            "根沿石缝伸长，卷曲的嫩叶从根茎上抽出，一点点摊开。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.fern-rock.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.fern-rock.webp",
         "middle": "library/thumbs/middle/nature.fern-rock.webp",
         "far": "library/thumbs/far/nature.fern-rock.webp"
       },
-      "thumbnailRevision": "12ee5888c2877b7e",
+      "thumbnailRevision": "abe0438a217f2f2f",
       "usedBy": [
         "giants"
       ]
@@ -1598,13 +2795,31 @@
         "seed": 92
       },
       "version": 1,
+      "guide": {
+        "title": "覆苔过程",
+        "intro": "几块大小不一的岩石挨在一起，石顶和凹处覆着绿苔。石面上一道细小的起伏，就能把容易干的地方和湿处隔开。",
+        "stages": [
+          [
+            "留水",
+            "雨水顺着岩面流下，粗糙的小坑和石块相接的缝隙最晚干透。"
+          ],
+          [
+            "附着",
+            "风送来的苔藓孢子在湿处萌发，细丝分枝，陆续冒出小芽。"
+          ],
+          [
+            "成垫",
+            "小芽越长越密，连成柔软的苔垫。向阳又受风的棱角往往还裸露着。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.boulder.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.boulder.webp",
         "middle": "library/thumbs/middle/nature.boulder.webp",
         "far": "library/thumbs/far/nature.boulder.webp"
       },
-      "thumbnailRevision": "625a4c54bcebc271",
+      "thumbnailRevision": "f22e34251f11e69c",
       "usedBy": [
         "giants",
         "camp",
@@ -1625,13 +2840,31 @@
         "seed": 687
       },
       "version": 1,
+      "guide": {
+        "title": "形成过程",
+        "intro": "溪边的石子有大有小，有些还带着棱角，有些边缘已经磨圆。水涨水落时，它们能走多远，和石头大小、流速都有关系。",
+        "stages": [
+          [
+            "崩落",
+            "岸边岩石沿裂隙碎开，雨水和重力把小块岩屑送进溪床。"
+          ],
+          [
+            "滚动",
+            "水涨时，一些石块被推着滚动、跳跃，碰撞中磨掉了突出的尖角。"
+          ],
+          [
+            "停积",
+            "水流放缓，推不动的石块先停下来，细沙还会顺水走得更远。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.shale.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.shale.webp",
         "middle": "library/thumbs/middle/nature.shale.webp",
         "far": "library/thumbs/far/nature.shale.webp"
       },
-      "thumbnailRevision": "1f573a90bda57fed",
+      "thumbnailRevision": "34ac2b540184bf2e",
       "usedBy": [
         "camp",
         "meadow",
@@ -1652,13 +2885,35 @@
       },
       "version": 1,
       "source": "src/environment/coast.js",
+      "guide": {
+        "title": "潮滩变化",
+        "intro": "海浪一阵阵漫上沙滩，再沿斜坡退回去。盯住一块湿沙看久一点，还能发现涨潮和落潮让整条水边慢慢挪动。",
+        "stages": [
+          [
+            "涨潮",
+            "受月球和太阳引力等因素影响，潮位升高，海水逐渐漫过低处的沙滩。"
+          ],
+          [
+            "碎浪",
+            "波浪进入浅水，波峰向前翻卷，白沫和沙粒一起涌上滩面。"
+          ],
+          [
+            "回流",
+            "薄薄的水层顺坡退去，一部分渗进沙中，一部分带着细沙回到海里。"
+          ],
+          [
+            "落潮",
+            "潮位回落，刚才还在水下的滩面重新露出，浅洼里留着一汪汪海水。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.coast.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.coast.webp",
         "middle": "library/thumbs/middle/nature.coast.webp",
         "far": "library/thumbs/far/nature.coast.webp"
       },
-      "thumbnailRevision": "ce6ed8af9fc3426e",
+      "thumbnailRevision": "ca9403c87465429c",
       "usedBy": [
         "golden-field"
       ]
@@ -1675,13 +2930,31 @@
         "speed": 1
       },
       "version": 1,
+      "guide": {
+        "title": "溪流形成",
+        "intro": "浅溪贴着起伏的溪床流过，一段平缓，一段又泛起细碎的亮纹。水面微微倾斜，映出的天光也跟着晃动。",
+        "stages": [
+          [
+            "汇水",
+            "雨水沿低处汇集，渗入地下的水也可能从坡脚慢慢流出来。"
+          ],
+          [
+            "成沟",
+            "水沿浅沟流动，带走松散的泥沙，地面逐渐出现一条清楚的水道。"
+          ],
+          [
+            "起纹",
+            "水流越过溪床的浅坎，水面起伏，亮纹在平缓的深水处又渐渐摊开。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.brook.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.brook.webp",
         "middle": "library/thumbs/middle/nature.brook.webp",
         "far": "library/thumbs/far/nature.brook.webp"
       },
-      "thumbnailRevision": "ae2a57a66f89c0f5",
+      "thumbnailRevision": "e11e00f1158de945",
       "usedBy": [
         "camp",
         "meadow"
@@ -1700,13 +2973,35 @@
       },
       "version": 1,
       "source": "src/environment/valley-brook.js",
+      "guide": {
+        "title": "水流变化",
+        "intro": "银蓝色的山溪绕着岩块转弯，狭窄处挤出一道急流，石头背后却有小小的回旋。溪面忽明忽暗，水势也跟着变。",
+        "stages": [
+          [
+            "入弯",
+            "溪流顺坡进弯，急流常偏向外岸，缓一些的内岸容易积下沙砾。"
+          ],
+          [
+            "过隙",
+            "两块石头把水道挤窄，水从缝里加速穿过，石头迎水面泛起波纹。"
+          ],
+          [
+            "回旋",
+            "水绕到岩块背面，局部会向上游打转，漂来的落叶也跟着兜圈。"
+          ],
+          [
+            "入潭",
+            "水道重新变宽变深，流速慢下来，蓝天的倒影也变得连贯。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.valley-brook.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.valley-brook.webp",
         "middle": "library/thumbs/middle/nature.valley-brook.webp",
         "far": "library/thumbs/far/nature.valley-brook.webp"
       },
-      "thumbnailRevision": "ee813b4e988ab297",
+      "thumbnailRevision": "21f4158c8c604df7",
       "usedBy": [
         "stump-valley"
       ]
@@ -1725,13 +3020,31 @@
       },
       "version": 1,
       "source": "src/environment/dale.js",
+      "guide": {
+        "title": "坡面演变",
+        "intro": "青绿的坡面从高处缓缓落向谷底。坡上有圆缓的隆起，也有细长的浅沟，下雨时水会沿着这些低处汇到一起。",
+        "stages": [
+          [
+            "坡顶风化",
+            "岩土受日晒雨淋逐渐松散，细小的碎屑铺在坡面上。"
+          ],
+          [
+            "顺坡下移",
+            "雨水沿浅沟搬运细土，松动的土粒也在重力作用下慢慢向下挪。"
+          ],
+          [
+            "坡脚堆积",
+            "靠近谷底，坡度放缓，一部分泥沙停下，草根又把这些松土固定住。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.dale.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.dale.webp",
         "middle": "library/thumbs/middle/nature.dale.webp",
         "far": "library/thumbs/far/nature.dale.webp"
       },
-      "thumbnailRevision": "1045a2611206beb7",
+      "thumbnailRevision": "d7e60ee98470f2be",
       "usedBy": [
         "stump-valley"
       ]
@@ -1751,13 +3064,32 @@
       },
       "version": 1,
       "source": "library/models/slate.js",
+      "guide": {
+        "title": "岩台形成",
+        "intro": "这块青灰色的岩台顶部宽平，侧面却有错开的薄边。沿着一条裂缝看过去，能看到岩面怎样从平整的一片断成几级。",
+        "reference": "按易沿平面剥落的岩石推演",
+        "stages": [
+          [
+            "出露",
+            "覆在上面的松土被流水带走，下面较坚实的岩层逐渐露出来。"
+          ],
+          [
+            "开裂",
+            "水渗进岩石原有的缝隙，反复风化让薄弱处的裂纹渐渐变宽。"
+          ],
+          [
+            "剥落",
+            "突出的薄片沿裂面脱落，留下新的侧壁和一道道高低不同的台阶。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.slate-ledge.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.slate-ledge.webp",
         "middle": "library/thumbs/middle/nature.slate-ledge.webp",
         "far": "library/thumbs/far/nature.slate-ledge.webp"
       },
-      "thumbnailRevision": "5d1cd836f723615f",
+      "thumbnailRevision": "6ac93fff1657bb48",
       "usedBy": [
         "stump-valley"
       ]
@@ -1777,13 +3109,31 @@
       "version": 1,
       "form": "hero",
       "source": "library/models/riven-stump.js",
+      "guide": {
+        "title": "演变过程",
+        "intro": "粗大的树根向四周撑开，树干上端却裂成高低不齐的木片。往断口里面看，木心已经凹下去，外圈还立着一层厚壁。",
+        "stages": [
+          [
+            "内部腐朽",
+            "真菌可以从伤口进入树干，慢慢分解内部木材，外圈还保留着支撑力。"
+          ],
+          [
+            "主干劈裂",
+            "树干受力折断时，长纤维顺着木纹撕开，留下参差的尖片。"
+          ],
+          [
+            "空腔扩大",
+            "雨水和落叶积进断口，松软的木屑陆续脱落，中央的凹处越变越深。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.riven-stump.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.riven-stump.webp",
         "middle": "library/thumbs/middle/nature.riven-stump.webp",
         "far": "library/thumbs/far/nature.riven-stump.webp"
       },
-      "thumbnailRevision": "d9963effb19b9bc5",
+      "thumbnailRevision": "b66db004f50ea40a",
       "usedBy": [
         "stump-valley"
       ]
@@ -1803,13 +3153,31 @@
       "version": 1,
       "form": "snag",
       "source": "library/models/riven-stump.js",
+      "guide": {
+        "title": "枯木分解",
+        "intro": "树冠已经折去，短短一截枯干还立在原地。树皮剥开的地方会露出木纹，松动的皮层下面也给小虫留出了藏身处。",
+        "stages": [
+          [
+            "枯立",
+            "树木死亡后，细枝陆续干枯折落，粗干仍靠根部支撑着。"
+          ],
+          [
+            "脱皮",
+            "日晒和雨淋让木材反复干湿，树皮渐渐松开，成片脱落。"
+          ],
+          [
+            "松解",
+            "潮湿的基部容易腐朽。真菌分解木材，蛀虫钻出孔道，残桩逐渐松散。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.snag.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.snag.webp",
         "middle": "library/thumbs/middle/nature.snag.webp",
         "far": "library/thumbs/far/nature.snag.webp"
       },
-      "thumbnailRevision": "2fd3975e75f8a611",
+      "thumbnailRevision": "3e2ecd47a425c00f",
       "usedBy": [
         "stump-valley"
       ]
@@ -1829,13 +3197,35 @@
       "version": 1,
       "form": "log",
       "source": "library/models/riven-stump.js",
+      "guide": {
+        "title": "倒木分解",
+        "intro": "一段折断的树干横卧在地面上。朝上的一侧经常晒干，贴地的一侧却能长久保持潮湿，连同一段木头也会烂得有快有慢。",
+        "stages": [
+          [
+            "风折",
+            "大风吹动树冠，树干承受弯曲的力，薄弱处断开，树身倒地。"
+          ],
+          [
+            "吸湿",
+            "贴地的树皮沾着湿土，水分顺裂缝进入木材，真菌在里面扩展。"
+          ],
+          [
+            "碎解",
+            "木材逐渐变软，虫子和其他小动物把腐木咬碎，碎屑落进土里。"
+          ],
+          [
+            "归土",
+            "微生物继续分解碎屑，部分养分回到土中，附近的植物又能利用。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/nature.windfall.webp",
       "thumbnails": {
         "near": "library/thumbs/nature.windfall.webp",
         "middle": "library/thumbs/middle/nature.windfall.webp",
         "far": "library/thumbs/far/nature.windfall.webp"
       },
-      "thumbnailRevision": "73d8267be335b8c6",
+      "thumbnailRevision": "a0730d30fbdab395",
       "usedBy": [
         "stump-valley"
       ]
@@ -1854,13 +3244,31 @@
         "seed": 278
       },
       "version": 1,
+      "guide": {
+        "title": "搭建过程",
+        "intro": "两片斜面从帐脊一直垂到地面。天暗下来，帐内的暖光透过布面，入口的三角形轮廓就格外清楚。",
+        "stages": [
+          [
+            "起架",
+            "前后两端的支架撑起帐脊，定下帐篷的长度和净高。"
+          ],
+          [
+            "铺布",
+            "帐布越过脊杆，左右两侧顺坡垂下，前端留出门帘。"
+          ],
+          [
+            "拉紧",
+            "拉绳把布角牵向地钉，布面的褶皱沿着受力方向展开。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/camp.tent.webp",
       "thumbnails": {
         "near": "library/thumbs/camp.tent.webp",
         "middle": "library/thumbs/middle/camp.tent.webp",
         "far": "library/thumbs/far/camp.tent.webp"
       },
-      "thumbnailRevision": "64a5593737cd8730",
+      "thumbnailRevision": "75afc16d0a9d3b59",
       "usedBy": [
         "camp"
       ]
@@ -1878,13 +3286,31 @@
         "seed": 462
       },
       "version": 1,
+      "guide": {
+        "title": "燃烧过程",
+        "intro": "几块深色石头围着一小堆柴。明亮的火舌在木柴间跳动，底下那层红炭在火焰变小时依然发光。",
+        "stages": [
+          [
+            "受热",
+            "木柴里的水分逐渐蒸发，受热的木材开始分解释放可燃气体。"
+          ],
+          [
+            "起焰",
+            "气体和空气混合燃烧，火焰向上升，木柴表面逐渐炭化。"
+          ],
+          [
+            "余烬",
+            "明火渐弱，木炭还在缓慢燃烧，表面慢慢覆上一层灰。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/camp.fire.webp",
       "thumbnails": {
         "near": "library/thumbs/camp.fire.webp",
         "middle": "library/thumbs/middle/camp.fire.webp",
         "far": "library/thumbs/far/camp.fire.webp"
       },
-      "thumbnailRevision": "012b09fa06118fa3",
+      "thumbnailRevision": "ab4c557610a4b70e",
       "usedBy": [
         "camp"
       ]
@@ -1905,13 +3331,31 @@
       "file": "wheelbarrow",
       "license": "CC0 1.0",
       "author": "Kay Lousberg",
+      "guide": {
+        "title": "制作过程",
+        "intro": "一只前轮托着木车斗，两根长柄从后方伸出。抬起车柄时，重量落在轮轴和推车人手上，窄车身方便穿过林间小路。",
+        "stages": [
+          [
+            "搭车架",
+            "两根长木料前窄后宽，横档把它们连在一起，后端留作车柄。"
+          ],
+          [
+            "装车斗",
+            "底板架在横档上，沿边立起挡板，围出盛放货物的空间。"
+          ],
+          [
+            "安轮脚",
+            "前端装轮轴，车斗下添支脚，放下把手时小车便能停稳。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/camp.barrow.webp",
       "thumbnails": {
         "near": "library/thumbs/camp.barrow.webp",
         "middle": "library/thumbs/middle/camp.barrow.webp",
         "far": "library/thumbs/far/camp.barrow.webp"
       },
-      "thumbnailRevision": "b9bff03663010adc",
+      "thumbnailRevision": "957c20c8047b1f12",
       "usedBy": []
     },
     {
@@ -1930,13 +3374,31 @@
       "file": "barrel",
       "license": "CC0 1.0",
       "author": "Kay Lousberg",
+      "guide": {
+        "title": "制作过程",
+        "intro": "橡木板条在桶腰处向外鼓起，两道深色桶箍紧扣着板条。顺着木纹看，能找到每块桶板相接的细缝。",
+        "stages": [
+          [
+            "修板",
+            "每块桶板中间略宽、两端收窄，侧边修出相互贴合的斜面。"
+          ],
+          [
+            "弯合",
+            "板条围成一圈，受热弯曲后逐渐收拢，桶腹随之鼓起。"
+          ],
+          [
+            "封端",
+            "圆形端板嵌进桶壁内侧的槽里，桶箍从两头把板条束紧。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/camp.barrel.webp",
       "thumbnails": {
         "near": "library/thumbs/camp.barrel.webp",
         "middle": "library/thumbs/middle/camp.barrel.webp",
         "far": "library/thumbs/far/camp.barrel.webp"
       },
-      "thumbnailRevision": "e82be13c54f8a495",
+      "thumbnailRevision": "b4ddf2cb84c4c980",
       "usedBy": []
     },
     {
@@ -1955,13 +3417,31 @@
       "file": "resource_lumber",
       "license": "CC0 1.0",
       "author": "Kay Lousberg",
+      "guide": {
+        "title": "备柴过程",
+        "intro": "短木料的切面朝向同一边，深色绳索绕过两头。切面上能看到一圈圈年轮，侧面的木纹却沿着柴身延伸。",
+        "stages": [
+          [
+            "截段",
+            "一根长木截成几段，浅色的横切面露出木材内部的纹理。"
+          ],
+          [
+            "晾干",
+            "木料在通风处逐渐失水，先干的端面有时会裂开细缝。"
+          ],
+          [
+            "捆扎",
+            "干柴长短相近的一端排齐，分两处捆紧，便于搬运。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/camp.logs.webp",
       "thumbnails": {
         "near": "library/thumbs/camp.logs.webp",
         "middle": "library/thumbs/middle/camp.logs.webp",
         "far": "library/thumbs/far/camp.logs.webp"
       },
-      "thumbnailRevision": "fd58f74707be7ab3",
+      "thumbnailRevision": "078e3b9da20ceb47",
       "usedBy": []
     },
     {
@@ -1980,13 +3460,31 @@
       "file": "bucket_water",
       "license": "CC0 1.0",
       "author": "Kay Lousberg",
+      "guide": {
+        "title": "制作过程",
+        "intro": "敞口的小木桶有宽宽的桶箍，弧形提梁跨过水面。提梁在桶口两侧转动，放平以后就能从桶中舀水。",
+        "stages": [
+          [
+            "围板",
+            "短木板拼成一圈，木纹从桶底延伸到桶口。"
+          ],
+          [
+            "合底",
+            "圆底嵌入桶壁下沿的槽口，外侧的箍压紧板缝。"
+          ],
+          [
+            "装提梁",
+            "在桶口相对的两边装上转轴，弧形提梁的两端接在轴上。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/camp.pail.webp",
       "thumbnails": {
         "near": "library/thumbs/camp.pail.webp",
         "middle": "library/thumbs/middle/camp.pail.webp",
         "far": "library/thumbs/far/camp.pail.webp"
       },
-      "thumbnailRevision": "c075b70ba7e8b61a",
+      "thumbnailRevision": "3bd3048b371c9d60",
       "usedBy": []
     },
     {
@@ -2002,13 +3500,31 @@
         "seed": 21973
       },
       "version": 1,
+      "guide": {
+        "title": "演变过程",
+        "intro": "一带流云顺风铺开，中间鼓起几团，边缘拖着细细的云丝。远看整片云一起移动，细看每一缕的形状都在变。",
+        "stages": [
+          [
+            "凝结",
+            "湿空气上升冷却，水汽在微小颗粒上凝成细小水滴，聚成一片云。"
+          ],
+          [
+            "随风",
+            "风把云滴带向前方，不同地方的风速有差别，云边就被拉成长丝。"
+          ],
+          [
+            "消散",
+            "较干的空气混进云里，边缘的水滴先蒸发，留下几缕断续的薄云。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/sky.cloud.webp",
       "thumbnails": {
         "near": "library/thumbs/sky.cloud.webp",
         "middle": "library/thumbs/middle/sky.cloud.webp",
         "far": "library/thumbs/far/sky.cloud.webp"
       },
-      "thumbnailRevision": "3e5ccaf330c85749",
+      "thumbnailRevision": "818233accb083b89",
       "usedBy": [
         "forest",
         "camp",
@@ -2037,13 +3553,31 @@
       "version": 1,
       "form": "cumulus",
       "source": "src/environment/cloud-bank.js",
+      "guide": {
+        "title": "形成过程",
+        "intro": "晴日积云的底部像沿着一条线铺开，顶部却一团团向上冒。每个新鼓起的白色云头下面，都可能有一股暖空气在上升。",
+        "stages": [
+          [
+            "地面升温",
+            "阳光晒暖地面，贴近地面的一团空气受热，带着水汽向上升。"
+          ],
+          [
+            "出现云底",
+            "空气越升越冷，到了水汽开始凝结的高度，便能看见一片较平的云底。"
+          ],
+          [
+            "云头长高",
+            "暖湿空气不断补进来，新的云滴在上方形成，云顶一团接一团地鼓起。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/sky.cumulus.webp",
       "thumbnails": {
         "near": "library/thumbs/sky.cumulus.webp",
         "middle": "library/thumbs/middle/sky.cumulus.webp",
         "far": "library/thumbs/far/sky.cumulus.webp"
       },
-      "thumbnailRevision": "1825b406a7d29db8",
+      "thumbnailRevision": "4846936504d4ab75",
       "usedBy": [
         "golden-field"
       ]
@@ -2069,13 +3603,31 @@
       "version": 1,
       "form": "swept",
       "source": "src/environment/cloud-bank.js",
+      "guide": {
+        "title": "演变过程",
+        "intro": "宽阔的积云一排接着一排，后面的高云头从前排上方探出来。风让云顶偏向一侧，几团云看起来像挤在了一起。",
+        "stages": [
+          [
+            "并排升起",
+            "几股暖湿空气在相邻的地方升高，各自冷却凝结，形成大小不同的云团。"
+          ],
+          [
+            "横向铺开",
+            "上升的空气遇到较稳定的气层，向两侧散开，相邻的云边渐渐接在一起。"
+          ],
+          [
+            "云顶偏斜",
+            "高处的风比低处更快，云团上部先被带走，轮廓便向下风处倾斜。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/sky.swept.webp",
       "thumbnails": {
         "near": "library/thumbs/sky.swept.webp",
         "middle": "library/thumbs/middle/sky.swept.webp",
         "far": "library/thumbs/far/sky.swept.webp"
       },
-      "thumbnailRevision": "4627a02cd5a155bf",
+      "thumbnailRevision": "c43c4df94b93fbb3",
       "usedBy": []
     },
     {
@@ -2099,13 +3651,31 @@
       "version": 1,
       "form": "valley",
       "source": "src/environment/valley-clouds.js",
+      "guide": {
+        "title": "云隙透光",
+        "intro": "山谷上空，厚云的暗底和明亮的云缘挨在一起。云团之间只要露出一道缝，阳光就能穿过去，照亮一小片山坡。",
+        "stages": [
+          [
+            "沿坡抬升",
+            "湿润的风迎着山坡吹来，空气被迫抬高，冷却后水汽凝成云滴。"
+          ],
+          [
+            "云层增厚",
+            "一股股湿空气继续上升，云团逐渐堆高，穿到云底的阳光变少。"
+          ],
+          [
+            "透出日光",
+            "风推着云团移动，缝隙恰好对准太阳时，直射光便能落进谷里。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/sky.valley.webp",
       "thumbnails": {
         "near": "library/thumbs/sky.valley.webp",
         "middle": "library/thumbs/middle/sky.valley.webp",
         "far": "library/thumbs/far/sky.valley.webp"
       },
-      "thumbnailRevision": "7fd20baff83fa3c3",
+      "thumbnailRevision": "952ba1d345ede693",
       "usedBy": [
         "stump-valley"
       ]
@@ -2131,13 +3701,31 @@
       "version": 1,
       "form": "stratus",
       "source": "src/environment/cloud-bank.js",
+      "guide": {
+        "title": "形成过程",
+        "intro": "天际的层云低低铺开，远看像一条灰白色的长带。云顶少有高高鼓起的部分，透过云层的日光也显得柔和。",
+        "stages": [
+          [
+            "近地冷却",
+            "潮湿空气经过较冷的地面或水面，下层空气先凉下来。"
+          ],
+          [
+            "薄云连片",
+            "空气冷却到露点，水汽凝成许多小水滴，在低空连成薄薄一层云。"
+          ],
+          [
+            "平铺延伸",
+            "上方较暖的空气挡住继续上升的气流，云层顺着风横向伸展。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/sky.stratus.webp",
       "thumbnails": {
         "near": "library/thumbs/sky.stratus.webp",
         "middle": "library/thumbs/middle/sky.stratus.webp",
         "far": "library/thumbs/far/sky.stratus.webp"
       },
-      "thumbnailRevision": "526cb57ef0f6871d",
+      "thumbnailRevision": "a7b614bb198aa432",
       "usedBy": [
         "golden-field"
       ]
@@ -2163,13 +3751,31 @@
       "version": 1,
       "form": "fair",
       "source": "src/environment/cloud-bank.js",
+      "guide": {
+        "title": "聚散过程",
+        "intro": "几朵小小的白云隔着大片蓝天，云底平缓，云头也长得不高。晴天午后常能看见这样的云，一朵散了，旁边又冒出一朵。",
+        "stages": [
+          [
+            "冒出小云",
+            "阳光把地面晒热，一小团带水汽的暖空气升高、变凉，凝出白云。"
+          ],
+          [
+            "保持浅薄",
+            "上方空气较稳定，暖气团升不了多高，云顶只鼓起一小截。"
+          ],
+          [
+            "渐渐散开",
+            "地面送来的暖空气减弱，周围的干空气混进来，云滴蒸发，小云消散。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/sky.fair.webp",
       "thumbnails": {
         "near": "library/thumbs/sky.fair.webp",
         "middle": "library/thumbs/middle/sky.fair.webp",
         "far": "library/thumbs/far/sky.fair.webp"
       },
-      "thumbnailRevision": "0707ae864467c0b9",
+      "thumbnailRevision": "a02220f480710216",
       "usedBy": []
     },
     {
@@ -2193,13 +3799,31 @@
       "version": 1,
       "form": "fractus",
       "source": "src/environment/cloud-bank.js",
+      "guide": {
+        "title": "演变过程",
+        "intro": "碎云的边缘像被撕开，几小片云一会儿分开，一会儿又连上。风里不断有湿空气和干空气混在一起，轮廓很难保持原样。",
+        "stages": [
+          [
+            "云边起伏",
+            "大小不同的气流在云的边缘翻动，把湿润的云气拉成几条不规则的细带。"
+          ],
+          [
+            "断成碎片",
+            "干空气从细带中间混进来，那里云滴先蒸发，原来相连的部分便断开了。"
+          ],
+          [
+            "边走边变",
+            "有些碎片进入干空气后很快消失，旁边的湿空气冷却又能生出新云。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/sky.fractus.webp",
       "thumbnails": {
         "near": "library/thumbs/sky.fractus.webp",
         "middle": "library/thumbs/middle/sky.fractus.webp",
         "far": "library/thumbs/far/sky.fractus.webp"
       },
-      "thumbnailRevision": "0ef0de905b0a1372",
+      "thumbnailRevision": "f6a044f0b3f6780f",
       "usedBy": [
         "golden-field"
       ]
@@ -2225,13 +3849,31 @@
       "version": 1,
       "form": "cirrus",
       "source": "src/environment/cloud-bank.js",
+      "guide": {
+        "title": "形成过程",
+        "intro": "羽状卷云高悬在空中，细白的云丝有时还带着小弯钩。组成它的是一颗颗微小的冰晶，它们下落时会遇到不同方向的风。",
+        "stages": [
+          [
+            "冰晶形成",
+            "高空十分寒冷，湿空气里出现细小冰晶，水汽继续凝华在冰晶表面。"
+          ],
+          [
+            "拖出长丝",
+            "冰晶长大后慢慢下落，沿途各层风速不同，把它们吹成细长的白丝。"
+          ],
+          [
+            "末端变淡",
+            "冰晶落进较干的空气，逐渐升华成水汽，云丝末端变得越来越淡。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/sky.cirrus.webp",
       "thumbnails": {
         "near": "library/thumbs/sky.cirrus.webp",
         "middle": "library/thumbs/middle/sky.cirrus.webp",
         "far": "library/thumbs/far/sky.cirrus.webp"
       },
-      "thumbnailRevision": "719177cebe5aebb2",
+      "thumbnailRevision": "f5317e1beb408e6a",
       "usedBy": []
     },
     {
@@ -2251,19 +3893,50 @@
       },
       "version": 1,
       "source": "presets/风格化的树/longleaf.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "这株高干阔叶树在林间留出一段通直的树身。仰头看，斜向上的大枝托起高冠，细长的叶片沿着叶轴分开，远看像一束束羽毛。",
+        "reference": "借美洲白蜡的冠形推演 · 未定种",
+        "stages": [
+          [
+            "幼苗",
+            "湿润的林间空地上，细茎顶端冒出几片嫩绿的小叶，慢慢摊开。"
+          ],
+          [
+            "拔高",
+            "主梢领着树冠向上长，侧枝斜伸，幼树的轮廓上窄下宽。"
+          ],
+          [
+            "高冠",
+            "下枝渐疏，露出修长的树干，长叶在高处的枝梢展开，绿色渐深。"
+          ],
+          [
+            "成树",
+            "大枝继续增粗，外侧分枝撑开树冠。秋色版的叶片此时才渐渐转黄。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.longleaf.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.longleaf.webp",
         "middle": "library/thumbs/middle/tree.longleaf.webp",
         "far": "library/thumbs/far/tree.longleaf.webp"
       },
-      "thumbnailRevision": "a4ba4b8993152919",
+      "thumbnailRevision": "c88329b680c3f1d2",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "56b416f574a3ac9c"
+        "revision": "63eab31a98eecefa"
       },
       "usedBy": [
         "shrine"
@@ -2289,19 +3962,50 @@
       "foliage": "windswept-pine",
       "collection": "树种叶形",
       "description": "主干斜折，长枝横伸。扁平的松针分成几层，枝下留出透光的空隙。",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "这株松树立在风口的岩台上。粗根沿石面伸开，两根主枝在低处分道，较长的一侧横探出崖。针叶聚成几层，枝下仍能望见远山。",
+        "reference": "风口的松树 · 形态推演，未定种",
+        "stages": [
+          [
+            "扎根",
+            "设想种子落进积有薄土的岩缝，细根沿着缝隙寻找水分。"
+          ],
+          [
+            "偏长",
+            "迎风的新梢容易受损，背风一侧留下的枝条有机会伸得更远。"
+          ],
+          [
+            "横展",
+            "低处分出的两根大枝一高一低，横伸的侧枝在末端重新上扬。"
+          ],
+          [
+            "成树",
+            "粗根贴着岩面隆起，旧枝的转折逐渐加粗，新的针束聚在外缘。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.windswept-pine.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.windswept-pine.webp",
         "middle": "library/thumbs/middle/tree.windswept-pine.webp",
         "far": "library/thumbs/far/tree.windswept-pine.webp"
       },
-      "thumbnailRevision": "1d1388ad70309951",
+      "thumbnailRevision": "bce090ad08d075a4",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "04ca7c9a344a99e5"
+        "revision": "fce6a35332b044ab"
       },
       "usedBy": [
         "stump-valley"
@@ -2327,19 +4031,50 @@
       "collection": "树种叶形",
       "description": "主叶分出五个尖角，侧叶翻转，枝梢处露出掌状叶脉。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "在溪畔或湿地边缘，早春便能看到美国红枫的小红花。稍后长出的掌状叶两两相对，到了秋天，一树叶子能同时呈现红、橙、黄几种颜色。",
+        "reference": "美国红枫 · 候选原型，未定种",
+        "stages": [
+          [
+            "幼苗",
+            "春末落下的翅果在湿润处萌发，幼苗最先展开两片细长的子叶。"
+          ],
+          [
+            "幼树",
+            "细干迅速拔高，对生的芽抽出侧枝，新叶在枝条两侧展开。"
+          ],
+          [
+            "展冠",
+            "几根斜向上的大枝穿入冠内，靠近林窗的一侧能伸得更远。"
+          ],
+          [
+            "成树",
+            "光滑的灰树皮逐渐裂成纵向的长片，粗枝在叶隙间显露出来。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.maple-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.maple-ink.webp",
         "middle": "library/thumbs/middle/tree.maple-ink.webp",
         "far": "library/thumbs/far/tree.maple-ink.webp"
       },
-      "thumbnailRevision": "e26e6788cfe8d2b0",
+      "thumbnailRevision": "53326cfea6dbebd9",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "97ab2197af0c8dff"
+        "revision": "3bc21d447fcccb33"
       },
       "usedBy": [
         "forest"
@@ -2365,19 +4100,50 @@
       "collection": "树种叶形",
       "description": "长柄托起成对的扇面，叶缘有轻微波折，中央开一道浅口。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "银杏的叶脉从叶柄顶端一分再分，铺满整片小扇面。在阳光充足的庭院或路旁，到了深秋，满树黄叶常在短短几天里落下。",
+        "reference": "银杏 · Ginkgo biloba",
+        "stages": [
+          [
+            "萌发",
+            "种子里的幼根先向下扎，随后嫩茎钻出土面，展开小扇叶。"
+          ],
+          [
+            "幼树",
+            "主干直立，细长的新枝上叶片彼此分开，枝间很透亮。"
+          ],
+          [
+            "短枝",
+            "老枝上长出许多短枝，一簇簇扇叶挤在短枝顶端，冠内渐密。"
+          ],
+          [
+            "成树",
+            "有的粗大侧枝会转而向上生长，远看像是树上又长了一棵树。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.ginkgo-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.ginkgo-ink.webp",
         "middle": "library/thumbs/middle/tree.ginkgo-ink.webp",
         "far": "library/thumbs/far/tree.ginkgo-ink.webp"
       },
-      "thumbnailRevision": "09a3161c0fcba93c",
+      "thumbnailRevision": "741c111031e517b2",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "792ffda68d5969dc"
+        "revision": "76f79322bd5cc8fd"
       },
       "usedBy": [
         "forest"
@@ -2403,19 +4169,50 @@
       "collection": "树种叶形",
       "description": "叶片沿中脉展开，边缘有几处圆钝的深裂，侧叶较短。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "这株栎树借了北美白栎的圆裂叶和宽冠。它的原型喜欢湿润、排水良好的土壤。在开阔处，低位的大枝能伸出很远。",
+        "reference": "北美白栎 · 形态参照",
+        "stages": [
+          [
+            "萌发",
+            "秋天落地的橡实遇到合适的湿度就能发根，主根先向土里深扎。"
+          ],
+          [
+            "幼树",
+            "主干向上伸，嫩叶逐片展开，叶缘显出一处处圆钝的深裂。"
+          ],
+          [
+            "展冠",
+            "粗壮的侧枝从主干分出，越往外分叉越多，连成宽圆的树冠。"
+          ],
+          [
+            "成树",
+            "干基向四周隆起，树皮裂成浅灰色厚片，长枝的末端逐渐下垂。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.oak-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.oak-ink.webp",
         "middle": "library/thumbs/middle/tree.oak-ink.webp",
         "far": "library/thumbs/far/tree.oak-ink.webp"
       },
-      "thumbnailRevision": "1c6f200eed2178ec",
+      "thumbnailRevision": "cf369a039e4c972e",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "dc22b3b6cbd12fc5"
+        "revision": "e6f40a9f80cfab09"
       },
       "usedBy": [
         "forest"
@@ -2441,19 +4238,50 @@
       "collection": "树种叶形",
       "description": "尖卵形薄叶疏密相间，沿细梢向下垂落。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "白桦是喜光的先锋树种，常成片出现在采伐迹地或林间空地。细长的树干披着白皮，横向的深色短纹在远处也很显眼。",
+        "reference": "白桦 · Betula platyphylla",
+        "stages": [
+          [
+            "出苗",
+            "细小的带翅种子被风吹到空地，露出的湿润土面适合出苗。"
+          ],
+          [
+            "拔高",
+            "小树在阳光下快速长高，细长的枝条从主干两侧斜向上伸。"
+          ],
+          [
+            "展冠",
+            "树冠在高处展开，下方见光少的枝条容易枯落，露出一段白色树干。"
+          ],
+          [
+            "成树",
+            "根颈附近逐渐变粗、开裂，上方的白色树皮仍会横向剥成薄片。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.birch-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.birch-ink.webp",
         "middle": "library/thumbs/middle/tree.birch-ink.webp",
         "far": "library/thumbs/far/tree.birch-ink.webp"
       },
-      "thumbnailRevision": "bd118e40e141eca4",
+      "thumbnailRevision": "dcc56fc274f0583f",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "b485a079c64f4735"
+        "revision": "677568769e37d2ec"
       },
       "usedBy": [
         "forest"
@@ -2479,19 +4307,50 @@
       "collection": "树种叶形",
       "description": "细长的尖叶沿枝交替伸出，叶尖微偏，枝间留白。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "山樱的枝条先向上长，再向两侧舒展。它参考的关山樱喜欢向阳、排水好的地方。花期过后，树皮上一道道横纹仍然很醒目。",
+        "reference": "关山樱 · 栽培树形参照，未定种",
+        "stages": [
+          [
+            "幼苗",
+            "幼苗的主梢向上伸展，带锯齿的嫩叶沿着细茎交替展开。"
+          ],
+          [
+            "分枝",
+            "几根斜生枝从主干两侧向上伸，枝间留出一个敞开的角。"
+          ],
+          [
+            "开花",
+            "侧枝渐渐铺宽，到了春天，花朵在短枝上一簇簇开放。"
+          ],
+          [
+            "成树",
+            "树皮逐渐粗糙，横纹在较年轻的枝上更清楚，老枝末梢渐低。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.cherry-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.cherry-ink.webp",
         "middle": "library/thumbs/middle/tree.cherry-ink.webp",
         "far": "library/thumbs/far/tree.cherry-ink.webp"
       },
-      "thumbnailRevision": "775cfa2c6014f564",
+      "thumbnailRevision": "ffd4ca831a990f06",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "c8a1c7b1bf54726b"
+        "revision": "716ab1590810ee75"
       },
       "usedBy": [
         "forest"
@@ -2518,19 +4377,50 @@
       "collection": "树种叶形",
       "description": "宽卵叶围着短枝生长，叶间能看到苹果。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "苹果树喜欢阳光充足、通风又不积水的果园。叶丛里能找到许多短短的结果枝。树长多高、枝条铺多开，也和砧木及修剪有关。",
+        "reference": "栽培苹果 · 以嫁接果树为例",
+        "stages": [
+          [
+            "接苗",
+            "接穗和砧木愈合后，接穗上的芽抽成新梢，根系由砧木提供。"
+          ],
+          [
+            "整枝",
+            "果农留下几根朝向不同的主枝，让阳光照进树冠中间。"
+          ],
+          [
+            "展冠",
+            "枝条向两侧展开，光线照进枝间。许多品种在短枝顶端形成花芽。"
+          ],
+          [
+            "结果",
+            "春花授粉后，幼果慢慢膨大。苹果成熟时，较细的枝梢被果实压低。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.apple-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.apple-ink.webp",
         "middle": "library/thumbs/middle/tree.apple-ink.webp",
         "far": "library/thumbs/far/tree.apple-ink.webp"
       },
-      "thumbnailRevision": "49299870a8319c0e",
+      "thumbnailRevision": "f78a073e7f6ca610",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "45e0fbea32252e1a"
+        "revision": "ccfae5662ec5b857"
       },
       "usedBy": []
     },
@@ -2555,19 +4445,50 @@
       "collection": "树种叶形",
       "description": "宽钝的小叶放射状展开，外围叶片微微翻卷。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "林缘照片里，几片宽冠彼此交叠，拱起的长枝之间漏下点点天光。枝端有一簇簇蜜色的亮斑，仅凭照片还看不清是花还是新叶。",
+        "reference": "借榔榆的拱枝形态推演 · 未定种",
+        "stages": [
+          [
+            "幼苗",
+            "设想小苗在林缘的空隙里扎根，几片叶子向亮处展开。"
+          ],
+          [
+            "分杈",
+            "主干还不高就分出几根斜枝，从不同方向伸向林缘的空处。"
+          ],
+          [
+            "拱枝",
+            "长枝向上拱起又在末端稍稍下垂，相邻的叶簇连成一片宽冠。"
+          ],
+          [
+            "成树",
+            "粗枝之间留下宽窄不同的空隙，外缘新梢继续向有光处延伸。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.honey-crown-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.honey-crown-ink.webp",
         "middle": "library/thumbs/middle/tree.honey-crown-ink.webp",
         "far": "library/thumbs/far/tree.honey-crown-ink.webp"
       },
-      "thumbnailRevision": "bbca9094cf725dae",
+      "thumbnailRevision": "a2a5b855c90b8808",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "e526195883cb5d8a"
+        "revision": "02c1acd571b66b5c"
       },
       "usedBy": []
     },
@@ -2590,19 +4511,50 @@
       "collection": "树种叶形",
       "description": "不对称的橙金叶沿斜枝三三两两垂下。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "沿着浅色树干往上看，大枝斜着伸出，末端细梢才向下垂。垂枝桦喜欢日照充足的湿润地段，秋叶通常金黄，营地里则画成了橙金色。",
+        "reference": "垂枝桦 · 形态参照，未定种",
+        "stages": [
+          [
+            "出苗",
+            "细小的带翅种子随风散开，落到明亮湿润的裸土上容易出苗。"
+          ],
+          [
+            "幼树",
+            "细干向上抽长，幼时偏褐的树皮逐渐显出白色。"
+          ],
+          [
+            "垂梢",
+            "伸向外侧的大枝上垂下纤细小枝，光能穿过疏松的树冠。"
+          ],
+          [
+            "成树",
+            "干基的深色裂纹逐渐加宽，往上还能看到大片白色树皮。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.silver-birch-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.silver-birch-ink.webp",
         "middle": "library/thumbs/middle/tree.silver-birch-ink.webp",
         "far": "library/thumbs/far/tree.silver-birch-ink.webp"
       },
-      "thumbnailRevision": "f37d167eb5dd55d7",
+      "thumbnailRevision": "20723decbaa0a327",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "16a724490975a308"
+        "revision": "8f3106716a6c5eb8"
       },
       "usedBy": []
     },
@@ -2627,19 +4579,50 @@
       "collection": "树种叶形",
       "description": "长而弯的叶片沿一条主轴分开，末端细收。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "这株高干阔叶树在林间留出一段通直的树身。仰头看，斜向上的大枝托起高冠，细长的叶片沿着叶轴分开，远看像一束束羽毛。",
+        "reference": "借美洲白蜡的冠形推演 · 未定种",
+        "stages": [
+          [
+            "幼苗",
+            "湿润的林间空地上，细茎顶端冒出几片嫩绿的小叶，慢慢摊开。"
+          ],
+          [
+            "拔高",
+            "主梢领着树冠向上长，侧枝斜伸，幼树的轮廓上窄下宽。"
+          ],
+          [
+            "高冠",
+            "下枝渐疏，露出修长的树干，长叶在高处的枝梢展开，绿色渐深。"
+          ],
+          [
+            "成树",
+            "大枝继续增粗，外侧分枝撑开树冠。秋色版的叶片此时才渐渐转黄。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.longleaf-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.longleaf-ink.webp",
         "middle": "library/thumbs/middle/tree.longleaf-ink.webp",
         "far": "library/thumbs/far/tree.longleaf-ink.webp"
       },
-      "thumbnailRevision": "bf72631581ecc684",
+      "thumbnailRevision": "e77863e4efbb183b",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "c71821f3217ed751"
+        "revision": "24a3fcf5e13fd470"
       },
       "usedBy": []
     },
@@ -2663,19 +4646,50 @@
       "collection": "树种叶形",
       "description": "深色长针在枝端散开，针束向外弯出。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "日本黑松能在海边向阳的沙地生长，也耐盐雾。粗硬的深绿长针两枚一束，聚在横枝末端。枝下常露出一段弯曲上扬的深色树干。",
+        "reference": "日本黑松 · Pinus thunbergii",
+        "stages": [
+          [
+            "出苗",
+            "小苗在透光的沙土里生根，起初长出单生的初生针叶。"
+          ],
+          [
+            "抽梢",
+            "新梢从枝端向上生长，成束的长针沿着新梢逐渐展开。"
+          ],
+          [
+            "偏冠",
+            "有的侧枝长得比主梢还高，几根横枝分别托起高低不同的针叶层。"
+          ],
+          [
+            "成树",
+            "深色树皮裂成厚块，粗枝末端略向下垂，枝上的新梢仍朝上长。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.black-pine-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.black-pine-ink.webp",
         "middle": "library/thumbs/middle/tree.black-pine-ink.webp",
         "far": "library/thumbs/far/tree.black-pine-ink.webp"
       },
-      "thumbnailRevision": "4d87881277bd26b9",
+      "thumbnailRevision": "802586dd104cf76e",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "1011f0e69222d35f"
+        "revision": "c395511a1b45c5b8"
       },
       "usedBy": [
         "stump-valley",
@@ -2702,19 +4716,50 @@
       "collection": "树种叶形",
       "description": "一对对鳞叶贴着分叉的扁枝，顶端斜向上扬。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "圆柏喜欢向阳、排水好的地方，也能耐旱。顺着枝梢细看，一对对鳞片状的小叶紧贴细枝，层层相叠，围出一道窄长的常绿树冠。",
+        "reference": "圆柏 · 上扬枝形参考龙柏品种",
+        "stages": [
+          [
+            "幼苗",
+            "小苗先长出尖尖的刺形叶，和成树紧贴枝梢的鳞叶很不一样。"
+          ],
+          [
+            "幼树",
+            "枝条向上伸，鳞叶逐渐增多，有些嫩枝上还能见到刺形叶。"
+          ],
+          [
+            "成冠",
+            "密集的枝梢围住主干，阳面长得紧密，半荫处的枝叶较疏。"
+          ],
+          [
+            "成树",
+            "窄锥形的树冠慢慢展开，原本藏在绿叶里的上扬粗枝显露出来。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.juniper-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.juniper-ink.webp",
         "middle": "library/thumbs/middle/tree.juniper-ink.webp",
         "far": "library/thumbs/far/tree.juniper-ink.webp"
       },
-      "thumbnailRevision": "827215c31359ccf9",
+      "thumbnailRevision": "87bbae92fccec087",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "88408393b3790084"
+        "revision": "5ae06720046a4da9"
       },
       "usedBy": [
         "forest"
@@ -2740,19 +4785,50 @@
       "collection": "树种叶形",
       "description": "主枝略弯，下方挂着长短不一的小枝。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "在冷凉湿润的山林里，沿着云杉的枝条看过去，主枝从笔直的树干横向伸出，细枝却一串串垂下来。长球果也朝下挂。",
+        "reference": "挪威云杉 · 同属参照",
+        "stages": [
+          [
+            "幼苗",
+            "浅根在湿润的表土里伸展，小苗能在林下的散射光中生长。"
+          ],
+          [
+            "幼树",
+            "顶梢直立，侧枝向四周平伸，树冠上窄下宽，顶端尖细。"
+          ],
+          [
+            "垂枝",
+            "横枝拉长，细枝在下方垂成一排，长短不一，随风轻摆。"
+          ],
+          [
+            "成树",
+            "保留下来的低枝变得粗壮，有些老树的冠顶开始透出天光。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.spruce-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.spruce-ink.webp",
         "middle": "library/thumbs/middle/tree.spruce-ink.webp",
         "far": "library/thumbs/far/tree.spruce-ink.webp"
       },
-      "thumbnailRevision": "0fad2b9d393ff175",
+      "thumbnailRevision": "a32b567e9c700050",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "7b6fd947a6e6f511"
+        "revision": "c14dea0663894807"
       },
       "usedBy": [
         "forest"
@@ -2778,19 +4854,50 @@
       "collection": "树种叶形",
       "description": "蓝绿色的粗短针簇交错排列，轮廓紧实。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "蓝杉原生于北美落基山一带，常见于湿润的溪谷。针叶绕着枝条向四面伸出，尖而硬。叶面蜡质让不同植株显出深浅不一的蓝绿。",
+        "reference": "蓝杉 · Picea pungens",
+        "stages": [
+          [
+            "出苗",
+            "细小的幼苗在湿润土面扎根，初生的针叶还很柔软。"
+          ],
+          [
+            "抽针",
+            "嫩针从芽里成簇钻出，舒展后渐渐变硬，针尖朝向四周。"
+          ],
+          [
+            "成冠",
+            "横枝一层层向外伸，阳光充足时低枝也能留住浓密的针叶。"
+          ],
+          [
+            "成树",
+            "下层粗枝逐渐低垂，树干外层的灰褐色树皮裂成鳞片。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.blue-spruce-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.blue-spruce-ink.webp",
         "middle": "library/thumbs/middle/tree.blue-spruce-ink.webp",
         "far": "library/thumbs/far/tree.blue-spruce-ink.webp"
       },
-      "thumbnailRevision": "ebac03dce53f9ef1",
+      "thumbnailRevision": "994ee929c1ec3c97",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "4b9dd12f677bbf3f"
+        "revision": "f0c250c238e68b53"
       },
       "usedBy": [
         "forest"
@@ -2816,19 +4923,50 @@
       "collection": "树种叶形",
       "description": "钝头扁针分列枝条两侧，枝脊平缓。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "冷杉能在湿润阴凉的林下度过幼年。扁平的针叶向枝条两边铺开，叶背有两道浅色的纹路。抬头看，树顶附近的球果直立在枝上。",
+        "reference": "香脂冷杉 · 同属参照",
+        "stages": [
+          [
+            "幼苗",
+            "幼苗能在浓荫下缓慢生长，几根短枝向两侧摊开承接微光。"
+          ],
+          [
+            "见光",
+            "上方树冠间透进更多阳光，主梢生长加快，树顶渐渐拔尖。"
+          ],
+          [
+            "成塔",
+            "靠近树顶的嫩枝还很短，下方的枝条已经展开，树冠呈窄锥形。"
+          ],
+          [
+            "成树",
+            "幼时平滑的树皮渐渐粗裂，林内受遮挡的下枝逐渐枯落。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.fir-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.fir-ink.webp",
         "middle": "library/thumbs/middle/tree.fir-ink.webp",
         "far": "library/thumbs/far/tree.fir-ink.webp"
       },
-      "thumbnailRevision": "0a519b08c76419e1",
+      "thumbnailRevision": "0b9dd581c75d1179",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "7113c04b63feea80"
+        "revision": "26d658aac8271fa9"
       },
       "usedBy": [
         "forest"
@@ -2854,19 +4992,50 @@
       "collection": "树种叶形",
       "description": "短枝上长着细软的小针丛，相邻针丛间能看见枝轴。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "落叶松喜欢明亮的林地。细软的针叶在短枝上围成小簇。秋天针叶转黄，入冬后落尽，露出向两侧平展的枝条。",
+        "reference": "兴安落叶松 · 同属参照",
+        "stages": [
+          [
+            "出苗",
+            "种子落到光照充足的空地，幼苗展开一圈细长的子叶。"
+          ],
+          [
+            "长枝",
+            "主梢向上抽长，侧枝向外伸展。新长出的长枝上，细针一枚枚分散着生长。"
+          ],
+          [
+            "短枝",
+            "长枝上又生出许多短枝，每年春天从同一处抽出一簇新针。"
+          ],
+          [
+            "成树",
+            "树皮加厚，裂成一道道深沟，老枝上能看到历年留下的小球果。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.larch-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.larch-ink.webp",
         "middle": "library/thumbs/middle/tree.larch-ink.webp",
         "far": "library/thumbs/far/tree.larch-ink.webp"
       },
-      "thumbnailRevision": "9f7564a914e62917",
+      "thumbnailRevision": "395099feb43db1ab",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "b2da3c6b34712824"
+        "revision": "058a2a1f03a03384"
       },
       "usedBy": [
         "forest"
@@ -2891,19 +5060,50 @@
       "collection": "树种叶形",
       "description": "三束弯曲的针叶向不同方向舒展，组成错落的深青叶层。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "营地青松的树形取自北美乔松。它的原型喜欢凉爽湿润的林地，几根枝条从同一高度向四面伸开，层与层之间能望见天空。",
+        "reference": "北美乔松 · 形态推演，未定种",
+        "stages": [
+          [
+            "幼苗",
+            "小松苗能忍受半日树荫，在排水良好的湿润土里扎根。"
+          ],
+          [
+            "轮生",
+            "一个主梢领着幼树往上长，几根侧枝从主梢下方同时伸出。"
+          ],
+          [
+            "分层",
+            "树冠进入阳光充足的上层，横枝拉长，针叶集中在枝梢。"
+          ],
+          [
+            "成树",
+            "几根大枝各自向上长出分叉，原先整齐的尖顶逐渐散开。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.pine-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.pine-ink.webp",
         "middle": "library/thumbs/middle/tree.pine-ink.webp",
         "far": "library/thumbs/far/tree.pine-ink.webp"
       },
-      "thumbnailRevision": "d067fd50aaee9816",
+      "thumbnailRevision": "f7aea9b705014bfd",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "88c5127da9e0ef17"
+        "revision": "96a806d7ee20b65c"
       },
       "usedBy": []
     },
@@ -2928,19 +5128,50 @@
       "collection": "树种叶形",
       "description": "小叶从枝条基部向尖端渐短，枝梢呈羽毛形。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "巨杉原生于北美内华达山脉西坡。站在树下，最先看到的是向四周扩开的干基和厚厚的红褐色树皮，粗大的横枝远在头顶。",
+        "reference": "巨杉 · Sequoiadendron giganteum",
+        "stages": [
+          [
+            "萌发",
+            "林火过后，林下露出的土面和透进来的阳光有利于幼苗生长。"
+          ],
+          [
+            "拔高",
+            "主梢直向上长，下方的枝条逐层伸开，幼冠像一座尖塔。"
+          ],
+          [
+            "增粗",
+            "树干逐渐加粗，低处的枯枝脱落，露出一段高大的树身。"
+          ],
+          [
+            "成树",
+            "粗壮的主干继续增厚，上部的侧枝向外伸展，撑起高大的树冠。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.redwood-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.redwood-ink.webp",
         "middle": "library/thumbs/middle/tree.redwood-ink.webp",
         "far": "library/thumbs/far/tree.redwood-ink.webp"
       },
-      "thumbnailRevision": "8950adbbeccd7ca8",
+      "thumbnailRevision": "af69bcee14cbcae6",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "7d568508164b8933"
+        "revision": "73faa6a823ed3d80"
       },
       "usedBy": []
     },
@@ -2964,19 +5195,50 @@
       "collection": "树种叶形",
       "description": "枝端一枚浅色嫩芽，周围短针向外散开。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "金芽松借了欧洲赤松疏朗的树冠。它的原型能在干燥开阔的坡地生长，枝间露出橙褐色的树皮。枝头那一点浅金是画里的配色。",
+        "reference": "欧洲赤松 · 形态推演，未定种",
+        "stages": [
+          [
+            "出苗",
+            "透光的坡面上，幼苗先展开一圈细长的子叶，随后抽出新针。"
+          ],
+          [
+            "抽梢",
+            "枝端的芽伸长，新梢上长出针叶，主梢下方分出一轮侧枝。"
+          ],
+          [
+            "开冠",
+            "受遮挡的下枝逐渐枯落，向光的长枝把树冠撑向两侧。"
+          ],
+          [
+            "成树",
+            "树顶渐平，粗枝间留出空隙，上部树皮一片片剥落。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.sun-pine-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.sun-pine-ink.webp",
         "middle": "library/thumbs/middle/tree.sun-pine-ink.webp",
         "far": "library/thumbs/far/tree.sun-pine-ink.webp"
       },
-      "thumbnailRevision": "68dcfc79e940975d",
+      "thumbnailRevision": "f85a354f6baa9984",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "4fa4d8cf7dd3bb47"
+        "revision": "8b56b7160dfcc6dd"
       },
       "usedBy": []
     },
@@ -3000,19 +5262,50 @@
       "collection": "树种叶形",
       "description": "成对的细长枝尖微翘，叶间留出透光的窄缝。",
       "source": "library/models/tree-foliage.js",
+      "guide": {
+        "title": "一生的变化",
+        "intro": "雾蓝冷杉的轮廓取自北美山地的白冷杉。冷凉的坡地上，长而扁的针叶向上弯，枝层从近地面一路收窄到尖顶。",
+        "reference": "白冷杉 · 形态推演，未定种",
+        "stages": [
+          [
+            "幼苗",
+            "幼苗能在疏荫下生长，贴近地面的小枝托着几排扁针。"
+          ],
+          [
+            "立梢",
+            "顶芽抽出挺直的新梢，周围的侧芽伸成较短的一层枝。"
+          ],
+          [
+            "成塔",
+            "下方长枝向外铺开，上方新枝较短，树冠呈细长的锥形。"
+          ],
+          [
+            "成树",
+            "树皮逐渐加厚开裂，树顶的尖角也可能变得圆钝。"
+          ],
+          [
+            "衰老",
+            "树冠外缘的枝梢渐渐稀疏，叶片分批失绿、干枯，松脱后随风飘落。"
+          ],
+          [
+            "枯立",
+            "最后一批叶片落地，枯干和枝架留下。切回春天，枯死的树也不再萌芽。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/tree.mist-fir-ink.webp",
       "thumbnails": {
         "near": "library/thumbs/tree.mist-fir-ink.webp",
         "middle": "library/thumbs/middle/tree.mist-fir-ink.webp",
         "far": "library/thumbs/far/tree.mist-fir-ink.webp"
       },
-      "thumbnailRevision": "c90f5724601f9ab6",
+      "thumbnailRevision": "c33d798cef62de21",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "166cc17e7d7e64be"
+        "revision": "2052be19187acf59"
       },
       "usedBy": []
     },
@@ -3032,13 +5325,31 @@
       },
       "version": 1,
       "source": "library/models/shrine-kit.js",
+      "guide": {
+        "title": "建造过程",
+        "intro": "深蓝色的大屋顶下，门楣上方还有一道小小的曲檐。它从正中隆起，向两侧舒展开来，这道曲线就是唐破风的辨认线索。",
+        "stages": [
+          [
+            "立柱",
+            "柱脚落在基石上，两侧柱列之间留出通行的门洞。"
+          ],
+          [
+            "架梁",
+            "横梁把立柱连成一体，挑出的木构件托住宽大的屋檐。"
+          ],
+          [
+            "成檐",
+            "大屋面沿两坡铺开，门前的小檐依照弯曲的边板起伏收边。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/shrine.gate.webp",
       "thumbnails": {
         "near": "library/thumbs/shrine.gate.webp",
         "middle": "library/thumbs/middle/shrine.gate.webp",
         "far": "library/thumbs/far/shrine.gate.webp"
       },
-      "thumbnailRevision": "c9f832cff51a85b1",
+      "thumbnailRevision": "3e4d1f3eb20b9a83",
       "usedBy": [
         "shrine"
       ]
@@ -3058,13 +5369,31 @@
       },
       "version": 1,
       "source": "library/models/shrine-stone.js",
+      "guide": {
+        "title": "铺设与变化",
+        "intro": "青灰色石板错缝铺开，边缘散落着黄绿色苔斑。板缝里积下的细土比平整的石面更容易留住水分。",
+        "stages": [
+          [
+            "整地",
+            "地基整平压实，表面留一点坡度，让雨水能顺势流走。"
+          ],
+          [
+            "铺石",
+            "大小不一的石板彼此错开，接缝在板角处转折。"
+          ],
+          [
+            "生苔",
+            "背阴的板缝保持湿润，苔藓从缝里向少有人踩的石面蔓延。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/shrine.paving.webp",
       "thumbnails": {
         "near": "library/thumbs/shrine.paving.webp",
         "middle": "library/thumbs/middle/shrine.paving.webp",
         "far": "library/thumbs/far/shrine.paving.webp"
       },
-      "thumbnailRevision": "d10739c9e03c645b",
+      "thumbnailRevision": "024a2c68e933e490",
       "usedBy": [
         "shrine"
       ]
@@ -3084,13 +5413,31 @@
       },
       "version": 1,
       "source": "library/models/shrine-stone.js",
+      "guide": {
+        "title": "砌筑与变化",
+        "intro": "两段石阶在平台上相接。常走的地方露出浅色石面，转角和阶沿的苔色更浓，沿着台阶一层层向上延伸。",
+        "stages": [
+          [
+            "分段",
+            "高差分给上下两段踏步，中间留出一片平缓的落脚处。"
+          ],
+          [
+            "叠砌",
+            "石块从坡脚逐级向后退，前缘露出一道道窄立面。"
+          ],
+          [
+            "磨蚀",
+            "往来的脚步磨圆了常踩的棱角，潮湿的侧缝慢慢长出青苔。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/shrine.stairs.webp",
       "thumbnails": {
         "near": "library/thumbs/shrine.stairs.webp",
         "middle": "library/thumbs/middle/shrine.stairs.webp",
         "far": "library/thumbs/far/shrine.stairs.webp"
       },
-      "thumbnailRevision": "a42974d3098a1825",
+      "thumbnailRevision": "a02870ad4f0ba4b7",
       "usedBy": [
         "shrine"
       ]
@@ -3110,13 +5457,31 @@
       },
       "version": 1,
       "source": "library/models/shrine-kit.js",
+      "guide": {
+        "title": "制作过程",
+        "intro": "方形灯室立在层层收进的台座上。细木格把暖光分成几块，小屋檐向外挑出，灯下的路面也跟着亮起来。",
+        "stages": [
+          [
+            "起座",
+            "底部留宽，上面逐层收窄，为灯室留出平整的承台。"
+          ],
+          [
+            "围格",
+            "角柱撑起四壁，细木条将每一面分成透光的小格。"
+          ],
+          [
+            "覆顶",
+            "小屋顶盖过灯室边缘，下垂的瓦面把雨水引到格窗外。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/shrine.lantern.webp",
       "thumbnails": {
         "near": "library/thumbs/shrine.lantern.webp",
         "middle": "library/thumbs/middle/shrine.lantern.webp",
         "far": "library/thumbs/far/shrine.lantern.webp"
       },
-      "thumbnailRevision": "69df1ad32a4a0906",
+      "thumbnailRevision": "768d220de256531f",
       "usedBy": [
         "shrine"
       ]
@@ -3135,13 +5500,31 @@
       },
       "version": 1,
       "source": "library/models/shrine-kit.js",
+      "guide": {
+        "title": "雕刻过程",
+        "intro": "石狐端坐在方座上，耳尖朝上，长尾从身后翘起。颈间一圈暖色装饰，在灰青色石身上格外醒目。",
+        "stages": [
+          [
+            "取形",
+            "先留下头、躯干与尾巴的石料，底部保留一块方座。"
+          ],
+          [
+            "分面",
+            "削出耳尖和向前探出的口鼻，前腿两侧刻出坐姿的转折。"
+          ],
+          [
+            "细刻",
+            "沿眼角、爪尖和尾缘修出细节，颈部再添上装饰。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/shrine.fox.webp",
       "thumbnails": {
         "near": "library/thumbs/shrine.fox.webp",
         "middle": "library/thumbs/middle/shrine.fox.webp",
         "far": "library/thumbs/far/shrine.fox.webp"
       },
-      "thumbnailRevision": "afc9fe2ff1f200d9",
+      "thumbnailRevision": "9d0245115ac9bd8c",
       "usedBy": [
         "shrine"
       ]
@@ -3161,13 +5544,31 @@
       },
       "version": 1,
       "source": "library/models/hamlet/settlement.js",
+      "guide": {
+        "title": "聚落发展",
+        "intro": "一片赤瓦屋顶顺着山坡层层叠起，钟塔高出屋脊，坡脚的道路穿过城门。沿街看过去，前排屋顶只遮住了后排的一部分。",
+        "stages": [
+          [
+            "择址",
+            "山坡上较平的台地先容下几座房屋，小路连接住处和田地。"
+          ],
+          [
+            "沿街扩建",
+            "房屋沿等高线向两侧增多，短坡道和石阶连通上下两排街巷。"
+          ],
+          [
+            "连成山城",
+            "高处的塔楼成了远处可见的路标，城墙在主路经过处留出拱门。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/house.hilltown.webp",
       "thumbnails": {
         "near": "library/thumbs/house.hilltown.webp",
         "middle": "library/thumbs/middle/house.hilltown.webp",
         "far": "library/thumbs/far/house.hilltown.webp"
       },
-      "thumbnailRevision": "c6a112d823551419",
+      "thumbnailRevision": "8ea1cad25d364b1c",
       "usedBy": [
         "golden-field"
       ]
@@ -3188,13 +5589,31 @@
       },
       "version": 1,
       "source": "library/models/hamlet/farm.js",
+      "guide": {
+        "title": "建造过程",
+        "intro": "低矮的石屋顶着宽大的红瓦屋面，门前另有一小片遮雨的檐。窗扇和檐下的阴影把厚实的浅色石墙分成了几段。",
+        "stages": [
+          [
+            "砌墙",
+            "沿墙脚向上错缝垒石，在门窗上方用过梁承托石块。"
+          ],
+          [
+            "上瓦",
+            "屋架从墙顶升起，瓦片从檐口向屋脊逐行搭接。"
+          ],
+          [
+            "安门窗",
+            "窗扇嵌进厚墙的开口，门前的小雨棚接出一块避雨处。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/house.farm.webp",
       "thumbnails": {
         "near": "library/thumbs/house.farm.webp",
         "middle": "library/thumbs/middle/house.farm.webp",
         "far": "library/thumbs/far/house.farm.webp"
       },
-      "thumbnailRevision": "95000e9e340dabf3",
+      "thumbnailRevision": "3baa1bf7d7a1a0d0",
       "usedBy": [
         "golden-field"
       ]
@@ -3214,13 +5633,31 @@
       },
       "version": 1,
       "source": "library/models/hamlet/dwelling.js",
+      "guide": {
+        "title": "建造过程",
+        "intro": "谷仓把宽门开在屋脊下方，门外能直接停靠运货的车。深色立柱和斜撑围住一片片竖板，山墙上还留有小窗。",
+        "stages": [
+          [
+            "立架",
+            "粗木柱沿两侧排开，横梁跨过中间，仓内留出整片空地。"
+          ],
+          [
+            "加撑",
+            "斜木接在立柱和横梁之间，三角形的支撑让框架更稳。"
+          ],
+          [
+            "围护",
+            "两坡盖瓦，木板封墙，正面装上能向两边打开的宽门。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/house.barn.webp",
       "thumbnails": {
         "near": "library/thumbs/house.barn.webp",
         "middle": "library/thumbs/middle/house.barn.webp",
         "far": "library/thumbs/far/house.barn.webp"
       },
-      "thumbnailRevision": "05af2e33ed75a488",
+      "thumbnailRevision": "d067f20b3091a16e",
       "usedBy": [
         "golden-field"
       ]
@@ -3240,13 +5677,31 @@
       },
       "version": 1,
       "source": "library/models/hamlet/belfry.js",
+      "guide": {
+        "title": "建造过程",
+        "intro": "细长的石塔收在一顶陡峭的尖屋顶下。塔身下方只开小窗，接近塔顶时，宽大的拱窗让钟声传向四周。",
+        "stages": [
+          [
+            "筑塔",
+            "四角的石墙从宽厚的基脚向上延伸，狭窗给塔内引入光线。"
+          ],
+          [
+            "开钟室",
+            "上层留出高拱窗，室内的梁架承托悬挂的钟。"
+          ],
+          [
+            "合尖顶",
+            "屋架从四边向中心聚拢，陡斜的屋面在塔尖交会。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/house.belfry.webp",
       "thumbnails": {
         "near": "library/thumbs/house.belfry.webp",
         "middle": "library/thumbs/middle/house.belfry.webp",
         "far": "library/thumbs/far/house.belfry.webp"
       },
-      "thumbnailRevision": "1f21da023b0f9d0a",
+      "thumbnailRevision": "3eb8974ff2e5bae8",
       "usedBy": [
         "golden-field"
       ]
@@ -3266,13 +5721,31 @@
       },
       "version": 1,
       "source": "library/models/hamlet/belfry.js",
+      "guide": {
+        "title": "建造过程",
+        "intro": "礼堂正面有一扇圆窗，沿侧墙可以看到一列高窗。屋脊一端升起小钟楼，从街巷远处也能认出入口的方向。",
+        "stages": [
+          [
+            "定厅堂",
+            "长方形的外墙围出主厅，正面居中留门，两侧排出窗位。"
+          ],
+          [
+            "砌窗拱",
+            "拱石围住高窗，山墙上的石块绕圆形窗框一圈圈合拢。"
+          ],
+          [
+            "起屋顶",
+            "屋架跨过主厅，两坡红瓦汇到屋脊，端部的小钟楼高出瓦面。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/house.chapel.webp",
       "thumbnails": {
         "near": "library/thumbs/house.chapel.webp",
         "middle": "library/thumbs/middle/house.chapel.webp",
         "far": "library/thumbs/far/house.chapel.webp"
       },
-      "thumbnailRevision": "7ce6cb619b8a4ab7",
+      "thumbnailRevision": "e71ddcd71d0c959c",
       "usedBy": [
         "golden-field"
       ]
@@ -3292,13 +5765,31 @@
       },
       "version": 1,
       "source": "library/models/hamlet/curtain.js",
+      "guide": {
+        "title": "建造过程",
+        "intro": "厚实的门楼下方贯穿着一条拱形通道。沿洞口向上看，楔形石块排成一道弧线，把上方的重量传到两边的石墩。",
+        "stages": [
+          [
+            "筑墩",
+            "道路两侧先砌出厚实的门墩，给上部的拱券留下支点。"
+          ],
+          [
+            "合拱",
+            "弧形支架托住两侧逐块升高的拱石，最后一块在顶部合拢。"
+          ],
+          [
+            "封顶",
+            "拱上补齐墙体，木梁和瓦顶遮住门楼，拱下撤去临时支架。"
+          ]
+        ]
+      },
       "thumbnail": "library/thumbs/house.gate.webp",
       "thumbnails": {
         "near": "library/thumbs/house.gate.webp",
         "middle": "library/thumbs/middle/house.gate.webp",
         "far": "library/thumbs/far/house.gate.webp"
       },
-      "thumbnailRevision": "14b2c9560a15c992",
+      "thumbnailRevision": "ebec17b5c1948981",
       "usedBy": [
         "golden-field"
       ]
@@ -3319,6 +5810,9 @@
         "shrine"
       ],
       "description": "拨弦、竹笛与轻巧的木拍",
+      "guide": {
+        "intro": "拨弦、竹笛与轻巧的木拍。木拍衬着轻快的脚步，适合沿石阶走向山门时听。"
+      },
       "thumbnail": "library/thumbs/music.steps.webp",
       "usedBy": [
         "shrine"
@@ -3341,6 +5835,9 @@
         "meadow"
       ],
       "description": "指弹吉他、手鼓与清脆的钟琴",
+      "guide": {
+        "intro": "指弹吉他、手鼓与清脆的钟琴。适合白天的溪畔营地，清亮的琴声和水声相映。"
+      },
       "thumbnail": "library/thumbs/music.brook.webp",
       "usedBy": [
         "camp",
@@ -3364,6 +5861,9 @@
         "forest"
       ],
       "description": "钢琴、拨奏弦乐与单簧管",
+      "guide": {
+        "intro": "钢琴、拨奏弦乐与单簧管。适合在林间缓步漫游，听着圆舞曲看树影掠过小径。"
+      },
       "thumbnail": "library/thumbs/music.leaves.webp",
       "usedBy": [
         "trees",
@@ -3384,6 +5884,9 @@
       "seconds": 36,
       "scenes": [],
       "description": "长笛、尼龙弦吉他与轻快的拨弦",
+      "guide": {
+        "intro": "长笛、尼龙弦吉他与轻快的拨弦。适合沿着田埂散步，跟着轻快的节拍看麦穗起伏。"
+      },
       "thumbnail": "library/thumbs/music.wheat-steps.webp",
       "usedBy": []
     },
@@ -3401,6 +5904,9 @@
       "seconds": 36,
       "scenes": [],
       "description": "马林巴、单簧管与明亮的钟琴",
+      "guide": {
+        "intro": "马林巴、单簧管与明亮的钟琴。适合海岸漫步，清脆的钟琴让人想起潮水退去后露出的贝壳。"
+      },
       "thumbnail": "library/thumbs/music.shells.webp",
       "usedBy": []
     },
@@ -3418,6 +5924,9 @@
       "seconds": 36,
       "scenes": [],
       "description": "钢琴、中音长笛与温暖的弦乐",
+      "guide": {
+        "intro": "钢琴、中音长笛与温暖的弦乐。适合傍晚停在林边，伴着柔和的弦乐看天色慢慢暗下来。"
+      },
       "thumbnail": "library/thumbs/music.pine-wind.webp",
       "usedBy": []
     }

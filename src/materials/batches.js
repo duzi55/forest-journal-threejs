@@ -15,13 +15,15 @@ export function palette(str){
 export let scene=new T.Scene()
 // Original painters batch into a shared target. Scope the synchronous draw
 // pass so standalone assets never leave meshes or random state in a scene.
-export function capture(target,draw){
- const saved={scene,seed,base,treeIndex,keep,rock}
+let paths
+export function capture(target,draw,traceBranches=false){
+ const saved={scene,seed,base,treeIndex,keep,rock,paths}
+ paths=traceBranches?[]:null
  if(pos.length)throw Error('请先完成当前几何批次')
  scene=target
  try{return draw()}
  finally{
-  ;({scene,seed,base,treeIndex,keep,rock}=saved)
+  ;({scene,seed,base,treeIndex,keep,rock,paths}=saved)
   luminous.length=axes.length=draftIds.length=pos.length=colors.length=flex.length=0
  }
 }
@@ -55,6 +57,9 @@ export const depthTint=`
 const axes=[],pos=[],colors=[],draftIds=[],flex=[]
 // Branch batches use the otherwise unused blade-flex slot as a tree index.
 let treeIndex=null
+// Only tree previews retain the artist's actual centerlines. Each new path
+// starts a contiguous run of triangles (including bark marks) in this batch.
+export function traceBranch(line){paths?.push({line,start:pos.length/3})}
 export function branchOwner(index){treeIndex=index}
 let base=null
 export function stem(y=null){base=y}
@@ -201,6 +206,7 @@ export function solids(branches=false,fruitRamp=null){
  }
  const mesh=new T.Mesh(g,mat)
  if(branches)mesh.userData.treePart='wood'
+ if(branches&&paths){mesh.userData.branchPaths=paths;paths=[]}
  mesh.layers.enable(1)
  const draft=new T.BufferGeometry()
  draft.setAttribute('position',g.attributes.position);draft.setAttribute('color',g.attributes.color)

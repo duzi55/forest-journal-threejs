@@ -2,13 +2,14 @@ import {longleafGold as gold,lime} from '../../src/materials/tree-colours.js'
 import {paletteRow} from '../../src/lighting/light.js'
 // A high, open trunk with long sprays at the tips of rising scaffold branches.
 // The painted blades share the original stipple renderer, wind and colour ramps.
-import {V,r,tri,cos,sin,TAU,woodTone,solids} from '../../src/materials/batches.js'
+import {V,r,tri,traceBranch,cos,sin,TAU,woodTone,solids} from '../../src/materials/batches.js'
 import {wood,barks} from './trees.js'
 import {renderMarks,fir,autumn,blades} from '../../src/materials/brush.js'
 const bark=barks.longleaf
 // A continuous collar, lit around the branch. Parallel transport keeps
 // the cross-section from twisting where a branch turns towards the sky.
 function limb(line,bark){
+ traceBranch(line)
  let prev,axis=V(0,1,0)
  for(let j=0;j<line.length;j++){
   const p=V(...line[j]),width=line[j][3]
@@ -38,10 +39,13 @@ export function longleaf({height:h,radius:w,density,green}){
  // Interpolate light around the cylinder instead of colouring flat facets.
 
  const trunk=t=>V(0,h*t,0)
+ const stem=[]
+ traceBranch(stem)
  let prev
  for(let j=0;j<=44;j++){
   const t=j/44
   const radius=scale*(.023+.239*(1-t**2.4)**.74+.104*Math.exp(-24*t))
+  stem.push([...trunk(t),radius])
   const ring=[]
   for(let k=0;k<48;k++){
    const a=TAU*k/48

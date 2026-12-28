@@ -48,7 +48,7 @@ export function stage(canvas){
  const scene=new T.Scene()
  const lamps=localLights(),shadows=treeShadows(renderer)
  let shadow,model,pad,scale=1,base,focus,az,tilt,zoom,spin=false,time=0
- let auto,goal,pinned
+ let auto,goal,pinned,growth,changed=false
  let width=1,height=1,margin=1,shadowSpan=1,distance=22
  function resize(w,h){
   if(w<=0||h<=0||width===w&&height===h)return
@@ -63,6 +63,8 @@ export function stage(canvas){
   if(!auto)zoom=goal
  }
  function clear(){
+  growth?.dispose()
+  growth=null;changed=false
   lamps.attach(null)
   shadows.attach(null)
   if(shadow){scene.remove(shadow);shadow.geometry.dispose();shadow.material.dispose();shadow=null}
@@ -177,6 +179,15 @@ export function stage(canvas){
   if(!keep)time=0
   draw(0)
  }
+ // The adult frame, camera and root stay fixed throughout a growth study.
+ // Deform only the full mesh. Reduced levels and scene instances stay pristine.
+ function setGrowth(age,create,season='auto'){
+  if(!model||auto||model.level!=='near'||(!growth&&age===1&&season==='auto'))return
+  growth??=create(model,byId[model.recipe.id])
+  growth.set(age,season)
+  changed=true
+  if(pad)pad.scale.setScalar(.22+.78*age)
+ }
  function draw(dt){
   if(!model)return
   time+=dt*base.rate;clock.value=time
@@ -208,7 +219,8 @@ export function stage(canvas){
   const event=model.update?.(time,camera,base.weather)
   lamps.update()
   if(auto&&base.casts)auto.cast(model,renderer,shadowSpan)
-  else shadows.update()
+  else shadows.update(changed)
+  changed=false
   renderer.render(scene,camera)
   return event
  }
@@ -313,7 +325,7 @@ export function stage(canvas){
    az=v.az;tilt=T.MathUtils.clamp(v.tilt,base?.minPitch??-.24,1.49);goal=zoom=clampZoom(v.zoom)
   }
  }
- return {capture,setView,show,detail,power,setWind,setTide,setCloud,terrainPoint,paintTrail,tuneTrail,
+ return {capture,setView,show,setGrowth,detail,power,setWind,setTide,setCloud,terrainPoint,paintTrail,tuneTrail,
   get examplePaths(){return model?.content.trail?.example},get yaw(){return az},
   get levels(){return auto?.weights},
   get moving(){return auto&&(goal!==zoom||auto.moving)},

@@ -25,7 +25,7 @@ let compiling,catalogue
 export function loadCatalogue(){
  return catalogue??=build({bundle:true,write:false,format:'esm',stdin:{
   resolveDir:process.cwd(),
-  contents:"export * from './library/catalog.js';export * from './library/scenes.js'"
+  contents:"export * from './library/catalog.js';export * from './library/scenes.js';export {guideFor} from './library/guides/index.js'"
  }}).then(result=>import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64')))
 }
 

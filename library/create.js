@@ -33,7 +33,7 @@ export async function createAsset(id,options={},site={}){
  const mod=await loadCategory(a.category)
  if(a.kind==='coast'&&!site.preview)return mod.buildCoast(options,site)
  if(a.kind==='gltf')return assemble(id,options,mod.builders,await mod.loadModel(a.file))
- return assemble(id,options,mod.builders)
+ return assemble(id,options,mod.builders,null,site.preview)
 }
 
 // Explicit opt-in. Neither browsing the catalogue nor creating the original

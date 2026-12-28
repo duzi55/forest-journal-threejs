@@ -105,3 +105,116 @@
 - `tree.mist-fir-ink` 雾蓝冷杉以 *Abies concolor* 白冷杉为冠形参照。Tallo 树高 11–20 米的 16 株冠宽高比中位数 0.295，四分位 0.261–0.347。该组都来自 reference_id 62 的美国森林健康监测。保留单轴尖顶、低位枝层和细长锥形轮廓，微翘的枝梢与蓝绿色为画面取舍，尚无当地林分的光、水实测。
 
 金芽松和雾蓝冷杉是素材名，只借用参照种形态。Tallo 沿用森径所述筛选和冠径定义，树高段含两端。单株冠径不约束每个视角的笔触边缘。
+
+## 素材库生长预览的补充参照
+
+- `tree.longleaf` 高干羽叶树借用美洲白蜡的生长轮廓。[Gilman 和 Watson，IFAS ST-261，1993 年](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/fraxinus_americana.txt#L7-L19)记载 *Fraxinus americana* 可见于湿润河谷和排水良好的高地，幼树近锥形，成年冠幅扩展至圆形或卵形。[叶形与分枝](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/fraxinus_americana.txt#L52-L76)为奇数羽状复叶和上扬的枝条。模型的高直干、长尖叶簇和金绿色调沿用设计，物种未定。
+- `tree.windswept-pine` 横枝崖松的两根低分大枝、岩面侧根和迎风侧短枝据 `presets/风格化的树/windswept.js` 推演。生长过程以持续侧风为假设，单靠偏冠无法确认野外风向或风速。
+- 苹果树介绍用栽培果园中常见的嫁接苗和短果枝作例子。前文多花海棠的资料只用于参照冠形。关山樱的资料也只借向上展开的树冠和喜阳习性，未用其不结果的品种特性推断山樱。
+
+### 花草导览的生长依据
+
+18 项花草按 [library/catalog.js](../library/catalog.js) 的 ID 核对。下文省略共同前缀 `plant.`。四段说明用来读懂形态和变化顺序，未从模型反推年龄、速度或逐月物候。
+
+- **林下蕨与酢浆草**。`fern` 参考 OpenStax《生物学》的[真蕨生活史](https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66570/index.cnxml#L69-L93)，说明孢子、心形原叶体、水膜受精及新孢子体。`sorrel` 借[黄花酢浆草资料](https://github.com/denson/colorado-weed-field-guide/blob/91a9ea9ec24aa3eca62f2f4ea4e7e933a08e4971/content/plants/creeping-woodsorrel.md#L130-L151)的心形小叶、匍匐茎和弹射种子。[上海大金山岛群落调查](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-202105.00035V1.md#L88-L108)也在部分林下草本层记录了酢浆草和蕨类，不能据此推定所有蕨类都长在同一生境。
+- **两种野花**。`aster` 依图中的黄花参照[野菊形态记录](https://github.com/kriby2/ctm_kg/blob/0e94d15cafd616bf1c981a885fbf2e61dc76f342/__001__clawler/中药/野菊花.txt#L13-L15)，取有地下枝的多年生草本、外圈舌状花、中央管状花和瘦果。英文美术名 Golden Aster 无法确定属种。`lupine` 借[多叶羽扇豆的标本馆资料摘要](https://github.com/NeerajCodz/LC/blob/d487ada55fc80419ca25a5f56e5c2310e0b1a681/docs/research/lupine.md#L8-L27)说明掌状复叶、直立总状花序及蝶形花，紫花不足以区分野生种和园艺杂交种。
+- **林缘的枝与叶**。`lime-mound`、`copper-bush` 仅借低灌木侧枝扩展、幼枝逐渐木质化来解释外形。基部是否木质化、棕色来源和拍摄季节待核。`shade-spray` 参考[古田山木本植物萌生调查](https://doi.org/10.5846/stxb201704120641)的[样地记录](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201805.00506V1.md#L12)，仅描述部分灌木可在原位更新。`hedgerow` 采用田边多株相连的场景假设，修剪后部分侧芽恢复生长参考 OpenStax [茎与顶端优势](https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66597/index.cnxml#L81-L110)。
+- **带状叶和莲座叶**。`ribbon-grass` 借[沿阶草形态记录](https://github.com/zhli6342-creator/zhkucampus-plants/blob/fca632a7df3926223b0a7e7af67b27494b282e96/plants.js#L3-L10)的基生叶与地下走茎。`rosette`、`sword-rosette` 只按短茎、叶心抽叶和外叶展开推演，宽叶草、银边剑叶均未定种。不能由银色叶缘推断叶片厚度或耐旱水平。
+- **细叶草与连片草甸**。`tuft` 和 `wind-grass` 分别讲分蘖和单叶再生。OpenStax [植物体与分生组织](https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66596/index.cnxml#L33-L36)说明叶基的生长点可支持受损后的伸长。`meadow-wash` 借[匍匐茎的节生根成株](https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66609/index.cnxml#L16-L31)示例。不同草地的扩展方式会变。`wind-swath` 展示高草长成后的风浪，风浪属于短时运动。`valley-grass` 依溪谷地形中的细土、岩面与林隙推演覆盖斑块，未推断耐淹时长。
+- **谷物和野草的穗**。`golden-ears` 按[绿洲农作物物候表](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201909.00073V1.md#L29-L34)中的小麦出苗、分蘖、拔节、抽穗、灌浆与成熟顺序讲解，未沿用当地月份。`golden-awns` 参考[延河流域植物调查](https://doi.org/10.5846/stxb201510072015)的[长芒草和地下芽记录](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201703.00413V1.md#L65-L72)，示例取多年生具芒禾草，散布单位和成熟时间随物种而异。
+
+[PFAF 数据快照](https://github.com/saulshanabrook/pfaf-data/blob/72a1c519aa9c2e4c57ea0647054f27f5fdba3d5d/data.sqlite) 的 `plants` 表中，多叶羽扇豆 *Lupinus polyphyllus* 为多年生，沿阶草 *Ophiopogon japonicus* 见于低地与山麓湿润的荫处，酢浆草 *Oxalis corniculata* 也见于开阔扰动地。不同地点和原型间暂不套用统一的耐荫、耐旱阈值。[生长预览的公开实现参考和演示范围](asset-growth.md)另记。
+
+### 展叶与秋色
+
+Gilman 和 Watson 的四份树种资料分别记录了生长期的绿色和秋季的颜色。高干羽叶树参考[美洲白蜡的对生复叶和紫、黄秋色](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/fraxinus_americana.txt#L52-L60)。[美国红枫](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/acer_rubrum.txt#L61-L62)有橙、红、黄秋色。[银杏](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/ginkgo_biloba.txt#L64-L65)和[垂枝桦](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/betula_pendula.txt#L54-L55)的秋色为黄。树种资料没有给出这批模型的逐日展叶角度或变色速度。
+
+默认演示把缩短的展叶期接到素材选定的季相。每批叶片先呈嫩绿，随舒展转深绿。秋色版在最后一段过渡到原配色，青绿版维持绿色。真实树木的生长年限和每年重复的季节变化是两个独立变量。选定四季时可以固定形态进度，单独比较季节。未接入当地年历。
+
+### 树木季相参照
+
+以下按北半球温带的春夏秋冬排列。只取生长阶段的先后，具体日期、叶量和颜色过渡速度留给画面调整。季节控制叶、花、果，生长控制树龄，两者分开。落叶后保留已经长成的枝干。
+
+| 素材 | 已核对的材料 | 预览处理与适用范围 |
+| --- | --- | --- |
+| 落叶松 | [兴安落叶松条目存档](https://github.com/TrainingByPackt/Command-Line-Fundamentals-eLearning/blob/074cc6b2293cd2024f4bcd7c04ec43f1162eea7e/Lesson01/data/pinaceae/larix/gmelinii/data.txt#L42-L50)称针叶秋季转明黄至橙，落后露枝到次春。另见[威斯康星美洲落叶松识别表](https://github.com/fielddaylab/NomenNative/blob/f7aebc2fbc47b929713c453959d13753b81892bc/plants/conifers.csv#L19)，同属另一种也有秋黄、落叶的记录。 | 春天从短枝长出新针，夏绿秋金，冬季露出枝条。兴安落叶松条目是二手资料，不据此设定具体月份。 |
+| 山樱 | [关山樱 ST-517](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/prunus_serrulata.txt#L61-L69)为美国园艺资料，描述春季粉花、绿色叶、铜橙或黄色秋叶、落叶性。 | 以春季花簇和嫩叶同框、夏绿、秋橙黄、冬露枝作第一版。只把关山樱作为栽培参照，花叶先后和结实性不能据此推广到野生山樱。 |
+| 苹果 | [陕北米脂红富士园研究](https://doi.org/10.13930/j.cnki.cjea.160758)在[春夏到秋季记录](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201711.02351V1.md#L72-L77)中依次涉及萌芽、开花、幼果、膨大和采收。[甘肃泾川苹果园](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201712.01710V1.md#L56)在落叶后调查枝条。 | 结果树春花、夏季小果、入秋果实饱满、采后撤果、冬季露枝。幼树可以只展叶。果色和成熟时间因品种与地区而异。 |
+| 栎树 | [北美白栎 ST-541](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/quercus_alba.txt#L16-L20)记载美国较冷地区秋叶可红，部分褐色叶可挂到初冬。 | 参考圆裂叶白栎，秋季转褐，初冬低处稀疏挂少量干叶。留叶量无统一数值，不能推及全部栎属。 |
+| 银杏 | [银杏 ST-273](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/ginkgo_biloba.txt#L21-L24)提到秋黄后叶子很快落下，[性状表](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/ginkgo_biloba.txt#L62-L70)记录落叶性、叶绿秋黄、春季生殖结构不显眼。 | 扇叶春展、夏绿、秋季集中转黄，冬季清空树冠。春季无需显眼花团。 |
+| 常绿松杉 | 美国园艺资料中的[北美乔松 ST-473](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/pinus_strobus.txt#L61-L65)与[挪威云杉 ST-448](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/picea_abies.txt#L53-L57)均常绿，无显著秋色变化。[威斯康星香脂冷杉识别记录](https://github.com/fielddaylab/NomenNative/blob/f7aebc2fbc47b929713c453959d13753b81892bc/plants/conifers.csv#L2)也写明常绿。 | 冬天保留主体针叶和冠形，春梢可略亮。常绿不等于单根针叶永久保留，冬季的叶量比例和明暗变化只是表现选择。 |
+
+ST 编号均指 Gilman 和 Watson 为佛罗里达大学 IFAS 撰写的树木资料，链接为公开转录。跨区域只借用定性特征，未按这些资料设定统一物候日历。
+
+### 落叶松冬季枝形
+
+**枝条可以向上弯，现有资料不支持把每层侧枝都画成先下坠、再从中点陡折上扬的倒钩。** 冬季针叶脱落，原来被叶簇遮住的枝形变得醒目。不能从一张冬景图推断同一枝条入冬后突然弯折。
+
+- 本库参照的兴安落叶松 *Larix gmelinii*，[旧百科文字存档第 42–50 行](https://github.com/TrainingByPackt/Command-Line-Fundamentals-eLearning/blob/074cc6b2293cd2024f4bcd7c04ec43f1162eea7e/Lesson01/data/pinaceae/larix/gmelinii/data.txt#L42-L50)描述宽圆锥形树冠，“both the main branches and the side branches are level, the side branches only rarely drooping”。即主枝与侧枝总体平展，侧枝偶有下垂。该资料是二手定性描述，没有角度或按树龄分组的样本，也没有规定枝尖一律朝哪个方向。
+- A. B. Brooks，西弗吉尼亚大学农业试验站 [Bulletin 175《West Virginia Trees》1920 年版本信息](https://github.com/GITenberg/West-Virginia-Trees_53433/blob/b44b2f5a73858f428e6de2e7891a13b7b39620ca/53433-0.txt#L36-L69)及[美洲落叶松 *Larix laricina* 条目](https://github.com/GITenberg/West-Virginia-Trees_53433/blob/b44b2f5a73858f428e6de2e7891a13b7b39620ca/53433-0.txt#L1965-L1974)描述“numerous slender, upward-curving branches”。这支持同属树种可有向上弯曲的细长枝，不说明先下垂再急转，也不能直接外推兴安落叶松的弯度。
+- [威斯康星 Field Day Lab 树种识别表第 20 行](https://github.com/fielddaylab/NomenNative/blob/f7aebc2fbc47b929713c453959d13753b81892bc/plants/conifers.csv#L20)记录欧洲落叶松 *Larix decidua* 幼时圆锥形，随龄可变得不规则或长圆。这是同属另一种的整体冠形描述，不能当作兴安落叶松幼树、成树的逐枝角度测量。
+
+`tree.larch` 和 `tree.larch-ink` 在[林地生成器](../presets/风格化的树/forest.js)里先给整根侧枝一个伸展方向，再沿枝轴做小幅偏移。下部以横展为主，保留少量下倾或微翘的末梢。上部适度上扬。从长枝上分出细侧枝，沿实际枝段生长。枯季只去掉叶群，保留同一套枝干。
+
+旧版（605837c）在每根侧枝中段下压，末端又抬高。默认种子 288 的放射针簇版中，39 根侧枝全部先降后升。按枝段的高差与水平伸长计算仰角，两段仰角差的绝对值中位数约为 59°。调整后同一种子下有 13 根轻微先降后升，全体仰角差中位数约为 4°。这些数值用于对照模型，未查到兴安落叶松按树龄、冠层分组的实测分枝角或回翘比例。
+
+### 林下草本、林缘灌丛与田埂的季相
+
+这 12 款以北半球温带为展示情境。进度决定已长成哪些器官，季节决定这些器官在当季能否展开、开花或保留。小苗切到花季仍需先抽茎。默认模式保留素材原有的生长演示。固定四季只展示代表性外观，未输入气温、日长、霜期或土壤含水量，不能预报某地的开花日期。以下 ID 省略 `plant.`。
+
+- `lupine` 参考[多叶羽扇豆的 RHS 花期资料整理](https://github.com/brunopaiva15/plant/blob/67cb80893bcf5c17ac99eec70a62ec9f2bd100cc/tools/rhs_care/bloom.json#L3536-L3553)与[华盛顿州西部花期表](https://github.com/helicopterrun/Native_Plants/blob/26c12a40159f7e062f55510318c3407119cfb5e7/README.md#L64-L66)，均列夏季 6 至 8 月。春末只见花蕾，夏季花序从下往上展开，秋季保留褪色的秆。未绘制豆荚。`aster` 按[野菊形态资料](https://github.com/kriby2/ctm_kg/blob/0e94d15cafd616bf1c981a885fbf2e61dc76f342/__001__clawler/中药/野菊花.txt#L13-L15)所列 9 至 10 月取秋花。春季短茎，夏末现蕾，入冬后留残秆。两个英文美术名均不足以鉴定物种，未假设修剪后的二次开花。
+- `fern` 采用[春展叶、秋冬落叶的蕨类园艺示例](https://github.com/toursodis/DS_proj/blob/da776fe85a25e07c4e9dcaf90029ea5a3c1525df/data/document_31966.txt#L2-L4)，冬季可见低伏的褐色残叶。常绿蕨的节律会不同。`tuft` 借科尔沁北部[羊草、冰草固定样方](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201909.00032V1.md#L73)的返青与枯黄顺序，冬留一部分枯叶。`sorrel` 和 `rosette` 仅推演凉季叶丛变疏、叶位降低，莲座保留较多基生叶。未确认当地越冬方式。
+- `ribbon-grass` 和 `sword-rosette` 分别借[沿阶草类](https://github.com/toursodis/DS_proj/blob/da776fe85a25e07c4e9dcaf90029ea5a3c1525df/data/document_45164.txt#L2-L3)及[常绿剑形莲座](https://github.com/toursodis/DS_proj/blob/da776fe85a25e07c4e9dcaf90029ea5a3c1525df/data/document_4640.txt#L2)的形态。冬季保留叶心，先让较老的外叶和叶尖褪色。园艺网页语料只提供外观类比，未据此认定原型为某种丝兰或推断其耐寒性。
+- `copper-bush` 借[落叶灌木风箱果的篱植案例](https://github.com/nordsyslimited/sandwichhedges.co.uk/blob/a65ef57bc5b915e02c86bf54b7254a55045e04c0/how-to/physocarpus-hedge-care.html#L101)展示冬季枝架。`lime-mound`、`shade-spray`、`hedgerow` 依次按部分保叶、较多保叶、冬季透枝的假设示意。仅改变叶片的留存、舒展与色泽，木质枝条仍保留原来的年龄与连接。未从照片断言落叶性或棕色成因。
+
+依据 [UCL 物候讲义中的衰老与落叶](https://github.com/UCL-EO/geog0113/blob/1d592a2eb58cc2d39402c69fff489073513a751a/docs/phenology.rst#L73-L87)，保留枯叶与直接落叶有不同视觉结果。这里只取不同物候事件受独立条件约束的思路，用四季选项控制显示。叶片留存比例、花蕾大小、残秆高度和色阶均为美术参数。
+
+### 禾草季相依据
+
+- 金穗长草甸以甘肃陇东冬小麦为例。贾建英等《修订后水分盈亏指数在甘肃省冬小麦干旱监测中的应用》[表 1](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-202011.00104V1.md#L25-L34)记录区域平均发育期，9 月下旬播种，11 月中旬越冬，翌年 3 月上旬返青、4 月中旬拔节、5 月中旬开花，7 月上旬成熟。固定季节约束这一季最多可见的阶段，秋季出苗，冬季保留矮小分蘖，春季返青、拔节至抽穗，夏季才会灌浆转黄。各季同一进度代表同一滑条位置，不能当成同一日龄的观测。
+- 金芒野草及其余四种草地借科尔沁北部温带禾草的季节节律。高亚敏《气候因素对科尔沁草地北部牧草生长发育的影响》用[固定样方](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201909.00032V1.md#L27)观察，[羊草与冰草](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201909.00032V1.md#L73)多在 4 月返青，5 月下旬至 6 月上旬抽穗，7 月下旬至 8 月上旬成熟，9 月枯黄。这里只借春季返青、夏季展叶抽穗、秋季枯黄的顺序。冬季留有疏落倒伏的枯秆属于形态推演，素材未鉴定为上述物种。
+- 参考 APSIM Next Generation [小麦物候](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/Resources/Wheat.json#L785-L1053)和[分阶段进度](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/PMF/Phenology/Phases/GenericPhase.cs)，穗轴伸展、籽粒伸长、灌浆与转黄分开推进。[AgPasture 牧草模型](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/AgPasture/PastureSpecies.cs#L127-L140)分别计算绿色和包含枯叶在内的总覆盖。展示中分别改变叶色与保留的草层高度、宽度和覆盖，秋冬仍有植株。所有数值是美术参数，不估算积温、日期、产量或管理效应。
+
+## 从展叶到枯立的树木动画依据
+
+以下链接为实际查阅的 GitHub 固定版本。源码仅用来对照过程和变量，本库独立实现。物候按季节变化，木质结构随树龄和持续压力变化，单片叶的空中运动按秒变化。
+
+### 褪绿、离层与挂枝
+
+- [OpenStax Biology 植物激素段落](https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66601/index.cnxml#L92) 提到衰老叶片产生乙烯，原文 “Ethylene also triggers leaf and fruit abscission”。[Planteome 植物本体 PO:0000146](https://github.com/Planteome/plant-trait-ontology/blob/79b37249c6d0697882a1351c991b7a40fe558645/imports/po_import.obo#L416-L421) 的离区包含 “a separation layer … and a protective layer”。可先表现仍连在枝上的叶片渐变色，再从叶柄着生处脱开。乙烯参与调节，不能单凭颜色判定哪天掉叶。
+- CREAF 的 [medfate 物候分类](https://github.com/emf-creaf/medfatebook/blob/7ba4e592aab482cec16e9d8a21c06cbaa85c5047/04-PhenologyLight.Rmd#L13-L24) 区分冬季落叶、宿叶与常绿换叶，[秋季衰老与脱落](https://github.com/emf-creaf/medfatebook/blob/7ba4e592aab482cec16e9d8a21c06cbaa85c5047/04-PhenologyLight.Rmd#L61-L79) 描述温度、日长累积，褪绿和离区分离，继而 “still attached to branches but ready to be detached by wind action”。[计算衰老进度](https://github.com/emf-creaf/medfate/blob/804250dc19c00bf4e30e21461149cb2b2ff89ab6/src/phenology_c.cpp#L48-L74) 与 [待落叶转入地表凋落物](https://github.com/emf-creaf/medfate/blob/804250dc19c00bf4e30e21461149cb2b2ff89ab6/src/phenology_c.cpp#L132-L172) 分开。冬季宿叶型推迟至新叶展开时脱落，风速加快待落叶量的指数衰减。常绿型也会更替老叶。
+- [medfate 许可](https://github.com/emf-creaf/medfate/blob/804250dc19c00bf4e30e21461149cb2b2ff89ab6/DESCRIPTION#L26) 为 GPL ≥2 或 LGPL ≥3。该地中海森林模型以日为单位处理群组叶面积，公式不能逐帧套用。树种、地域和年份都会改变物候。可让同冠各簇错峰成熟，风优先带走待落叶，避免整冠瞬间清空。冬季无叶的活树下年仍可萌发。
+
+### 离枝、飘落、停下
+
+- Andersen、Pesavento 和 Wang 的 [2005 年流体实验研究组说明镜像](https://github.com/kengomatsuo/undirect/blob/eb5aea5ba11e7a14018633c702cd8d7674b599a4/docs/research/paper-in-wind-src/cornell-falling-paper.html#L49-L55) 记录 “periodic fluttering (side to side oscillations)” 和 “periodic tumbling (rotation and sideways drift)”。[论文 DOI](https://doi.org/10.1017/S002211200500594X)。实验为水中刚性薄板，能提示几种运动形态，无法标定空气中真实叶片的摆幅、速度或翻转比例。
+- Pocky-l/rustling-leaves [MIT 许可](https://github.com/Pocky-l/rustling-leaves/blob/4fc0e15d99e586ebe617f86d9be29e550cc5ccc4/LICENSE#L1-L21)。[飞行计算](https://github.com/Pocky-l/rustling-leaves/blob/4fc0e15d99e586ebe617f86d9be29e550cc5ccc4/common/src/main/java/com/pockyl/rustling_leaves/sim/LeafSimulation.java#L498-L553) 取局部气流与叶速之差，按相对速度大小、姿态和叶重调节阻力，叠加重力，并让倾角跟随摆动。[落地与堆积](https://github.com/Pocky-l/rustling-leaves/blob/4fc0e15d99e586ebe617f86d9be29e550cc5ccc4/common/src/main/java/com/pockyl/rustling_leaves/sim/LeafSimulation.java#L780-L796) 让旋转逐渐停止，保留落点与朝向。[地面滑动](https://github.com/Pocky-l/rustling-leaves/blob/4fc0e15d99e586ebe617f86d9be29e550cc5ccc4/common/src/main/java/com/pockyl/rustling_leaves/sim/LeafSimulation.java#L882-L909) 引入摩擦。此为游戏中的近似，数值按其自身步长调节。
+
+[Rustling Leaves 的森林、湖岸动图](https://github.com/Pocky-l/rustling-leaves#readme)中，风带走局部叶片，近景叶翻面时变成窄线，岸上仍有大片草色。该效果能提供运动参照，不能据此判断树种或何时落叶。另查了两份动画源码，未直接使用代码和贴图。
+
+- [Godot 风吹落叶着色器](https://github.com/profesorshader/shader-wind-driven-falling-leaves-petals-feathers/blob/4b71810048bd86a9292b5b44b2cad0c7dd5d7956/shaders/falling-leaves.gdshader#L178-L233)按共享风速和各片前进速度调节翻转。采用 [MIT 许可](https://github.com/profesorshader/shader-wind-driven-falling-leaves-petals-feathers/blob/4b71810048bd86a9292b5b44b2cad0c7dd5d7956/LICENSE)。这里需要留下一些积叶，不能让所有叶片按固定寿命淡出。
+- [A Tree Through the Seasons 的分批转色与地形落点](https://github.com/jmgrd98/a-tree-through-the-seasons/blob/0d9a4f2ccee38269258f7011d1f8b5712cda2810/src/tree.js#L232-L251)独立于[空中的横摆与触地姿态](https://github.com/jmgrd98/a-tree-through-the-seasons/blob/0d9a4f2ccee38269258f7011d1f8b5712cda2810/src/shaders.js#L42-L86)。该示例只跟踪约 11% 的飞行轨迹，未核实源码许可。近景使用各自的笔触密度决定飞行数量。
+
+本库用解析位移在单株平面上演示重力、阻力、风漂与侧摆。用原始挂点和松脱时刻确定相邻小枝共同遇到的阵风，再给每片叶子独立的翻转节奏。离枝的落叶松针簇缩窄，阔叶保留较宽的翻面。落地前收住横摆，保留部分地表落叶。未采用游戏的积分参数和地形碰撞逻辑。
+
+### 老化、光照、风损与死亡
+
+- 美国森林资源清查 FIA 的 [树冠枯梢定义镜像](https://github.com/lowfloor-data/pyfia/blob/54ee686c17c8c67bb02fccb1f7ae00991e54be89/reference/fia_handbook/fia_section_3_1_tree.md#L704-L708) 看 “recent dead material in the upper and outer portion”，此处记录胸径或根颈径至少 5 英寸的活树。[幼树分级](https://github.com/lowfloor-data/pyfia/blob/54ee686c17c8c67bb02fccb1f7ae00991e54be89/reference/fia_handbook/fia_section_3_1_tree.md#L667) 明确排除正常遮阴导致的枯枝。建议把内下层受阴疏枝与上外冠局部退梢区分开，保留不对称存活的枝冠。调查指标不是所有老树必经的衰亡顺序。
+- iLand [个体的光竞争](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/docs/wiki/competition-for-light.qmd#L5) 以截获辐射影响初级生产，[基础死亡模型](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/docs/wiki/base-mortality.qmd#L35-L41) 把碳收支当作压力的代理指标，[渐进衰退](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/docs/wiki/base-mortality.qmd#L69) 将叶面积和储备下降与持续压力关联。光照改变可以即时改变画面明暗，生长受抑和退枝应依赖长期条件。高龄本身不指定死亡时刻。
+- iLand [邻木遮护](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/docs/wiki/wind-disturbance.qmd#L134-L156) 描述疏伐后受光提高、遮风减弱，[风害判别](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/docs/wiki/wind-disturbance.qmd#L167) 分开计算连根倾倒和折干。在动画里普通风先动细枝和叶片，强风损伤单列事件。庇护作用是林分尺度假设，不能从单株亮度直接推断风害。
+- iLand [自然死与采伐分流源码](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/src/core/snag.cpp#L541-L559) 和 [GPL-3.0-or-later 许可](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/src/core/snag.cpp#L6-L9)。自然死保留木质残体，采伐可按比例移走木材，留下剩材。[枯立木建模](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/docs/wiki/snag-dynamics.qmd#L14) 将叶片转入凋落物，枯立干向倒木的转移受 [树种和分解气候](https://github.com/edfm-tum/iland-model/blob/48a41fcdd37f8cbb35207754cbf1a972eb865d22/docs/wiki/snag-dynamics.qmd#L39-L42) 影响。林分碳库按年核算，无逐枝动画。可让自然渐衰的树停止萌叶，逐步失枝、枯立，再折损或倒伏。人工砍伐另设切口、树桩和倒干过程。风倒也可能发生在活树，不能把所有死亡都表现成伐倒。
+
+### 草本、林缘与田埂植株的衰老和残体
+
+这 12 款把植株年龄、季节和生命末期分开。冬季有些植物休眠，有些常绿，过了冬仍可返青。生命末期则逐渐失绿、萎蔫和脱落，进度走到终点后，切换季节也不会再长出嫩叶或鲜花。多年生植物的一轮花谢或一季枯叶不代表整株死亡。死亡在这里是独立指定的情境，未用季节推断寿命。
+
+- [叶片衰老研究的背景说明](https://github.com/vgupta123/sumpubmed/blob/c190db237ba5b8c01efd247e45d13cf0c8162842/text/text_341.txt#L1-L4)指出叶绿素降解伴随着绿色消退。[桂竹香属花朵的观察记录](https://github.com/vgupta123/sumpubmed/blob/c190db237ba5b8c01efd247e45d13cf0c8162842/text/text_10053.txt#L17-L19)区分了花瓣变暗、变软、卷垂和脱落。两处为公开论文文本语料，只借外观顺序。金色野菊的花头错开凋谢，羽扇豆按开花先后从花序下部开始，最后保留倾斜的枯秆。未假设两种野花具有与桂竹香相同的生理机制或凋谢时长。
+- [ORNL DAAC 草地生物量资料](https://doi.org/10.3334/ORNLDAAC/654)的[数据说明](https://github.com/opengeos/NASA-CMR-STAC/blob/48fda842c0c6fee9de14a5361aec16df719c8c04/datasets/NPP_Grassland_31_654_2.json#L5)把地上活体、立枯物和地表凋落物分列。参考 [APSIM GenericOrgan 将衰老组织转入枯死部分](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/PMF/Organs/GenericOrgan.cs#L417-L441)及[随后单独处理脱落](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/PMF/Organs/GenericOrgan.cs#L532-L541)的做法，把褪色、姿态松垂和脱离枝条分开推进。细叶草留下较多立枯叶，蕨与低矮草本贴近土面，垂带草失去叶弓，银边剑叶的叶心相对挺立，三款林缘灌木与田埂保留木质骨架。
+- 季节间按器官连续过渡，叶片沿用同一批序，花苞、花瓣和花盘分别展开或收拢。所有批次和保留比例是视觉参数。未模拟枯落物的落地、分解、种子、地下根茎或真实死亡原因，未设定具体年龄和日数。
+
+### 禾草的一生与季相过渡
+
+- 文海燕等《黄土高原典型草原优势植物凋落物分解及养分释放对氮添加的响应》[论文](https://doi.org/10.5846/stxb201511112280)的[取样方法](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201704.00159V1.md#L44)记载，研究者于 12 月从 30 个处理小区收集了长芒草和阿尔泰狗娃花的立枯物。由此保留部分站立枯秆，不能据该试验推定自然倒伏比例或发生日期。
+- APSIM Next Generation 的 [AgPasture](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/AgPasture/PastureSpecies.cs#L3365-L3387) 区分组织周转与枯死组织脱落，[地表残体模型](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/Surface/SurfOrganicMatterType.cs#L25-L32)另记直立与平卧残体。本次借用这种区分。草叶先失绿变干，草层随后变薄，茎秆以根部为支点向侧面弯倒。枯草仍遮住部分土面。
+- 沿用《禾草季相依据》的陇东冬小麦和科尔沁北部温带草地参照。物候阶段、季节与衰老可分别调整。切季时从源季相向目标季相平滑插值，包含可见发育进度、叶色、穗色、草高、展幅和覆盖度。自动季相取当前年龄对应的原色。
+- 一年生小麦按未收割的自然衰枯表现。多年生草甸演示的是这一茬地上茎叶枯死，地下根茎是否存活、翌年是否返青未作判定。弯曲角度、颜色和过渡长短均为视觉推演，未模拟气象、产量或分解速率。

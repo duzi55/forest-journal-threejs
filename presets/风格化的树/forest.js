@@ -18,6 +18,9 @@ function onStem(line,y){
  return line.at(-1)[0].clone()
 }
 const picks=[]
+// The thin shoots under a needle pad need no random bark flecks. Keep
+// their geometry independent of the seed sequence of the rest of the grove.
+const evenBark=(lo=0,hi=1)=>(lo+hi)*.5
 export function identify(ndc,camera){
  const probe=V()
  let best=1,tree=null
@@ -178,13 +181,39 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
     // Shorten one sector on some whorls, leaving a notch between tiers.
     const notch=form&&i%3!==1&&j===(i*3+1)%branches
     const w=length*r(.71,1.14)*(notch?.54:form?1+.11*drift:1)
-    const start=form?onStem(line,foot.y+joint*H):trunk(joint,lean)
-    const lift=form?.lift??(silver?-.081:blue?.035:larch?.134:-.014)
-    const droop=form?form.sag+.053*(1+drift):.12
-    const mid=start.clone().addScaledVector(u,w*.57).add(V(0,-w*droop,0))
-    if(form)mid.addScaledVector(v,.103*w*drift)
-    const tip=start.clone().addScaledVector(u,w).add(V(0,w*(lift+r(-.106,.146)),0))
+    const start=form||larch?onStem(line,foot.y+joint*H):trunk(joint,lean)
+    const tip=start.clone().addScaledVector(u,w)
+    let mid
+    if(larch){
+     // Larix gmelinii has spreading limbs. Give each branch one overall
+     // bearing, then a shallow bow relative to that line. Do not force
+     // every midpoint below its socket and every tip above it.
+     const habit=form??growth.larch
+     tip.y+=w*(habit.lift*f**1.6-.035+r(-.09,.09))
+     mid=start.clone().lerp(tip,.52+.083*drift)
+     mid.y+=w*(.022*drift-habit.sag*(1-f))
+     mid.addScaledVector(v,.042*w*drift)
+    }else{
+     const lift=form?.lift??(silver?-.081:blue?.035:-.014)
+     const droop=form?form.sag+.053*(1+drift):.12
+     mid=start.clone().addScaledVector(u,w*.57).add(V(0,-w*droop,0))
+     if(form)mid.addScaledVector(v,.103*w*drift)
+     tip.y+=w*(lift+r(-.106,.146))
+    }
     limb([[start,w*.032],[mid,w*.02],[tip,.004]],false,4)
+    if(larch){
+     // A few slender sprays alternate along longer, older arms. Start
+     // exactly on the two real wood segments, even after changing height.
+     const count=w>W*.63?3:w>W*.32?2:1
+     for(let k=0;k<count;k++){
+      const bend=sin(angle*3+2.8*k+i),side=(j+k)%2?1:-1
+      const t=.67+.12*bend-.22*k
+      const p=t>.5?mid.clone().lerp(tip,2*t-1):start.clone().lerp(mid,2*t)
+      const q=p.clone().addScaledVector(u,w*(.22+.068*drift)).addScaledVector(v,side*w*(.17+.064*bend))
+      q.y+=w*(.083+.12*bend+.13*f)
+      wood([[...p,w*.011],[...q,w*.002]],false,3,0,form?barks.larch:null,evenBark)
+     }
+    }
     const massH=(larch?.145:silver?.156:.176)*W*(1-.63*f)
     const shade=r(-.067,.068)
     for(let k=0;k<3;k++){

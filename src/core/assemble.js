@@ -31,7 +31,7 @@ export function boundsOf(root){
  })
  return box
 }
-export function assemble(id,options,builders,prop){
+export function assemble(id,options,builders,prop,preview=false){
  const ref=recipe(id,options),a=byId[id],p=ref.params
  const root=new T.Group(),content=new T.Group()
  root.name=a.name;root.userData.recipe=ref
@@ -41,7 +41,7 @@ export function assemble(id,options,builders,prop){
  else update=capture(content,()=>{
   resetSeed(p.seed||1)
   return builders[a.kind](a,p,content)
- })
+ },preview&&a.category==='tree')
  // Each asset may carry its own wind setting, while all clocks stay in sync.
  if(p.wind!==undefined){
   const windPower={value:p.wind}

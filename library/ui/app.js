@@ -274,15 +274,32 @@ function save(name,content,type){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}))
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
 }
+async function showGuide(a,onGrowth){
+ const root=inspect.querySelector('.asset-guide')
+ try{
+  const {renderGuide}=await import('./asset-guide.js')
+  if(!root.isConnected)return
+  const stages=renderGuide(root,a)
+  if(onGrowth&&['tree','plant','animal'].includes(a.category)){
+   const {growthControls}=await import('./growth-controls.js')
+   if(root.isConnected)onGrowth(growthControls,root,stages)
+  }
+ }catch{
+  if(!root.isConnected)return
+  root.innerHTML='<button type="button">重新载入素材简介</button>'
+  root.firstElementChild.onclick=()=>showGuide(a,onGrowth)
+ }
+}
 function listen(a){
  inspect.className='album info'
  inspect.innerHTML=`<div class="line"><span class="crumb">音乐　/　${a.group}</span>${btn('close','关闭','x','close',22)}</div>
  <img alt="" src="${images[a.id]}">
  <div class="line name"><h2>${a.name}</h2>${heart(a.id)}</div>
  <div class="ids"><code>${a.id}</code>${btn('copy:'+a.id,'复制素材编号','copy','',15)}<span>Sound · ${a.seconds} 秒</span></div>
- <p>${a.description}</p><audio controls loop preload="metadata"></audio>
+ <section class="asset-guide" aria-label="素材简介"><p>${a.description}</p></section><audio controls loop preload="metadata"></audio>
  <div class="usage">${a.scenes.length?'默认选曲　':'可在场景播放器和录制器中选用'}${a.scenes.map(id=>`<a href="${sceneUrl(id)}">${sceneById[id].name}${I('right',15)}</a>`).join('')}</div>
  <div class="actions"><a class="primary" download="${a.name}.mp3">${I('download',18)}下载 MP3</a></div>`
+ showGuide(a)
  const player=inspect.querySelector('audio')
  player.src=inspect.querySelector('[download]').href=songURL(a)
  player.volume=.45
@@ -309,6 +326,7 @@ function details(a){
  <div class="line"><span class="crumb">${categories[a.category]}　/　${a.group}</span>${btn('close','关闭','x','close',22)}</div>
  <div class="line name"><h2>${a.name}</h2>${heart(a.id)}</div>
  <div class="ids"><code>${a.id}</code>${btn('copy:'+a.id,'复制素材编号','copy','',15)}<span>${a.license||'程序化生成'}</span></div>
+ <section class="asset-guide" aria-label="素材简介"></section>
  <div class="line paramTitle"><h3>${a.license?'模型参数':'生成参数'}</h3><button id="restore">${I('reset',15)}恢复默认</button></div>
  <div id="params">${Object.entries(params).map(([key,value])=>{
   const [title,min,max,step,,choices]=fields[key]
@@ -348,7 +366,7 @@ function details(a){
  const cycle=box.querySelector('#cycle'),note=box.querySelector('.cycle-note')
  canvas.style.opacity=0
  box.querySelector('img').after(canvas)
- let solar,level='near'
+ let solar,growth,level='near'
  function showPoster(){
   const poster=box.querySelector('img')
   poster.src=images[(level==='impostor'?'far':level)+'/'+a.id]||images[a.id]||images.placeholder
@@ -356,6 +374,15 @@ function details(a){
  }
  inspect.showModal()
  let recording,stage,disposed=false,frame,timer,start,spin=false,generation=0,ready=false
+ showGuide(a,(bind,root,stages)=>{
+  growth=bind(root,stages,{
+   near(){if(level!=='near')box.querySelector('[data-level=near]').click()},
+   seasons:a.category!=='animal',
+   apply(age,create,season){stage.setGrowth(age,create,season)},
+   wake:schedule
+  })
+  growth.ready(ready&&level==='near'&&hint.hidden)
+ })
  const trail=a.kind==='trail'?trailControls(box,canvas,()=>stage,schedule,{
   params,notify,update(){clearTimeout(timer);display()}
  }):null
@@ -390,6 +417,7 @@ function details(a){
  function draw(t){
   frame=0
   if(disposed)return
+  growth?.tick(t)
   const event=stage.draw(start?Math.min(.12,(t-start)/1000):0)
   const weights=level==='auto'&&stage.levels
   if(weights)indicate(weights)
@@ -407,11 +435,12 @@ function details(a){
    'wind' in params?params.wind>0:a.kind==='coast'?params.speed>0:a.kind==='water'||(level==='near'||weights?.near)&&['wolf','fire'].includes(a.kind)
   if(a.kind==='terrain')animated=params.wind>0&&params.shortGrass>0
   if(trail) animated=params.wind>0&&!trail.drawing&&trail.paths?.length!==0&&(params.leftGrass||params.rightGrass)
-  if(spin||animated||stage.moving)schedule()
+  if(spin||animated||stage.moving||growth?.playing)schedule()
  }
  async function refresh(first=false){
   if(!stage||disposed)return
   $('#capture').disabled=true
+  growth?.ready(false)
   const current=++generation
   try{
    await stage.show(a.id,params,ready&&!first,level,trail?.paths,{paper:a.foliage?0xf9f9f0:undefined,wake:schedule,failed(error){
@@ -425,6 +454,7 @@ function details(a){
    if(bank)for(const k of ['opticalDepth','cloudCover','cloudShade'])stage.setCloud(k,params[k])
    if('wind' in params)stage.setWind(params.wind)
    if('lightPower' in params)stage.power(params.lightPower)
+   growth?.ready(level==='near')
    ready=true;$('#capture').disabled=false
    if(branch)branch.disabled=false
    canvas.style.opacity=1;box.querySelector('img').hidden=true;hint.hidden=true
@@ -459,7 +489,7 @@ function details(a){
    const {stage:make,sunHandle}=await import('../stage.js')
    if(disposed)return
    stage=previewStage??=make(canvas)
-   solar=sunHandle(box,schedule,true)
+   solar=sunHandle(box,()=>{growth?.redraw();schedule()},true)
    stage.spin(spin);resize();observer.observe(box);refresh(true)
   }catch(error){fallback(error)}
  }
@@ -467,6 +497,7 @@ function details(a){
  const unbind=bindRecorder($('#capture'),()=>{
   if(!ready||recording||disposed)return
   cancelAnimationFrame(frame);frame=0
+  growth?.pause()
   recording=true
   return {
    title:a.name,asset:read(),adapter:stage.capture(),settings:{motion:'still'},
@@ -488,6 +519,7 @@ function details(a){
  $('.levels').onclick=e=>{
   const value=e.target.dataset.level
   if(!value||value===level)return
+  if(value!=='near')growth?.reset()
   level=value
   trail?.ready(false)
   clearTimeout(timer)
@@ -506,6 +538,7 @@ function details(a){
   },95)
  }
  $('#restore').onclick=()=>{
+  growth?.reset()
   Object.assign(params,a.defaults)
   solar?.reset();stage?.reset();trail?.reset()
   if(trail&&ready&&level==='near'){
@@ -529,7 +562,7 @@ function details(a){
    stage.setTide(params);display();schedule();return
   }
   if(bank&&['opticalDepth','cloudCover','cloudShade'].includes(k)&&ready){stage.setCloud(k,params[k]);display();schedule();return}
-  if(k==='wind'&&ready){stage.setWind(params[k]);display();schedule();return}
+  if(k==='wind'&&ready){stage.setWind(params[k]);growth?.redraw();display();schedule();return}
   if(k==='lightPower'&&ready){stage.power(params[k]);display();schedule();return}
   if(k==='seed'&&!trail){$('#capture').disabled=true;clearTimeout(timer);timer=setTimeout(()=>refresh(),300)}else change()
  }

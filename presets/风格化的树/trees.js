@@ -1,6 +1,6 @@
 import {paint,renderMarks,fir,autumn} from '../../src/materials/brush.js'
 import {paletteRow} from '../../src/lighting/light.js'
-import {V,C,sin,cos,pow,sqrt,abs,floor,exp,min,max,TAU,r,choose,sat,woodTone,palette,scene,tri,resetSeed,solids} from '../../src/materials/batches.js'
+import {V,C,sin,cos,pow,sqrt,abs,floor,exp,min,max,TAU,r,choose,sat,woodTone,palette,scene,tri,traceBranch,resetSeed,solids} from '../../src/materials/batches.js'
 export const barks={
  birch:palette('493239 71535a 998184 bfa9a1 dfd0b9 f6e5c8 fff2d8'),
  pine:palette('311e23 442521 603227 80442a 9e5930 c08047'),
@@ -26,6 +26,7 @@ const appleLeaf=palette('192f2b 2a4b31 466233 6b813c a3ab4d')
 // Revolve the shoulder, dimple and narrower, lobed base. The same
 // silhouette, radius and lean are used by all three geometric levels.
 export function pome(center,size,n=13,rows=9){
+ traceBranch([[...center,size]])
  const phase=1187*size,tilt=.17*sin(phase),cw=cos(tilt),sw=sin(tilt)
  const rotate=(x,y,z)=>V(x*cw-y*sw,y*cw+x*sw,z)
  const place=(x,y,z)=>center.clone().addScaledVector(rotate(x,y,z),size)
@@ -86,10 +87,11 @@ export function pome(center,size,n=13,rows=9){
 const scar=palette('291d26 483036 66423a')
 const marks=[]
 // Tapered, curved branch segments with intermittent dark lenticels on the birch.
-export function wood(line,birch,n=7,roughness=.06,finish=null){
+export function wood(line,birch,n=7,roughness=.06,finish=null,random=r){
+ traceBranch(line)
  let last,prior,axis=V(0,0,1)
  const bark=finish||(birch?barks.birch:barks.pine)
- const stripes=Array.from({length:n},()=>r(-.1,.1))
+ const stripes=Array.from({length:n},()=>random(-.1,.1))
  for(let i=0;i<line.length;i++){
   const [x,y,z,w]=line[i],p=V(x,y,z)
   const tangent=V(...line[min(i+1,line.length-1)]).sub(V(...line[max(0,i-1)])).normalize()
@@ -99,8 +101,8 @@ export function wood(line,birch,n=7,roughness=.06,finish=null){
   for(let j=0;j<n;j++){
    const a=j*TAU/n
    const normal=axis.clone().multiplyScalar(cos(a)).addScaledVector(side,sin(a))
-   ring.push(p.clone().addScaledVector(normal,w*r(1-roughness,1+roughness)))
-   const light=.44+stripes[j]+r(-.07,.07)-max(0,y-2)*(finish?.005:.065)
+   ring.push(p.clone().addScaledVector(normal,w*random(1-roughness,1+roughness)))
+   const light=.44+stripes[j]+random(-.07,.07)-max(0,y-2)*(finish?.005:.065)
    cols.push(woodTone(bark,light,normal))
   }
   if(last)for(let j=0;j<n;j++){
@@ -109,14 +111,14 @@ export function wood(line,birch,n=7,roughness=.06,finish=null){
    tri(A,B,D,t0,t0,t1);tri(B,E,D,t0,t1,t1)
    if(!birch||w<.018)continue
    const dy=D.y-A.y
-   for(let m=0;m<dy*r(1,6);m++){
-    if(r()<.37)continue
-    const f=r(.02,.94),s=r(-.6,.65),h=min(.65,w*r(.15,.54)/max(.01,dy))
+   for(let m=0;m<dy*random(1,6);m++){
+    if(random()<.37)continue
+    const f=random(.02,.94),s=random(-.6,.65),h=min(.65,w*random(.15,.54)/max(.01,dy))
     const point=(u,v)=>A.clone().lerp(D,v).lerp(B.clone().lerp(E,v),u).sub(p).multiplyScalar(1.05).add(p)
     let c=woodTone(scar,r(.04,1),t0.axis,.14)
-    const left=point(max(0,s),f),right=point(min(1,s+r(.28,1.15)),f+h*.35)
-    tri(left,right,point(r(.24,.74),min(1,f+h)),c)
-    if(r()<.33)tri(left,right,point(.48,f-h*.35),c)
+    const left=point(max(0,s),f),right=point(min(1,s+random(.28,1.15)),f+h*.35)
+    tri(left,right,point(random(.24,.74),min(1,f+h)),c)
+    if(random()<.33)tri(left,right,point(.48,f-h*.35),c)
    }
   }
   last=ring;prior=cols
