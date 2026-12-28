@@ -11,6 +11,8 @@
 - **在线体验**：[打开场景集](https://duzi55.github.io/mygames/) · [浏览素材库](https://duzi55.github.io/mygames/#assets/tree)
 - **核心文档**：[架构与演进规划](ARCHITECTURE.md) · [光源与素材接入](LIGHTING.md) · [性能预算与实测](PERFORMANCE.md) · [视觉参考](REFERENCES.md) · [开发协作约定](AGENTS.md)
 
+**Godot 4 试点**　[溪畔营地运行说明](godot-camp/README.md) · [迁移路线与验收计划](docs/godot-migration.md)。Three.js 网页和素材库继续独立运行。
+
 ## 源码导航
 
 | [运行核心](src/core) | [光照](src/lighting) | [生态环境](src/environment) | [相机](src/camera) | [共享材质](src/materials) | [场景](src/scenes) | [交互界面](src/ui) |
