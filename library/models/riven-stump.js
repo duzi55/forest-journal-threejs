@@ -232,13 +232,20 @@ function timber(seed,heightAt,detail,variant){
    const [a,k,s]=spokes[round(i*count/divisions)]
    const cleft=shape!==apron&&divisions>=16&&(!root||sin(a)>-.1)
     &&(i+Math.floor(phase))%(root?12:17)===1
+   // Split only one cheek of the forward buttress. Insert the two lips
+   // in the same rings as the wood, so the scar can pinch shut at both ends.
+   if(shape===apron&&i===round(divisions*.307)){
+    for(const [shift,bite] of [[-.009,.09],[0,-1],[.014,.16]])
+     profile.push([a+turn*shift,k,s,i/divisions+shift,bite])
+    continue
+   }
    const spread=.328*turn/divisions
    if(cleft)profile.push([a-spread,k,s,(i-.32)/divisions,.45+s])
    profile.push([a,k,s,i/divisions,cleft?-1:0])
    if(cleft)profile.push([a+spread,k,s,(i+.32)/divisions,.46-s])
   }
   n=profile.length
-  const hardness=root ? .91 : .842
+  const hardness=shape===apron ? .37 : root ? .83 : .842
   const p=t=>V(...section(path,t,hardness))
   const rings=[]
   let row,prev,length=0
@@ -278,7 +285,12 @@ function timber(seed,heightAt,detail,variant){
     const notch=jag*(.41*sin(a+phase)+.14*cuts+.81*sliver)
     const hold=root?1+.145*ripple*cos(3*b+phase+.83*cos(t*7.1)):1
     let dx,dy
-    const [px,py,nx,ny]=crossSection(shape,u)
+    let station=u
+    if(shape===apron){
+     const drift=.014*sin(12*t+.54)+.021*smoothstep(t,.59,.72)
+     station+=drift*(1-smoothstep(Math.abs(u-.307),.032,.167))
+    }
+    const [px,py,nx,ny]=crossSection(shape,station)
     const twist=.113*sin(phase+t*6.1)+.051*cos(phase+3.8*t)
     const lift=1+.078*cos(phase+7*t+2*a)+.051*sliver
     if(shape===apron){
@@ -303,7 +315,8 @@ function timber(seed,heightAt,detail,variant){
     }
     const v=centre.clone().addScaledVector(lateral,dx*taper).addScaledVector(up,dy*taper).addScaledVector(dir,notch)
     const open=smoothstep(t,.04,.25+.29*(.5+k))*(1-smoothstep(t,.77+.17*sliver,1))
-    const bite=relief*open*min(h*.29,.12+.125*(.5+k))*(.84+.28*sin(phase+21*t+3*a)+.19*cos(t*37+a))
+    const gap=shape===apron ? smoothstep(t,.393,.53)*(1-smoothstep(t,.63,.793)) : open
+    const bite=relief*gap*min(h*.29,.12+.125*(.5+k))*(.84+.28*sin(phase+21*t+3*a)+.19*cos(t*37+a))
     v.addScaledVector(lateral,cos(b)*bite).addScaledVector(up,sin(b)*bite)
     if(root){
      // Stretch the buried skirt down to the slope without stretching
@@ -327,7 +340,7 @@ function timber(seed,heightAt,detail,variant){
     const branch=1-smoothstep(y,17.76,21.72)
     const weight=root ? .098+.167*(1-earth) : .087+.132*branch+.128*stem
     axis.lerp(radial,weight).normalize()
-    const weather=heart+.042*k+.46*smoothstep(t,.87,1)*min(tear,1)+open*min(0,relief)*.67
+    const weather=heart+.042*k+.46*smoothstep(t,.87,1)*min(tear,1)+gap*min(0,relief)*.67
     point(v,offset+(wrap===1?1+u:u)*width,bias+length+notch,weather,adapt,axis,0,dir)
    },row)
    rings.push(row)
@@ -614,7 +627,7 @@ function roots({sweep,rand}){
  }
  // A fork divides the apron in front. One toe goes into the turf early,
  // the other follows the earth much further towards the ford.
- const foot=(path,n=15,heart=.13,shape=plate)=>sweep(path,{n,steps:path.length*3,root:true,heart,shape,ripple:.51})
+ const foot=(path,n=15,heart=.13,shape=plate)=>sweep(path,{n,steps:path.length*(shape===apron?5:3),root:true,heart,shape,ripple:.51})
  // Flare out at ground contact. The lower edge sinks first so the
  // crest can lose its width without forming a rounded tip.
  foot([[-2.25,8.96,4.66,.81,.72],[-2.28,5.38,7.13,1.28,1.31],

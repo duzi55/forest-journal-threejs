@@ -118,6 +118,15 @@ export const daleGLSL=`
   float tint=.8*chip+.58*seam.x+.33*facet.y+.29*grain;
   vec3 slate=mix(vec3(.211,.239,.237),vec3(.402,.413,.387),smoothstep(-.24,.31,tint));
   slate+=vec3(.064,.061,.056)*paintStep(.194,.04,tint+seam.g*.27);
-  return mix(pigment,slate,max(rock,coast*.93));
+  vec3 surface=mix(pigment,slate,max(rock,coast*.93));
+  #ifdef ROOT_BED
+   // Negative cover marks freshly exposed loam. Reuse the same grit
+   // and broken brush edges as the turf surrounding the bank.
+   float dirt=chip+.46*grit+.23*rag.g;
+   float turned=paintStep(.25,.134,-field.z+.73*dirt-.03)*smoothstep(0.,.28,-field.z);
+   vec3 earth=mix(vec3(.147,.138,.119),vec3(.373,.309,.22),smoothstep(-.29,.3,dirt));
+   surface=mix(surface,earth,turned);
+  #endif
+  return surface;
  }
 `

@@ -2,7 +2,8 @@ import * as T from 'three'
 import {air,scene} from '../../materials/batches.js'
 import {routeCamera} from '../../camera/walk.js'
 import {land,trail} from './land.js'
-import {buildTerrain} from './terrain.js'
+import {buildGround,buildTerrain} from './terrain.js'
+import {rootBed} from './root-bed.js'
 import {horizon} from './horizon.js'
 import {gradedMeshes} from '../../environment/graded-meshes.js'
 import {deadwood,crags,frameTrees} from './grove.js'
@@ -78,15 +79,16 @@ function lookout(stone){
  return pair
 }
 export function build(season,request){
- const floor=buildTerrain()
- const {ground}=floor
+ const ground=buildGround()
+ const wood=deadwood(ground.heightAt)
+ const bed=rootBed(ground,wood.hero)
  const sky=horizon(ground)
  const stone=crags(ground.heightAt)
- const wood=deadwood(ground.heightAt)
  let sunlight
  const {trunk,ferns,stand}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m))
  const guests=lookout(stone)
  floors=footing(ground,[stone,wood.hero,...wood.logs,...wood.snags,trunk],guests)
+ const floor=buildTerrain(ground,bed.plant(floors.occupied))
  const detail=gradedMeshes()
  for(const tree of [wood.hero,...wood.logs,...wood.snags])detail.add(tree.children[0])
  for(const person of guests.children)detail.add(person)

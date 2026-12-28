@@ -8,7 +8,7 @@ import {valleyPlugins} from './valley-plugins.mjs'
 import {options} from './options.mjs'
 
 async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,clock,wind,
- miniature,treeShadows,clearScene,facetedRock,writeRock,valleyOverhang},bench){
+ miniature,treeShadows,clearScene,facetedRock,writeRock,valleyOverhang,land},bench){
  function require(ok,msg){if(!ok)throw Error(msg)}
  // A cut has one shared boundary. Every edge has a neighbour and every
  // triangle winds outward, including the bevels of water-worn stones.
@@ -598,6 +598,34 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   return readWood()
  }
  const forkView=await atFork()
+ // Test the actual earth bank. The foot is seated in deformed terrain,
+ // not merely surrounded by a ring of differently coloured grass.
+ const {position:rootBank,pigments}=soil.geometry.attributes
+ let heave=0
+ for(let i=0;i<rootBank.count;i++){
+  if(pigments.getZ(i)>=0)continue
+  heave=Math.max(heave,rootBank.getY(i)-land(rootBank.getX(i),rootBank.getZ(i)))
+ }
+ require(heave>.08&&heave<.6,'Missing or excessive root heave '+heave)
+ // Change just the ground sampled by the wood. Direct light, root
+ // pigment, camera and shadows stay fixed throughout both readbacks.
+ const groundSamples=[]
+ hero.traverse(o=>{
+  if(!o.isMesh)return
+  for(const key of ['soilA','soilB']){
+   const a=o.geometry.attributes[key]
+   require(a?.array.every(Number.isFinite),'Invalid ground sample '+key)
+   groundSamples.push([a,a.array.slice()])
+   for(let i=0;i<a.count;i++)a.setW(i,-.46)
+   a.needsUpdate=true
+  }
+ })
+ const rootBounce=woodDelta(forkView,readWood(),[.11,.49,.52,.79])
+ require(rootBounce>.5,'Ground pigments do not reach the root '+rootBounce)
+ for(const [a,values] of groundSamples){
+  a.array.set(values)
+  a.needsUpdate=true
+ }
  for(const z of [-53,-32,-15,0]){
   sample(z)
   await model.prepare(camera)
@@ -667,12 +695,13 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {runs,buildMs,steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
+ return {runs,heave,rootBounce,buildMs,steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`
  import * as T from 'three'
  import * as plan from './src/scenes/stump-valley/index.js'
+ import {land} from './src/scenes/stump-valley/land.js'
  import {valleyProbes} from './scripts/valley-probes.js'
  import {valleyOverhang} from './library/scenes.js'
  import {scene,resetSeed} from './src/materials/batches.js'
@@ -683,7 +712,7 @@ const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolv
  import {wind,clock} from './src/environment/wind.js'
  import {facetedRock,writeRock} from './src/environment/valley-facets.js'
  window.runValley=bench=> (${inspect})({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,
-  clock,wind,miniature,treeShadows,clearScene,facetedRock,writeRock,valleyOverhang},bench)
+  clock,wind,miniature,treeShadows,clearScene,facetedRock,writeRock,valleyOverhang,land},bench)
 `}})
 const browser=await chromium.launch({
  executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),

@@ -43,13 +43,16 @@ function stature(x,z){
  return .83+1.69*verge(x,z)+(.57+.868*clumps)*ribbon+.52*veil+
   .39*silhouette+.96*fringe*clumps+.259*clumps
 }
-export function buildTerrain(){
+export function buildGround(){
  const base=recipe('nature.dale')
  const ground=daleSurface({bounds:extent,segments:sampling,floorY:land,tone:turf,margin:waterMargin,
   cover,seed:base.params.seed,strokeScale:base.params.strokeScale,
   bands:{detail:[18,39],merge:[24,43]}})
  ground.mesh.userData.recipe=base
  scene.add(ground.mesh)
+ return ground
+}
+export function buildTerrain(ground=buildGround(),bed){
  const slope=slopeLevels(ground.mesh)
  const cells=visibleIndices()
  const water=new T.Group(),grass=new T.Group()
@@ -64,7 +67,9 @@ export function buildTerrain(){
  })
  cells.add(creek.water,7,.54)
  const wind=capture(grass,()=>windSwath(ground,grass.userData.recipe.params,
-  {bounds:[-62,-119,69,28],tone:turf,cover,stature}))
+  {bounds:[-62,-119,69,28],tone:turf,
+   cover:bed?(x,z)=>cover(x,z)*bed.cover(x,z):cover,
+   stature:bed?(x,z)=>stature(x,z)*bed.stature(x,z):stature}))
  return {ground,water,grass,creek,update(seconds,camera){
   slope(camera)
   cells.update(camera)

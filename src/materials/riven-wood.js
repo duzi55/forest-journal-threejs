@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {coverageGLSL,brushEdges} from './coverage.js'
 import {brushes,rivenStrokes,barkPaintGLSL} from './bark-strokes.js'
-import {light,lightGLSL} from '../lighting/light.js'
+import {light,lightGLSL,shadowGLSL,washGLSL} from '../lighting/light.js'
 import {dabGLSL} from './grain.js'
 import {valleyDiffuseGLSL} from '../lighting/valley-diffuse.js'
 import {valleyLight} from './valley.js'
@@ -13,6 +13,21 @@ export function rivenWood(variant,site,tips=false){
   uniforms:{...light,...(tips?{brushSamples:{value:0}}:{}),ink:{value:brushes()},mistAmount:{value:site?1:0},
    ...(hero?{paintAtlas:{value:rivenStrokes()}}:{})},
   vertexShader:`
+   #if defined(ROOT_BED) && defined(SUN_FILTER)
+    uniform vec3 sky,beam;
+    ${washGLSL}
+    ${shadowGLSL}
+    ${valleyLight}
+    attribute vec4 soilA,soilB;
+    varying vec3 groundLight;
+    vec3 reflectGround(vec4 probe){
+     vec3 up=vec3(0.,1.,0.);
+     float shadow=shadowAt(probe.xyz,0.,receiverSlope(up));
+     float sunlight=opening(probe.xyz)*max(0.,beam.y)*(1.-shadow);
+     vec3 soil=mix(vec3(.35,.246,.173),meadowInk(probe.w),smoothstep(-.43,.28,probe.w));
+     return soil*(sunAmbient+sunKey*sunlight);
+    }
+   #endif
    attribute vec3 wood,growth,flow;
    #ifdef DRY_TIPS
     attribute vec3 origin,U,V;
@@ -38,6 +53,9 @@ export function rivenWood(variant,site,tips=false){
      fibre=uv;local=position;
     #endif
     age=wood;
+    #if defined(ROOT_BED) && defined(SUN_FILTER)
+     groundLight=wood.x<7.?mix(reflectGround(soilA),reflectGround(soilB),.49):vec3(0.);
+    #endif
     drag=flow;sideways=growth;
     tangent=normalize((modelMatrix*vec4(flow,0.)).xyz);
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
@@ -57,6 +75,29 @@ export function rivenWood(variant,site,tips=false){
    uniform float mistAmount;
    #ifdef RIVEN_STROKES
     uniform sampler2D paintAtlas;
+    // Checks follow arc length down a root. One long tapered opening
+    // forks at a torn lip. Vary the interval and leave some boards whole.
+    vec3 weatherCheck(vec2 p){
+     vec2 st=p/vec2(1.29,5.47);
+     st.y+=.437*floor(st.x);
+     vec2 id=floor(st),q=fract(st)-.5;
+     vec3 pick=variation(vec3(id,64.31));
+     float t=q.y/(.57+.38*pick.y);
+     float w=clamp(min(1.2+2.54*t,1.71-3.53*t),0.,1.);
+     float crook=.32*max(0.,t-.03)-.64*max(0.,t-.23);
+     float side=sign(pick.z-.47);
+     float u=q.x-.43*(pick.z-.5)+.12*t+side*crook;
+     u+=.017*(dab(p*vec2(2.,5.))-.5);
+     float aa=clamp(.48*fwidth(u),.001,.12);
+     float r=(.014+.045*pick.y)*w*(.36+.84*dab(p*vec2(.86,1.73)));
+     float d=abs(u)-r;
+     float twig=abs(u-side*(t+.12)*.36)-.015*w;
+     float split=1.-smoothstep(-aa,aa,min(d,max(twig,abs(t-.007)-.13)));
+     float lip=(1.-smoothstep(.0,.037*w+aa,d))*(1.-split);
+     float hair=1.-smoothstep(.0,.014+aa,abs(u+.091*side+.035*t)-.003*w);
+     float keep=w*smoothstep(.24,.58,pick.x)*(1.-smoothstep(.034,.105,aa));
+     return keep*vec3(split+.42*hair,lip*sign(u),lip);
+    }
     vec3 strokeRelief(vec2 uv){
      return (texture2D(paintAtlas,uv).rgb*255.-128.)/127.;
     }
@@ -146,12 +187,15 @@ export function rivenWood(variant,site,tips=false){
     #ifdef RIVEN_STROKES
      // The wide strokes establish a plane, both in pigment and in slope.
      // Only break their ends into shorter strokes near the viewer.
-     vec3 paint=strokeRelief(fibre/vec2(9.81,13.55));
-     vec3 small=strokeRelief(fibre/vec2(3.87,3.37)+.32);
+     vec2 run=fibre;
+     run.x+=.27*(dab(fibre*vec2(.75,.28))-.5)+.051*(dab(fibre*vec2(2.3,1.12))-.5);
+     vec3 paint=strokeRelief(run/vec2(9.17,20.86));
+     vec3 small=strokeRelief(run/vec2(2.47,6.85)+.32);
      float accent=smoothstep(.21,.62,abs(paint.b)+.13*plane);
-     paint+=nearWood*(.28+.53*accent)*small;
-     peel*=vec3(.74,.27,.28);
-     float mark=paint.r+.27*peel.x;
+     paint+=nearWood*(.38+.52*accent)*small;
+     vec3 check=weatherCheck(run)*(1.-exposed)*focus;
+     peel*=vec3(.67,.32,.42);
+     float mark=paint.r+.29*peel.x;
     #else
      vec3 stem=normalize(drag),side=cross(stem,sideways);
      side=normalize(length(side)<.01?cross(stem,abs(stem.y)<.74?vec3(0.,1.,0.):vec3(1.,0.,0.)):side);
@@ -175,8 +219,12 @@ export function rivenWood(variant,site,tips=false){
     float heart=min(1.,max(0.,age.y)*1.3+exposed);
     vec3 albedo=vec3(.613,.626,.636)+vec3(.085,.028,-.032)*heart;
     #ifdef RIVEN_STROKES
-     float tooth=1.+.261*mark+.117*(plane-.5);
-     albedo+=vec3(.076,.018,-.053)*paint.b+vec3(.062,.014,-.046)*mark;
+     float fibreTone=dab(run*vec2(4.39,.51))-.5;
+     float tooth=1.+.266*mark+.122*(plane-.5)+.154*fibreTone;
+     tooth*=1.-.57*check.x+.078*check.z;
+     float cambium=clamp(.53+.44*fibreTone-.27*mark+.49*check.x,0.,1.);
+     albedo=mix(albedo,vec3(.515,.407,.293),(.39*root+.16)*cambium);
+     albedo+=vec3(.067,.018,-.04)*paint.b+vec3(.043,.019,-.027)*mark;
      float chip=paint.b;
     #else
      float aa=min(.06,.24*length(fwidth(fibre)))+.002;
@@ -191,9 +239,9 @@ export function rivenWood(variant,site,tips=false){
     float ledge=smoothstep(.04,.74,basis.y);
     float spread=dab(local.xz*.268+local.y*.215);
     #ifdef RIVEN_STROKES
-     float bank=1.-smoothstep(.18,1.24,h);
-     float island=spread+.28*ledge-.09+.157*bank+.138*paint.g+.094*paint.b;
-     float rim=.21+1.23*smoothstep(.63,.99,island)+.25*ledge+.19*mark;
+     float island=.73*spread+.17*ledge+.21*paint.g+.15*paint.b+.13*mark;
+     float rim=.04+.49*smoothstep(.6,1.,island)+.14*ledge;
+     albedo*=mix(vec3(.63,.55,.45),vec3(1.),smoothstep(.04,.84,h+.21*mark));
     #else
      float island=spread+.203*ledge+.252*big.y+.16*cut+.139*chip;
      float rim=(.23+1.36*smoothstep(.61,.942,island)+.561*ledge+.389*mark)*.32;
@@ -221,9 +269,9 @@ export function rivenWood(variant,site,tips=false){
     // change in slope moves the highlight when the beam crosses the cut.
     vec3 crossGrain=cross(n,tangent);
     #ifdef RIVEN_STROKES
-     float bevel=.12*peel.x+.395*paint.g;
+     float bevel=.153*peel.x+.33*paint.g+.62*check.y;
      vec3 fold=tangent-dot(n,tangent)*n;
-     n=normalize(n+fold*.32*paint.b);
+     n=normalize(n+fold*.28*paint.b);
     #else
      float paring=pull(fibre+vec2(1.37,3.29),.17,.617,nearWood);
      float bevel=.261*peel.x+.16*cut+.21*chip+.19*flick;

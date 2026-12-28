@@ -77,8 +77,8 @@ export function rivenStrokes(){
  }
  function cluster(seed){
   const r=random(seed),stroke=dryStroke(c,0,0,1,3,r)
-  c.rotate(Math.PI*.5+r(-.37,.37))
-  const len=r(91,216),w=r(.24,.55)*len,hand=r()<.5?1:-1
+  c.rotate(Math.PI*.5+r(-.195,.195))
+  const len=r(91,216),w=r(.2,.46)*len,hand=r()<.5?1:-1
   const pigment=r(-.74,.69),slope=r(-.67,.67),tilt=r(-.46,.46)
   flatBrush(r,len,w,ink(pigment,slope,tilt))
   // Adjacent pulls share most of the paint. Turn the tip at the end
@@ -89,16 +89,16 @@ export function rivenStrokes(){
    const x=r(-.35,.21)*len,y=-.39*hand*w
    for(let i=0;i<3;i++){
     stroke(x+r(-.11,.16)*len,y-hand*.14*w*i,r(.18,.58)*len,r(.14,.37)*w,
-     hand*r(.19,.67),ink(pigment+r(-.29,.22),slope-.44*hand,tilt*.59),.95)
+     hand*r(.09,.33),ink(pigment+r(-.29,.22),slope-.44*hand,tilt*.59),.95)
    }
   }
   // Short, fanned tufts drag the first load through its return, as on
   // the camp foliage. Preserve the direction and colour of the parent.
   const fan=random(seed+8741)
-  if(fan()<.76){
+  if(fan()<.58){
    const x=fan(-.47,.36)*len,y=-hand*w*.31
    for(let i=0;i<9;i++){
-    const a=fan(-.44,.44),d=fan(.13,.42)*len
+    const a=fan(-.23,.23),d=fan(.13,.42)*len
     c.fillStyle=ink(pigment*.63+fan(-.32,.28),slope+fan(-.31,.31),tilt+fan(-.29,.29))
     c.beginPath()
     c.ellipse(x+a*w*.67,y+fan(-.26,.19)*w,d*.5,d*fan(.07,.185),a+.12*hand,0,Math.PI*2)
@@ -212,7 +212,7 @@ export function edgeStrokes(geometry,seed,quality){
    s.normalize()
    const scatter=h<1.46&&face.y>.36&&r()<.17
    const length=min(.137+1.08*sqrt(area),h<4.6?r(.28,.78):r(.655,1.42))
-   const roll=scatter?r(-.91,.91):r(-.28,.28)
+   const roll=scatter?r(-.5,.5):r(-.16,.16)
    d.crossVectors(s,face).applyAxisAngle(face,roll)
    s.crossVectors(face,d)
    const tilt=r(-.148,.182)

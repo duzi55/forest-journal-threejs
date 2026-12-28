@@ -65,5 +65,13 @@ export function footing(ground,solids,guests){
   const i=cell(x,z)
   return y<high[i]+.129&&y>low[i]-.18&&high[i]>=surface(x,z)+1.25
  }
- return {floor,blocked}
+ // The grass must start outside the wood even when a blade tip
+ // can reach up and overlap it. Reuse the camera's solid footprint.
+ function occupied(x,z){
+  const i=cell(x,z)
+  if(!Number.isFinite(low[i]))return false
+  const h=ground.heightAt(x,z)
+  return high[i]>h+.04&&low[i]<h+.54
+ }
+ return {floor,blocked,occupied}
 }

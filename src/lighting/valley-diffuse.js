@@ -17,6 +17,9 @@ export const valleySkyGLSL=`
 // The scene owns all time, beam, ambient, sun and cloud uniforms.
 export const valleyDiffuseGLSL=`
  #ifdef SUN_FILTER
+  #ifdef ROOT_BED
+   varying vec3 groundLight;
+  #endif
   ${valleySkyGLSL}
   // Integrate the valley sky gradient over a diffuse upper hemisphere.
   // A two-point rule keeps the sky independent of the view, with the same
@@ -48,7 +51,17 @@ export const valleyDiffuseGLSL=`
    vec3 response=mix(.5*horizon,radiance,skyView)*(2./hemi);
    float dispersion=1.-.5*rough*rough/(rough*rough+.33);
    float direct=skyLight*(1.-covered)*max(0.,facing)*dispersion;
-   vec3 lit=albedo*(response*sunAmbient*(1.-.18*covered)+direct*sunKey);
+   vec3 diffuse=response*sunAmbient*(1.-.18*covered);
+   #ifdef ROOT_BED
+    // Estimate the visible ground hemisphere at each root. Near the
+    // contact itself there is no room for light to enter the crevice.
+    float contact=smoothstep(-.06,.39,h);
+    float foot=1.-smoothstep(1.4,5.9,h);
+    float view=.69*clamp(1.-skyView,0.,1.);
+    vec3 fill=radiance*sunAmbient*(1.-.18*covered);
+    diffuse=mix(diffuse,mix(.94*fill,groundLight,view)*mix(.47,1.,contact),foot);
+   #endif
+   vec3 lit=albedo*(diffuse+direct*sunKey);
    vec3 excess=max(vec3(0.),lit-.891);
    lit-=excess*excess/(excess+.128);
    return wash(lit,direct,0.);
