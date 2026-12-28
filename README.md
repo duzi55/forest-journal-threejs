@@ -75,7 +75,7 @@ npm run test:levels   # 检查全部三维素材的形状、光照和绘制量
 
 ## 巨木溪谷与术语图解
 
-本地站点的 `scenes/stump-valley.html` 进入[巨木溪谷](docs/valley-study.md)。岩台上一站一坐的两道静态人影标示尺度。默认 09:00，支持自动漫步和自由视角。运行 `node scripts/valley-study.mjs --light` 生成云影对照页，固定太阳只动云，或拖动太阳检查投影。地貌按[地形制作与验收](docs/valley-terrain.md)重新塑形。运行 `node scripts/valley-study.mjs` 可单独查看坡地，在全景、近岸、草坡和俯视之间切换，控制素模、水石、草和太阳方向。
+本地站点的 `scenes/stump-valley.html` 进入[巨木溪谷](docs/valley-study.md)。岩台上一站一坐的两道静态人影标示尺度。默认 09:00，支持自动漫步和自由视角。用 `npm run test:valley` 分开验证太阳转向和低云移动时的投影、巨木及倒木的受光。地貌按[地形制作与验收](docs/valley-terrain.md)检查。只有任务完成且用户明确要求对照页时，才使用[云影](docs/valley-study.md#光照与云)或地形的离线工具。
 
 「我的收藏」右侧是「术语解释」。从左栏查专业术语，也可输入「橡皮泥」「一条条」「拉丝」等现象。先看图解，再读定义和排查步骤。案例图上的数字可以切换词条。用 `#glossary/texture-directionality` 可直达纹理方向性。
 

@@ -92,7 +92,9 @@ gl_FragColor = vec4(illuminate(ink, world, 0., facing), 1.);
 3. **分别计算云影与物影。** 云影由独立 R8 纹理提供，树、草、地形等物体的投影用原有深度图。云影调制太阳直射光，暗部另有天空散射光。草沿用溪畔营地的绿色颜料，暖色和亮带来自主光。不要把固定日照写进地表，或为了保住一块亮草裁出规则云洞。
 4. **按变化更新。** 先更新天气，再算主体投影和云影，最后画天空和谷地。云动而光向固定时，可以复用物体的投影。时间暂停时手动打光仍须更新。光向、云体变换、含水量和密度都未变时，重用整张云影图。
 5. **检查远云。** 远景积云与头顶低云都跟随风。看见山上的云峰相对树梢移动时，光照也必须读到它新的世界矩阵。[高空云团](src/scenes/stump-valley/high-clouds.js)在上风侧生长，在下风侧消散。连续的两团云共用密度和笔触数据，各自维护瞬时含水量、升力和位置。仅在云团完全消散后复用它的空间位置。
-6. **对照。** 运行 `npm run test:valley`。用 `node scripts/valley-study.mjs --light` 生成离线云影对照页。默认一起动。切换「只动远云」与「低角照远云」，观察断木后面的云峰和测点读数，再换「只动低云」与「九点晨光」。固定云层只转太阳，单独移开低云，再回到起点。画面转向、停风和恢复原位都要复查。测点读数取云影图中心像素，材质还会过滤相邻光线。读数不含物体投影、材质反射率或屏幕色调映射。
+6. **检查受光。** 运行 `npm run test:valley`。单独渲染木材，固定相机分别移动太阳和低云。检查巨木和倒木的受光变化、固有色稳定性和复位结果。日常按[画面反馈约定](AGENTS.md#画面反馈)只发一张实景图。
+
+只有任务完成且用户明确要求对照页时，才用 `node scripts/valley-study.mjs --light` 生成离线云影对照页。默认两层云一起动。切换「只动远云」与「低角照远云」，观察断木后面的云峰和测点读数，再换「只动低云」与「九点晨光」。固定云层只转太阳，单独移开低云，再回到起点。画面转向、停风和恢复原位都要复查。测点读数取云影图中心像素，材质还会过滤相邻光线。读数不含物体投影、材质反射率或屏幕色调映射。
 
 这种方法估计云层对直射光的遮挡。天空用笔触表达云体表面，未做全屏体积光多次散射。可对照 Unity HDRP 的[体积云阴影选项](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.high-definition/Runtime/Lighting/VolumetricClouds/VolumetricClouds.cs#L479-L505)及[光学厚度计算](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.high-definition/Runtime/Lighting/VolumetricClouds/VolumetricCloudsUtilities.hlsl#L408-L446)。
 

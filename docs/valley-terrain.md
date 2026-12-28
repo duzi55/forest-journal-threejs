@@ -79,7 +79,7 @@
 
 运行 `npm run test:valley` 检查岩块封闭性、入水边界、沿路眼高、草点往返一致性、五向光照和场景释放。构建后运行 `npm run test:glossary` 确认每个术语都有一张独立图解。录制和人眼对照另做。
 
-在仓库根目录运行 `node scripts/valley-study.mjs`，打开 `dist-offline/valley-study.html`。它与正式场景共用[地形组装](../src/scenes/stump-valley/terrain.js)。素模暂时关掉水石与草，再次点击恢复原来的图层。选择晨光旁的菜单切换五个光向。
+日常在正式场景检查地形，按[画面反馈约定](../AGENTS.md#画面反馈)只发一张实景图。只有任务完成且用户明确要求离线对照页时，才在仓库根目录运行 `node scripts/valley-study.mjs`，打开 `dist-offline/valley-study.html`。它与正式场景共用[地形组装](../src/scenes/stump-valley/terrain.js)。素模暂时关掉水石与草，再次点击恢复原来的图层。选择晨光旁的菜单切换五个光向。
 
 - [ ] 全景看远坡、低处看横断面、俯视看弯道宽度，松开相机后画面稳定。
 - [ ] 裸地先过形，再过色。用俯视和贴地斜视复查草岩交界的笔触尺度。
