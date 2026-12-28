@@ -5,7 +5,18 @@ import {renderMarks,canopyAtlas} from '../../src/materials/brush.js'
 
 import {palettes} from '../../src/materials/tree-colours.js'
 import {grove} from '../../library/scenes.js'
+import {growth} from '../../library/models/tree-habits.js'
 export {grove}
+
+// Sample the polyline that was actually extruded. An analytic curve can
+// miss a slender stem between rings, especially with a wide, short tree.
+function onStem(line,y){
+ for(let i=1;i<line.length;i++){
+  const a=line[i-1][0],b=line[i][0]
+  if(y<=b.y)return a.clone().lerp(b,max(0,(y-a.y)/(b.y-a.y)))
+ }
+ return line.at(-1)[0].clone()
+}
 const picks=[]
 export function identify(ndc,camera){
  const probe=V()
@@ -22,10 +33,12 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
  const grove=rows,modelOnly=rows.length===1
  const fruitSites=[]
  const orchardTree=i=>grove[i][5].id==='tree.apple'
- // Compile the isolated field species with the same spatial leaf axes
- // as their walking instances, including the views baked at a distance.
- const rooted=upright||modelOnly&&['tree.apple','tree.oak','tree.juniper'].includes(grove[0][5].id)
- const shoots=[],forks=[]
+ // Fixed sprays belong to the original field trees. The painted variants
+ // share the woodland projection at every distance and in the gallery.
+ const single=modelOnly&&grove[0][5]
+ const rooted=upright||modelOnly&&!single.foliage&&['tree.apple','tree.oak','tree.juniper'].includes(single.id)
+ const shoots=[],forks=[],uprights=[]
+ const habits=grove.map(row=>growth[row[5].foliage])
  const owner=[],side=[],points=[],axes=[],scales=[],kinds=[],tones=[],dirs=[],species=[]
  if(!modelOnly)picks.length=0
  let id,ramp,foot,H,W,name,phase
@@ -39,18 +52,41 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
  function mass(center,w,h,d,a,pitch,bias=0,needle=false,detail=1){
   const u=V(cos(a)*cos(pitch),sin(pitch),sin(a)*cos(pitch)),v=V(-sin(a),0,cos(a))
   const up=v.clone().cross(u)
+  const form=habits[id],solid=form&&!needle
   const seed=r(0,TAU)
   detail*=grove[id][5].density
+  if(form)detail*=form.density
   const area=w*h+w*d+h*d
+  // Scale the brush down with a narrow crown. Otherwise a sapling
+  // shows rows of full-sized leaves even from across the trail.
+  const cap=form?.dab?min(.262,W*form.dab):.262
   const count=floor((5+area*(needle?45:63))*detail)
-  const size=min(.262,.098+.163*sqrt(area))/sqrt(detail)
+  const size=min(cap,.098+.163*sqrt(area))/sqrt(detail)
   const first=points.length
   for(let j=0;j<count;j++){
    const lat=r(-1,1),phi=j*2.39996+seed,t=sqrt(1-lat*lat)
    const x=t*cos(phi),z=t*sin(phi)
-   const radius=(.94+.111*sin(phi*4+seed+lat*3)+.08*sin(lat*7+phi*3))*r(.64,1.18)
+   const reach=(.94+.111*sin(phi*4+seed+lat*3)+.08*sin(lat*7+phi*3))*r(.64,1.18)
+   // Compress outliers within a pad, keeping the gaps between pads.
+   const radius=form?form.inset+form.scatter*reach:reach
    const p=center.clone().addScaledVector(u,x*w*radius).addScaledVector(up,h*lat*radius).addScaledVector(v,d*z*radius)
    const norm=V().addScaledVector(u,x).addScaledVector(up,lat).addScaledVector(v,z)
+   if(solid){
+    // The whole pad shares a tilt. Only the rim needs individual tips.
+    const tangent=u.clone().addScaledVector(norm,.32).normalize()
+    norm.y+=.32
+    norm.normalize()
+    const scale=form.dab?r(.81,1.48):r(1.02,1.34)
+    const tone=form.dab?bias+form.pigment+.077*lat+r(-.05,.05):bias+.038*lat+r(-.017,.017)
+    stamp(p,norm,size*scale,tone,tangent,0)
+    continue
+   }
+   if(needle&&form){
+    // Needles read as a layer, with the needles at the tips silhouetted.
+    norm.y+=.48
+    stamp(p,norm.normalize(),size*r(.82,1.32),bias+.048*lat+r(-.023,.023),u,1)
+    continue
+   }
    stamp(p,norm,size*r(.69,1.27),bias+.064*lat+r(-.045,.045),u,needle?1:0)
    // On broad crowns, fine branching and smaller dabs connect the outer
    // tufts to the main mass when viewed from below.
@@ -60,7 +96,7 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
    const outer=points.slice(first).filter(p=>p.y<center.y).sort((a,b)=>b.distanceToSquared(foot)-a.distanceToSquared(foot))[0]
    if(outer)fruitSites.push([id,center,outer])
   }
-  if(!needle&&!orchardTree(id)){
+  if(!needle&&!solid&&!orchardTree(id)){
    // Connect outlying dabs by short forks, sharing the nearest inner
    // shoot. Omit spans already completely buried in pigment.
    const cluster=points.slice(first).map(p=>({p,d:p.distanceToSquared(center)}))
@@ -88,7 +124,9 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
     }
    }else line.push([...p,w])
   }
-  wood(line,birch,sides,.06,orchard?barks.orchard:null)
+  const form=habits[id]
+  const bark=form&&!birch?barks[grove[id][5].foliage]:orchard?barks.orchard:null
+  wood(line,birch,sides,form?.rough??.06,bark)
  }
  function trunk(t,lean=0){
   if(upright)return foot.clone().add(V(0,H*t,0))
@@ -101,12 +139,13 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
    const a=i*TAU/5+phase
    limb([[trunk(.052,lean),width*.69],[foot.clone().add(V(cos(a)*width*1.7,.033,sin(a)*width*1.7)),width*.48],[foot.clone().add(V(cos(a)*width*3.47,-.057,sin(a)*width*3.47)),width*.09]],birch)
   }
+  return chain
  }
  function spire(){
   const larch=name==='落叶松',blue=name==='蓝杉',silver=name==='冷杉'
-  const levels=H<2.5?6:silver?9:larch?11:12
+  const levels=habits[id]?(H<2.5?5:habits[id].tiers):H<2.5?6:silver?9:larch?11:12
   const lean=r(-.09,.10)
-  stem(lean,.02*H)
+  const form=habits[id],line=stem(lean,(form?.girth??.02)*H)
   for(let i=0;i<levels;i++){
    const f=i/levels,t=(larch?.226:silver?.155:.121)+f*(larch?.719:silver?.764:.793)
    const length=W*(1-f)**(silver?1.09:blue?.91:.84)*(1+.066*sin(phase+3*i))
@@ -114,9 +153,10 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
    for(let j=0;j<branches;j++){
     const angle=j*TAU/branches+phase+i*2.39+r(-.22,.22)
     const u=V(cos(angle),0,sin(angle)),v=V(-u.z,0,u.x)
-    const start=trunk(t+r(-.014,.014),lean),w=length*r(.71,1.14)
-    const lift=silver?-.081:blue?.035:larch?.134:-.014
-    const mid=start.clone().addScaledVector(u,w*.57).add(V(0,-w*.12,0))
+    const joint=t+r(-.014,.014),w=length*r(.71,1.14)
+    const start=form?onStem(line,foot.y+joint*H):trunk(joint,lean)
+    const lift=form?.lift??(silver?-.081:blue?.035:larch?.134:-.014)
+    const mid=start.clone().addScaledVector(u,w*.57).add(V(0,-w*(form?.sag??.12),0))
     const tip=start.clone().addScaledVector(u,w).add(V(0,w*(lift+r(-.106,.146)),0))
     limb([[start,w*.032],[mid,w*.02],[tip,.004]],false,4)
     const massH=(larch?.145:silver?.156:.176)*W*(1-.63*f)
@@ -147,11 +187,17 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
  }
  function column(){
   const lean=r(-.21,.13)
-  stem(lean,.019*H)
-  for(let i=0;i<38;i++){
-   const t=.106+i*.0228,a=i*2.4+phase
+  const line=stem(lean,(habits[id]?.girth??.019)*H)
+  const count=habits[id]?17:38
+  for(let i=0;i<count;i++){
+   const t=.106+i*(habits[id]?.052:.0228),a=i*2.4+phase
    const w=W*(.704+.32*sin(t*Math.PI))*(1-.48*t)*min(1,(1.13-t)*3.5)
    const p=trunk(t,lean).add(V(w*.42*cos(a),0,w*.42*sin(a)))
+   if(habits[id]){
+    const start=onStem(line,foot.y+H*max(.056,t-.153))
+    const bend=start.clone().lerp(p,.42).add(V(0,-.043*H,0))
+    uprights.push({id,path:[[start,.021*w],[bend,.014*w],[p,.004*w]]})
+   }
    mass(p,w*r(.82,1.41),w*.57,w*.64,a,1.25,r(-.084,.095),true)
   }
  }
@@ -174,11 +220,100 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
   }
   return arms
  }
+ // Block in each crown from the ends of its main branches. The small
+ // volumes break the contour without adding a wooden spoke per brush mark.
+ function head(center,width,height,tone,tilt=.08){
+  const w=W*width,h=H*height
+  mass(center,w,h,w*.92,phase,tilt,tone)
+  for(let k=0;k<4;k++){
+   const a=phase+TAU*k/4+r(-.29,.29),size=r(.42,.65)
+   const q=center.clone().add(V(w*.76*cos(a),h*r(-.36,.38),w*.73*sin(a)))
+   mass(q,w*size,h*size,w*size*.89,a,tilt,tone+r(-.026,.036))
+  }
+ }
+ function broadCrown(form){
+  const cherry=form===growth.cherry,fan=form===growth.ginkgo,birch=form===growth.birch
+  // In a close birch stand the leaders turn towards the open side.
+  // Only overlapping crowns compete. Leave the original feet in place.
+  const lean=V()
+  if(birch)for(const [,x,z,,width] of grove){
+   const away=V(foot.x-x,0,foot.z-z),d=away.length()
+   if(d>0&&d<W+width)lean.addScaledVector(away,(1-d/(W+width))/d)
+  }
+  lean.clampLength(0,.54)
+  const radius=H*form.girth
+  const line=[-.041,.038,.135,.23,.334,.45,.58,.69,.8,.912].map(t=>{
+   const x=form.lean*W*(t+.4*sin(7*t)),z=W*.047*sin(6*t+phase)
+   return [foot.clone().add(V(x,H*t,z)).addScaledVector(lean,W*t*1.48),radius*(1.059-t)*(t<.03?1.47:1)]
+  })
+  limb(line,birch,10)
+  const count=form.arms,turn=birch||fan?phase:.42*sin(phase)
+  for(let i=0;i<count;i++){
+   // The birch starts with two opposing low branches. Higher limbs
+   // spiral around the leader to fill the crown from every angle.
+   const bearing=birch&&i<2?.65*sin(phase)+(i+1)*Math.PI:turn+i*2.4
+   const f=i/count,a=bearing+r(-.27,.27),u=V(cos(a),0,sin(a)),v=V(-u.z,0,u.x)
+   const level=form.base+f*form.range+r(-.032,.032)
+   const joint=level-form.rise*(1-.48*f)
+   const start=onStem(line,foot.y+H*joint)
+   const reach=fan?.44+.25*sin(3.9*f):birch?.8-.59*f*f:.91-.37*f
+   const length=W*reach*r(.83,1.08)
+   const end=onStem(line,foot.y+H*level).addScaledVector(u,length)
+   const mid=start.clone().lerp(end,form.knee).addScaledVector(v,form.turn*W*sin(phase+i))
+   mid.y+=H*form.bend
+   const elbow=mid.clone().lerp(end,.57).addScaledVector(v,-.053*W)
+   elbow.y+=H*(cherry?.026:birch?-.004:-.013)
+   const w=radius*(birch?.43:fan?.38:.65)*(1-.62*f)
+   limb([[start,w],[mid,w*.73],[elbow,w*.38],[end,w*.12]],birch,6)
+   // Low forks break away from a connected upper crown. The small
+   // inside pad grows from the elbow, keeping the bole visible below.
+   const width=form.width*(birch?.61+.5*sin(3.9*f):1-.19*f)
+   const depth=form.depth*(1-.22*f),tone=r(-.057,.048)
+   head(end,width,depth,tone,form.tilt)
+   if(!birch||i>=4){
+    const bud=mid.clone().lerp(elbow,.78).addScaledVector(v,W*width*.32)
+    bud.y+=H*depth*.38
+    mass(bud,W*width*.67,H*depth*.78,W*width*.57,a,.21,tone+.027)
+   }
+  }
+  head(line.at(-1)[0],form.width*(fan||birch?.76:1.09),form.depth,.055,form.tilt)
+ }
+ // A mature oak has a few weight-bearing limbs. Their ends carry whole
+ // lobes of the crown, so there is no spoke or twig for each leaf.
+ function oldOak(){
+  const radius=habits[id].girth*H,turn=.42*sin(phase)
+  const point=(x,y,z)=>foot.clone().add(V(W*(x*cos(turn)-z*sin(turn)),H*y,W*(x*sin(turn)+z*cos(turn))))
+  function bough(start,...rings){
+   const path=rings.map(([x,y,z,w])=>[point(x,y,z),radius*w])
+   if(start)path.unshift([start,path[0][1]*1.3])
+   limb(path,false,start?8:11)
+   return path.map(([p])=>p)
+  }
+  const trunk=bough(null,[0,-.04,0,1.57],[-.015,.036,0,1.19],[-.011,.104,.01,.98],[-.04,.19,.015,.9],
+   [-.086,.276,.024,.82],[-.056,.374,.036,.73],[.083,.48,.018,.54],
+   [.092,.605,-.031,.37],[-.098,.741,.03,.24],[-.112,.87,0,.065])
+  const left=bough(trunk[4],[-.22,.345,.06,.493],[-.485,.395,.095,.34],[-.71,.523,.12,.12])
+  const right=bough(trunk[5],[.205,.398,.12,.462],[.394,.472,.18,.34],[.586,.511,.14,.24],[.794,.687,.16,.068])
+  const back=bough(trunk[6],[-.03,.568,-.36,.34],[-.225,.665,-.64,.11])
+  const high=bough(trunk[7],[.29,.71,-.16,.21],[.55,.78,-.23,.083])
+  const front=bough(trunk[6],[.025,.608,.39,.27],[.12,.671,.64,.089])
+  const shoulder=bough(left[2],[-.44,.594,-.155,.2],[-.51,.715,-.22,.075])
+  head(left.at(-1),.39,.115,-.033)
+  head(right.at(-1),.36,.13,.002)
+  head(back.at(-1),.455,.168,-.039)
+  head(shoulder.at(-1),.354,.134,.024)
+  head(high.at(-1),.414,.134,.042)
+  head(front.at(-1),.397,.129,-.012)
+  head(trunk.at(-1),.473,.146,.072)
+ }
  function deciduous(){
+  if(habits[id]===growth.oak)return oldOak()
+  if(habits[id])return broadCrown(habits[id])
   const birch=name==='白桦',fan=name==='银杏',oak=name==='栎树',red=name==='红枫'
   const lean=birch?.12:fan?-.07:red?.24:oak?-.13:.12
   const radius=H*(birch?.018:fan?.024:oak?.052:.037)
-  const whorls=birch?24:fan?30:oak?27:23
+  const fruiting=grove[id][5].foliage==='apple'
+  const whorls=fruiting?13:birch?24:fan?30:oak?27:23
   const orchard=orchardTree(id)
   const trunkTip=birch||fan?1:orchard?.807:.885
   const stemPoint=t=>trunk(t,lean).add(V(lean*W*.47*sin(7*t),0,.08*W*sin(t*10)))
@@ -202,7 +337,7 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
     const w=radius*(.28-.159*f)
     limb([[start,w],[mid,.714*w],[elbow,.402*w],[end,.004]],false,6)
    }else limb([[start,radius*(birch?.377:.418)*(1-f*.70)],[mid,radius*.214],[elbow,radius*.112],[end,.006]],birch)
-   const size=W*(birch?.309:oak?.397:fan?.281:.319)*r(.74,1.17)*(1-.25*f)
+   const size=W*(fruiting?.377:birch?.309:oak?.397:fan?.281:.319)*r(.74,1.17)*(1-.25*f)
    const depth=size*(red?.36:fan?.68:oak?.78:birch?.94:.55)
    const tone=r(-.09,.078)
    mass(end,size,depth,size*.91,a,fan?.71:.13,tone)
@@ -223,13 +358,17 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
  }
  function umbrella(){
   const P=t=>foot.clone().add(V(W*(.31*sin(4.8*t)-.08*t),H*t,.12*W*sin(6*t)))
-  limb([-.06,.025,.12,.23,.39,.50,.66,.78,.94].map(t=>[P(t),H*.051*(1.08-t)*(t<.03?1.53:1)]),false,10)
-  for(let i=0;i<12;i++){
-   const f=i/12,t=.334+.564*f,a=phase+i*2.4,u=V(cos(a),0,sin(a))
+  const form=habits[id]
+  const line=[-.06,.025,.12,.23,.39,.50,.66,.78,.94].map(t=>[P(t),H*(form?.girth??.051)*(1.08-t)*(t<.03?1.53:1)])
+  limb(line,false,10)
+  const layers=form?7:12
+  for(let i=0;i<layers;i++){
+   const f=i/layers,t=.334+.564*f,a=phase+i*2.4,u=V(cos(a),0,sin(a))
    const p=P(t),w=W*(1-f*.72)*r(.68,1.08)
    const mid=p.clone().addScaledVector(u,.53*w).add(V(0,-.056*H,0))
    const end=p.clone().addScaledVector(u,w).add(V(0,.063*H,0))
-   limb([[P(t-.114),.024*H],[mid,.016*H],[end,.006*H]])
+   const base=form?onStem(line,foot.y+(t-.114)*H):P(t-.114)
+   limb([[base,.024*H],[mid,.016*H],[end,.006*H]])
    for(let k=0;k<7;k++){
     const b=k*2.4+a,size=W*r(.25,.42)*(1-.28*f)
     const crest=end.clone().add(V(cos(b)*size,.034*H+r(-.085,.149),sin(b)*size*.66))
@@ -310,6 +449,11 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
    joint.y+=size*.41
    limb([[root,.007],[joint,.0055],[spur,.0032]],false,4)
   }
+ }
+ // Draw the extra juniper wood after placement so its bark jitter cannot
+ // move any other tree or fork in the grove.
+ for(const branch of uprights){
+  id=branch.id;branchOwner(id);limb(branch.path,false,4)
  }
  branchOwner(null)
  solids(true,fruit.length?apple:null)

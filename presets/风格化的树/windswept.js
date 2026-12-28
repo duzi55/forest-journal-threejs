@@ -143,14 +143,14 @@ export function windswept(asset,{stature,spread,girth,density}){
    knee.y-=depth*.38
    if(i)strokes.limb([[...p,k*.021],[...knee,k*.013],[...tip,k*.003]],4,.055)
    shoots.push({tip,angle:a+r(-.48,.48),span:radius*r(.412,.696),
-    depth:depth*r(.52,.87),tone:tone+r(-.048,.043)})
+    depth:depth*r(.52,.87),tone:tone+r(-.028,.025)})
   }
  }
  for(const {tip,angle,span,depth,tone} of shoots){
   const along=axis(angle),across=axis(angle+Math.PI*.5)
   const size=span/sqrt(density)
   const slope=r(-.16,.15)
-  const count=Math.ceil(density*(10+4*span/w))
+  const count=Math.ceil(density*(6+3*span/w))
   const base=along.clone().multiplyScalar(r(-.42,.34)).addScaledVector(across,r(-.47,.52))
   for(let i=0;i<count;i++){
    const a=i*2.4,d=sqrt(i/count),u=d*cos(a),v=d*sin(a)
@@ -162,7 +162,7 @@ export function windswept(asset,{stature,spread,girth,density}){
    const n=base.clone().addScaledVector(along,.52*u).addScaledVector(across,.46*v)
    n.y=.46+top-.2*d
    n.normalize()
-   const scale=i?size*r(.63,1.52)*(1-.47*d*d):span*2.13
+   const scale=i?size*r(.87,1.66)*(1-.41*d*d):span*2.13
    offsets.push(...q)
    ink.push(row,.14+tone,r(-.023,.024))
    dirs.push(along.x,r(-.12,.14),along.z,1)

@@ -8,13 +8,17 @@ import assert from 'node:assert/strict'
 import {options} from './options.mjs'
 
 const source=`
+ import {Group} from 'three'
  import {assets,byId} from './library/catalog.js'
- import {createAsset} from './library/create.js'
+ import {createAsset,disposeObject} from './library/create.js'
  import {leafBrush} from './library/models/leaf-brushes.js'
- import {grove,planting,sceneById} from './library/scenes.js'
+ import {dressLeaves} from './library/models/tree-foliage.js'
+ import {grove,planting,sceneById,treeRow} from './library/scenes.js'
  import {build,roam,identify} from './src/scenes/forest/index.js'
- import {scene,V} from './src/materials/batches.js'
- import {light} from './src/lighting/light.js'
+ import {capture,scene,V} from './src/materials/batches.js'
+ import {light,paletteRow} from './src/lighting/light.js'
+ import {forestTrees} from './presets/风格化的树/forest.js'
+ import {barks} from './presets/风格化的树/trees.js'
  function check(value,message){
   if(!value)throw Error(message)
  }
@@ -24,14 +28,86 @@ const source=`
   const atlas=crown.material.uniforms.brush.value
   return {crown,atlas,anchor,shape,leafNormal}
  }
- function mask(brush){
+ // The trunk and its smallest twigs share a batch. Verify the pigment
+ // on the actual triangles, including deferred forks in the mixed grove.
+ function checkBark(root,keys){
+  const wood=root.children.find(o=>o.userData.treePart==='wood')
+  const {color,flex,position}=wood.geometry.attributes
+  check(position.array.every(Number.isFinite),'invalid branch positions')
+  const expected=keys.map(key=>{
+   check(barks[key],'no bark for '+key)
+   return paletteRow(barks[key])
+  })
+  const seen=new Set()
+  for(let i=0;i<color.count;i+=3){
+   const owner=flex.getX(i)
+   if(color.getX(i)===expected[owner])seen.add(owner)
+   else check(keys[owner]==='birch','wrong bark on tree '+owner+' / '+keys[owner])
+  }
+  check(seen.size===keys.length,'missing trunk or branches')
+  return position.array
+ }
+ // Put the seeded specimen second. The maple has no deferred geometry,
+ // so late passes such as juniper shoots use the same seed as in isolation.
+ function checkMixedTree(asset){
+  const {id,params}=asset.recipe
+  const rows=[treeRow({id:'tree.maple-ink',seed:89,x:-6}),treeRow({id,...params})]
+  const content=new Group()
+  const crown=capture(content,()=>forestTrees(()=>0,rows))
+  dressLeaves(crown,rows.map(row=>row[5].foliage))
+  check(!crown.material.defines.ROOTED_SPRAYS,id+' uses fixed sprays in grove')
+  const wood=root=>root.children.find(o=>o.userData.treePart==='wood').geometry.attributes
+  const {flex,position}=wood(content)
+  const single=wood(asset.content).position
+  let n=0
+  for(let i=0;i<flex.count;i++)if(flex.getX(i)===1){
+   for(let j=0;j<3;j++)check(position.array[3*i+j]===single.array[n++],id+' shifted branch in grove')
+  }
+  check(n===single.array.length,id+' missing wood in grove')
+  // Brush roll and tile vary with batch order. Compare the actual leaf
+  // centres, allowing a small fraction of a dab for the tip offset.
+  const {anchor,leafNormal}=read({content})
+  const one=read(asset),p=V(),q=V()
+  n=0
+  for(let i=0;i<anchor.count;i++)if(leafNormal.getW(i)===1){
+   const distance=p.fromBufferAttribute(anchor,i).distanceTo(q.fromBufferAttribute(one.anchor,n))
+   check(distance<.05*one.shape.getX(n),id+' shifted leaf cluster in grove')
+   n++
+  }
+  check(n===one.anchor.count,id+' missing leaf clusters in grove')
+  disposeObject(content)
+ }
+ // A tight pair of birches leans apart. Moving a distant neighbour
+ // has no effect on the seeded specimen or its brush scale.
+ function checkBirchStand(){
+  function sample(x){
+   const content=new Group()
+   const birch={id:'tree.birch-ink',height:3.6,radius:.74,seed:60}
+   const rows=[treeRow(birch),treeRow({...birch,x,seed:85})]
+   const crown=capture(content,()=>forestTrees(()=>0,rows))
+   dressLeaves(crown,['birch','birch'])
+   const {anchor,shape,leafNormal}=crown.geometry.attributes
+   let total=0,n=0
+   for(let i=0;i<anchor.count;i++)if(leafNormal.getW(i)===0){
+    check(shape.getX(i)<birch.radius*.45,'oversized small birch brush')
+    if(anchor.getY(i)>birch.height*.7){total+=anchor.getX(i);n++}
+   }
+   disposeObject(content)
+   return total/n
+  }
+  const open=sample(4)
+  check(open===sample(-4),'distant trees changed the birch')
+  check(sample(1)<open-.1&&sample(-1)>open+.1,'adjacent birches should grow apart')
+ }
+ function mask(brush,tile=48){
+  const side=4*tile
   const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=192
+  canvas.width=canvas.height=side
   const ctx=canvas.getContext('2d')
   ctx.imageSmoothingQuality='high'
-  ctx.drawImage(brush.image,0,0,192,192)
-  const {data}=ctx.getImageData(0,0,192,192)
-  return Uint8Array.from({length:192*192},(_,i)=>Number(data[i*4+3]>=107))
+  ctx.drawImage(brush.image,0,0,side,side)
+  const {data}=ctx.getImageData(0,0,side,side)
+  return Uint8Array.from({length:side*side},(_,i)=>Number(data[i*4+3]>=107))
  }
  function similarity(a,b){
   let both=0,either=0
@@ -42,6 +118,9 @@ const source=`
   document.body.innerHTML='<div id="joystick"><span></span></div>'
   const wolf=roam(document.createElement('canvas'),()=>{})
   const built=build()
+  const wood=checkBark(scene,grove.map(row=>row[5].foliage))
+  const parts=scene.children.filter(o=>['wood','crown'].includes(o.userData.treePart))
+  check(parts.length===2,'lost shared trunk or crown batch')
   const {crown,atlas,anchor,shape,leafNormal}=read({content:scene})
   const species=crown.userData.species
   const [cols,rows]=atlas.userData.grid
@@ -82,20 +161,33 @@ const source=`
   check(fade>.35&&detected,'wolf visibility or tree identification failure')
   wolf.open(false);wolf.attach(false)
   check(light.transmission.value.every(v=>v===0),'tree stayed hidden')
-  return {trees:grove.length,species:species.length,stamps:anchor.count,litter:litter.count,fade}
+  return {trees:grove.length,species:species.length,stamps:anchor.count,woodTriangles:wood.length/9,litter:litter.count,fade}
  }
  window.inspectTrees=async()=>{
+  checkBirchStand()
   const variants=assets.filter(a=>a.foliage)
   const parents=new Set(variants.map(a=>a.baseId))
-  const masks=new Map()
-  let closest=0,pair,tiles=0
+  const masks=new Map(),small=new Map()
+  let closest=0,pair,trailClosest=0,trailPair,tiles=0
   for(const a of variants){
    const original=a.baseId&&await createAsset(a.baseId)
    const earlier=original&&read(original)
    const before=earlier&&mask(earlier.atlas)
    const first=earlier&&earlier.shape.array.slice()
    const current=await createAsset(a.id)
-   const {atlas,shape,anchor,leafNormal}=read(current)
+   if(byId[a.baseId]?.kind==='tree'&&a.foliage!=='apple'){
+    const wood=checkBark(current.content,[a.foliage])
+    const old=original.content.children.find(o=>o.userData.treePart==='wood').geometry.attributes.position.array
+    check(wood.length!==old.length||wood.some((v,i)=>v!==old[i]),a.id+' only recoloured the wood')
+   }
+   const {crown,atlas,shape,anchor,leafNormal}=read(current)
+   if(['oak','maple','ginkgo','cherry','birch'].includes(a.foliage))
+    check(anchor.count<earlier.anchor.count,a.id+' lost its grouped crown')
+   if(byId[a.baseId]?.kind==='tree')check(!crown.material.defines.ROOTED_SPRAYS,a.id+' exposes edge-on cards')
+   if(['oak','juniper','apple'].includes(a.foliage)){
+    check(earlier.crown.material.defines.ROOTED_SPRAYS,a.baseId+' lost its fixed sprays')
+    checkMixedTree(current)
+   }
    const one=mask(atlas)
    check(atlas.userData.brushType==='foliage/'+a.foliage,a.id+' uses a fallback atlas')
    check(shape.count===anchor.count&&anchor.count===leafNormal.count,a.id+' missing geometry')
@@ -127,6 +219,14 @@ const source=`
     if(sim>closest){closest=sim;pair=[id,a.id]}
    }
    masks.set(a.id,one)
+   // At trail scale, veins and pigment disappear. Compare all pairs at
+   // twelve pixels per dab, independently of their colour and tree form.
+   const reduced=mask(atlas,12)
+   for(const [id,previous] of small){
+    const sim=similarity(previous,reduced)
+    if(sim>trailClosest){trailClosest=sim;trailPair=[id,a.id]}
+   }
+   small.set(a.id,reduced)
    if(original){
     check(byId[a.id]!==byId[a.baseId]&&current.recipe.id!==original.recipe.id,a.id+' aliases old recipe')
     check(earlier.atlas!==atlas&&similarity(one,before)<.93,a.id+' reused older silhouette')
@@ -138,7 +238,7 @@ const source=`
   }
   const forms=['tree','signature','highland','longleaf','honeyCrown']
   const missing=assets.filter(a=>forms.includes(a.kind)&&!a.foliage&&!parents.has(a.id)).map(a=>a.id)
-  return {count:variants.length,tiles,closest,pair,missing}
+  return {count:variants.length,tiles,closest,pair,trailClosest,trailPair,missing}
  }`
 const bundle=await build({...options,stdin:{resolveDir:process.cwd(),contents:source}})
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync),args:['--disable-accelerated-2d-canvas']})
@@ -149,7 +249,8 @@ try{
  console.log(stats)
  assert(stats.count>=20)
  assert.equal(stats.tiles,16*stats.count)
- assert(stats.closest<.9)
+ assert(stats.closest<.75,stats.pair+' repeated brush silhouette')
+ assert(stats.trailClosest<.7,stats.trailPair+' too alike at trail scale')
  assert.deepEqual(stats.missing,[])
  const woodland=await page.evaluate(()=>window.inspectWoodland())
  console.log(woodland)
