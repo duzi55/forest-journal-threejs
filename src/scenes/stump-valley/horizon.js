@@ -155,7 +155,8 @@ const shoulders=[
   [.5935,.0582],[.6191,.0619],[.7457,.097]
  ],
  [
-  [-.7303,.1346],[-.514,.126],[-.477,.105],[-.433,.111],[-.4,.117],
+  [-.7303,.192],[-.612,.181],[-.557,.163],[-.525,.167],[-.514,.164],
+  [-.498,.165],[-.477,.155],[-.458,.154],[-.433,.139],[-.4,.117],
   [-.381,.121],[-.354,.116],[-.344,.117],[-.333,.11],[-.318,.108],[-.31,.103],[-.279,.103],
   [-.261,.111],[-.245,.11],[-.238,.106],[-.224,.107],[-.205,.101],[-.191,.099],[-.16,.093],
   [-.151,.091],[-.146,.085],[-.118,.079],[-.09,.061],[-.071,.062],
@@ -609,6 +610,18 @@ function uplands(ground,stain){
     vec3 mineral=mix(rock,moss,pasture);
     float grassland=binding*nearSlope*(1.-erosion)*(1.-rubble);
     mineral=mix(mineral,fieldLit,.62*grassland);
+    // At range, group a whole dip slope into one cool value. Break the
+    // sunlit edge along the bedding while keeping the scarp underneath.
+    float divide=smoothstep(2.04,2.61,band);
+    float stepLight=smoothstep(.25,.77,face+.32*seam.x+.21*block.y);
+    vec3 shale=vec3(.251,.369,.446)+.12*seam.x+.078*block.y+.054*scree.y;
+    // Rock faces catch broken touches along the fall line. Reuse the
+    // existing marks and let the valley air mute planes near the toe.
+    float glint=paintStep(.14,.064,scree.x+.38*dry-.16*erosion);
+    shale+=daylight*glint*stepLight*vec3(.101,.091,.059);
+    shale+=.048*weather-.056*erosion+.038*(plane-.5);
+    shale+=daylight*vec3(.142,.126,.088)*stepLight*(.58+.42*skyLight);
+    mineral=mix(mineral,shale,.84*divide*(1.-pasture*.71));
     mineral=mix(mineral,massif,distant);
     float air=.276+.19*smoothstep(110.,256.,dist)+.116*opposed;
     haze=mix(haze,air,apron);
@@ -659,10 +672,10 @@ function passMist(stain){
  }
  // Azimuth, range, elevation and span in metres, thickness, water, dabs.
  for(const bank of [
-  [-0.4453,246,22.77,28.72,3.19,.4,35],
-  [-0.4004,279,23.53,30.35,8.07,.49,48],
+  [-0.4453,246,22.77,28.72,3.19,.32,35],
+  [-0.412,279,24.53,30.35,6.07,.42,48],
   [-0.3476,294,22.94,18.49,4.69,.52,28],
-  [-0.3241,301,24.6,27.5,19.8,.88,100],
+  [-0.3241,301,24.6,27.5,17.8,.82,100],
   [-0.2973,313,25.78,24.67,11.67,.6,47],
   [-0.2717,312,20.9,34.4,8.14,.46,57],
   [-.344,254,19.2,41,8.4,.45,70],[-.228,281,19.83,38,6.5,.56,68],
@@ -691,7 +704,11 @@ function passMist(stain){
   [-1.45,301,36,82,19,.58,63],[-1.32,343,42,54,23,.7,44],
   [1.63,289,32,65,24,.6,58],[1.86,345,27,89,15,.5,42],
   [2.87,329,37,98,16,.65,61],[3.18,294,31,64,22,.49,54],
-  [3.39,335,28,97,13,.58,39]
+  [3.39,335,28,97,13,.58,39],
+  // A narrow tongue slips behind the near spur and swells at the
+  // tributary. The two elevations leave the exposed rock nose clear.
+  [-.504,380,41,36,6.2,.58,40],[-.458,388,39.8,31,12.9,.74,68],
+  [-.422,382,36.7,42,7.3,.52,42]
  ])roll(...bank)
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(points,3))

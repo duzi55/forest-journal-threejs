@@ -36,18 +36,28 @@ export function windswept(asset,{stature,spread,girth,density}){
   [2.6,4.84,-.16,.199],[2.82,5.18,-.12,.179],[3.1,5.49,-.15,.167],
   [3.55,5.86,-.35,.146],[4.3,6.29,-.59,.113],[5.36,6.7,-.58,.078],
   [6.56,6.93,-.46,.014]],10)
- limb([[2.47,4.55,-.1,.153],[2.94,4.51,-.1,.12],[3.64,4.29,-.12,.101],
-  [3.98,4.31,-.14,.09],[4.58,4.11,-.14,.079],[5.12,4.19,-.12,.063],
-  [5.49,4.17,.02,.053],[6.18,4.29,.03,.037],[7.14,4.49,.02,.009]],7)
+ // The old side bough loses height in two steps. The upper fork
+ // carries the live leader, the lower one has shed its needles.
+ limb([[2.4,4.39,-.09,.151],[2.69,4.52,-.11,.119],[3.1,4.44,-.13,.104],
+  [3.53,4.24,-.12,.091],[3.87,4.25,-.14,.087],[4.41,4.03,-.12,.07],
+  [4.86,4.11,-.09,.052],[5.31,4.06,.02,.038],[5.94,4.27,.03,.027],[6.67,4.35,.02,.007]],7)
+ limb([[3.53,4.24,-.12,.065],[3.65,4.11,-.14,.047],[3.78,4.04,-.18,.039],[3.99,4.01,-.19,.036],
+  [4.04,3.83,-.21,.032],[4.12,3.63,-.18,.031],[4.31,3.54,-.13,.019],[4.53,3.52,-.1,.017],[4.69,3.43,-.1,.01],[4.89,3.44,-.06,.003]],5)
+ limb([[4.12,3.63,-.18,.026],[4.13,3.54,-.15,.019],[4.06,3.47,-.14,.016],[4.18,3.32,-.16,.01],[4.22,3.18,-.1,.003]],5)
+ limb([[4.53,3.52,-.1,.018],[4.64,3.57,-.08,.012],[4.7,3.66,-.07,.004]],4)
+ limb([[3.1,4.44,-.13,.04],[3.2,4.59,-.21,.026],[3.37,4.61,-.25,.018],[3.48,4.7,-.25,.008],[3.57,4.7,-.25,.003]],5)
  limb([[1.94,7.47,-.22,.248],[3.12,7.03,.34,.205],[3.97,6.98,.85,.16],
   [4.82,6.58,.94,.139],[5.81,6.27,.79,.101],[6.69,6.34,.71,.073],
   [7.53,6.24,.45,.041],[8.82,6.39,.67,.007]],8)
- limb([[1.77,3.51,-.21,.112],[2.23,3.37,-.19,.084],[2.52,3.13,-.29,.068],
-  [2.97,2.75,-.17,.045],[3.43,2.68,-.22,.031],[3.93,2.64,-.11,.009]],6)
- limb([[3.58,4.32,-.12,.059],[3.95,4.07,-.19,.05],[4.21,4.05,-.16,.04],
-  [4.31,3.87,-.14,.034],[4.75,3.58,-.07,.009]],5)
- limb([[2.91,5.28,-.16,.076],[3.35,5.24,-.04,.045],[3.61,5.01,-.11,.019],
-  [4.57,4.96,-.09,.008]],5)
+ limb([[1.77,3.51,-.21,.102],[2.12,3.43,-.24,.074],[2.39,3.17,-.31,.06],
+  [2.66,3.1,-.27,.043],[3.01,2.79,-.19,.034],[3.44,2.78,-.18,.024],[3.81,2.89,-.15,.005]],6)
+ limb([[2.39,3.17,-.31,.041],[2.37,2.96,-.24,.023],[2.56,2.78,-.17,.014],[2.79,2.73,-.13,.004]],5)
+ limb([[3.01,2.79,-.19,.021],[3.16,2.65,-.12,.014],[3.34,2.63,-.09,.005]],4)
+ limb([[2.82,5.18,-.12,.078],[3.19,5.22,-.03,.051],[3.53,5.03,-.11,.034],
+  [3.87,5.07,-.16,.023],[4.18,4.93,-.09,.006]],5)
+ limb([[3.53,5.03,-.11,.021],[3.61,4.9,-.14,.013],[3.81,4.84,-.2,.004]],4)
+ limb([[4.41,4.03,-.12,.042],[4.88,4.31,-.17,.035],[5.12,4.31,-.16,.023],
+  [5.39,4.54,-.18,.02],[5.85,4.6,-.16,.005]],5)
  // Buttresses begin inside the lower bole. Follow a different seam on
  // each side, flattening the run as the shoulder reaches the ground.
  const roots=[
@@ -98,14 +108,14 @@ export function windswept(asset,{stature,spread,girth,density}){
  // The long arm has an open fork under the top tier. Leave the spaces
  // below it for light and the distant ridge.
  for(const [p,a,s,d,t] of [
-  [[3.89,2.66,-.12],.03,.65,.18],[[3.03,2.69,-.2],-.21,.4,.15],
-  [[2.62,3.01,-.31],-.32,.46,.2],[[4.72,3.59,-.13],.31,.34,.17],
-  [[4.14,4.27,-.23],-.22,.54,.18],[[5.13,4.16,-.15],.09,.77,.21],
-  [[5.62,4.48,-.12],-.19,.8,.31],[[6.38,4.36,.05],.09,.91,.3],
-  [[6.94,4.44,.04],.14,.43,.23],[[4.19,4.99,-.12],-.37,.38,.18],
-  [[3.89,5.82,-.41],-.4,.93,.39],[[4.82,5.99,-.88],.13,1.34,.38],
-  [[5.36,5.84,.04],-.16,.82,.34],[[6.13,5.85,.4],-.13,.99,.36],
-  [[7.05,5.65,.23],.04,.73,.19],[[8.32,6.48,.39],-.22,1.22,.34],
+  [[2.69,3.14,-.26],-.21,.23,.17],[[3.43,2.79,-.18],.18,.49,.19],
+  [[3.83,2.89,-.17],-.22,.38,.19],[[3.85,5.11,-.16],.27,.19,.14],
+  [[4.34,4.09,-.13],-.31,.36,.24],[[4.76,4.09,-.09],.21,.42,.24],
+  [[5.41,4.49,-.18],-.14,.47,.33],[[5.92,4.58,-.13],.2,.63,.31],
+  [[5.56,4.1,.02],-.26,.63,.28],[[6.44,4.27,.03],.18,.47,.23],
+  [[3.57,5.84,-.36],-.4,.78,.36],[[4.76,6.03,-.75],.13,1.19,.48],
+  [[5.22,5.8,.07],-.16,.77,.42],[[6.18,6.1,.4],-.13,.86,.41],
+  [[6.94,5.9,.41],.04,.52,.31],[[8.32,6.48,.39],-.22,1.22,.34],
   [[9.07,6.55,.58],.07,.65,.21],[[6.39,7,-.41],-.07,1.17,.38],
   [[5.41,11.86,-.17],-.21,1.83,.58]
  ])shelf(p,a,s,d,t,true)
@@ -147,28 +157,28 @@ export function windswept(asset,{stature,spread,girth,density}){
  const row=paletteRow(leaf),shoots=[]
  for(const {p,a,radius,depth,tone} of pads){
   const along=axis(a),across=axis(a+1.57)
-  const count=radius/w>1.1?6:4
+  const count=radius/w>1.1?6:radius/w<.35?3:4
   for(let i=0;i<count;i++){
    const u=i?cos(2.4*i)*sqrt(i/count):0,v=i?sin(2.4*i)*sqrt(i/count):0
    const tip=p.clone().addScaledVector(along,radius*u*.83).addScaledVector(across,radius*v*.64)
-   tip.y+=depth*(.13-.54*abs(u)+r(-.22,.27))
+   tip.y+=depth*(.16-.61*abs(u)+r(-.39,.44))
    const knee=p.clone().lerp(tip,.58).addScaledVector(along,r(-.14,.13)*radius)
    knee.y-=depth*.38
    if(i)strokes.limb([[...p,k*.021],[...knee,k*.013],[...tip,k*.003]],4,.055)
-   shoots.push({tip,angle:a+r(-.48,.48),span:radius*r(.412,.696),
+   shoots.push({tip,angle:a+r(-.48,.48),span:radius*r(.394,.58),
     depth:depth*r(.52,.87),tone:tone+r(-.028,.025)})
   }
  }
  for(const {tip,angle,span,depth,tone} of shoots){
   const along=axis(angle),across=axis(angle+Math.PI*.5)
   const size=span/sqrt(density)
-  const slope=r(-.16,.15)
+  const slope=r(-.23,.24)
   const count=Math.ceil(density*(5+2.45*span/w))
   const base=along.clone().multiplyScalar(r(-.42,.34)).addScaledVector(across,r(-.47,.52))
   for(let i=0;i<count;i++){
    const a=i*2.4,d=sqrt(i/count),u=d*cos(a),v=d*sin(a)
-   const top=i?r(-.44,.59)*(1-.45*d):.08
-   const q=tip.clone().addScaledVector(along,span*u).addScaledVector(across,.66*span*v)
+   const top=i?r(-.57,.67)*(1-.27*d):.08
+   const q=tip.clone().addScaledVector(along,span*u*.81).addScaledVector(across,.59*span*v)
    q.y+=depth*(top-.24*d*d+slope*u)
    // The body is a single wash. Small touches along its rim catch the
    // current light, using the fan's tilt and the normal of the broken edge.
@@ -178,12 +188,12 @@ export function windswept(asset,{stature,spread,girth,density}){
    // Gather the spray into one connected wash. The last two
    // marks break only the rim, like a loaded flat brush lifted away.
    const rim=i>0&&i>=count-2
-   const scale=i?size*r(1.09,1.69)*(1-.36*d*d):span*2.36
+   const scale=i?size*r(1.09,1.48)*(1-.39*d*d):span*2.21
    const tile=rim?floor(r(11,16)):floor(r(0,11))
    offsets.push(...q)
    ink.push(row,.14+tone,r(-.023,.024))
    dirs.push(along.x,r(-.058,.088),along.z,1)
-   shape.push(scale,scale*(rim?r(.34,.51):r(.45,.62)),slope+r(-.13,.14),tile)
+   shape.push(scale,scale*(rim?r(.55,.78):r(.68,.95)),slope+r(-.13,.14),tile)
    normals.push(...n,0)
    radial.push(.38*u+.11*along.x,.38*v+.11*along.z)
   }

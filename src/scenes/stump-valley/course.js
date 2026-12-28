@@ -6,8 +6,14 @@ import survey from './western-pass.json'
 const {smoothstep:s,lerp}=MathUtils
 export function project(x,z,h){
  const a=Math.min(z,125),t=(z-a)/195
+ // A resistant bed dips east across the western divide. Compress the
+ // eroded rock above it in both the survey grid and the cliff mesh.
+ // The highest spring is at 40 m. Every channel keeps its original grade.
+ const west=s(x,-157,-106)*(1-s(x,-29,23))
+ const lip=83-.135*(x+70)+.066*(z+11)
+ const crest=h-.86*west*Math.max(0,h-lip)
  return [lerp(.94027*x+.34043*a-142,.55*x-57,t),
-  lerp(-.34043*x+.94027*a-453,-241,t),.82*h+2+5.85*(1-s(h,0,65))]
+  lerp(-.34043*x+.94027*a-453,-241,t),.82*crest+2+5.85*(1-s(h,0,65))]
 }
 
 // Survey the low saddle west of the snags. Both the bed and the water

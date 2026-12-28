@@ -192,6 +192,24 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   'Cliff pine moved or lost a level')
  const nearBark=pine[2].children.find(o=>o.material.uniforms.paintAtlas)
  require(nearBark&&!nearBark.material.defines.RIDGED_BARK,'Generic bark obscures the root brush')
+ // The hanging spur should still end in wood when the crown is rebuilt.
+ // Check both prongs, including the one that crosses the distant rock.
+ const needles=pine[2].children.find(o=>o.geometry.attributes.anchor)
+ const nearTip=new T.Vector3()
+ function nearest(buffer,tip,quad){
+  let gap=Infinity
+  for(let i=0;i<buffer.count;i++){
+   // A short needle spray on the neighbouring lower limb can be close
+   // to a tip without reaching it. Bound each card by its half diagonal.
+   const reach=quad ? .5*Math.hypot(quad.getX(i),quad.getY(i)) : 0
+   gap=Math.min(gap,nearTip.fromBufferAttribute(buffer,i).distanceTo(tip)-reach)
+  }
+  return gap
+ }
+ for(const tip of [new T.Vector3(4.89,3.44,-.06),new T.Vector3(4.22,3.18,-.1)]){
+  require(nearest(nearBark.geometry.attributes.position,tip)<.025,'Lost dry pine fork')
+  require(nearest(needles.geometry.attributes.anchor,tip,needles.geometry.attributes.shape)>.03,'Dry pine fork covered by a needle cluster')
+ }
  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
  const fullSlope=new T.Mesh(soil.userData.full,soil.material)
  require(soil.userData.draft.index.count<soil.userData.full.index.count,
@@ -307,6 +325,12 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   const hit=survey.intersectObject(obj,false)[0]
   require(hit,'No terrain at '+x+','+y)
   return hit
+ }
+ // Leave the back range visible between the pine branches. A local
+ // spike on the nearer wall used to fill this gap in the canopy.
+ for(const x of [180,200,215]){
+  const far=trace(ridge,x,130).distance,near=trace(ridge,x,160).distance
+  require(far-near>85,'Western summit isolated above the ridge at '+x+' ('+near+', '+far+')')
  }
  const ranges=[247,203,170].map(y=>trace(ridge,449,y).distance)
  require(ranges[1]-ranges[0]>80&&ranges[2]-ranges[1]>140,'Western pass collapsed '+ranges)
