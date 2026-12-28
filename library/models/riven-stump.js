@@ -42,8 +42,8 @@ const ledge=[
 // The heavy root in the approach has one broad sawn cheek. Its narrow
 // bevel ends before the heel, where the side disappears into the turf.
 const apron=[
- [0,-.82],[.49,-.68],[.81,-.62],[.91,-.34],[.84,-.06],[.63,.43],
- [.57,.64],[.39,.92],[.19,.84],[-.16,.53],[-.41,.56],[-.47,.39],
+ [0,-.82],[.49,-.68],[.81,-.62],[.86,-.34],[.72,-.06],[.6,.22],
+ [.51,.77],[.32,.92],[.12,.84],[-.16,.53],[-.41,.56],[-.47,.39],
  [-.61,.16],[-.71,-.15],[-.83,-.57],[-.53,-.81],[0,-.82]
 ]
 const plank=[
@@ -257,7 +257,7 @@ function timber(seed,heightAt,detail,variant){
    const earth=root?smoothstep(t,.1,.71):0
    const buttress=shape===fin||shape===ledge||shape===apron
    const bank=buttress?smoothstep(t,.18,.58):0
-   const roll=shape===apron ? -.07+.21*smoothstep(t,.47,.71)
+   const roll=shape===apron ? -.08+.16*smoothstep(t,.58,.71)
     : buttress ? .34*sin(phase+8.9*t)+.19*cos(13.1*t-.6*phase) : 0
    // Keep the backs of the large splinters within the wall of the hollow.
    // Narrow each in its own radial plane rather than flattening the bowl.
@@ -284,10 +284,10 @@ function timber(seed,heightAt,detail,variant){
     if(shape===apron){
      // A local fracture takes a bite out of the long upper edge. The
      // two adjacent planes share one contour, with no raised strips.
-     const cut=(1-smoothstep(Math.abs(t-.587+.04*px),.005,.044))*max(0,py)
-     const split=(1-smoothstep(Math.abs(t-.62),.023,.14))*max(0,1-20*Math.abs(u-.307))
-     dx=w*(px*(.97+.08*cuts)-roll*py-.17*cut-.32*split)
-     dy=h*(py*lift+roll*px-.34*cut+.052*k-.12*split)
+     const cut=(1-smoothstep(Math.abs(t-.569+.109*px),.004,.061))*max(0,py)
+     const split=(1-smoothstep(Math.abs(t-.62),.032,.099))*max(0,1-17*Math.abs(u-.314))
+     dx=w*(px*(.97+.08*cuts)-roll*py-.17*cut-.12*split)
+     dy=h*(py*lift+roll*px-.315*cut+.052*k-.08*split)
     }else if(root){
      const tilt=.15*sin(phase+4.1*t)+.068*sin(phase+10*t)
      const ridge=max(0,py)
@@ -618,8 +618,8 @@ function roots({sweep,rand}){
  // Flare out at ground contact. The lower edge sinks first so the
  // crest can lose its width without forming a rounded tip.
  foot([[-2.25,8.96,4.66,.81,.72],[-2.28,5.38,7.13,1.28,1.31],
-       [-2.41,3.85,9.19,1.31,1.21],[-2.36,2.61,11.81,1.54,1.31],[-3.61,1.96,14.42,1.5,1.17],
-       [-4.93,1.37,16.26,1.67,1.12],[-6.93,.92,17.64,1.21,.83],[-8.12,.45,18.43,.77,.61],
+       [-2.41,3.85,9.19,1.31,1.21],[-2.36,2.61,11.81,1.54,1.31],[-3.61,1.93,14.42,1.38,1.29],
+       [-5.02,1.32,16.22,1.66,1.09],[-6.93,.85,17.64,1.21,.81],[-8.12,.45,18.43,.77,.61],
        [-9.42,.28,19.12,.79,.34],[-11.46,-.56,19.94,.23,.21]],26,.13,apron)
  foot([[.13,2.73,10.26,.96,.82],[.47,2.24,12.25,.98,.98],[.68,1.82,14.03,.91,.76],
        [1.07,1.34,16.06,.69,.66],[1.84,.63,17.65,.65,.49],[3.95,-.46,19.75,.27,.43]])

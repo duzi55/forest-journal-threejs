@@ -140,29 +140,27 @@ export function rivenWood(variant,site,tips=false){
     float exposed=smoothstep(.3,.95,age.z);
     float nearWood=isOrthographic?0.:1.-smoothstep(6.,24.,range);
     float pixel=max(length(dFdx(local)),length(dFdy(local)));
-    vec3 stem=normalize(drag),side=cross(stem,sideways);
-    side=normalize(length(side)<.01?cross(stem,abs(stem.y)<.74?vec3(0.,1.,0.):vec3(1.,0.,0.)):side);
-    vec3 back=cross(side,stem);
-
-    // Follow the fibre with a loaded flat brush. Choose a single pigment
-    // for each stroke, then leave its interior alone.
-    vec4 big=bristles(.412*local,stem,side,back,1.44,.93,pixel*.412);
     float focus=(1.-smoothstep(22.,73.,range))*(1.-smoothstep(.067,.179,pixel));
-    float cut=pull(fibre,.033,1.69,1.);
-    float chip=pull(fibre+vec2(2.1,3.74),-.19,.778,1.);
     float plane=dab(fibre*vec2(.243,.104)+.07*local.xz);
-    float edgePaint=smoothstep(.418,.65,plane);
     vec3 peel=splitBark(fibre);
-    float mark=big.x*.831+cut*.789+chip*(.387+.413*edgePaint+.287*focus);
     #ifdef RIVEN_STROKES
-     // Filter each scale in the wood's own chart. Keep the broad planes
-     // at a distance, allowing the short returns to fade by 24 m.
-     vec3 paint=strokeRelief(fibre/vec2(10.57,18.92));
-     vec3 small=strokeRelief(fibre/vec2(3.7,3.83)+.32);
-     paint+=small*nearWood*(.41+.47*root);
-     peel*=vec3(.87,.32,.28);
-     mark=mark*.62+.71*peel.x;
+     // The wide strokes establish a plane, both in pigment and in slope.
+     // Only break their ends into shorter strokes near the viewer.
+     vec3 paint=strokeRelief(fibre/vec2(9.81,13.55));
+     vec3 small=strokeRelief(fibre/vec2(3.87,3.37)+.32);
+     float accent=smoothstep(.21,.62,abs(paint.b)+.13*plane);
+     paint+=nearWood*(.28+.53*accent)*small;
+     peel*=vec3(.74,.27,.28);
+     float mark=paint.r+.27*peel.x;
     #else
+     vec3 stem=normalize(drag),side=cross(stem,sideways);
+     side=normalize(length(side)<.01?cross(stem,abs(stem.y)<.74?vec3(0.,1.,0.):vec3(1.,0.,0.)):side);
+     vec3 back=cross(side,stem);
+     vec4 big=bristles(.412*local,stem,side,back,1.44,.93,pixel*.412);
+     float cut=pull(fibre,.033,1.69,1.);
+     float chip=pull(fibre+vec2(2.1,3.74),-.19,.778,1.);
+     float edgePaint=smoothstep(.418,.65,plane);
+     float mark=big.x*.831+cut*.789+chip*(.387+.413*edgePaint+.287*focus);
      float flick=pull(fibre+vec2(.5,-3.2),.44,.381,nearWood);
      mark+=flick*.646*edgePaint+.76*peel.x;
      mark+=.298*big.x+.337*cut+.371*chip+.28*peel.x;
@@ -177,8 +175,9 @@ export function rivenWood(variant,site,tips=false){
     float heart=min(1.,max(0.,age.y)*1.3+exposed);
     vec3 albedo=vec3(.613,.626,.636)+vec3(.085,.028,-.032)*heart;
     #ifdef RIVEN_STROKES
-     float tooth=1.+.114*mark+.091*(plane-.5);
-     tooth*=1.+.34*min(.3,paint.r);
+     float tooth=1.+.261*mark+.117*(plane-.5);
+     albedo+=vec3(.076,.018,-.053)*paint.b+vec3(.062,.014,-.046)*mark;
+     float chip=paint.b;
     #else
      float aa=min(.06,.24*length(fwidth(fibre)))+.002;
      vec2 nick=nearWood>0.?axe(fibre,aa):vec2(0.);
@@ -192,8 +191,9 @@ export function rivenWood(variant,site,tips=false){
     float ledge=smoothstep(.04,.74,basis.y);
     float spread=dab(local.xz*.268+local.y*.215);
     #ifdef RIVEN_STROKES
-     float island=spread+.34*ledge-.14+.09*big.y+.05*paint.g;
-     float rim=.13+1.39*smoothstep(.65,.98,island)+.26*ledge+.18*paint.r;
+     float bank=1.-smoothstep(.18,1.24,h);
+     float island=spread+.28*ledge-.09+.157*bank+.138*paint.g+.094*paint.b;
+     float rim=.21+1.23*smoothstep(.63,.99,island)+.25*ledge+.19*mark;
     #else
      float island=spread+.203*ledge+.252*big.y+.16*cut+.139*chip;
      float rim=(.23+1.36*smoothstep(.61,.942,island)+.561*ledge+.389*mark)*.32;
@@ -221,7 +221,7 @@ export function rivenWood(variant,site,tips=false){
     // change in slope moves the highlight when the beam crosses the cut.
     vec3 crossGrain=cross(n,tangent);
     #ifdef RIVEN_STROKES
-     float bevel=.25*peel.x+.53*paint.g+.082*cut;
+     float bevel=.12*peel.x+.395*paint.g;
      vec3 fold=tangent-dot(n,tangent)*n;
      n=normalize(n+fold*.32*paint.b);
     #else
@@ -239,8 +239,13 @@ export function rivenWood(variant,site,tips=false){
     #endif
     n=normalize(n+bevel*crossGrain);
     float facing=dot(n,beam);
-    float key=facing+.047*mark;
-    facing=mix(facing,band(key*5.63)/5.63,.62);
+    #ifdef RIVEN_STROKES
+     float key=facing+.063*mark;
+     facing=mix(facing,.25*band(4.*key),.83);
+    #else
+     float key=facing+.047*mark;
+     facing=mix(facing,band(key*5.63)/5.63,.62);
+    #endif
     #ifdef SUN_FILTER
      float covered=shadowAt(world+basis*.052,0.,receiverSlope(surface));
     #else
@@ -250,7 +255,23 @@ export function rivenWood(variant,site,tips=false){
     float skyLight=opening(world);
     float skyView=.5+.5*n.y;
     skyView=mix(skyView,.2*band(5.*skyView),.46);
-    vec3 pigment=valleyDiffuse(albedo,facing,skyView,h,.48,meadowInk(.36),skyLight,covered);
+    #ifdef RIVEN_STROKES
+     // A reverse-facing plane already occludes its own sun. Avoid
+     // projecting depth-map texels down the dark side of a buttress.
+     #ifdef SUN_FILTER
+      float horizon=min(dot(surface,beam),dot(basis,beam));
+      float incidence=mix(dot(n,beam),horizon,.56);
+      covered=mix(1.,covered,smoothstep(-.04,.18,incidence));
+     #endif
+     // Break up only the penumbra. The shadow map still selects the
+     // dark group and the beam still decides which planes face the sun.
+     float penumbra=covered*(1.-covered);
+     covered=mix(covered,.5*band(2.*covered-1.71*mark*penumbra),.62);
+     float rough=.76;
+    #else
+     float rough=.48;
+    #endif
+    vec3 pigment=valleyDiffuse(albedo,facing,skyView,h,rough,meadowInk(.36),skyLight,covered);
     if(lampCount>0) pigment+=nearby(world,n)*.36;
     gl_FragColor=vec4(mix(pigment,valleyAir(pigment,world),site),coverage);
    }`

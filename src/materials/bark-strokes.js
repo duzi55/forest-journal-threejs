@@ -55,19 +55,57 @@ export function rivenStrokes(){
  c.fillStyle='rgb(128,128,128)'
  c.fillRect(0,0,size,size)
  const ink=(p,s,t)=>'rgb('+[p,s,t].map(x=>Math.round(128+127*x)).join(',')+')'
+ // Start with the silhouette of a loaded flat brush. Each tuft drags
+ // the same pigment past a slanted end. Leave gaps between the tufts.
+ function flatBrush(r,len,w,tint){
+  const cut=r(-.35,.35),arch=r(-.14,.14)
+  c.fillStyle=tint
+  c.beginPath()
+  for(let i=0;i<14;i++){
+   const y=i/13-.5,h=r(.047,.119)
+   const a=-.51+r(-.079,.14)+y*cut
+   const b=.53-r(-.06,.16)-y*y*.62+y*cut*.48
+   c.moveTo(a*len,(y-h)*w)
+   c.lineTo(0,(y-h+arch)*w)
+   c.lineTo(b*len,(y-h*.49)*w)
+   c.lineTo((b-r(0,.12))*len,(y+h*.81)*w)
+   c.lineTo(0,(y+h+arch)*w)
+   c.lineTo((a+r(-.06,.14))*len,(y+h*.78)*w)
+   c.closePath()
+  }
+  c.fill()
+ }
  function cluster(seed){
   const r=random(seed),stroke=dryStroke(c,0,0,1,3,r)
-  c.rotate(Math.PI*.5+r(-.21,.21))
-  const len=r(82,215),w=r(.124,.32)*len,hand=r()<.5?1:-1
-  const pigment=r(-.62,.52),slope=r(-.81,.81),tilt=r(-.54,.54)
-  stroke(0,0,len,w,0,ink(pigment,slope,tilt),.84)
-  stroke(.19*len,hand*w*.42,.68*len,.31*w,r(-.24,.24),ink(.47*pigment,-slope,tilt),.91)
-  // Backstroke at the short end of the load. Keep open wood between groups.
-  for(let j=0;j<3;j++){
-   stroke(r(-.54,-.18)*len,hand*r(-.67,.23)*w,r(.11,.38)*len,r(.09,.38)*w,
-    hand*r(.03,.57),ink(pigment+r(-.29,.21),slope*.68,r(-.89,.89)),r(.66,1))
+  c.rotate(Math.PI*.5+r(-.37,.37))
+  const len=r(91,216),w=r(.24,.55)*len,hand=r()<.5?1:-1
+  const pigment=r(-.74,.69),slope=r(-.67,.67),tilt=r(-.46,.46)
+  flatBrush(r,len,w,ink(pigment,slope,tilt))
+  // Adjacent pulls share most of the paint. Turn the tip at the end
+  // of a group, keeping its middle broad and uninterrupted.
+  stroke(.17*len,hand*w*.38,.67*len,.44*w,r(-.26,.26),
+   ink(pigment*.63,slope*.64,tilt+.31*hand),.96)
+  if(r()<.51){
+   const x=r(-.35,.21)*len,y=-.39*hand*w
+   for(let i=0;i<3;i++){
+    stroke(x+r(-.11,.16)*len,y-hand*.14*w*i,r(.18,.58)*len,r(.14,.37)*w,
+     hand*r(.19,.67),ink(pigment+r(-.29,.22),slope-.44*hand,tilt*.59),.95)
+   }
   }
-  if(r()>.28)return
+  // Short, fanned tufts drag the first load through its return, as on
+  // the camp foliage. Preserve the direction and colour of the parent.
+  const fan=random(seed+8741)
+  if(fan()<.76){
+   const x=fan(-.47,.36)*len,y=-hand*w*.31
+   for(let i=0;i<9;i++){
+    const a=fan(-.44,.44),d=fan(.13,.42)*len
+    c.fillStyle=ink(pigment*.63+fan(-.32,.28),slope+fan(-.31,.31),tilt+fan(-.29,.29))
+    c.beginPath()
+    c.ellipse(x+a*w*.67,y+fan(-.26,.19)*w,d*.5,d*fan(.07,.185),a+.12*hand,0,Math.PI*2)
+    c.fill()
+   }
+  }
+  if(r()>.14)return
   // Recessed check with two turned lips and a tapering split.
   c.translate(.12*len,-.32*hand*w)
   c.scale(len*r(.36,.92),hand*r(3.4,8.3))
@@ -82,10 +120,10 @@ export function rivenStrokes(){
   facet(ink(-.98,.31*hand,.14),[[-.61,-.09],[-.25,-.54],[-.08,.01],[.48,-.56],[-.14,.64],[-.31,.16]])
   facet(ink(-.79,.81*hand,.19),[[-.23,.32],[-.15,.44],[.04,1.47]])
  }
- for(let i=0;i<117;i++){
+ for(let i=0;i<229;i++){
   const x=pick(0,size),y=pick(0,size)
   for(const u of [x,x<size/2?x+size:x-size])for(const v of [y,y<size/2?y+size:y-size]){
-   if(u< -192||u>size+192||v< -288||v>size+288)continue
+   if(u< -246||u>size+246||v< -260||v>size+260)continue
    c.save();c.translate(u,v);cluster(i*173+5821);c.restore()
   }
  }
