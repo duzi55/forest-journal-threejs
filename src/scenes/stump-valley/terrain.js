@@ -1,3 +1,4 @@
+import {headwaters} from './headwaters.js'
 import * as T from 'three'
 import {scene,capture,resetSeed} from '../../materials/batches.js'
 import {paint} from '../../materials/brush.js'
@@ -7,6 +8,7 @@ import {daleSurface} from '../../environment/dale.js'
 import {valleyBrook} from '../../environment/valley-brook.js'
 import {rockSurfaces} from '../../environment/rock-habitat.js'
 import {windSwath} from '../../environment/wind-swath.js'
+import {meadowStands} from './meadow.js'
 import {recipe} from '../../../library/catalog.js'
 import {extent,land,waterMargin,turf,bareStone,canopy} from './land.js'
 
@@ -24,14 +26,17 @@ function cover(x,z){
  const glade=(1-s(z,-15,-7))*s(z,-25,-19)*s(x,-6,-2)*(1-s(x,5,10))
  const tuft=s(sin(2.38*z+.91*x+.651*sin(1.85*x))+.86*cos(2.25*x-.91*z),-.83,.96)
  const fresh=.817+.161*sin(.71*x+.41*z)+.118*cos(1.18*z-.51*x)
- const stands=fresh*(1-.33*shade)*(1-.86*pool)*(1-glade*(.73-.65*tuft))
+ // Leave gaps between long wind rows. Dense crests take the
+ // fine silhouette while the underlying soil joins the short rows.
+ const row=sin(2.85*z-.68*x+.87*sin(1.25*x+.7*z))+.53*cos(1.67*z+1.07*x)
+ const stands=(.59+.46*s(row,-.88,.71))*fresh*(1-.33*shade)*(1-.86*pool)*(1-glade*(.73-.65*tuft))
  return s(lip,.066,.49)*bareStone(x,z)*Math.min(1,stands+.91*verge(x,z))
 }
 // Dense sections at the two bends. Keep long, gently tilted planes in
 // the distance and spend the saved vertices on the cut and gravel bar.
 const sampling=[
- [[-23,61],[-15,17],[16,194],[38,61],[96,55]],
- [[-77,78],[-54,64],[-15,247],[15,74],[48,34]]
+ [[-43,43],[-23,32],[-15,17],[16,194],[38,61],[96,55]],
+ [[-77,102],[-54,64],[-15,247],[15,74],[48,34]]
 ]
 // Taller stands trace the moist bench above the short, eroded bank.
 function stature(x,z){
@@ -41,8 +46,8 @@ function stature(x,z){
  const silhouette=1-s(abs(waterMargin(x,z)-1.19),.17,1.38)
  const clumps=s(sin(1.72*x-.46*z+.88*cos(.65*z))+.46*cos(.83*x+2.73*z),-.73,1.11)
  const fringe=s(z,-25,-18)*(1-s(z,-11,-5))*(1-s(abs(x),1.6,7.4))
- return .83+1.69*verge(x,z)+(.57+.868*clumps)*ribbon+.52*veil+
-  .39*silhouette+.96*fringe*clumps+.259*clumps
+ return .72+1.34*verge(x,z)+(.66+1.02*clumps)*ribbon+.47*veil+
+  .39*silhouette+1.1*fringe*clumps+.29*clumps
 }
 export function buildGround(){
  const base=recipe('nature.dale')
@@ -68,6 +73,9 @@ export function buildBanks(ground){
   return valleyBrook({heightAt:ground.heightAt,brush:paint(),...water.userData.recipe.params})
  })
  cells.add(creek.water,7,.54)
+ const upper=headwaters(creek.water,ground)
+ water.add(upper)
+ cells.add(upper,26,.16)
  return {cells,water,grass,creek,chart:rockSurfaces(scene)}
 }
 export function buildTerrain(ground=buildGround(),bed,banks=buildBanks(ground)){
@@ -86,14 +94,16 @@ export function buildTerrain(ground=buildGround(),bed,banks=buildBanks(ground)){
   const check=(dx,dz,limit)=>(surface(x+dx,z+dz)?.y??-Infinity)>limit
   return check(0,0,y+.016)||check(lean*h*.53,.069,y+.052)||check(0,w*.18,y+.059)
  }
+ const groundCover=bed?(x,z)=>cover(x,z)*bed.cover(x,z):cover
  const wind=capture(grass,()=>windSwath(ground,grass.userData.recipe.params,
   {bounds:[-62,-119,69,28],tone:turf,occupied,
-   cover:bed?(x,z)=>cover(x,z)*bed.cover(x,z):cover,
+   cover:groundCover,
    stature:bed?(x,z)=>stature(x,z)*bed.stature(x,z):stature}))
+ capture(grass,()=>meadowStands(ground,cells,wind.ink,groundCover))
  return {ground,water,grass,creek,update(seconds,camera){
   slope(camera)
-  cells.update(camera)
   if(grass.visible)wind(camera)
+  cells.update(camera)
   if(water.visible)creek.update(seconds,camera)
  }}
 }

@@ -14,7 +14,11 @@ export const sunFilterGLSL=`
    vec2 uv=vec2(dot(world,sunU),dot(world,sunV));
    // At the low bank the 0.53 degree solar disc spans about two
    // texels. Average rays within that footprint, retaining the dark core.
-   float through=textureLod(sunFilterMap,uv,.82).r;
+   float core=textureLod(sunFilterMap,uv,.82).r;
+   // Forward scattering at a cloud rim also admits light from a
+   // wider cone. Use the same moving column, including its occultation.
+   float halo=textureLod(sunFilterMap,uv,3.04).r;
+   float through=mix(core,halo,.34);
    float edge=max(abs(uv.x-.5),abs(uv.y-.5));
    float weight=1.-smoothstep(.433,.5,edge);
    return sunControl.x*mix(1.,through,sunControl.y*weight);

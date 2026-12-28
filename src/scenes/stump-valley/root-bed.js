@@ -106,7 +106,7 @@ export function rootBed(ground,hero){
  function plant(occupied){
   rootLitter(scene,hero,ground.heightAt,occupied,exposed)
   return {
-   cover:(x,z)=>distance(x,z)<1.8&&occupied(x,z)?0:1-.995*s(exposed(x,z),.16,.94),
+   cover:(x,z)=>occupied(x,z)?0:1-.995*s(exposed(x,z),.16,.94),
    stature:(x,z)=>1+.58*(1-s(distance(x,z),.18,1.42))*(1-.84*exposed(x,z))
   }
  }

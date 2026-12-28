@@ -181,6 +181,7 @@ export function windSwath(ground,params,site){
   for(const bin of bins)bin.flush()
  }
  if(plot)update()
+ update.ink=material.uniforms.ink
  return update
 }
 

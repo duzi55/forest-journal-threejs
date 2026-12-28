@@ -1,12 +1,12 @@
 import {MathUtils} from 'three'
-import {bankAt} from '../../environment/valley-brook.js'
+import {bankAt} from './course.js'
 
 const {smoothstep:s,lerp,clamp}=MathUtils
 const {abs,sin,cos,hypot,max,min,floor}=Math
 export const extent=[-96,-164,96,48]
 export const platform=[-5.93,2.55,-27.32]
 export const bole=[18.90,2.21,-82]
-export const streamReach=z=>s(z,-64,-60.4)*(1-s(z,26,32))
+export const streamReach=z=>1-s(z,26,32)
 
 // A broken edge rather than a periodic ripple. Never use the noise alone
 // for relief. The position, length and section of each shelf are drawn below.
@@ -43,6 +43,27 @@ function spur(x,z,stations){
  const scree=s(-z,40,92)*s(tooth(.056*x,.071*z)+.41*tooth(.14*x,.086*z),-.44,.53)
  return h*lerp(step,(1-u)*(1-.19*u),.97*scree)
 }
+// Survey the exposed edges separately from the long backslope.
+// Keep the broken scarp narrow, without a matching second step or
+// a rounded toe around the entire landform.
+function brink(x,z,line){
+ if(x<=line[0][0]||x>=line.at(-1)[0])return 0
+ let i=1
+ while(x>line[i][0])i++
+ const a=line[i-1],b=line[i],t=(x-a[0])/(b[0]-a[0])
+ const d=z-lerp(a[1],b[1],t),run=lerp(a[3],b[3],t)
+ const length=lerp(a[4],b[4],t),rise=lerp(a[2],b[2],t)
+ return rise*(ramp(d,-length,-1)*.86+.14*ramp(d,-1,0)-
+  .77*ramp(d,0,run)-.23*ramp(d,run,run+2.7))
+}
+const edges=[
+ [[-32,-73,0,2,10],[-23,-71,.63,1.5,13],[-14,-69,1.31,.86,16],[-10,-69,1.41,.72,15],[-7,-67,.64,2.8,12],[2,-63,0,3,13]],
+ [[-9,-61,0,1,11],[-4,-63,.32,1.7,13],[1,-62,.88,.76,16],[7,-64,1.16,.79,11],[10,-64,.71,1.5,14],[16,-66,0,2,11]],
+ [[9,-58,0,2,9],[17,-60,.47,1.4,15],[26,-63,1.22,.84,13],[31,-61,1.46,1.18,17],[41,-55,.89,2,17],[49,-51,0,1.9,12]],
+ [[-26,-49,0,2,10],[-17,-47,.7,.89,14],[-11,-46,.77,.43,7],[-7,-47,.44,.52,6],[-4,-48,0,2,8]],
+ [[6,-39,0,1,4],[11,-38,.46,.55,9],[15,-39,.61,.42,9],[19,-41,.36,1.5,12],[27,-42,0,3,8]],
+ [[5,-33,0,1.3,5],[10,-31,.34,.91,7],[15,-29,.87,.58,10],[18,-29,.64,.5,8],[24,-26,1.19,2,7],[32,-23,0,3,8]]
+]
 const shelves=[
  // The high pass is split into receding, offset shoulders. Leave a
  // depression for the foot of the solitary snag on the left.
@@ -54,12 +75,6 @@ const shelves=[
  [[18,-120,0,9,18],[34,-112,.81,3,15],[49,-113,1.97,8,21],[57,-118,1.18,5,16],[72,-114,.43,5,13],[91,-117,0,9,15]],
  [[25,-95,0,6,12],[36,-94,.86,5,11],[46,-90,1.19,4,12],[52,-90,.28,3,9],[61,-92,1.45,6,19],[79,-98,.58,8,17],[92,-92,0,10,21]],
  [[35,-83,0,9,31],[43,-80,.78,5,14],[51,-77,1.04,4,22],[60,-77,.83,8,16],[71,-76,1.35,5,18],[88,-68,0,5,18]],
- // Fans of earth accumulated between the toes of the great roots.
- // They meet at different angles across the shallow central hollow.
- [[-29,-65,0,5,9],[-22,-66,.73,6,11],[-18,-62,.62,4,12],[-11,-64,.93,4,16],[-5,-61,.35,3,12],[-1,-59,0,3,9]],
- [[-9,-68,0,5,13],[-2,-67,.74,4,7],[3,-63,1.14,4,12],[9,-64,.52,3,10],[11,-61,.24,4,7],[16,-63,0,5,8]],
- [[5,-60,0,5,11],[9,-61,.79,3,10],[13,-58,.42,5,9],[21,-62,1.14,6,13],[24,-59,.38,5,13],[30,-58,.67,8,17],[38,-60,0,6,12]],
- [[25,-70,0,6,12],[32,-66,.71,8,13],[39,-64,.93,5,20],[44,-61,1.04,5,17],[52,-60,0,9,19]],
  [[-1,-55,0,6,7],[2,-54,.36,4,10],[7,-53,.28,3,8],[16,-49,-.43,6,8],[24,-52,-.66,6,11],[32,-57,0,7,8]],
 
  // One long sunlit shoulder, broken by an angled ravine. The back
@@ -75,8 +90,6 @@ const shelves=[
  [[-53,-32,0,7,14],[-36,-34,2.1,5,21],[-27,-35,1.32,8,11],[-20,-38,.66,9.8,12],[-15,-43,.53,11,8],[-5,-52,0,13,7]],
  [[-32,-74,0,5,12],[-20,-76,.62,2,8],[-5,-72,.44,2.6,8],[5,-70,0,6,10]],
  [[11,-43,0,4,10],[16,-45,.63,3.2,10],[22,-46,.89,5,11],[27,-48,.84,4,9],[36,-44,1.88,6,13],[48,-46,2.6,3,26],[59,-40,3.1,4,14],[72,-39,0,8,17]],
- [[4,-35,0,3.7,7],[9,-32,.17,3.2,9],[11,-31,.51,2.7,7],[15,-30,.83,3.74,6],[18,-30,.68,4.7,7],[23,-28,1.31,4.4,10],[26,-26,.88,4.1,9],[32,-23,0,3,8]],
- [[-2,-37,0,2,6],[3,-38,.18,3.3,4],[6,-39,.57,3.9,4],[10,-40,.48,3,7],[12,-38,.32,2,6],[16,-38,0,3,8]],
  [[-4,-30,0,5,7],[.7,-31,.23,3.6,9],[4,-32,.39,3.4,5],[6,-30,.23,4,12],[9,-31,.09,4.5,6],[14,-34,0,9,7]],
  [[5,-27,0,1,3.2],[7.5,-26,.18,1.68,4],[9,-25,.29,1.5,3.4],[14,-25,0,1,5]],
  [[-57,8,0,9,32],[-31,-7,4.9,5,27],[-18,-13,4.7,3,16],[-13,-16,3.8,4,9],[-9,-19,1.77,2.9,5],[-6,-21,0,2,5]],
@@ -104,6 +117,8 @@ function grassY(x,z){
  const back=1.72*ramp(-v,116,180)+5.6*ramp(v,17,64)-3.31*pass*ramp(-v,100,149)
  let strata=0
  for(const line of shelves)strata+=spur(u,v,line)
+ const seam=z+.32*tooth(.206*x,.145*z)+.087*k
+ for(const line of edges)strata+=brink(x,seam,line)
  // A descending trail, cut into the flank of the dark left promontory.
  // Let the shelf break and recede behind the lookout. A constant run
  // on the high return slope produces a straight exposed rock band.
@@ -112,7 +127,7 @@ function grassY(x,z){
  const spread=turn*(1.82+1.16*tooth(.09*x-.08*z,.123*z))
  const bluff=cut(z+.19*max(0,-x-4)+.35*j+.19*k,approach)*
   (1-.49*ramp(flank,.7,6.85+2.59*spread)-.27*ramp(flank,4.81-spread,5.84+3.41*spread)-.24*ramp(flank,5.9,15))
- const fold=.33*tooth(.067*x+.026*z,.115*z)+.084*j+.035*k+.015*tooth(1.52*x,1.92*z)
+ const fold=.205*tooth(.067*x+.026*z,.115*z)+.049*j+.019*k+.009*tooth(1.52*x,1.92*z)
  const lip=stroke(x,-1.26,4.74,11,16.28)*stroke(v,-28,-21,-15,-10)
  const fan=2.21+fold-.79*lip-.43*stroke(v,-52,-46,-42,-36)*stroke(x,-14,-7,6,14)
   +.33*stroke(x,9.3,14.7,20,27)*stroke(v,-29,-26,-23,-20)
@@ -138,28 +153,35 @@ export function waterMargin(x,z){
  const {x:cx,half}=bankAt(z)
  return lerp(11,bankEdge(x,z,cx,half),f)
 }
-const leftBank=[[-64,.34],[-53,.72],[-47,.23],[-43,.34],[-41,.29],[-39,.53],[-37,.38],[-33,.04],[-31,.19],[-29,1],[-26.2,.84],[-24.8,.27],[-22,.23],[-18,.91],[-11,.18],[1,.22],[18,.97],[32,.56]]
-const rightBank=[[-64,.78],[-51,.25],[-47,.96],[-44,.23],[-41,.05],[-34,.09],[-32,.15],[-30,.47],[-27,.15],[-25.6,.33],[-24.1,.19],[-22.8,.36],[-22,.11],[-20.5,.19],[-16,.48],[-10,.94],[1,.68],[9,.13],[26,.52],[32,.21]]
+const leftBank=[[-64,.34],[-53,.72],[-47,.23],[-43,.34],[-41,.29],[-39,.33],[-37,.15],[-33,.04],[-31,.19],[-29,1],[-26.2,.84],[-24.8,.27],[-22,.23],[-18,.91],[-11,.18],[1,.22],[18,.97],[32,.56]]
+const rightBank=[[-64,.78],[-51,.25],[-47,.96],[-45,.74],[-44,.29],[-41,.09],[-39,.68],[-36,.82],[-34,.09],[-32,.15],[-30,.47],[-27,.15],[-25.88,.38],[-25.51,.41],[-25.13,.18],[-24.72,.25],[-24.32,.43],[-23.9,.19],[-22.8,.36],[-22,.11],[-20.5,.19],[-16,.48],[-10,.94],[1,.68],[9,.13],[26,.52],[32,.21]]
 export function land(x,z){
- const y=grassY(x,z),f=streamReach(z)
+ let y=grassY(x,z)
+ const f=streamReach(z)
  if(!f)return y
  const {x:cx,half,y:level,slope}=bankAt(z)
  // Match the rise perpendicular to a bend. Cross-stream slices alone
  // make a gentle bank look like a cliff where the stream turns quickly.
  const raw=bankEdge(x,z,cx,half)
  const edge=raw>0?raw/hypot(1,.741*slope):raw
+ // Regrade the old hanging basin across its full floodplain, well
+ // beyond the incised bank. Water stays below the adjoining meadow.
+ if(z< -64){
+  const terrace=level+.48+.036*max(0,edge)+.27*tooth(.12*x,.15*z)
+  y=lerp(y,max(y,terrace),s(-z,64,86)*(1-s(edge,7,26)))
+ }
  if(edge>6.4)return y
  const a=tooth(.87*x+.38*z,1.48*z),b=tooth(2*x-.6*z,3.9*z)
  const ford=1-s(abs(z+33),1.01,3.06)
- const ledge=clamp(cut(z,x>cx?rightBank:leftBank)+.137*a,0,1)*(1-ford)
+ const ledge=clamp(cut(z,x>cx?rightBank:leftBank)+.067*a,0,1)*(1-ford)
  const floor=level-lerp(.41,.116,ford)*s(-edge,-.036,min(half,.94))
  const gravel=(.058+.08*a)*ramp(edge,-.16,.42)+.09*ramp(edge,0,1.19)
- const toe=.16+.81*(1-ledge)+.093*a+.067*b
- const width=lerp(.72,.204,ledge)
+ const toe=.16+.81*(1-ledge)+.038*a+.027*b
+ const width=lerp(.81,.169,ledge)
  const bench=ramp(edge,toe,toe+width)*.68+ramp(edge,toe+width,toe+width+.51)*.32
- const stone=(.085*a+.041*b)*s(edge,-.15,.22)+.025*b
+ const stone=(.049*a+.025*b)*s(edge,-.15,.22)+.014*b
  const height=max(.18,y-level)
- const head=gravel+min(.59,height*.64)*ledge*bench+stone
+ const head=gravel+min(.74,height*.79)*ledge*bench+stone
  const bank=lerp(floor+head,max(y,level+.16),ramp(edge,toe+.44,5.2-2.94*ledge+.5*a))
  // A gravel hollow must not dip below the stream again after the lip.
  const rim=level+min(.076,.41*edge-.043)

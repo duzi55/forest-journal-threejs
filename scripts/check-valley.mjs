@@ -8,7 +8,7 @@ import {valleyPlugins} from './valley-plugins.mjs'
 import {options} from './options.mjs'
 
 async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,clock,wind,
- miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land},bench){
+ miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land,checkHeadwaters},bench){
  function require(ok,msg){if(!ok)throw Error(msg)}
  // A cut has one shared boundary. Every edge has a neighbour and every
  // triangle winds outward, including the bevels of water-worn stones.
@@ -129,8 +129,12 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
    }
   }
   require(total>0,'No grass in visible range')
+  const {index,drawRange}=stands.geometry
+  for(let i=0;i<drawRange.count;i+=3)hash=Math.imul(hash^index.getX(i),16777619)
   return counts.join('/')+'@'+hash
  }
+ const stands=scene.getObjectByName('远坡草带')
+ const headwaters=checkHeadwaters(T,scene,model,require)
  const path=[0,-10,-19,-25,-29,-33,-38,-46,plan.endZ]
  const outward=path.map(sample)
  const reverse=path.slice().reverse().map(sample).reverse()
@@ -176,8 +180,11 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   }
   return receivers
  }
- // Measure the three spreading tips on the actual planted shelf. Merely
- // sampling the terrain would miss a root hanging off the cliff by a metre.
+ // Check the loaded buffers, including the permanent collision proxies.
+ const habitats=plants.userData.habitats
+ for(const k of ['bank','shade','edge','root','fern','sorrel','turf'])require(habitats[k]>0,'Missing habitat '+k)
+ require(habitats.bank+habitats.shade+habitats.edge+habitats.root===habitats.fern+habitats.sorrel+habitats.turf,
+  'Understory counted twice')
  plants.updateWorldMatrix(true,true)
  slabs.updateWorldMatrix(true,false)
  const pine=[0,1,2].map(i=>plants.getObjectByName(valleyOverhang.id+' / '+i))
@@ -186,15 +193,45 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const nearBark=pine[2].children.find(o=>o.material.uniforms.paintAtlas)
  require(nearBark&&!nearBark.material.defines.RIDGED_BARK,'Generic bark obscures the root brush')
  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
- const rootDepths=[[2.37,.76],[2.05,2.06],[2.05,-.99]].map(([dx,dz])=>{
-  const {x,y,z,yaw}=valleyOverhang
-  const tip=new T.Vector3(dx,-.074,dz).applyAxisAngle(T.Object3D.DEFAULT_UP,yaw)
-  tip.add(new T.Vector3(x,y,z))
-  down.ray.origin.copy(tip).y+=10
-  const gap=down.intersectObject(slabs,false)[0]?.point.y-tip.y
-  require(gap>.025&&gap<.3,'Cliff pine root is detached or buried '+gap)
-  return +gap.toFixed(3)
- })
+ const fullSlope=new T.Mesh(soil.userData.full,soil.material)
+ require(soil.userData.draft.index.count<soil.userData.full.index.count,
+  'Slope caster still uses the complete survey')
+ const rootDepths=[],axes=new Set(),probe=new T.Vector3()
+ function depth(p){
+  down.ray.origin.copy(p).y+=10
+  return down.intersectObjects([fullSlope,slabs],false)[0]?.point.y-p.y
+ }
+ for(const group of plants.children)for(const mesh of group.children){
+  const paths=mesh.userData.rootPaths
+  if(!paths)continue
+  axes.add(paths)
+  const pos=mesh.geometry.attributes.position
+  for(const path of paths){
+   const {seat:tip,r}=path.at(-1)
+   if(mesh.userData.treePart==='wood'){
+    const gap=depth(tip)
+    require(gap>.025&&gap<.3,'Root is detached or buried '+gap+' '+group.name)
+    rootDepths.push(+gap.toFixed(3))
+    for(const node of path.slice(2,-1)){
+     const mid=depth(node.seat)
+     require(mid>=-node.r&&mid<node.r+.26,'Root misses surface along slope '+mid+' '+group.name)
+    }
+   }
+   let closest=Infinity
+   for(let i=0;i<pos.count;i++){
+    probe.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld)
+    closest=Math.min(closest,probe.distanceTo(tip))
+   }
+   require(closest<r+.08,'Wood misses seated root '+closest+' '+group.name+' '+tip.toArray())
+  }
+ }
+ const cliffPaths=nearBark.userData.rootPaths
+ const forks=cliffPaths.filter(line=>line[0].fork)
+ require(forks.length===3&&forks.every(([start])=>cliffPaths.some(parent=>
+  !parent[0].fork&&parent.some(node=>node.r>start.r&&node.seat.distanceTo(start.seat)<.04))),
+  'Broken pine root fork')
+ require(rootDepths.length===21&&axes.size===4&&nearBark.userData.rootPaths===pine[0].children.find(o=>o.userData.rootPaths).userData.rootPaths,
+  'Lost root plan across levels')
  // At the low readback resolution these small plants have already
  // faded out. Stream the real batches at the reference camera scale.
  function rockAnchors(z){
@@ -261,6 +298,79 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  }
  const rightLog=[.755,.543,.999,.677]
  const passes=[],frames=[],woodFrames=[]
+ // Look through the left saddle from the reference camera. The fog can
+ // move, but the geometry behind it must step back at least twice.
+ const survey=new T.Raycaster()
+ const ridge=scene.getObjectByName('苍岭与高坡')
+ function trace(obj,x,y){
+  survey.setFromCamera({x:x/720-1,y:1-y/405},camera)
+  const hit=survey.intersectObject(obj,false)[0]
+  require(hit,'No terrain at '+x+','+y)
+  return hit
+ }
+ const ranges=[247,203,170].map(y=>trace(ridge,449,y).distance)
+ require(ranges[1]-ranges[0]>80&&ranges[2]-ranges[1]>140,'Western pass collapsed '+ranges)
+ // A second silhouette used to bisect the western rock face.
+ // Sample both sides of that edge and the ledge below the fog.
+ const gaps=[135,175,215].map(x=>{
+  const crest=trace(ridge,x,179).distance
+  // A legacy foreground wall at 435 m hid the surveyed ridge. With
+  // both missing the next visible crest is over 600 m away.
+  require(crest>450&&crest<500,'Western divide missing or occluded at '+x+' ('+crest+' m)')
+  return Math.abs(crest-trace(ridge,x,190).distance)
+ })
+ require(Math.max(...gaps)<30,'Double silhouette across the west face '+gaps)
+ const normalY=[283,296,311].map(y=>trace(ridge,206,y).normal.y)
+ require(normalY[0]>.75&&normalY[1]<.7&&normalY[2]>.8,'Lost shoulder, scarp or foot '+normalY)
+ // A continuous normal across every joint turns the outcrops round
+ // again. Test the two sides of exposed joints, excluding buried ends.
+ const rockFaces=new Map(),terrain=ridge.geometry.attributes
+ const geology=terrain.geology
+ require(geology?.count===terrain.position.count,'Missing deposition field')
+ let creases=0,benches=0,fans=0,highJoints=0
+ // Count the headwall at the reference view. The index tail contains stale cells.
+ const ridgeTriangles=ridge.geometry.index.count/3
+ require(ridgeTriangles<=235000,'Horizon triangle budget '+ridgeTriangles)
+ const cliffVertex=i=>terrain.ridge.getX(i)>2&&terrain.ridge.getZ(i)===0&&terrain.ridge.getW(i)===0
+ let cliffTriangles=0,cliffVertices=0
+ const indices=ridge.geometry.index,ridgeCount=Math.min(indices.count,ridge.geometry.drawRange.count)
+ for(let i=0;i<ridgeCount;i+=3)if(cliffVertex(indices.getX(i)))cliffTriangles++
+ const rockPoint=new T.Vector3(),rockAxis=new T.Vector3()
+ for(let i=0;i<geology.count;i++){
+  if(cliffVertex(i)){
+   cliffVertices++
+   require(Math.abs(rockAxis.fromBufferAttribute(terrain.normal,i).lengthSq()-1)<.001,'Invalid cliff normal')
+  }
+  rockPoint.fromBufferAttribute(terrain.position,i)
+  if(rockPoint.y<6||rockPoint.x>0||rockPoint.z> -120||rockPoint.z< -470)continue
+  rockAxis.fromBufferAttribute(terrain.normal,i)
+  const key=rockPoint.toArray().join(',')
+  const other=rockFaces.get(key)
+  if(other&&rockAxis.dot(other)<.82){
+   creases++
+   if(rockPoint.y>44&&rockPoint.z< -370&&rockPoint.x< -94)highJoints++
+  }
+  else if(!other)rockFaces.set(key,rockAxis.clone())
+  // At equal gentle slopes, a turf bench and a debris fan carry
+  // different cover. Relighting must leave both in place.
+  if(rockAxis.y>.83&&rockAxis.y<.98){
+   if(geology.getY(i)>.55)fans++
+   if(geology.getZ(i)>.52&&geology.getY(i)<.2)benches++
+  }
+ }
+ // Lower ledges alone used to satisfy this test after the white
+ // study was flattened to a single height and normal per sample.
+ require(cliffTriangles>0&&cliffTriangles<=5500,'Headwall triangle budget '+cliffTriangles)
+ require(cliffVertices<cliffTriangles*1.25,'Excessive normal splits '+cliffVertices)
+ require(highJoints>50,'Lost independent normals on the western headwall '+highJoints)
+ require(creases>12&&benches>15&&fans>15,'Lost joints or sediment zones '+[creases,benches,fans])
+ // A continuous steep shoulder selects bare rock across the right bend.
+ // Keep some exposed cuts, with gentler ground between them.
+ let verge=0
+ for(let x=948;x<1090;x+=10){
+  if(trace(soil,x,636+.147*(x-975)).normal.y>.81)verge++
+ }
+ require(verge>=6,'Unbroken rock along the meadow bank '+verge)
  let withoutFine
  const info=renderer.info.render
  for(const [name,dir] of Object.entries(directions)){
@@ -317,7 +427,8 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  require(specks<4,'Non-finite slate pigment '+specks)
  const change={}
  for(const [key,box] of Object.entries({
-  cliff:[.02,.51,.16,.76],wood:[.61,.25,.73,.47],meadow:[.71,.69,.86,.78],
+  highRock:[.113,.217,.166,.265],foothill:[.124,.36,.216,.402],
+  clearing:[.464,.521,.756,.569],cliff:[.02,.51,.16,.76],wood:[.61,.25,.73,.47],meadow:[.71,.69,.86,.78],
   slab:[.105,.807,.252,.867],pine:[.085,.035,.224,.089],hedge:[.552,.59,.611,.615],
   leftLog:[.27,.51,.343,.543],rightLog:[.863,.584,.96,.629],
   brook:[.474,.8,.552,.832],sky:[.36,.043,.51,.15],traveller:[.348,.644,.36,.688]
@@ -449,6 +560,35 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  wind.value=0
  const cleared=capture()
  require(difference(frames[0],cleared,0,0,1,1)<.025,'Cloud return changed the landscape')
+ require(stands?.material.uniforms.sunFilterMap===sun.sunFilterMap&&stands.geometry.drawRange.count>0,'Missing sunlit meadow stands')
+ for(const key of ['ink','meadowRange','angleScale'])require(
+  stands.material.uniforms[key]===tufts.material.uniforms[key],'Detached far meadow '+key)
+ stands.visible=false
+ const bareSlopes=capture()
+ const meadowDelta=difference(cleared,bareSlopes,.434,.515,.781,.58)
+ const hillsideDelta=difference(cleared,bareSlopes,.092,.338,.252,.391)
+ require(hillsideDelta>.02,'Grass missing on visible western shelves '+hillsideDelta)
+ stands.visible=true
+ const upland=stands.geometry.attributes.upland
+ const roots=stands.geometry.attributes.position
+ // Measure the unbent brush from its root to its tip at the reference
+ // resolution. The clump may cover more ground, but must not grow taller.
+ const loads=stands.geometry.attributes.load
+ const tip=new T.Vector3(),foot=new T.Vector3()
+ let highTufts=0,peakGrassPx=0
+ for(let i=0;i<upland.count;i+=6)if(upland.getX(i)&&roots.getZ(i)< -164&&roots.getX(i)<0){
+  highTufts++
+  const height=loads.getZ(i+3)-loads.getZ(i+2)
+  require(height>.4&&height<.9,'Outsize mountain grass '+height)
+  foot.fromBufferAttribute(roots,i+2)
+  tip.copy(foot).y+=loads.getZ(i+3)
+  foot.project(camera)
+  if(Math.abs(foot.x)<1&&Math.abs(foot.y)<1)
+   peakGrassPx=Math.max(peakGrassPx,405*(tip.project(camera).y-foot.y))
+ }
+ require(peakGrassPx>2&&peakGrassPx<4.5,'Mountain grass projection at 810p '+peakGrassPx)
+ require(highTufts>250,'Missing western mountain grass '+highTufts)
+ require(meadowDelta>.2,'Grass stands invisible below the roots '+meadowDelta)
  wind.value=.3
  low.cloud.root.visible=false
  const full=map()
@@ -490,6 +630,41 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data)
   return data
  }
+ // Isolate the mist from the high sky. A moving cloud above a
+ // stationary valley must not be able to satisfy both checks.
+ const fog=scene.getObjectByName('谷腰薄雾')
+ const fogEye=camera.clone(),originalMask=fog.layers.mask
+ fog.layers.set(29)
+ fogEye.layers.set(29)
+ function mistOnly(t){
+  sky.update(t,camera,0)
+  renderer.clear()
+  renderer.render(scene,fogEye)
+  const data=new Uint8Array(width*height*4)
+  gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data)
+  return data
+ }
+ // At 448 px, track the left bank across a short interval before
+ // individual wisps dissipate. A stationary pulsating mask fails here.
+ const startFog=mistOnly(0),advected=mistOnly(6),movedFog=mistOnly(18)
+ let fogShift=0,bestError=Infinity
+ for(let dx=-9;dx<=9;dx++){
+  let error=0
+  for(let row=52;row<94;row++)for(let col=76;col<206;col++){
+   const i=4*((height-1-row)*width+col)+1
+   error+=Math.abs(startFog[i]-advected[i+4*dx])
+  }
+  if(error<bestError){bestError=error;fogShift=dx}
+ }
+ require(fogShift>=1&&fogShift<9,'No downwind mist motion '+fogShift)
+ const mistDelta=difference(startFog,movedFog,.19,.24,.44,.36)
+ require(mistDelta>2,'Static mountain mist '+mistDelta)
+ wind.value=0
+ require(difference(movedFog,mistOnly(42),0,0,1,1)<.01,'Mist drifted in still air')
+ sky.update(18,camera,0)
+ wind.value=.3
+ require(difference(startFog,mistOnly(0),0,0,1,1)<.01,'Mist failed to return')
+ fog.layers.mask=originalMask
  const stillSky=skyOnly(0),laterSky=skyOnly(30),farDrift=map()
  const shift=mass.position.distanceTo(origin)
  const skyDelta=difference(stillSky,laterSky,.31,.02,.90,.26)
@@ -700,18 +875,19 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   }
   setSunDirection(null)
  }
- const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
+ const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,fogShift,mistDelta,meadowDelta,hillsideDelta,highTufts,peakGrassPx,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
  shadow.dispose()
  clearScene(scene)
  clearScene(model.sky.scene)
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {runs,heave,rootBounce,buildMs,steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
+ return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,ridgeTriangles,cliffTriangles,cliffVertices,benches,fans},steps,minEye,maxRise,silhouettes,habitats,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`
  import * as T from 'three'
+ import {checkHeadwaters} from './scripts/check-headwaters.js'
  import * as plan from './src/scenes/stump-valley/index.js'
  import {land} from './src/scenes/stump-valley/land.js'
  import {valleyProbes} from './scripts/valley-probes.js'
@@ -724,7 +900,7 @@ const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolv
  import {wind,clock} from './src/environment/wind.js'
  import {facetedRock,riverPebble,writeRock} from './src/environment/valley-facets.js'
  window.runValley=bench=> (${inspect})({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,
-  clock,wind,miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land},bench)
+  clock,wind,miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land,checkHeadwaters},bench)
 `}})
 const browser=await chromium.launch({
  executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),

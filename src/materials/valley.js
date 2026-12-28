@@ -21,9 +21,23 @@ export const valleyLight=`
  vec3 valleyAir(vec3 c,vec3 p){
   vec3 mist=mix(vec3(.102,.164,.23),mix(vec3(.63,.733,.811),vec3(.937,.713,.526),sky.y),sky.x);
   float depth=distance(p,cameraPosition);
-  float dust=.166*smoothstep(18.,72.,depth);
+  #ifdef SUN_FILTER
+   // A shallow layer of humid air scatters sky and direct light.
+   // Approximate the path length inside it at two points along the ray.
+   // One sample of the existing cloud column lights the denser end.
+   vec2 h=max(vec2(0.),mix(vec2(cameraPosition.y),vec2(p.y),vec2(.25,.75))-1.);
+   vec2 density=1./(1.+.088*h*h);
+   float path=depth*.5*(density.x+density.y);
+   float scatter=(1.-exp(-.0068*path))*sky.x*(1.-.69*smoothstep(82.,154.,depth));
+   float toward=mix(.5,.91,density.y/(density.x+density.y));
+   float transmittance=sunThrough(mix(cameraPosition,p,toward));
+   float sunlight=smoothstep(-.05,.58,beam.y)*transmittance;
+   vec3 radiance=mist*(sunAmbient+sunKey*sunlight*1.12);
+   c=mix(c,radiance,scatter);
+  #endif
+  float dust=.205*smoothstep(15.,62.,depth);
   vec3 veil=mix(mist,vec3(.851,.843,.632),sky.x*(1.-smoothstep(37.,64.,depth))*.49);
-  return mix(c,veil,dust+.695*smoothstep(46.,174.,depth));
+  return mix(c,veil,dust+.58*smoothstep(52.,208.,depth));
  }
  float opening(vec3 p){
   #ifdef SUN_FILTER
@@ -47,7 +61,7 @@ export const valleyLight=`
    // A cool diffuse sky survives occlusion. Only direct light carries
    // the warmth of the sun. Both terms use the scene's shared colours.
    vec3 ambient=pigment*sunAmbient*mix(vec3(.63,.741,.835),vec3(1.),1.-shade*(.64+.36*open));
-   vec3 energy=1.027*mix(vec3(.585,.731,.92),sunKey,sky.x);
+   vec3 energy=.898*mix(vec3(.585,.731,.92),sunKey,sky.x);
    vec3 lit=ambient+vec3(.011,.018,.028)+direct*(pigment*energy+vec3(.047,.04,.029));
    // Roll off only high exposures. When the sun is overhead,
    // preserve the brush detail at the tips instead of clipping to white.

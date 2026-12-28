@@ -53,41 +53,41 @@ function tufts(seed){
      x+w,y],tint,shine)
    }
    const low=tile%5===0,large=tile%4===2
-   mass(.47,1.05,.53,low?.59:.48,drift,.38)
+   mass(.47,1.05,.53,low?.475:.386,drift,.38)
    const groups=low?3:large?2:4
    for(let i=0;i<groups;i++){
     const x=(i+rnd(.32,.66))/groups,d=x-peak
-    const h=rnd(.432,.677)-.23*d*d
+    const h=rnd(.364,.524)-.24*d*d
     const bend=drift+.14*d,paint=rnd(.34,.59)
     mass(x,1.06,rnd(.123,.275),h,bend,paint)
     if(low)continue
     const count=large?3:2
     for(let j=0;j<count;j++){
      const u=x+rnd(-.087,.072)
-     rake(u,.933,rnd(.043,.084),h*rnd(.82,1.185),bend+rnd(-.055,.071),
-      paint+rnd(-.049,.087),0,rnd(.13,.56))
+     rake(u,.933,rnd(.023,.055),h*rnd(.89,1.34),bend+rnd(-.055,.071),
+      paint+rnd(-.049,.087),0,rnd(.06,.33))
     }
    }
    // Empty, short and tall sprays are mixed within each drift. Most
    // leaves have the local wash. Only a few carry a straw-coloured edge.
-   const tall=[0,3,1,2,7,0,3,0,4,2,0,2,6,1,3,0][tile]
+   const tall=[0,5,2,7,8,0,4,2,6,3,0,5,8,2,5,0][tile]
    const sweep=drift+rnd(-.058,.163)
    for(let i=0;i<tall;i++){
-    const spread=(i-(tall-1)*.5)*.048
+    const spread=(i-(tall-1)*.5)*.052
     const x=peak+spread+rnd(-.065,.076)
     const lean=sweep+rnd(-.09,.096)+spread*.51
-    const h= .64+.19*(i%2)+rnd(-.102,.078)-Math.abs(spread)*.39
-    flick(x,.94,h,rnd(.011,.026),lean+.122,rnd(.53,.86),rnd(.09,.79))
+    const h=.666+.15*(i%2)+rnd(-.117,.092)-Math.abs(spread)*.58
+    flick(x,.94,h,rnd(.011,.022),lean+.123,rnd(.53,.86),rnd(.09,.79))
     if(i===1||i===3)flick(x+.046,.91,h*.819,rnd(.008,.017),lean+.246,.78,.61)
    }
    for(let j=0;j<3;j++){
     const x=rnd(.15,.83)
-    mass(x,1.08,rnd(.071,.171),rnd(.25,.54),drift+.052,rnd(.31,.55))
+    mass(x,1.08,rnd(.071,.171),rnd(.22,.396),drift+.052,rnd(.31,.55))
    }
    // Encoded touches of lighter and darker grass break the gradient
    // inside a clump in the compressed strip above a bank.
    for(let j=0;j<7;j++){
-    const u=rnd(.16,.826),h=rnd(.253,.518),bend=drift+rnd(-.138,.149)
+    const u=rnd(.16,.826),h=rnd(.212,.423),bend=drift+rnd(-.138,.149)
     const dye=rnd(.19,.696)
     rake(u,.95,rnd(.038,.081),h,bend,dye,0,rnd(.077,.43))
     if(j%3===1)flick(u-.019,.917,h*1.23,.015,bend+.127,dye+.119,.16)
@@ -146,9 +146,11 @@ export function swathPaint(seed,preview,{angleScale,meadowRange}){
     // views see a fan of brush tips rather than two crossed rectangles.
     local*=(.522+.577*t-.074*t*t);
     float bend=t*(.531+.469*t);
-    float h=root.w*(1.-.33*layer)*(.615+.385*detail);
+    // Lower envelope stays broad. A few taller brush tips cross
+    // the outline, with their height lost before the far handoff.
+    float h=root.w*(1.-.39*layer)*(.615+(.347+.246*swath.w)*detail);
     float gust=windPower*(currentAt(anchor)+.72*puff(anchor));
-    float fan=.37*sin(swath.y*2.18+2.87*side)-.29*layer;
+    float fan=.48*sin(swath.y*2.18+2.87*side)-.29*layer;
     vec2 drift=h*bend*vec2(swath.x+fan*.52+.381*gust,.22*swath.x+.21*gust+side*.23);
     vec2 dx=local+drift;
     float lift=h*(t-.152*max(0.,gust)*bend-.087*side*side+t*.081*sin(swath.y*1.38));
@@ -172,14 +174,14 @@ export function swathPaint(seed,preview,{angleScale,meadowRange}){
     float ripe=smoothstep(.41,.77,root.w);
     vec3 base=meadowInk(tone-.066+.037*ripe);
     vec3 dry=meadowInk(tone+.082+.054*ripe);
-    float crest=smoothstep(.222,.838,t);
-    vec3 body=mix(base*vec3(.636,.698,.763),dry,crest);
+    float crest=smoothstep(.384,.83,t);
+    vec3 body=mix(base*vec3(.44,.493,.547),dry,crest);
     body=mix(body,base*(.974+.096*t),overhead*.86);
     float open=preview?1.:opening(mix(anchor,world,.68));
     body=mix(meadowInk(swath.z+.016*gust),body,.15+.85*detail);
     colorAt=meadowLight(body,face,open,shade);
     float passed=clamp(.43+.62*face,0.,1.)*open*(1.-shade)*sky.x;
-    colorAt+=vec3(.054,.046,.017)*passed*crest*(.35+.65*ripe)*detail;
+    colorAt+=vec3(.081,.068,.031)*passed*crest*(.35+.65*ripe)*detail;
     if(!preview)colorAt=valleyAir(colorAt,world);
     float id=mod(swath.y+7.*layer,16.);
     stroke=(vec2(mod(id,4.),floor(id/4.))+vec2(.5+.457*side,.048+.903*t))*.25;
@@ -205,7 +207,7 @@ export function swathPaint(seed,preview,{angleScale,meadowRange}){
     float mask=dab.a*(1.-smoothstep(.291,.452,edge))*smoothstep(.041,.284,grade.x+.058*dab.r);
     float opacity=brushCoverage(mask,.419);
     vec2 load=clamp(dab.rg/max(.18,dab.a),0.,1.);
-    float mark=(load.x-.47)*.274;
+    float mark=(load.x-.47)*.32;
     float dry=load.g*smoothstep(.38,.8,grade.x)*.177*grade.z;
     vec3 c=colorAt+grade.y*vec3(1.,.97,.724)*(mark+dry)*grade.w;
     gl_FragColor=vec4(c,opacity);

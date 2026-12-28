@@ -249,3 +249,10 @@ ST 编号均指 Gilman 和 Watson 为佛罗里达大学 IFAS 撰写的树木资�
 - [EcoLearn，EcoSynth 草地覆盖](https://github.com/jgain/EcoLearn/blob/eb0e3a3ffd68d7196bd697861b3423ba972f9bb9/EcoSynth/viewer/grass.cpp#L145-L176)（GPL-3.0-or-later）使用树冠范围和物种属性影响林下覆盖。森径直接从模型的挂点取样，按飘落终点建立空间索引，在相邻冠幅相交处按距离和局部密度选一棵来源树，保留各自笔刷。仅借鉴思路。
 - [ObjectTalk 的草丛着色器](https://github.com/goossens/ObjectTalk/blob/743dac6e3f0f260ec022559af69a3b5ffd7085d0/shaders/grass/common.glsl#L95-L132)（MIT）将主风向和单丛偏转分开。这里地表枯秆按丛弯曲后固定在坡面，不再逐帧计算风摆。
 - [Three.js r180 纹理上传](https://github.com/mrdoob/three.js/blob/r180/src/renderers/webgl/WebGLTextures.js#L878-L879)（MIT）用于核对画布行方向和预乘透明度。叶堆在建场时从树冠图集重取剪影，着色器再赋予该树种的秋色和枯化程度。
+
+## 巨木溪谷的松根和林下群落
+
+- `tree.black-pine-ink` 沿用日本黑松 *Pinus thunbergii*。关于向阳、排水良好的砂土或壤土，参考 [Thunderhead 栽培品种资料对 RHS 的转述](https://github.com/plantcards-app/Timber/blob/634d2da64f62e8b1eb78ab24892dcc21324c3a73/data/held-photos/2026-11-05/entry-0.json#L26)。[辐射松笔记](https://github.com/busterbenson/notes/blob/49e4d4f928eeac682caa9f778cefb4e069aeb8aa/archive/trees/trees/pinaceae.monterey-pine.yml#L232)只作同属侧根铺展的形态参考。未核实原始研究，不能据此推定黑松的根深、根幅或年龄。`tree.windswept-pine` 保留横枝崖松原型，种未定。
+- 根颈与主干相接，外侧逐渐收细并没入支撑面。参考 [ProcThreeTree 的地表选路](https://github.com/SamG-Coder/ProcThreeTree/blob/bbe13c79278018be4f96082447a7b3b89479cad7/src/root-growth.js#L109-L145)（bbe13c7，[MIT](https://github.com/SamG-Coder/ProcThreeTree/blob/bbe13c79278018be4f96082447a7b3b89479cad7/LICENSE)）。溪谷保留原画骨架的水平走向，按每株实际坡面与岩台调整高度，各级网格共用相同落点。未引入其代码。根尖中心藏入表面的深度取末端半径加 5 厘米，背坡高岩下再加至多 13 厘米是消除悬空的画面余量，不推断实体岩石可被穿透或地下根系的真实深度。
+- [蕨类园艺资料](https://github.com/toursodis/DS_proj/blob/da776fe85a25e07c4e9dcaf90029ea5a3c1525df/data/document_31966.txt#L2-L5)提供湿润、遮阴的生境参考。以 `plant.fern` 表现湿阴凹地，`plant.sorrel` 表现林下低矮地被，`plant.tuft` 留在较开阔的林缘和岸坡。均按生活型选材，未鉴定野生种。用树冠覆盖、溪岸高差、微地形和根间积土估计适生位置，避开常水位、通行带和木石占地。枯巨木根间有庇护，树冠遮阴另算。阈值和密度为构图参数，拖动光源只改变受光。
+- 横枝崖松单株保留六个不等粗的根张，其中三条从主根截面分出较细的侧根。根颈底面与地面齐平，幼株期以同一根颈为中心伸展。轮廓取自风口岩松的画面设计，分叉数量、转折点和斜伸方向不作为树种鉴定依据。长枝上的松针归并为层层错开的短枝簇，针束仅在末端点出。沿用林间集的长枝骨架与干笔，横向笔触的形状来自原画风格，未模拟逐针分生或长期风损。
