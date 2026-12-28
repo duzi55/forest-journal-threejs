@@ -129,8 +129,11 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
    }
   }
   require(total>0,'No grass in visible range')
+  const {index,drawRange}=stands.geometry
+  for(let i=0;i<drawRange.count;i+=3)hash=Math.imul(hash^index.getX(i),16777619)
   return counts.join('/')+'@'+hash
  }
+ const stands=scene.getObjectByName('远坡草带')
  const headwaters=checkHeadwaters(T,scene,model,require)
  const path=[0,-10,-19,-25,-29,-33,-38,-46,plan.endZ]
  const outward=path.map(sample)
@@ -293,6 +296,8 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  require(geology?.count===terrain.position.count,'Missing deposition field')
  let creases=0,benches=0,fans=0,highJoints=0
  // Count the headwall at the reference view. The index tail contains stale cells.
+ const ridgeTriangles=ridge.geometry.index.count/3
+ require(ridgeTriangles<=235000,'Horizon triangle budget '+ridgeTriangles)
  const cliffVertex=i=>terrain.ridge.getX(i)>2&&terrain.ridge.getZ(i)===0&&terrain.ridge.getW(i)===0
  let cliffTriangles=0,cliffVertices=0
  const indices=ridge.geometry.index,ridgeCount=Math.min(indices.count,ridge.geometry.drawRange.count)
@@ -522,7 +527,6 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  wind.value=0
  const cleared=capture()
  require(difference(frames[0],cleared,0,0,1,1)<.025,'Cloud return changed the landscape')
- const stands=scene.getObjectByName('远坡草带')
  require(stands?.material.uniforms.sunFilterMap===sun.sunFilterMap&&stands.geometry.drawRange.count>0,'Missing sunlit meadow stands')
  for(const key of ['ink','meadowRange','angleScale'])require(
   stands.material.uniforms[key]===tufts.material.uniforms[key],'Detached far meadow '+key)
@@ -534,8 +538,22 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  stands.visible=true
  const upland=stands.geometry.attributes.upland
  const roots=stands.geometry.attributes.position
- let highTufts=0
- for(let i=0;i<upland.count;i+=6)if(upland.getX(i)&&roots.getZ(i)< -164&&roots.getX(i)<0)highTufts++
+ // Measure the unbent brush from its root to its tip at the reference
+ // resolution. The clump may cover more ground, but must not grow taller.
+ const loads=stands.geometry.attributes.load
+ const tip=new T.Vector3(),foot=new T.Vector3()
+ let highTufts=0,peakGrassPx=0
+ for(let i=0;i<upland.count;i+=6)if(upland.getX(i)&&roots.getZ(i)< -164&&roots.getX(i)<0){
+  highTufts++
+  const height=loads.getZ(i+3)-loads.getZ(i+2)
+  require(height>.4&&height<.9,'Outsize mountain grass '+height)
+  foot.fromBufferAttribute(roots,i+2)
+  tip.copy(foot).y+=loads.getZ(i+3)
+  foot.project(camera)
+  if(Math.abs(foot.x)<1&&Math.abs(foot.y)<1)
+   peakGrassPx=Math.max(peakGrassPx,405*(tip.project(camera).y-foot.y))
+ }
+ require(peakGrassPx>2&&peakGrassPx<4.5,'Mountain grass projection at 810p '+peakGrassPx)
  require(highTufts>250,'Missing western mountain grass '+highTufts)
  require(meadowDelta>.2,'Grass stands invisible below the roots '+meadowDelta)
  wind.value=.3
@@ -824,14 +842,14 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   }
   setSunDirection(null)
  }
- const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,fogShift,mistDelta,meadowDelta,hillsideDelta,highTufts,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
+ const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,fogShift,mistDelta,meadowDelta,hillsideDelta,highTufts,peakGrassPx,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
  shadow.dispose()
  clearScene(scene)
  clearScene(model.sky.scene)
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,cliffTriangles,cliffVertices,benches,fans},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
+ return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,ridgeTriangles,cliffTriangles,cliffVertices,benches,fans},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`

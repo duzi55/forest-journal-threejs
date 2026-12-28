@@ -217,7 +217,7 @@ function strata(u,fault){
 // stations along its crest [z,x,elevation,left run,right run]. Let their
 // sides sink into the actual triangle surface, outside the flight bounds.
 function foothills(points,bands,ids,heightAt,rockwork){
- function spur(stations,phase){
+ function spur(stations,phase,western=false){
   const across=57
   let row=0
   for(let i=1;i<stations.length;i++){
@@ -252,13 +252,28 @@ function foothills(points,bands,ids,heightAt,rockwork){
      const along=z+.32*(x-center)+phase
      const notch=Math.max(0,1-Math.abs(along+175)/7,1-Math.abs(along+140)/5.7,1-Math.abs(along+158)/3.7)
      const groove=notch*(.082+.11*ramp(1,9))*(1-ramp(16,28))
-     const taper=1-lerp(q,fall+groove,smooth(z,-236,-198))
+     let profile=fall+groove,offset=0
+     if(western){
+      // The dip slope follows the spine. An oblique seam is worn away
+      // on either side of the nose, so it never forms a freestanding cap.
+      const width=smooth(x,-97,-81)*(1-smooth(x,-73,-55))
+      const ledge=smooth(z,-168,-155)-smooth(z,-155,-153)
+      const cleft=Math.max(0,1-Math.abs(x+71)/2.6)
+      const slant=.24*(x+78)+.48*sin(.67*x)-1.6*cleft
+      const cut=.184*width*ledge*(1-.76*cleft-.021*(x+78))
+      offset=width*(slant*smooth(z,-176,-157)*(1-smooth(z,-153,-136))+
+       1.05*smooth(z,-164,-155)-1.31*smooth(z,-155,-153)+.26*smooth(z,-153,-146))
+      const grade=jx<0?.39*q+.61*ramp(7,28):
+       .18*q+.37*ramp(4,19)+.45*ramp(17,28)
+      profile=grade-cut*(1-q)+groove*.31
+     }
+     const taper=1-lerp(q,profile,smooth(z,-236,-198))
      const chip=.13*sin(.41*x+.11*z)+.094*cos(.22*x-.73*z)
      // A cap of resistant rock breaks into ledges along the strike.
      // The cuts die at the sides of each spur, never crossing the rim.
      const strike=x-.34*z+.36*chip
      const bed=smooth(strike,-33,-29)*(1-smooth(strike,4,11))
-     const slip=bed*(.78*smooth(along,-162,-160)-.98*smooth(along,-149,-147))
+     const slip=(western?.31:1)*bed*(.78*smooth(along,-162,-160)-.98*smooth(along,-149,-147))
      const y=lerp(ground,crest+chip+slip,taper)
      const talus=exposure*ramp(7,10)*(1-ramp(10,15))+
       crumble*4*ramp(18,21)*(1-ramp(21,26))
@@ -274,7 +289,7 @@ function foothills(points,bands,ids,heightAt,rockwork){
      const lipSoil=1-ramp(4,7)+.68*ramp(9,13)*(1-ramp(15,17))
      rockwork.push(notch,talus,.53*lipSoil+.47*smooth(shelter,.11,.59))
      const p=points.length/3
-     points.push(x,y,z)
+     points.push(x,y,z+offset)
      const raised=smooth(y-join,.18,3.25+outer*3.8)
      bands.push(outer,.52+.103*chip,1,raised)
      if(s&&row)ids.push(p-across-1,p-1,p-across,p-1,p,p-across)
@@ -284,8 +299,9 @@ function foothills(points,bands,ids,heightAt,rockwork){
  }
  spur([[-254,-157,-12,57,63],[-229,-139,14,53,64],[-204,-112,14.7,49,53],[-196,-105,13.02,47,52],
   [-186,-91,13.27,43,48],[-181,-86,14.74,42,49],[-178,-84,14.23,40,48],[-175,-83,12.98,40,45],[-172,-82,12.24,36,42],
-  [-166,-78,11.28,29,38],[-162,-74,12.17,29,34],[-155,-69,11.64,31,32],[-153,-67,9.98,31,34],[-145,-63,9.43,31,37],
-  [-140,-56,8.27,27,31],[-133,-50,6.72,27,24],[-124,-43,4.85,19,17],[-120,-39,2.81,14,18],[-116,-34,-2,13,19]],2.6)
+  [-166,-78,11.28,29,38],[-162,-74,12.17,29,34],[-155.5,-69.4,11.69,31,32],
+  [-155,-69,11.64,31,32],[-153,-67,10.08,31,34],[-152.25,-66.65,9.87,31,34],[-145,-63,9.16,31,37],
+  [-140,-56,7.8,27,31],[-133,-50,6.72,27,24],[-124,-43,4.85,19,17],[-120,-39,2.81,14,18],[-116,-34,-2,13,19]],2.6,true)
  spur([[-234,-89,-12,42,72],[-207,-76,8.86,41,56],[-193,-62,9.24,34,45],
   [-187,-55,9.02,26,35],[-179,-51,8.72,24,29],[-171,-43,6.01,23,34],
   [-161,-39,4.93,20,28],[-154,-29,4.08,16,23],[-146,-19,1.56,13,24],
@@ -313,7 +329,7 @@ function uplands(ground,stain){
   points.push(x,y,z);bands.push(0,pigments.getX(at),pigments.getZ(at),0)
   // Keep every exact ground vertex in the seam, spacing the far folds
   // at a coarser interval without deleting any corner of the first ring.
-  const step=slot<w?2:3
+  const step=slot<w?3:4
   if(slot%step===0||slot===w||slot===w+h||slot===w*2+h)columns.push({x,y,z,slot})
  }
  const n=rim.length
@@ -323,7 +339,7 @@ function uplands(ground,stain){
  for(const [i,a] of columns.entries()){
   const b=columns[(i+1)%columns.length]
   const turn=Math.abs(Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z))
-  const count=Math.ceil(turn/(a.z< -93?.0034:.023))
+  const count=Math.ceil(turn/(a.z< -93?.0068:.029))
   samples.push(a)
   for(let j=1;j<count;j++){
    const t=j/count,slot=Math.min(n-1,Math.round(lerp(a.slot,b.slot||n,t)))
@@ -340,8 +356,12 @@ function uplands(ground,stain){
  }
  // Walk outward through the near plateau, the two western escarpments
  // and the cooler walls on the opposite side of the valley.
- const rows=[.018,.042,.083,.128,.192,.267,.361,.472,.587,.705,.782,.835,.873,.898,.928,.969,1]
- for(let k=1;k<=4;k++)for(const t of [.083,.153,.243,.326,.422,.518,.579,.671,.739,.749,.781,.792,.806,.85,.884,.892,.913,.928,.94,.957,.976,.985,1])rows.push(k+t)
+ const rows=[.018,.052,.128,.204,.31,.472,.587,.705,.792,.835,.898,.948,1]
+ // The outer silhouettes need samples at changes in grade only.
+ // Retain the lip and toe of each break and the shared ridge at t=1.
+ const inner=[.112,.243,.326,.518,.579,.671,.749,.792,.83,.892,.928,.957,.976,1]
+ const outerRows=[.16,.326,.579,.671,.749,.792,.892,.928,.976,1]
+ for(let k=1;k<=4;k++)for(const t of k<=2?inner:outerRows)rows.push(k+t)
  rows.push(5.28)
  for(const [index,{x,y,z,slot}] of samples.entries()){
   const next=samples[index+1]?.slot??n
@@ -482,6 +502,29 @@ function uplands(ground,stain){
     // Blend samples from stable projections, never their UVs.
     vec3 w=rockWeight(n);
     vec2 block=rockMark(brush,world,w,vec2(.0064,.008))-.47;
+    // Valleys hold the cool wash. The same crest can catch light from
+    // either direction without turning into a continuous pale outline.
+    float opposed=smoothstep(-.22,.43,-dot(angle,beam.xz));
+    float altitude=smoothstep(6.,41.,world.y);
+    float low=(1.-altitude)*smoothstep(188.,351.,dist);
+    float haze=.27+.58*smoothstep(246.,887.,dist)+.055*opposed+.107*low;
+    vec3 shade=mix(vec3(.462,.597,.681),vec3(.719,.806,.91),smoothstep(1.83,4.94,band));
+    shade=mix(shade,vec3(.669,.769,.921),.48*opposed);
+    float daylight=opening(world);
+    float wall=smoothstep(-.13,.93,face);
+    // The two outer ranges only need a broad stroke and the shared
+    // direct light, cloud shadow and atmospheric perspective.
+    float distant=smoothstep(3.32,3.64,band);
+    vec3 massif=vec3(0.);
+    if(distant>0.){
+     float broad=daylight*smoothstep(-.074,.945,face+.067*block.x);
+     massif=vec3(.231,.341,.452)+.11*(n.y-.48)+dot(block,vec2(.107,.068));
+     massif+=vec3(.256,.231,.165)*broad*(.64+.36*smoothstep(.39,.88,n.y));
+     if(distant>=1.){
+      gl_FragColor=vec4(wash(mix(massif,shade,clamp(haze,.1,.91)),wall,0.),1.);
+      return;
+     }
+    }
     vec2 split=rockMark(brush,world,w,vec2(.015,.017))-.47;
     float drag=block.x,dry=block.y,tooth=split.x;
     vec2 flatMark=texture2D(brush,p*.067).rg-.47;
@@ -499,7 +542,6 @@ function uplands(ground,stain){
      turf=mix(turf,load,contact);
      facing=mix(face,brokenPlane(face+.071*chip),.48*contact);
     }
-    float daylight=opening(world);
     vec3 grass=valleyAir(meadowLight(turf,facing,daylight,0.),world);
     // Three independent samples. The rock beds dip across the range.
     // Long marks follow the bedding. Chutes cut down through the beds.
@@ -522,7 +564,6 @@ function uplands(ground,stain){
     float weather=seamA*.62+seamB*.89+seamC;
     float joint=paintStep(.115,.038,scree.y+.32*dry)*(1.-smoothstep(.52,.92,n.y));
     float fracture=paintStep(.113,.053,seam.g+.41*seam.x);
-    float wall=smoothstep(-.13,.93,face);
     float chisel=brokenPlane(face+.049*seam.y+.028*scree.y);
     // A distant bed should read as one lit mass, not a highlight per chip.
     float cliff=smoothstep(2.25,2.6,band)*(1.-smoothstep(0.,.45,soilCover));
@@ -568,14 +609,7 @@ function uplands(ground,stain){
     vec3 mineral=mix(rock,moss,pasture);
     float grassland=binding*nearSlope*(1.-erosion)*(1.-rubble);
     mineral=mix(mineral,fieldLit,.62*grassland);
-    // Valleys hold the cool wash. The same crest can catch light from
-    // either direction without turning into a continuous pale outline.
-    float opposed=smoothstep(-.22,.43,-dot(angle,beam.xz));
-    float altitude=smoothstep(6.,41.,world.y);
-    float low=(1.-altitude)*smoothstep(188.,351.,dist);
-    float haze=.27+.58*smoothstep(246.,887.,dist)+.055*opposed+.107*low;
-    vec3 shade=mix(vec3(.462,.597,.681),vec3(.719,.806,.91),smoothstep(1.83,4.94,band));
-    shade=mix(shade,vec3(.669,.769,.921),.48*opposed);
+    mineral=mix(mineral,massif,distant);
     float air=.276+.19*smoothstep(110.,256.,dist)+.116*opposed;
     haze=mix(haze,air,apron);
     vec3 stone=mix(mineral,shade,clamp(haze,.1,.91));

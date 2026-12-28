@@ -1,4 +1,5 @@
-export {beds,easternBench,jointFaces} from './headwall.js'
+import {escarpment} from './headwall.js'
+export {beds,easternBench} from './headwall.js'
 import {rockFoot} from './scarp.js'
 import {BufferGeometry,BufferAttribute} from 'three'
 import {SimplexNoise} from 'three/addons/math/SimplexNoise.js'
@@ -10,20 +11,6 @@ let state=1823
 const field=new SimplexNoise({random:()=>((state=Math.imul(1664525,state)+1013904223)>>>0)/4294967296})
 const noise=(x,z)=>field.noise(x,z)
 
-// Sections in local metres. Each station holds distance along the divide,
-// the lip's forward offset, elevation, exposed thickness and scarp run.
-const escarpment=[
- [-250,-50,0,8,8],[-202,-31,67,20,15],[-177,-27,82,19,14],
- [-148,-24,86,22,14],[-136,-15,89,19,11],[-126,-18,84,21,14],
- [-110,-15,82,22,8],[-100,-14,92,32,11],[-91,-11,94,26,10],
- [-81,-13,107,32,10],[-73,-11,106,28,11],[-70,-16,99,27,11],
- [-64,-20,92,22,10],[-61,-23,91,21,14],[-49,-28,78,21,12],
- [-34,-26,77,28,13],[-26,-21,81,29,10],[-17,-19,79,26,9],
- [-12,-21,75,21,11],[4,-25,67,24,9],[16,-30,61,17,14],
- [23,-35,55,13,13],[39,-37,56,17,9],[51,-39,55,20,6],
- [57,-46,48,15,10],[81,-48,41,19,8],[107,-44,31,8,15],
- [147,-59,36,8,12],[213,-49,5,4,9],[250,-55,0,0,5]
-]
 const spur=[
  [-250,25,2,1,6],[-179,30,52,17,14],[-141,46,60,21,11],
  [-126,41,52,24,9],[-118,30,52,19,12],[-113,27,46,17,14],

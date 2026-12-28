@@ -45,7 +45,9 @@ export function incise(points,bands,ids,rockwork,rim,ringEnd){
   if(a<rim&&b<rim)return -1
   const dx=points[3*b]-points[3*a],dz=points[3*b+2]-points[3*a+2]
   const size=dx*dx+dz*dz
-  if(size<(points[3*a+2]< -382?.57:1.55))return -1
+  // Stop at a 1.36 m edge even at the divide. Shorter splits there
+  // mostly produced subpixel triangles beneath the stream.
+  if(size<1.86)return -1
   const x=points[3*a]+dx*.5,z=points[3*a+2]+dz*.5
   if(z> -116||z< -500||x>5||x< -270)return -1
   const key=a*keyBase+b

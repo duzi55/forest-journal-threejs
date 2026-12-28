@@ -45,12 +45,14 @@ export function pastureMap(g){
    const reach=channel(x,z)
    if(reach&&reach.d<reach.w+3.25)continue
    if(z> -120&&waterMargin(x,z)<2.6)continue
-   const w=z< -216?3:r()<.38?1:2,tilt=r()<.48?0:Math.sign(Math.sin(phase))
+   // Widen the clump gradually, never the height of the plants.
+   // Sample integer terrain cells so both ends stay on the same slope.
+   const w=r()<.42*Math.max(0,(z+266)/164)?1:2,tilt=r()<.48?0:Math.sign(Math.sin(phase))
    const left=top(x-w,z-tilt),right=top(x+w,z+tilt)
    const dx=(right-left)/(2*w),dz=(top(x,z+1)-top(x,z-1))*.5
    if(!Number.isFinite(dx+dz)||Math.abs(left+right-2*y)>.46||Math.hypot(dx,dz)>.51)continue
    write([[x-w,left,z-tilt],[x,y,z],[x+w,right,z+tilt]],dx,dz,
-    (.63+.72*r())*(w===3?1.22:1),.32+.23*group+.23*r())
+    (.43+.43*r()),.32+.23*group+.23*r())
   }
  }
 }

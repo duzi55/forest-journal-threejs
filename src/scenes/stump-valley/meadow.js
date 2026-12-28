@@ -82,26 +82,36 @@ export function meadowStands(ground,cells,ink,cover){
    varying float coarse;
    varying vec3 pigment;
    void main(){
-    float range=length(cameraPosition-position)*angleScale;
+    float crest=step(0.,load.z);
+    float distanceToEye=length(cameraPosition-position);
+    float range=distanceToEye*angleScale;
     float weight=smoothstep(meadowRange.z,meadowRange.y,range)*(1.-smoothstep(88.,148.,range));
     // Broad strokes take over from short tufts. The last transition
     // leaves the matching deposit and brush marks on the hillside.
-    if(upland>.5)weight=1.-smoothstep(210.,345.,range);
+    if(upland>.5){
+     // Use the projected height of a whole stand. A short one can
+     // flatten into the painted slope before a tall one beside it.
+     float height=load.z/(crest-.18);
+     float pixels=height*1002.4/max(range,1.);
+     weight=smoothstep(1.35,3.9,pixels)*(1.-smoothstep(210.,345.,range));
+    }
     float sway=currentAt(position)*windPower;
     float h=load.z*(1.+.13*sway);
     vec3 at=position+vec3(h*(.49+.36*sway),h,.21*h)*weight;
     at.y-=.03+.35*(1.-weight);
     vec3 n=normalize(vec3(slope.x,1.,slope.y));
     float shade=shadowAt(at+vec3(0.,.07,0.),1.,receiverSlope(n));
-    float crest=step(0.,load.z);
-    vec3 c=meadowInk(load.w+mix(-.07,.12,crest))*mix(.75,1.17,crest);
-    pigment=valleyAir(meadowLight(c,dot(n,beam),opening(at),shade),at);
-    if(upland>.5){
+    float incident=opening(at);
+    vec3 c;
+    if(upland<.5){
+     c=meadowInk(load.w+mix(-.07,.12,crest))*mix(.75,1.17,crest);
+     pigment=valleyAir(meadowLight(c,dot(n,beam),incident,shade),at);
+    }else{
      // Dense tufts shade one another. Use the slope illumination
      // and reduce tip contrast as the atlas becomes subpixel.
-     float reach=smoothstep(119.,302.,length(cameraPosition-position));
-     vec3 body=meadowInk(load.w+.054*crest)*mix(.79,1.01,crest);
-     vec3 lit=meadowLight(body,dot(n,beam),opening(at),shade);
+     float reach=smoothstep(119.,302.,distanceToEye);
+     c=meadowInk(load.w+.054*crest)*mix(.79,1.01,crest);
+     vec3 lit=meadowLight(c,dot(n,beam),incident,shade);
      vec3 haze=mix(vec3(.083,.137,.19),vec3(.478,.605,.684),sky.x);
      pigment=mix(valleyAir(lit,at),mix(lit,haze,.65),.19+.73*reach);
     }

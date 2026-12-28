@@ -5,7 +5,7 @@ import {build} from 'esbuild'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const {outputFiles}=await build({entryPoints:['scripts/watershed/relief.js'],bundle:true,write:false,format:'esm',platform:'node'})
-const {watershed,streams,beds,easternBench,jointFaces}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'))
+const {watershed,streams,beds,easternBench}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'))
 const {geometry,area,roof}=watershed()
 const w=geometry.userData.rowLength,p=geometry.attributes.position
 const x0=-246,z0=-135,step=3,rows=[]
@@ -34,7 +34,7 @@ await MeshoptSimplifier.ready
 let source=0,reduced=0,worst=0
 const cliffs=[...beds,...easternBench].map(bed=>{
  const vertices=new Map(),xyz=[],indices=[]
- for(const {corners} of jointFaces(bed)){
+ for(const {corners} of bed.faces()){
   const face=corners.map(q=>{
    if(!vertices.has(q)){
     vertices.set(q,xyz.length/3)
@@ -45,7 +45,7 @@ const cliffs=[...beds,...easternBench].map(bed=>{
   for(let j=2;j<face.length;j++)indices.push(face[0],face[j-1],face[j])
  }
  const [lod,error]=MeshoptSimplifier.simplify(Uint32Array.from(indices),Float32Array.from(xyz),3,
-  96*3,.65,['ErrorAbsolute','RegularizeLight'])
+  96*3,bed.error,['ErrorAbsolute','RegularizeLight'])
  source+=indices.length/3
  reduced+=lod.length/3
  worst=Math.max(worst,error)
@@ -57,8 +57,22 @@ const cliffs=[...beds,...easternBench].map(bed=>{
   }
   return used.get(i)
  })
- return [bed[1],points,faces]
+ return [bed.depth,points,faces]
 })
+// The western divide must remain one connected mesh after reduction.
+// Check topology before the runtime separates normals along hard seams.
+assert.equal(beds.length,1,'Detached blocks on the western divide')
+const [,points,faces]=cliffs[0]
+const links=Array.from({length:points.length/3},()=>[])
+for(let i=0;i<faces.length;i+=3){
+ const a=faces[i],b=faces[i+1],c=faces[i+2]
+ links[a].push(b,c)
+ links[b].push(a,c)
+ links[c].push(a,b)
+}
+const reached=new Set([0])
+for(const i of reached)for(const j of links[i])reached.add(j)
+assert.equal(reached.size,links.length,'Disconnected western headwall')
 assert.ok(reduced>0&&reduced<=5500,'Headwall triangle budget '+reduced)
 console.log('Headwall triangles',source,'->',reduced,'max simplifier error',worst)
 const file='src/scenes/stump-valley/western-pass.json'

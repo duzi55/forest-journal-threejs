@@ -1,12 +1,12 @@
 import {BufferAttribute} from 'three'
-import {beds,jointFaces} from './headwall.js'
-const shells=beds.map(bed=>jointFaces(bed))
+import {beds} from './headwall.js'
+const shells=beds.map(bed=>bed.faces())
 // Project each polygon onto the drainage raster. A sloping apron of talus
 // builds up around its submerged foot and tapers away from the contact.
 export function rockFoot(w,h){
  const roof=new Float32Array(w*h).fill(-100),toeY=roof.slice()
  for(const [index,shell] of shells.entries()){
-  const thickness=beds[index][5]
+  const thickness=beds[index].thickness
   for(const {corners} of shell)for(let j=2;j<corners.length;j++){
    const a=corners[0].p,b=corners[j-1].p,c=corners[j].p
    const bx=b.x-a.x,bz=b.z-a.z,cx=c.x-a.x,cz=c.z-a.z
