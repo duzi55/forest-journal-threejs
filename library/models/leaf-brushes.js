@@ -4,102 +4,116 @@ import {dryStroke} from '../../src/materials/dry-stroke.js'
 // All drawings use local coordinates. The twig grows along +X. Grey is
 // variation in the loaded pigment, never a light-facing side of a leaf.
 // A tile contains a gesture or a short shoot, not a photograph of a crown.
+// Each family keeps its outline even on the broadest strokes. The lobes
+// and notches are cuts in the silhouette, so they survive a change of sun.
 const shapes={
- maple:`M-62 1 Q-41 -1 -41 -10 L-58 -35 L-33 -29 L-37 -45
-  L-18 -35 L-8 -40 L-5 -18 Q4 -48 28 -66 L27 -49 L43 -47
-  L26 -27 L20 -14 L44 -21 L43 -13 L81 0 L45 12 L51 23
-  L18 15 L37 39 L29 40 L35 63 Q14 55 2 35 L-6 20 L-6 39 L-23 34
-  L-43 46 L-39 29 L-61 31 L-43 13 Q-39 4 -62 1Z`,
- ginkgo:`M-84 3 Q-33 -2 -13 -34 L17 -66 Q26 -78 40 -66
-  Q60 -63 55 -47 Q74 -46 68 -32 Q78 -22 71 -10
-  L61 -5 Q41 -6 23 0 Q44 4 71 5 Q83 22 67 31
-  Q68 44 54 46 Q51 61 38 59 Q27 75 14 65 L-13 34 Q-32 9 -83 8Z`,
- oak:`M-78 1 Q-69 -3 -61 -12 C-75 -28 -50 -42 -39 -28
-  Q-20 -17 -29 -35 C-42 -60 -11 -68 -5 -43 Q2 -20 11 -39
-  C10 -61 43 -55 39 -34 Q31 -18 51 -26 C83 -36 92 12 62 19
-  Q24 18 39 32 C53 51 20 65 10 43 Q4 26 -3 42
-  C-14 62 -43 54 -34 34 Q-28 20 -49 31 Q-70 32 -60 14 L-78 5Z`,
- apple:`M-77 0 Q-56 -9 -56 -26 C-41 -70 27 -60 51 -26
-  Q59 -13 79 -6 Q67 6 55 24 C24 66 -48 59 -57 20 Q-59 7 -77 4Z`,
- birch:`M-78 -3 Q-46 -14 -51 -40 L-26 -48 L-5 -46 L9 -49 L23 -35
-  L26 -38 L47 -22 L49 -25 L59 -12 L84 -2 L59 8 L45 24 L37 21
-  L17 42 L10 37 L-2 48 L-31 48 L-39 37 L-50 34 Q-52 12 -78 3Z`,
- cherry:`M-84 4 Q-54 -28 -19 -34 L-7 -30 L1 -36 Q44 -31 58 -15
-  L85 -7 Q66 2 42 23 L41 18 Q8 37 -7 33 L-19 29 Q-43 29 -84 4Z`,
- honey:`M-78 3 Q-26 -41 31 -54 C84 -60 88 -9 65 19
-  Q43 63 -16 42 Q-53 32 -78 3Z`,
- silver:`M-75 0 L-48 -32 Q-24 -58 4 -43 L31 -36 L27 -30
-  Q53 -17 82 3 L46 17 L48 22 L17 31 L18 37 Q-45 55 -51 15Z`
+ maple:`M-76 2 Q-49 0 -42 -10 L-58 -34 L-31 -30 L-27 -43
+  L-5 -24 Q1 -46 29 -65 L26 -45 L39 -45 L24 -17
+  L46 -22 L44 -13 L81 -2 L44 14 L50 23 L19 16
+  L38 42 L30 41 L33 63 Q8 54 -5 22 L-12 39 L-38 45
+  L-34 32 L-59 33 L-41 12 Q-43 5 -76 4Z`,
+ ginkgo:`M-84 3 Q-36 0 -8 -38 L20 -69 Q43 -80 62 -49
+  Q78 -30 70 -13 Q50 -6 14 0 Q43 3 72 12 Q76 45 41 62
+  Q20 78 6 59 L-17 30 Q-43 9 -84 8Z`,
+ oak:`M-83 1 L-58 -7 C-80 -44 -46 -54 -31 -30 Q-13 -15 -21 -40
+  C-29 -72 18 -65 13 -36 Q8 -14 33 -29 C93 -64 99 45 46 28
+  Q18 12 25 39 C31 63 -19 68 -18 37 Q-14 15 -35 33
+  C-56 51 -75 28 -57 10Z`,
+ birch:`M-73 4 Q-69 -58 -12 -52 Q21 -50 36 -28 L31 -22 Q55 -5 72 3
+  L27 30 L28 34 Q-50 75 -73 4Z`,
+ cherry:`M-80 5 C-60 -37 -12 -45 27 -25 Q46 -15 76 -16 Q52 -1 37 13 C-4 41 -49 40 -80 5Z`,
+ apple:`M-76 2 Q-52 -62 -2 -56 Q42 -53 69 -13 L82 0
+  Q39 55 3 58 Q-55 62 -76 2Z`,
+ honey:`M-82 1 Q-30 -9 -1 -39 C63 -95 102 5 52 40 Q27 59 -9 34
+  Q-49 5 -82 5Z`,
+ silver:`M-74 -2 Q-34 -55 -1 -39 L30 -26 L24 -20 L82 6
+  L13 34 Q-41 53 -74 -2Z`
 }
 const {cos,sin,floor,hypot,PI}=Math
 const grey=f=>'rgb('+Array(3).fill(Math.round(255*f)).join(',')+')'
 
-// Real negative space at a notch, not a dark line across a solid disc.
-// Short marks stay inside the leaf and share the original dry brush.
+// Eleven washes, three broken strokes and two accents per sheet.
+// Choose by tile, never by frame or viewing distance.
 function broad(c,path,stroke,r,key,tile){
- const swing=r(-.22,.22)
+ const swing=r(-.21,.21),tilt=tile%2?1:-1,load=r(.46,.59)
+ const wash=tile<11,accent=tile>=14
  function leaf(x,y,angle,scale,squash,tone){
   c.save()
   c.translate(x,y);c.rotate(swing+angle)
-  c.transform(scale,r(-.11,.11)*scale,r(-.077,.093)*scale,squash*scale,0,0)
+  c.transform(scale,r(-.12,.12)*scale,r(-.08,.1)*scale,squash*scale,0,0)
   c.fillStyle=grey(tone);c.strokeStyle=c.fillStyle
-  c.lineWidth=4;c.lineJoin='round';c.globalAlpha=.29;c.stroke(path)
-  c.globalAlpha=1;c.fill(path);c.clip(path)
-  for(let j=0;j<8;j++){
-   const a=r(-.44,.47),z=r(-38,37)
-   stroke(r(-42,52),z,r(36,115),r(7,28),a,grey(tone+r(-.19,.19)),r(.4,.89))
-  }
-  if(key==='ginkgo'||key==='maple'){
-   // Forked ribs fan out from the base. Vary the brush load across
-   // the fan, never from a fixed up or left direction.
-   const n=key==='maple'?5:7,spread=key==='maple'?1.2:.57
-   for(let j=0;j<n;j++){
-    const a=spread*(j*2/(n-1)-1)+r(-.045,.045)
-    const length=r(31,54)
-    stroke(-39+cos(a)*length,sin(a)*length,2*length,r(2,8),a,grey(r(.28,.77)),.66)
+  c.lineWidth=wash?8:3;c.lineJoin='round';c.globalAlpha=.56;c.stroke(path)
+  c.globalAlpha=1;c.fill(path)
+  if(key==='birch'||key==='cherry'||key==='ginkgo'){
+   // Lift a few bristles at the edge of the wet pigment. Their positions
+   // follow the species contour and never depend on the camera or sun.
+   for(let j=0;j<9;j++){
+    const a=j*2.4,d=r(4,11)
+    c.save()
+    c.translate(cos(a)*d,sin(a)*d)
+    c.globalAlpha=r(.49,.84)
+    c.beginPath()
+    c.ellipse(cos(a)*49,sin(a)*42,42,11,a+r(-.47,.47),0,PI*2)
+    c.clip();c.fill(path);c.restore()
    }
-  }else if(tile%3!==2){
-   stroke(-10,1,100,r(2,6),r(-.076,.078),grey(r(.38,.7)),.46)
   }
-  if(key==='birch'||key==='oak'||key==='apple'||key==='cherry'){
-   for(const k of [-1,1])for(let i=0;i<3;i++){
-    stroke(i*26-32,k*12,41-3*i,r(1,4),k*.73,grey(load+r(-.18,.19)),.68)
+  c.clip(path)
+  for(let j=0;j<(wash?2:4);j++){
+   stroke(r(-27,34),r(-32,32),r(62,123),r(15,38),r(-.4,.4),grey(tone+r(-.15,.15)),.72)
+  }
+  if(accent){
+   const fan=key==='maple'||key==='ginkgo'
+   const spread=key==='maple'?1.12:.47
+   for(let j=fan?-1:0;j<=(fan?1:0);j++){
+    const a=spread*j+r(-.05,.05)
+    stroke(-35+cos(a)*42,sin(a)*42,84,r(4,8),a,grey(tone+r(.09,.18)),.65)
    }
   }
   c.restore()
  }
- const tilt=(tile%2?1:-1)
- const load=r(.43,.6)
  if(key==='maple'){
-  // A palm at the end of a twig, occasionally with a second, turned leaf.
-  if(tile%3!==1)leaf(-34,24*tilt,2*tilt,.51,.91,load-.079)
-  leaf(8,-7*tilt,-.17*tilt,r(.79,.92),r(.83,1.06),load)
+  // Broad palm with a smaller, offset side leaf. Stagger the points.
+  leaf(-29,12*tilt,2.18*tilt,.59,.92,load-.039)
+  if(!wash)leaf(-21,-26*tilt,-1.38*tilt,.49,.98,load-.015)
+  leaf(13,-5*tilt,-.18*tilt,r(.78,.9),r(.93,1.09),load)
  }else if(key==='ginkgo'){
-  // Paired fans on a short spur.
-  leaf(-25,19*tilt,1.96*tilt,.66,.87,load-.055)
-  leaf(9,-8*tilt,-.28*tilt,r(.79,.9),1.06,load+.03)
+  // Two fans share a narrow base, with a clear notch at the rim.
+  leaf(-11,23*tilt,.98*tilt,.64,.82,load-.045)
+  if(!wash)leaf(-23,-16*tilt,-1.22*tilt,.54,.87,load-.015)
+  leaf(10,-9*tilt,-.24*tilt,r(.78,.88),r(.94,1.08),load+.023)
  }else if(key==='oak'){
-  leaf(-16,-24*tilt,-1.67*tilt,.6,.93,load-.085)
-  leaf(1,4*tilt,.18*tilt,r(.88,1),r(.76,1.04),load+.025)
- }else if(key==='apple'||key==='honey'){
-  const n=key==='apple'?3:5
+  // Short overlapping lobes keep a rounded edge even on solitary tips.
+  if(!wash)leaf(-21,21*tilt,-2.14*tilt,.59,.91,load-.038)
+  leaf(-20,-13*tilt,2.67*tilt,.63,.9,load-.026)
+  leaf(16,5*tilt,.24*tilt,r(.78,.89),r(.95,1.08),load+.012)
+ }else if(key==='apple'){
+  // A plump, almost round terminal leaf and a smaller turned one.
+  leaf(-27,13*tilt,2.31*tilt,.64,.91,load-.046)
+  if(!wash)leaf(-18,-28*tilt,-1.46*tilt,.53,.94,load-.02)
+  leaf(17,-4*tilt,-.24*tilt,r(.77,.87),1.21,load)
+ }else if(key==='honey'){
+  const n=wash?3:5
   for(let k=0;k<n;k++){
-   const a=k*2*PI/n+.12*tilt
-   leaf(29*cos(a),28*sin(a),a,r(.48,.66),r(.75,1.04),load+r(-.104,.085))
+   const a=k*2*PI/n+.14*tilt
+   leaf(26*cos(a),26*sin(a),a,r(.62,.75),r(.94,1.15),load+r(-.065,.056))
   }
-  if(key==='honey'&&tile%2===0)leaf(8,0,-.41,.49,.96,load+.14)
  }else if(key==='cherry'){
-  // Alternating leaves with long, unequal, swept tips.
-  leaf(-24,-24*tilt,-2.07*tilt,.67,1.12,load-.1)
-  leaf(-10,27*tilt,1.33*tilt,.65,1.03,load-.018)
-  leaf(24,0,-.27*tilt,.757,1.19,load+.072)
+  // Keep pointed blades close to the shoot, in one sweep.
+  leaf(-23,-13*tilt,-2.23*tilt,.61,1.26,load-.032)
+  leaf(-10,20*tilt,2.18*tilt,.59,1.29,load-.016)
+  if(!wash)leaf(15,-24*tilt,-.88*tilt,.59,1.14,load)
+  leaf(17,5*tilt,-.19*tilt,.72,1.25,load+.021)
  }else if(key==='silver'){
-  leaf(-38,-13,1.29,.62,.92,load-.12)
-  leaf(20,-13,.65,.77,1.07,load+.026)
-  leaf(3,32,1.21,.64,1,load)
+  // A loose, pendant chain of small leaves along an oblique shoot.
+  leaf(-41,-20,1.31,.56,.82,load-.051)
+  leaf(23,-17,.58,.74,.94,load+.029)
+  leaf(9,36,1.04,.6,.91,load)
  }else{
-  leaf(-25,-19,2.3,.73,1,load-.058)
-  leaf(23,18,.94,.84,r(.91,1.08),load+.024)
+  // The rounded shoulders overlap. Only a few short points hang free.
+  leaf(-34,23*tilt,1.82*tilt,.52,1.06,load-.063)
+  leaf(9,-27*tilt,-.58*tilt,.67,.98,load+.04)
+  if(!wash)leaf(38,15*tilt,.83*tilt,.56,.91,load+.015)
+  leaf(-9,5*tilt,1.23*tilt,r(.68,.81),r(.91,1.07),load)
  }
 }
 
@@ -107,7 +121,8 @@ function broad(c,path,stroke,r,key,tile){
 // a stroke carries its mass, with only a few extensions past the contour.
 function evergreen(c,stroke,r,key,tile){
  const side=tile%2?1:-1
- c.scale(1,side)
+ const wash=tile<11,accent=tile>=14
+ c.scale(1,key==='spruce'||key==='black-pine'||key==='windswept-pine'?1:side)
  c.rotate(r(-.11,.11))
  const load=r(.466,.566)
  function brush(x,y,tx,ty,width,bend=0,tone=load,round=.12){
@@ -121,7 +136,10 @@ function evergreen(c,stroke,r,key,tile){
   c.closePath()
   c.fillStyle=grey(tone);c.fill()
   c.clip()
-  stroke(.61*d,bend*.42,d*.79,width*r(.24,.61),r(-.12,.1),grey(tone+r(-.19,.19)),.89)
+  if(key==='longleaf'||!wash||width>23){
+   const grain=key==='longleaf'?.19:wash?.082:.135
+   stroke(.61*d,bend*.42,d*.79,width*r(.24,.61),r(-.12,.1),grey(tone+r(-grain,grain)),.89)
+  }
   c.restore()
  }
  function tuft(x,y,angle,length,width,spread,count,curve=0,value=load){
@@ -136,121 +154,101 @@ function evergreen(c,stroke,r,key,tile){
   brush(x0,y0,x1,y1,8,bend,load-.12,.21)
  }
  if(key==='windswept-pine'){
-  // Flattened shelves of overlapping brush loads, cut by slits of sky.
-  // Group the tips along the grain and leave the underside open.
-  midrib(-77,19,72,-2,-9)
-  brush(-69,12,49,-9,51,-8,load-.07,.26)
-  brush(-34,17,65,14,44,-15,load-.02,.29)
-  for(const [x,y,a,d,w] of [[-54,16,-2,57,19],[-45,8,-1.05,65,22],
-   [-23,-6,-.57,66,27],[4,3,-.46,73,23],[23,11,-.07,59,17],
-   [-61,15,.41,67,16],[-11,17,.4,66,16]]){
-   const skew=a+r(-.19,.19)
-   const length=d*r(.72,1)
-   brush(x,y,x+length*cos(skew),y+length*sin(skew),w*r(.87,1.48),r(-9,9),load+r(-.08,.11),.33)
-   stroke(x+length*.56*cos(skew),y+length*.56*sin(skew),length*.76,w*.51,skew,grey(load+r(-.11,.14)),.7)
+  // Low, windswept shelves, with horizontal gaps beneath the tips.
+  brush(-84,27,76,5,48,-19,load-.035,.3)
+  brush(-62,20,66,36,32,-4,load+.03,.28)
+  for(const [x,a,d] of [[-61,-1.73,49],[-52,-.84,67],[-15,-.51,81],[15,-.25,64]]){
+   tuft(x,16,a+r(-.15,.15),d*r(.78,1.08),22,.44,wash?2:4,-8,load+r(-.07,.07))
   }
-  // Leave a few bent needles on the exposed side of the pad. They
-  // share a direction and attach to the wash instead of forming fringe.
-  tuft(11,-6,r(-.56,-.29),72,8,.27,5,-6,load+.05)
-  tuft(-36,10,r(-1.86,-1.39),46,9,.37,4,4,load-.04)
-  if(tile%3!==1)tuft(12,9,r(.08,.43),67,6,.29,4,-8,load+.025)
-  if(tile%4===2)tuft(-16,8,-2.91,64,6,.21,3,-4,load+.02)
+  if(accent)tuft(12,12,.16,71,7,.29,4,-11)
  }else if(key==='black-pine'){
-  // A crooked twig with paired black-pine needles. Begin with the linked
-  // mass of pigment. Let only a few curved tips escape the loaded brush.
-  midrib(-80,31,58,-14,-15)
-  brush(-74,28,52,-17,31,-18,load-.074,.29)
-  brush(-42,19,53,20,28,-25,load-.01,.32)
-  const bud=(x,y,a,d,b)=>{
-   const aim=a+r(-.31,.28),length=d*r(.72,1)
-   const t=load+r(-.093,.11)
-   for(let j=-1;j<=1;j++){
-    const theta=aim+j*.34+r(-.1,.1),h=length*r(.7,.95)
-    brush(x,y,x+cos(theta)*h,y+sin(theta)*h,r(12,21),b+r(-7,6),t+r(-.105,.105),.23)
-   }
-   for(let k=0;k<=1+tile%3;k++){
-    const theta=aim+r(-.63,.68),h=length*r(.93,1.18)
-    for(const s of [-1,1]){
-     const angle=theta+s*r(.03,.095),l=h*r(.82,1)
-     brush(x,y,x+cos(angle)*l,y+sin(angle)*l,r(3,6),b+r(-2,3),t+r(-.19,.18),.12)
-    }
+  // Pairs of splayed, bent needles emerge from one dark elbow.
+  midrib(-80,42,1,10,-9)
+  brush(-67,34,48,-15,41,-20,load-.064,.22)
+  for(const a of [-1.97,-1.06,-.35,.44]){
+   const aim=a+r(-.19,.19),d=r(62,86),bend=r(-19,15)
+   for(const s of [-1,1]){
+    const b=aim+s*.146
+    brush(-7,10,-7+cos(b)*d,10+sin(b)*d,r(15,22),bend,load+r(-.085,.09))
+    if(!wash)brush(-7,10,-7+cos(b+.13)*d*1.13,10+sin(b+.13)*d*1.13,5,bend+4,load+.093)
    }
   }
-  bud(-41,15,-1.98,64,-6);bud(-14,5,-1.27,79,-16)
-  if(tile%4!==3)bud(16,-10,-.59,68,9)
-  bud(15,2,.26,69,13)
-  if(tile%3!==0)bud(-40,13,.77,51,-7)
  }else if(key==='larch'){
-  // Soft, short rosettes hang at intervals on a fine arching spur.
-  midrib(-84,-6,71,14,-20)
-  for(const [x,y,size] of [[-44,-9,42],[-8,0,54],[41,8,43]]){
-   const gap=r(0,PI)
-   for(let j=0;j<13;j++){
-    const a=gap+j*2.4,d=r(.62,1.13)*size
-    brush(x,y,x+d*cos(a),y+d*sin(a),r(5,12),-3,load+r(-.19,.15))
+  // Whorls on a fine arch. The gaps between them are part of the shape.
+  midrib(-82,-8,76,12,-19)
+  for(const [x,y,size] of [[-54,-10,34],[0,0,50],[54,10,32]]){
+   const gap=r(0,PI),n=wash?6:9
+   for(let j=0;j<n;j++){
+    const a=gap+j*2*PI/n,d=r(.67,1.11)*size
+    brush(x,y,x+d*cos(a),y+d*sin(a),r(11,19),-4,load+r(-.092,.092),.22)
    }
   }
  }else if(key==='juniper'){
-  // Flat scales overlap in oppositely placed pairs on forked stems.
-  for(const [x,y,a,d] of [[-33,4,-1.16,78],[-21,-4,.94,76],[-70,0,-.04,151]]){
-   midrib(x,y,x+d*cos(a),y+d*sin(a))
-   for(let j=0;j<=7;j++){
-    const t=j*.102,u=x+t*d*cos(a),v=y+t*d*sin(a)
+  // Three flat forks clothed in blunt overlapping scales.
+  for(const [x,y,a,d] of [[-39,4,-1.15,68],[-20,-4,1.07,67],[-76,0,-.07,145]]){
+   brush(x,y,x+d*cos(a),y+d*sin(a),39,2,load-.045,.37)
+   const n=wash?3:5
+   for(let j=0;j<n;j++){
+    const t=.69*j/n,u=x+t*d*cos(a),v=y+t*d*sin(a)
     for(const k of [-1,1]){
-     const b=a+k*(.77-.5*t),l=Math.min((1-t)*d,r(27,48))
-     brush(u,v,u+l*cos(b),v+l*sin(b),r(11,21),k*3,load+r(-.096,.096),.28)
+     const b=a+k*(.74-.45*t),l=Math.min((1-t)*d,r(31,47))
+     brush(u,v,u+l*cos(b),v+l*sin(b),r(16,24),k*4,load+r(-.065,.065),.34)
     }
    }
   }
  }else if(key==='spruce'){
-  // Hanging secondary branchlets below a long, slightly upturned axis.
-  midrib(-81,-36,79,-12,21)
-  for(let j=0;j<6;j++){
-   const t=j/6,x=-64+t*140,y=-28+20*t+13*sin(t*PI)
-   tuft(x,y,1.36-.66*t,r(60,93)*(1-.47*t),14,.39,5,-10)
-   brush(x,y,x+r(18,42),y-r(12,43),r(7,17),6,load+r(-.11,.13))
+  // Long combs below an arched branch. Canvas Y increases downwards.
+  const bend=r(9,39),n=tile%3===0?4:3
+  brush(-81,-48,78,-31,25,bend,load-.015)
+  for(let j=0;j<n;j++){
+   const t=(j+r(.03,.32))/n,x=-69+t*151,y=-48+17*t+2*bend*t*(1-t)
+   tuft(x,y,1.51-.47*t+r(-.17,.16),r(84,128)*(1-.44*t),22,.32,wash?2:4,-15,load+r(-.06,.06))
   }
-  tuft(35,-6,-.31,51,10,.52,5,4)
+  tuft(31,-28,r(-.48,-.08),53,18,.46,3,4)
  }else if(key==='blue-spruce'){
-  // Short stiff awls surround the central stem in offset whorls.
+  // Spiky, compact whorls turn around the axis, unlike hanging spruce.
   midrib(-78,0,68,0)
-  for(let j=0;j<4;j++){
-   const x=-51+j*32
-   tuft(x,r(-10,9),r(-.16,.19),r(55,81)-j*5,18,1.8-j*.27,9,-2,load+r(-.11,.09))
+  for(let j=0;j<3;j++){
+   tuft(-47+j*41,r(-9,9),r(-.17,.17),r(64,80)-j*10,26,1.91-j*.29,wash?5:8,-2,load+r(-.09,.075))
   }
- }else if(key==='fir'||key==='redwood'||key==='mist-fir'){
-  const giant=key==='redwood',mist=key==='mist-fir'
-  const count=giant?11:mist?6:9
-  const bend=giant?r(-27,25):r(-9,9)
-  midrib(-85,0,82,0,bend)
-  if(giant)brush(-74,0,79,0,76,bend,load-.027)
-  // Redwood fronds narrow into a tip. Fir needles convene in two rows.
-  // The mist fir keeps longer, separate, lifted fingers of foliage.
-  for(const k of [-1,1])for(let j=0;j<count;j++){
-   const t=(j+r(-.11,.39))/count,x=-67+138*t,y=bend*2*t*(1-t)
-   const height=giant?73-56*t:mist?61-17*t:52-15*t
-   const w=giant?29:mist?19:21
-   const reach=giant?24:mist?44:19
-   const tip=Math.min(83,x+r(.6,1.21)*reach)
-   brush(x,y,tip,y+k*height*r(.76,1.16),w*r(.67,1.18),k*(mist?-15:3),
-    load+r(-.115,.113),giant?.11:mist?.14:.33)
+ }else if(key==='fir'){
+  // A level, parallel comb with rounded ends.
+  midrib(-85,0,80,0)
+  const n=wash?5:8
+  for(const k of [-1,1])for(let j=0;j<n;j++){
+   const x=-70+142*j/n+r(-3,4)
+   brush(x,0,x+r(7,19),k*r(23,34),wash?26:16,k*3,load+r(-.068,.066),.39)
   }
-  brush(36,0,86,2,18,0,load+.07,.2)
+  brush(34,0,84,0,17,0,load+.035,.38)
+ }else if(key==='redwood'){
+  // A long, solid taper with a few short, swept-back sidelets.
+  const bend=r(-27,25)
+  brush(-81,0,88,0,49,bend,load-.036)
+  for(const k of [-1,1])for(let j=0;j<(wash?4:6);j++){
+   const t=j/(wash?4:6),x=-71+102*t,y=bend*2*t*(1-t)
+   brush(x,y,x+48-13*t,y+k*(1-t)*r(58,82),27-14*t,k*8,load+r(-.062,.071))
+  }
+ }else if(key==='mist-fir'){
+  // Sparse rising fingers, with open sky between opposing pairs.
+  midrib(-84,0,78,-6,-7)
+  for(const k of [-1,1])for(let j=0;j<3;j++){
+   const x=-70+j*46+k*6
+   brush(x,-5,x+r(38,58),-5+k*r(46,77),r(21,29),-k*23,load+r(-.082,.078))
+   if(!wash)brush(x,-5,x+19,-4+k*r(34,52),10,-k*13,load+.07)
+  }
  }else if(key==='pine'){
   midrib(-71,19,63,-13)
-  tuft(-41,10,-1.51,64,18,1.03,9,7)
-  tuft(-22,9,.83,63,13,.91,9,-4,load-.045)
-  tuft(5,-7,-.22,79,17,.85,11,9,load+.06)
+  const n=wash?3:6
+  tuft(-41,10,-1.51,73,25,1,n,15)
+  tuft(-22,9,.83,69,21,.91,n,-15,load-.045)
+  tuft(5,-7,-.22,82,27,.85,n+1,14,load+.06)
  }else if(key==='sun-pine'){
-  brush(-70,-1,74,-17,29,-8,load-.02)
-  tuft(-46,2,-.2,67,16,1.27,10,-5,load-.031)
-  tuft(-4,-3,.07,64,15,1.26,11,4,load+.018)
-  // The terminal bud interrupts the silhouette of each fork.
-  for(const [x,y,a,d] of [[-38,5,-1.85,66],[-15,9,.91,74],[-53,5,-.23,131]]){
-   const u=x+d*.56*cos(a),v=y+d*.56*sin(a)
+  brush(-74,1,74,-9,38,-6,load-.041)
+  for(const [x,y,a,d] of [[-33,5,-1.76,74],[-15,9,.99,73],[-41,4,-.18,126]]){
+   const u=x+d*.5*cos(a),v=y+d*.5*sin(a)
    midrib(x,y,u,v)
-   tuft(u,v,a,51,18,1.31,10,0)
-   brush(u,v,x+d*cos(a),y+d*sin(a),18,0,load+.185,.36)
+   tuft(u,v,a,47,23,1.36,wash?4:7,0)
+   brush(u,v,x+d*cos(a),y+d*sin(a),22,0,load+.148,.39)
   }
  }else if(key==='longleaf'){
   midrib(-78,5,76,0,-21)

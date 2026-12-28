@@ -8,6 +8,45 @@ import {leafBrush,finishLeaves} from '../../../library/models/leaf-brushes.js'
 import {dressLeaves} from '../../../library/models/tree-foliage.js'
 import {forestTrees,grove} from '../../../presets/风格化的树/forest.js'
 
+// Use the same species, tile and resting pose as the coloured pass. Only
+// the sun's view determines which gaps between sprays reach the ground.
+function canopyDepth(atlas){
+ return new T.ShaderMaterial({
+  colorWrite:false,
+  uniforms:{brush:{value:atlas},grid:{value:new T.Vector2(...atlas.userData.grid)}},
+  vertexShader:`
+   uniform vec2 grid;
+   attribute vec3 anchor;
+   attribute vec4 shape,direction,leafNormal;
+   varying vec2 coord;
+   void main(){
+    coord=(vec2(mod(shape.w,grid.x),floor(shape.w/grid.x))+uv)/grid;
+    vec4 p=modelViewMatrix*vec4(anchor,1.);
+    vec2 span=shape.xy*vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));
+    float a=shape.z;
+    if(direction.w>.5){
+     vec2 d=(mat3(modelViewMatrix)*direction.xyz).xy/length(modelMatrix[0].xyz);
+     span.x*=.65+.35*length(d);
+     if(dot(d,d)>1.e-8)a+=atan(d.y,d.x);
+    }
+    vec2 offset=mat2(cos(a),sin(a),-sin(a),cos(a))*(position.xy*span);
+    // Foreshorten along the projected normal by .18 + .82*abs(n.z).
+    // A spray contains several leaves and retains some thickness at
+    // grazing incidence. This form is also well-defined when n.xy is 0.
+    vec3 n=normalize(normalMatrix*leafNormal.xyz);
+    p.xy+=offset-.82*n.xy*dot(n.xy,offset)/(1.+abs(n.z));
+    gl_Position=projectionMatrix*p;
+   }`,
+  fragmentShader:`
+   uniform sampler2D brush;
+   varying vec2 coord;
+   void main(){
+    if(texture2D(brush,coord).a<.45)discard;
+    gl_FragColor=vec4(1.);
+   }`
+ })
+}
+
 // Keep the original 32 tree owners for depth, picking, collisions and
 // wolf visibility. The atlas is indexed independently of the tree index.
 // At 128 texels per tile this woodland uses one 2048 x 1536 sheet.
@@ -38,6 +77,8 @@ export function woodland(floorY,inBounds){
  const crown=forestTrees(floorY,grove,false,atlas)
  dressLeaves(crown,keys,cell)
  finishLeaves(crown)
+ crown.customDepthMaterial=canopyDepth(atlas)
+ crown.material.addEventListener('dispose',()=>crown.customDepthMaterial.dispose())
  // On the walking path air is the strength of the warm paper wash, not
  // a per-metre extinction coefficient. Give the crowns the same haze as bark.
  crown.material.defines.WOODLAND_AIR=1

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9f9f0">
+<title>落叶松的四季 · 林间集</title>
+<style>
+*{box-sizing:border-box}
+:root{--pine:#274637;--line:#dddccc;--rust:#a65c22;--paper:#f9f9f0}
+body{margin:0;background:var(--paper);color:var(--pine);font:15px/1.75 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{min-height:100svh;display:grid;grid-template-columns:minmax(50%,1fr) minmax(350px,36%);max-width:1620px;margin:auto}
+figure{position:relative;margin:0;min-height:580px}
+canvas{display:block;width:100%;height:100%;position:absolute;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+button,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--pine)}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;min-height:34px}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #ce884e;outline-offset:3px}
+button:hover{color:var(--rust)}
+svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header,figcaption,#home{position:absolute;display:flex;align-items:center;gap:10px;background:#f9f9f0db;border-radius:6px}
+header{left:6%;top:5%;font-size:16px;letter-spacing:3px;font-weight:600}
+header svg{height:29px;width:27px}
+select{position:absolute;right:5%;top:4.8%;max-width:58%;padding:6px 10px;background:#f9f9f0eb;border:1px solid #c8cdbb;border-radius:6px;font:inherit;color:inherit;cursor:pointer}
+.collection h1{font-size:clamp(32px,3.4vw,46px);letter-spacing:.055em}
+.collection em{display:block;font:13px/1.65 system-ui;color:#71836d;margin-top:6px}
+.collection .foot{min-height:3.5em}
+figcaption{bottom:4%;left:6%;font-size:12px;color:#76816e;pointer-events:none}
+#home{bottom:3.6%;right:6%;font-size:13px;padding:0 9px}
+#loading{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%)}
+aside{display:flex;align-items:center;border-left:1px solid var(--line);background:#f3f3e9}
+article{width:min(81%,390px);margin:0 auto;padding:45px 0}
+small{font-size:13px;color:var(--rust);letter-spacing:2px}
+h1{font-family:"Songti SC","Source Han Serif SC",serif;font-weight:600;letter-spacing:.12em;margin:11px 0 3px;font-size:clamp(39px,4vw,59px);line-height:1.26}
+em{font-family:Georgia,serif;font-size:17px;letter-spacing:.03em}
+p{color:#546250;font-size:14px;line-height:1.9;margin:19px 0 27px;text-wrap:pretty}
+nav{border-bottom:1px solid #cfd3c5;display:flex;gap:28px}
+nav button{padding:7px 3px 10px;font-weight:500;color:#747d6c;position:relative}
+nav [aria-pressed=true]{color:var(--pine);font-weight:bold}
+nav [aria-pressed=true]:after{content:'';position:absolute;left:0;bottom:-1px;right:0;height:3px;background:var(--pine)}
+.row,#ticks{display:flex;align-items:center;justify-content:space-between}
+.row{margin:24px 0 11px;gap:9px}
+#phase{margin-left:auto;font-weight:600}
+output{font-size:13px;color:#65735c;font-variant-numeric:tabular-nums}
+#pct{min-width:3.5em;text-align:right;font:italic 18px Georgia;color:var(--rust)}
+#play{border-radius:24px;color:#fffef4;background:var(--pine);padding:4px 18px;font-size:14px;min-height:39px}
+#play:hover{background:#3c604a}
+#play.playing .go,#play:not(.playing) .stop{display:none}
+#replay{width:34px}
+input{display:block;margin:0;width:100%;min-width:40px;height:26px}
+#time{appearance:none;background:linear-gradient(to right,var(--rust) var(--progress),#dcdace var(--progress)) 0 50% / 100% 4px no-repeat}
+#time::-webkit-slider-thumb{appearance:none;border-radius:100%;background:var(--rust);width:15px;height:15px;box-shadow:0 0 0 3px #f3f3e9}
+#ticks button{font-size:12px;color:#5c6855;min-height:26px}
+#ticks button:hover{color:var(--rust)}
+section{border-top:1px solid var(--line);margin-top:24px;padding-top:14px}
+label{display:grid;align-items:center;grid-template-columns:60px 1fr 55px;gap:12px;font-size:13px;margin:12px 0}
+label output{text-align:right}
+label>span{display:flex;align-items:center;gap:7px}
+.foot{font-size:12px;color:#798372;margin-top:17px}
+@media(max-width:730px){
+main{display:block}figure{min-height:0;height:51svh}
+aside{border-left:0;border-top:1px solid var(--line)}
+article{width:min(89%,500px);padding:15px 0 20px}
+h1{font-size:28px;margin:2px 10px 0 0;display:inline-block}
+em{font-size:15px}small{display:none}
+p{font-size:13px;margin:6px 0;line-height:1.65}
+nav{gap:24px}nav button{padding:6px 0}
+.row{margin:13px 0 3px}
+section{margin-top:10px;padding-top:3px}
+label{margin:6px 0}.foot{margin-top:9px}
+header{font-size:13px;top:3.2%}
+select{font-size:13px;top:3%}.collection h1{font-size:26px}.collection em{font-size:12px;margin-top:0}
+figcaption{font-size:11px;bottom:2%}#home{bottom:1%;font-size:11px}
+}
+</style>
+<main>
+<figure>
+<canvas tabindex="0" aria-label="可旋转的落叶松三维模型"></canvas>
+<header><svg viewBox="0 0 28 32"><path d="M14 2 7 13l4-1-7 9 6-2-8 8 12-3 12 3-8-8 6 2-7-9 4 1Z M14 15v15"/></svg>林间集</header>
+<figcaption>拖动旋转　滚轮缩放</figcaption>
+<button id="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>视角复位</button>
+<div id="loading">正在生长…</div>
+</figure>
+<aside><article>
+<small>松科　/　落叶松属</small>
+<h1>落叶松</h1>
+<em>Larix gmelinii</em>
+<p>以兴安落叶松为参照。春天，短枝冒出一簇簇嫩绿的细针。入秋后，针叶转金，分批离枝，露出向两侧平展的枝架。</p>
+<nav aria-label="演示模式"><button>落叶</button><button>四季</button><button>一生</button></nav>
+<div class="row"><button id="play"><svg viewBox="0 0 20 20" style="fill:currentColor;stroke:none"><path class="stop" d="M5 4h3v12H5zm7 0h3v12h-3z"/><path class="go" d="M5 3v14l11-7z"/></svg><span>暂停</span></button><button id="replay" aria-label="从头播放" title="从头播放"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.3 7M4 4v6h6"/></svg></button><span id="phase"></span><output id="pct"></output></div>
+<input type="range" id="time" min="0" max="1000" value="0" aria-label="演示进度"><div id="ticks"></div>
+<section>
+<label><span><svg viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/></svg>风力</span><input type="range" min="0" max="100" value="36" id="wind"><output id="windNum"></output></label>
+<label><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>日照</span><input type="range" min="6" max="18" value="9" step=".5" id="sun"><output id="sunNum"></output></label>
+</section>
+<div class="foot">冬季休眠的活树来春会再发芽，枯立的树则不会。</div>
+</article></aside>
+</main>
+<!--license-->
+<script>/*bundle*/</script>
+</html>

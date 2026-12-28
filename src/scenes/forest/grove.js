@@ -206,7 +206,7 @@ export function forest(){
   }
   stem()
  }
- renderMarks(offsets,ink,angles,sizes,brush)
- solids()
+ renderMarks(offsets,ink,angles,sizes,brush).material.defines.WOODLAND_GROUND=1
+ solids().material.defines.WOODLAND_GROUND=1
  return {brush,animate:leaves.finish()}
 }

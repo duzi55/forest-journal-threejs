@@ -11,9 +11,9 @@ const cedar=barks.cedar
 
 export function highlandTrees(plan,floorY=()=>0,brush=needleAtlas()){
  const points=[],ink=[],dirs=[],sizes=[],axes=[],radial=[]
- function dab(p,axis,u,v,size,ratio,angle,tone,ramp){
+ function dab(p,axis,u,v,size,ratio,angle,tone,ramp,pitch=ramp===needles?-.56:-.34){
   points.push(...p);ink.push(paletteRow(ramp),tone,0)
-  dirs.push(u,ramp===needles?-.56:-.34,v,1);axes.push(...axis,0);radial.push(u*.52,v*.52)
+  dirs.push(u,pitch,v,1);axes.push(...axis,0);radial.push(u*.52,v*.52)
   sizes.push(size,size*ratio,angle,Math.floor(r(0,16)))
  }
  // Local frame at the bark. The wood swells where the branch joins
@@ -194,13 +194,86 @@ export function highlandTrees(plan,floorY=()=>0,brush=needleAtlas()){
    }
   }
  }
+ // Brush studies only. A sequoia carries heavy scaffolds up a flared
+ // bole. Light reaches between the pine's terminal tufts. The fir keeps
+ // a long, narrow crown of overlapping, nearly horizontal fans.
+ function highlandStudy(x,z,{stature:H,spread:R,girth:w,skirt},key){
+  const giant=key==='redwood',pine=key==='sun-pine'
+  const bark=giant?cedar:pine?barks.pine:barks.fir
+  const pigment=giant?needles:pine?fir:spruce
+  const phase=r(0,TAU),y=floorY(x,z)
+  const lean=(giant?.005:pine?.033:.009)*H
+  const stem=t=>V(x+lean*t*cos(phase),y+t*H,z+lean*t*sin(phase))
+  const taper=t=>w*(1-.965*t**(giant?1.64:pine?.94:1.18))
+  const neck=Math.min(.14,w*2.5/H)
+  // Single specimens are seated by the lowest vertex. End the bole and
+  // the underside of every buttress together, with no buried trunk stub.
+  const trunk=[[-.035*w/H,giant?1.76:1.36],[neck*.36,giant?1.29:1.09]]
+   .map(([t,k])=>[...stem(t),w*k])
+  for(const t of [neck,.21,.38,.54,.69,.83,.94,1])trunk.push([...stem(t),taper(t)])
+  wood(trunk,false,giant?16:10,giant?.052:.034,bark)
+  const roots=giant?7:4
+  for(let i=0;i<roots;i++){
+   const a=phase+TAU*i/roots+r(-.18,.18),run=w*r(2.35,giant?3.73:2.97)
+   const root=(t,h,k)=>{
+    const X=x+run*t*cos(a),Z=z+run*t*sin(a)
+    return [X,floorY(X,Z)+w*h,Z,w*k]
+   }
+   wood([[...stem(neck),w*.72],root(.43,.41,.47),root(.77,.136,.17),root(1,.018,.048)],false,6,.05,bark)
+  }
+  // A pad follows its branch. The denser centre shares the light of the
+  // outer sprays, keeping the volume legible through gaps between tiers.
+  const unit=Math.min(R,H*.23)
+  function pad(center,a,size,pitch,tone){
+   const u=cos(a),v=sin(a),n=giant?18:pine?16:8
+   for(let i=0;i<n;i++){
+    const t=2.4*i+a,h=r(-1,1),d=Math.sqrt(1-h*h)*r(.44,1)
+    const f=cos(t)*d,s=sin(t)*d
+    const p=center.clone().addScaledVector(V(f*u-s*v,h*(pine?.76:.51)+pitch*f,f*v+s*u),size)
+    const normal=V(u*(.66+f)-s*v,h+.48,v*(.66+f)+s*u).normalize()
+    const b=a+s*(pine?1.09:.74)
+    dab(p,normal,cos(b),sin(b),size*r(.98,1.57),r(.52,.79),r(-.23,.23),tone+.08*h,pigment,pitch+.36*h)
+   }
+  }
+  const base=giant?skirt:pine?.32:.14
+  const levels=giant?12:pine?8:16
+  for(let i=0;i<levels;i++){
+   const f=i/levels,t=base+(1-base)*f
+   const count=giant?3:pine?3+i%2:4
+   const span=giant?1-.84*f*f:pine?.84+.26*sin(4.3*f)-.42*f:1-.9*f
+   for(let j=0;j<count;j++){
+    const a=phase+2.4*i+TAU*j/count+r(-.23,.23),u=cos(a),v=sin(a)
+    const joint=t+(pine?r(0,.34):j/count)*(1-base)/levels
+    const len=R*span*r(pine?.59:.74,.98)
+    const pitch=giant?-.08+.29*f:pine?.12+.36*f:-.24+.28*f
+    const rise=Math.min(len,H*.26),sag=giant?.16:pine?.13:.049
+    const at=k=>stem(joint).add(V(u*k*len,rise*k*(pitch-sag*(1-k)*4),v*k*len))
+    const width=Math.min(taper(joint)*(giant?.42:.31),len*(giant?.061:.036))
+    wood([[...at(0),width*1.29],[...at(.27),width*.86],[...at(.63),width*.54],[...at(1),width*.09]],false,giant?8:5,.043,bark)
+    const tone=(giant?.18:pine?.37:.21)+.09*f+r(-.037,.037)
+    const size=unit*(giant?.235:pine?.223:.221)*(.41+.59*span)
+    // Pine buds cluster on the outer half of the bough. The fir fans
+    // nearly meet at the stem, with an upturned tip on each shelf.
+    const pads=pine?3:4
+    for(let k=0;k<pads;k++){
+     const tip=k===pads-1,side=tip?0:k%2?1:-1
+     const p=at(pine?.54+.23*k:.19+.27*k)
+     p.addScaledVector(V(-v,0,u),side*size*.52)
+     pad(p,a+side*.48,size*(tip?.86:1),pitch+(tip?.22:0),tone+(tip?.059:0))
+    }
+   }
+  }
+  // A compact ascending tip closes the last whorl over the leader.
+  for(let i=0;i<5;i++)pad(stem(.94+.014*i),phase+2.4*i,unit*(.14-.019*i),.84,.31)
+ }
  const forms={'tree.redwood':redwood,'tree.sun-pine':youngPine,'tree.mist-fir':mistFir}
  // No per-tree fade. All rigid wood shares a single transmission slot.
  branchOwner(0)
- for(const {id,x=0,z=0,params,far} of plan){
+ for(const {id,x=0,z=0,params,far,foliage} of plan){
   const p=recipe(id,params).params
   resetSeed(p.seed)
-  forms[id](x,z,p,far)
+  if(foliage)highlandStudy(x,z,p,foliage)
+  else forms[id](x,z,p,far)
  }
  branchOwner(null)
  solids(true)

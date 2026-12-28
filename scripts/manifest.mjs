@@ -6,7 +6,7 @@ import {writeFarSet,prepareLevels,loadCatalogue} from './prepare-levels.mjs'
 import {prepareImpostors} from './prepare-impostors.mjs'
 
 export async function writeManifest(){
- const {categories,fields,assets,byId,recipe,scenes,planting,testScenes}=await loadCatalogue()
+ const {categories,fields,assets,byId,recipe,scenes,planting,testScenes,guideFor}=await loadCatalogue()
  const sources=[...scenes,...testScenes()]
  assert.equal(new Set([...assets,...sources].map(a=>a.id)).size,assets.length+sources.length,'Duplicate ID')
  // A misplaced source should fail the build, not the first visit to the scene.
@@ -15,6 +15,19 @@ export async function writeManifest(){
  const sceneDirs=readdirSync('src/scenes',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name)
  assert.deepEqual(sceneDirs.sort(),sources.map(s=>s.id).sort(),'Scene directories differ from catalogue')
  for(const {id} of sources)assert.ok(existsSync('src/scenes/'+id+'/index.js'),id+' 缺少入口')
+ function checkedGuide(a){
+  const guide=guideFor(a)
+  const written=s=>typeof s==='string'&&s.trim().length>0
+  assert.ok(written(guide?.intro),a.id+' 缺少素材简介')
+  if(a.kind!=='audio'){
+   const {title,reference,stages}=guide
+   if(['tree','plant','animal'].includes(a.category))assert.ok(written(reference),a.id+' 缺少原型说明')
+   assert.ok(written(title)&&Array.isArray(stages)&&stages.length>=3,a.id+' 缺少过程说明')
+   for(const step of stages)assert.ok(Array.isArray(step)&&step.length===2&&step.every(written),a.id+' 阶段说明不完整')
+   assert.equal(new Set(stages.map(([label])=>label)).size,stages.length,a.id+' 阶段名称重复')
+  }
+  return guide
+ }
  const preview=a=>'library/thumbs/'+a.id+'.webp'
  const thumbnails=a=>({near:preview(a),middle:'library/thumbs/middle/'+a.id+'.webp',far:'library/thumbs/far/'+a.id+'.webp'})
  const previous=existsSync('library/manifest.json')?JSON.parse(readFileSync('library/manifest.json','utf8')).assets:[]
@@ -62,7 +75,7 @@ export async function writeManifest(){
   builders:'library/builders',
   categories,
   parameters:Object.fromEntries(Object.entries(fields).map(([id,[label,min,max,step,unit,choices]])=>[id,{label,min,max,step,unit,choices}])),
-  assets:assets.map(a=>({...a,thumbnail:preview(a),...(a.kind==='audio'?{}:{thumbnails:thumbnails(a),thumbnailRevision:revision(a)}),
+  assets:assets.map(a=>({...a,guide:checkedGuide(a),thumbnail:preview(a),...(a.kind==='audio'?{}:{thumbnails:thumbnails(a),thumbnailRevision:revision(a)}),
    ...(metadata[a.id]?{impostor:metadata[a.id]}:{}),
    usedBy:a.scenes??scenes.filter(s=>s.refs.includes(a.id)).map(s=>s.id)})),
   scenes:scenes.map(s=>({...s,page:'scenes/'+s.id+'.html',thumbnail:preview(s)})),

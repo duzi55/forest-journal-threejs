@@ -1,8 +1,9 @@
 // Exercise the modular web gallery in both embedded and standalone modes.
 import {strict as assert} from 'node:assert'
 import {createRequire} from 'node:module'
-import {existsSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {routeDist} from './serve-dist.mjs'
+const {assets}=JSON.parse(readFileSync('library/manifest.json','utf8'))
 const {chromium}=createRequire(import.meta.url)('playwright')
 const browser=await chromium.launch({
  executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
@@ -10,6 +11,7 @@ const browser=await chromium.launch({
 })
 async function check(embedded){
  const p=await browser.newPage({offline:true,viewport:{width:998,height:700}})
+ p.setDefaultTimeout(90000)
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,600))})
@@ -48,12 +50,32 @@ async function check(embedded){
    window.firstCanvas??=el
    return el===window.firstCanvas&&el.style.opacity==='1'&&!el.getContext('webgl2').isContextLost()
   }))
+  const {guide}=assets.find(a=>a.id===id)
+  const guideElement=host.locator('.asset-guide')
+  assert.equal(await guideElement.locator('p').textContent(),guide.intro,id)
+  assert.ok((await guideElement.locator('summary').innerText()).includes(guide.title),id)
+  if(guide.reference)assert.equal(await guideElement.locator(':scope > small').textContent(),guide.reference,id)
+  assert.ok(!await guideElement.locator('ol').isVisible(),id)
   console.log(id)
  }
  const closed=()=>host.waitForFunction(()=>!document.querySelector('dialog[open]')&&!location.hash.startsWith('#asset/'))
  await click('[data-cmd="filter:针叶树"]')
  await open('tree.pine')
  assert.equal(await host.locator('#branch').count(),0,'Changed the legacy inspector')
+ // Reading a guide must not change the model, seed or framing.
+ const previewState=()=>host.evaluate(()=>{
+  const {width,height}=document.querySelector('.preview canvas').getBoundingClientRect()
+  return [width,height,document.querySelector('#seed').value,window.uploads]
+ })
+ const initial=await previewState()
+ const summary=host.locator('.asset-guide summary')
+ await summary.press('Enter')
+ const steps=host.locator('.asset-guide li')
+ assert.ok(await steps.last().isVisible())
+ assert.deepEqual(await steps.evaluateAll(list=>list.map(li=>[...li.children].map(c=>c.innerText))),assets.find(a=>a.id==='tree.pine').guide.stages)
+ assert.deepEqual(await previewState(),initial)
+ await summary.click()
+ assert.ok(!await steps.last().isVisible())
  await click('[data-cmd=turn]')
  const [seed,uploads]=await host.evaluate(()=>[document.querySelector('#seed').value,window.uploads])
  await click('#random')
@@ -109,11 +131,12 @@ async function check(embedded){
   assert.ok(await titles.count()>=20)
   await open('tree.windswept-pine')
   assert.ok(!/undefined/.test(await host.locator('.credit').textContent()))
-  await host.evaluate(()=>{
+  const stopWind=()=>host.evaluate(()=>{
    const wind=document.querySelector('[data-key=wind]')
    wind.value=0
    wind.dispatchEvent(new Event('input',{bubbles:true}))
   })
+  await stopWind()
   const sample=()=>host.evaluate(async()=>{
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
    const canvas=document.createElement('canvas')
@@ -123,6 +146,18 @@ async function check(embedded){
    return {pixels:canvas.toDataURL(),uploads:window.uploads}
   })
   const before=await sample()
+  const age=host.locator('#age')
+  const play=host.locator('.play-growth')
+  await play.click()
+  await host.waitForFunction(()=>{const n=+document.querySelector('#age').value;return n>0&&n<1000})
+  await play.click()
+  const frozen=await age.inputValue()
+  const sprout=await sample()
+  assert.equal(await age.inputValue(),frozen)
+  assert.notEqual(sprout.pixels,before.pixels,'Growth did not change the rendered tree')
+  assert.equal(sprout.uploads,before.uploads,'Growth replaced geometry buffers')
+  await click('.phases button:nth-child(4)')
+  assert.equal((await sample()).pixels,before.pixels,'Growth did not restore the original tree')
   await click('#branch')
   const after=await sample()
   assert.notEqual(before.pixels,after.pixels,'Branch shortcut did not move the camera')
@@ -132,6 +167,27 @@ async function check(embedded){
   await click('#inspect .credit a')
   await closed()
   await open('tree.ginkgo-ink')
+  await stopWind()
+  await click('.phases button:nth-child(3)')
+  const foliage=await sample(),progress=await age.inputValue()
+  await click('[data-season=winter]')
+  await host.waitForFunction(()=>!document.querySelector('.growth').hasAttribute('data-turning'))
+  const bare=await sample()
+  assert.notEqual(bare.pixels,foliage.pixels,'Season did not change ginkgo foliage')
+  assert.equal(bare.uploads,foliage.uploads,'Season replaced geometry buffers')
+  assert.equal(await age.inputValue(),progress,'Season changed growth progress')
+  await click('[data-season=auto]')
+  await host.waitForFunction(()=>!document.querySelector('.growth').hasAttribute('data-turning'))
+  assert.equal((await sample()).pixels,foliage.pixels,'Season was not reversible')
+  await age.evaluate(el=>{el.value=1500;el.dispatchEvent(new Event('input',{bubbles:true}))})
+  const dead=await sample()
+  assert.notEqual(dead.pixels,foliage.pixels)
+  await click('[data-season=spring]')
+  await host.waitForFunction(()=>!document.querySelector('.growth').hasAttribute('data-turning'))
+  assert.equal((await sample()).pixels,dead.pixels,'Spring revived a dead tree')
+  await summary.click()
+  assert.ok(await steps.last().isVisible())
+  assert.equal(await host.locator('.credit').count(),1,'Lost the brush-specific notes')
   await click('#branch')
   await click('#inspect .close')
   await closed()
