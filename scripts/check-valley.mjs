@@ -183,6 +183,36 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   require(gap>.025&&gap<.3,'Cliff pine root is detached or buried '+gap)
   return +gap.toFixed(3)
  })
+ // At the low readback resolution these small plants have already
+ // faded out. Stream the real batches at the reference camera scale.
+ function rockAnchors(z){
+  sample(z)
+  const roots=new Map()
+  scene.traverse(o=>{
+   if(!o.visible||o.name!=='林下草丛与蕨叶')return
+   const {attributes,instanceCount}=o.geometry
+   for(let i=0;i<instanceCount;i++){
+    const p=new T.Vector3().fromBufferAttribute(attributes.anchor,i)
+    if(p.y<valleyOverhang.y-1||Math.hypot(p.x-valleyOverhang.x,p.z-valleyOverhang.z)>3.5)continue
+    roots.set(p.toArray().join(','),p)
+   }
+  })
+  return roots
+ }
+ light.canvasHeight.value=810
+ const anchored=rockAnchors(0),shelfRoots=anchored.size
+ require(shelfRoots>30,'Empty cliff pine shelf '+shelfRoots)
+ for(const p of anchored.values()){
+  down.ray.origin.copy(p).y+=10
+  const depth=down.intersectObject(slabs,false)[0]?.point.y-p.y
+  require(depth>.005&&depth<.09,'Floating or buried cliff plant '+p.toArray()+' depth '+depth)
+ }
+ require(!rockAnchors(plan.endZ).size,'Cliff plants retained outside the view')
+ const returned=rockAnchors(0)
+ require(returned.size===shelfRoots&&[...anchored.keys()].every(k=>returned.has(k)),
+  'Cliff plants changed on return')
+ light.canvasHeight.value=height
+ sample(0)
  const receivers=verifyLight()
  const meshes=[]
  for(const root of [scene,model.sky.scene])root.traverse(o=>{if(o.isMesh)meshes.push([o,o.geometry,o.material])})
@@ -637,7 +667,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {runs,buildMs,steps,minEye,maxRise,silhouettes,rootDepths,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
+ return {runs,buildMs,steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`

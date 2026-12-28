@@ -35,19 +35,25 @@ function partition(faces,field){
  return out
 }
 
-// A wedge-shaped fault. Each bank is an affine function. Their
-// intersection dies out at one end, so a joint stops inside a shoulder.
-// Movement is parallel to *both* planes. The operation has an inverse
-// and cannot fold the surface back across itself.
+// Partition at the widest section first so both banks stay affine
+// on each piece. Slip parallel to the cutting planes leaves the field
+// coordinates unchanged and cannot fold the shell back onto itself.
 function shear(faces,yaw,dip,offset,taper,depth){
  const x=Math.cos(yaw),z=Math.sin(yaw)
  const direction=new Vector3(x,0,z)
  const along=p=>p.z*x-p.x*z
  const d=p=>Math.cos(dip)*along(p)+Math.sin(dip)*(p.y-.52)*1.53-offset
- const width=p=>taper+Math.sin(dip)*along(p)*.109-Math.cos(dip)*(p.y-.52)*.223
- const a=p=>width(p)+d(p)*.91
- const b=p=>width(p)-d(p)*2.8
- const parts=partition(partition(partition(faces,a),b),d)
+ // The two ends die at different rates. Letting the wider end run
+ // indefinitely cuts a continuous dark notch through the opposite face.
+ const reach=p=>Math.sin(dip)*along(p)*.109-Math.cos(dip)*(p.y-.52)*.223
+ const returnBank=p=>.054-.79*reach(p)
+ const width=p=>taper+Math.min(reach(p),returnBank(p))
+ const gentle=.77+.18*Math.sin(yaw)
+ const a=p=>width(p)+d(p)*gentle
+ const steep=1.68+.82*Math.cos(dip)*Math.cos(yaw)
+ const b=p=>width(p)-d(p)*steep
+ const ridge=partition(faces,p=>returnBank(p)-reach(p))
+ const parts=partition(partition(partition(ridge,a),b),d)
  for(const p of new Set(parts.flat())){
   const shift=depth*Math.max(0,Math.min(a(p),b(p)))
   p.addScaledVector(direction,shift)
@@ -78,10 +84,18 @@ function wear(faces,rand){
  const h=w*rand(.16,.325)
  const left=rand(.43,1.19)*w,right=rand(.63,1.33)*w
  const off=center.dot(n),d=p=>p.dot(n)-off
- faces=partition(partition(partition(faces,d),p=>d(p)+left),p=>d(p)-right)
+ // Fade the chip out across the shoulder as well as along the edge.
+ // Both coordinates are perpendicular to the displacement, so adjacent
+ // banks still share the same vertices and the shell cannot fold over.
+ const across=n.clone().cross(displacement)
+ const cross=center.dot(across),side=p=>across.dot(p)-cross
+ const falloff=p=>{
+  const t=d(p),s=side(p)
+  return 1-(t>0?t/right:-t/left)-Math.abs(s)/(1.8*w)
+ }
+ faces=partition(partition(partition(faces,d),side),falloff)
  for(const p of new Set(faces.flat())){
-  const t=d(p)
-  if(t> -left&&t<right)p.addScaledVector(displacement,h*(1-(t>0?t/right:-t/left)))
+  p.addScaledVector(displacement,h*Math.max(0,falloff(p)))
  }
  return faces
 }
