@@ -179,7 +179,8 @@ function evergreen(c,stroke,r,key,tile){
   for(const [x,y,d] of [[-57,12,51],[-12,7,64],[24,6,49]]){
    const u=r(-.94,-.54),len=d*r(.79,1.12)
    brush(x,y,x+len*cos(u),y+len*sin(u),wash?29:21,-9,load+r(-.08,.076),.37)
-   if(accent)brush(x,y,x+len*.99,y-len*r(.12,.41),9,-8,load+.036,.21)
+   if(accent)tuft(x,y,u+.15,len*1.16,8,.34,3,-4,load+.036)
+   else if(wash)brush(x,y,x+len*.87,y-len*.33,13,-5,load+.048,.18)
   }
  }else if(key==='black-pine'){
   // Pairs of splayed, bent needles emerge from one dark elbow.

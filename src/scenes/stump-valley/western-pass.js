@@ -26,7 +26,7 @@ export function westernPass(points,bands,ids,rockwork){
    // The weathered foot under the eastern beds widens downslope.
    // Build its shoulder above the fan but outside the eastern tributary.
    const run=Math.abs(x-141+.28*(z-44))
-   const toe=31-.14*run-.62*Math.max(0,run-19)-.65*Math.abs(z-43)
+   const toe=19-.12*run-.53*Math.max(0,run-19)-.49*Math.abs(z-43)
    const h=MathUtils.lerp(-18,Math.max(lift,toe),ramp(margin,0,9))
    points.push(X,h,Z)
    bands.push(3-z/166,.48,.94,0)
