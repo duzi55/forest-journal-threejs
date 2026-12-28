@@ -73,5 +73,10 @@ export function footing(ground,solids,guests){
   const h=ground.heightAt(x,z)
   return high[i]>h+.04&&low[i]<h+.54
  }
- return {floor,blocked,occupied}
+ function rainSurface(x,z){
+  const i=cell(x,z)
+  const base=surface(x,z)
+  return x<west||x>west+(stride-1)*step||z<north||z>north+949*step?base:Math.max(base,high[i])
+ }
+ return {floor,blocked,occupied,rainSurface}
 }

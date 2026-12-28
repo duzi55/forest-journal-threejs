@@ -77,6 +77,8 @@ npm run test:levels   # 检查全部三维素材的形状、光照和绘制量
 
 本地站点的 `scenes/stump-valley.html` 进入[巨木溪谷](docs/valley-study.md)。岩台上一站一坐的两道静态人影标示尺度。默认 09:00，支持自动漫步和自由视角。用 `npm run test:valley` 分开验证太阳转向和低云移动时的投影、巨木及倒木的受光。地貌按[地形制作与验收](docs/valley-terrain.md)检查。只有任务完成且用户明确要求对照页时，才使用[云影](docs/valley-study.md#光照与云)或地形的离线工具。
 
+点击右上角时间，选择「播放阵雨」。可拖动进度查看[雨带、湿石与林下滴水](docs/valley-shower.md)，也可开启环境声。运行 `npm run test:shower` 检查阵雨控制与材质接入。
+
 「我的收藏」右侧是「术语解释」。从左栏查专业术语，也可输入「橡皮泥」「一条条」「拉丝」等现象。先看图解，再读定义和排查步骤。案例图上的数字可以切换词条。用 `#glossary/texture-directionality` 可直达纹理方向性。
 
 ```sh

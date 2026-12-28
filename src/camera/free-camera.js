@@ -118,7 +118,7 @@ export function freeCamera(request){
   eye.updateProjectionMatrix();eye.updateMatrixWorld()
   return {eye,moving}
  }
- return {get active(){return active},enter,exit(){active=false;stop()},stop,key,reset,update,
+ return {eye,get active(){return active},enter,exit(){active=false;stop()},stop,key,reset,update,
   wheel(d){translate(0,0,Math.sign(d),speed*Math.min(Math.abs(d),180)*.0018);request()},
   start(e){if(!drag)drag=e},
   drag(e){

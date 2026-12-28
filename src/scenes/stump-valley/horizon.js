@@ -1,3 +1,4 @@
+import {rainCloud} from '../../materials/shower.js'
 import {headwall} from './headwall.js'
 import {project} from './course.js'
 import {pastureMap} from './pasture.js'
@@ -22,10 +23,10 @@ const {smoothstep:smooth,lerp}=T.MathUtils
 
 // A continuous spherical wash carries the sky behind the moving banks.
 // Projecting the mountain brush onto three planes avoids a longitude seam.
-function firmament(stain){
+function firmament(stain,storm){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,
-  uniforms:{sky:light.sky,beam:light.beam,stain},
+  uniforms:{sky:light.sky,beam:light.beam,stain,storm},
   vertexShader:`
    varying vec3 ray;
    void main(){
@@ -37,6 +38,7 @@ function firmament(stain){
    varying vec3 ray;
    uniform vec3 beam,sky;
    uniform sampler2D stain;
+   uniform float storm;
    ${valleySkyGLSL}
    void main(){
     vec3 d=normalize(ray),p=d*vec3(.49,.89,.49);
@@ -53,6 +55,8 @@ function firmament(stain){
     float disc=1.-smoothstep(.0034,.0057,length(d-beam));
     day+=vec3(1.,.88,.62)*aureole;
     day=mix(day,vec3(1.,.993,.948),disc);
+    vec3 lead=mix(vec3(.681,.761,.793),vec3(.272,.37,.501),smoothstep(-.08,.56,a));
+    day=mix(day,lead+.18*streak+.08*gust+.078*halo,storm);
     gl_FragColor=vec4(mix(night+.074*streak,day,sky.x),1.);
    }`
  })
@@ -548,9 +552,21 @@ function uplands(ground,stain){
     float opposed=smoothstep(-.22,.43,-dot(angle,beam.xz));
     float altitude=smoothstep(6.,41.,world.y);
     float low=(1.-altitude)*smoothstep(188.,351.,dist);
+    #ifdef SUN_FILTER
+     // Vertical dry-brush streaks carried across the mountain shoulders.
+     vec2 sweep=vec2(angle.x-.13*world.y/dist,world.y/dist);
+     float veilLoad=texture2D(brush,sweep*vec2(1.17,.18)+vec2(-shower.x*.009,0.)).g;
+     float curtain=shower.z*smoothstep(48.,156.,dist)*(.4+.6*veilLoad);
+    #else
+     float curtain=0.;
+    #endif
     float haze=.27+.58*smoothstep(246.,887.,dist)+.055*opposed+.107*low;
     vec3 shade=mix(vec3(.462,.597,.681),vec3(.719,.806,.91),smoothstep(1.83,4.94,band));
     shade=mix(shade,vec3(.669,.769,.921),.48*opposed);
+    #ifdef SUN_FILTER
+     shade=mix(shade,vec3(.49,.61,.692)+.116*block.y,shower.y);
+     haze=mix(haze,.94,curtain);
+    #endif
     float daylight=opening(world);
     float wall=smoothstep(-.13,.93,face);
     // Paint the distant chain in long sloping beds. Only a small part
@@ -664,7 +680,7 @@ function uplands(ground,stain){
     mineral=mix(mineral,fieldLit,.62*grassland);
     mineral=mix(mineral,massif,distant);
     float air=.276+.19*smoothstep(110.,256.,dist)+.116*opposed;
-    haze=mix(haze,air,apron);
+    haze=mix(haze,air,apron*(1.-curtain));
     vec3 stone=mix(mineral,shade,clamp(haze,.1,.91));
     if(apron>0.){
      // A high viewpoint sees a shorter path through the cold valley air.
@@ -685,7 +701,7 @@ function uplands(ground,stain){
 }
 // Whorls of torn cloud sit in different ravines. Marks fill ellipsoids in
 // world space so a nearby shoulder can hide only part of a bank at a time.
-function passMist(stain){
+function passMist(stain,storm){
  const points=[],ids=[],coords=[],tufts=[],tone=[]
  let state=7419
  const r=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
@@ -758,7 +774,7 @@ function passMist(stain){
  g.setIndex(ids)
  const t={value:0}
  const mat=new T.ShaderMaterial({
-  transparent:true,depthWrite:false,uniforms:{sky:light.sky,beam:light.beam,stain,t},
+  transparent:true,depthWrite:false,uniforms:{sky:light.sky,beam:light.beam,stain,t,storm},
   vertexShader:`
    attribute vec4 coords,tuft;
    attribute vec3 tone;
@@ -796,6 +812,7 @@ function passMist(stain){
    varying vec4 at;
    varying vec3 ink;
    uniform sampler2D stain;
+   uniform float storm;
    void main(){
     vec2 uv=at.xy;
     vec2 pigment=texture2D(stain,uv*.114+at.z).rg-.467;
@@ -803,7 +820,7 @@ function passMist(stain){
     float drag=.76*pigment.r+.62*pigment.g+.35*(dab(uv*vec2(3.,6.)+at.z)-.5);
     float edge=length(uv)+drag;
     float mask=(1.-smoothstep(.49,.793,edge))*(1.-smoothstep(.83,1.,max(abs(uv.x),abs(at.y))));
-    gl_FragColor=vec4(ink+.149*pigment.g,mask*at.w*.352);
+    gl_FragColor=vec4(ink+.149*pigment.g,mask*at.w*(.352+.385*storm));
    }`
  })
  const cloud=new T.Mesh(g,mat)
@@ -818,9 +835,11 @@ function passMist(stain){
 export function horizon(ground){
  const sky=new T.Scene(),eye=new T.PerspectiveCamera()
  const stain=mountainBrush()
- sky.add(firmament(stain))
- const clouds=scuddingClouds(sky),hills=uplands(ground,stain),mist=passMist(stain)
- return {scene:sky,camera:eye,opaque:true,banks:clouds.banks,update(seconds,camera,lowTime=seconds){
+ const storm={value:0}
+ sky.add(firmament(stain,storm))
+ const clouds=scuddingClouds(sky),hills=uplands(ground,stain),mist=passMist(stain,storm)
+ for(const {brush} of clouds.banks)rainCloud(brush.material,storm)
+ return {storm,scene:sky,camera:eye,opaque:true,banks:clouds.banks,update(seconds,camera,lowTime=seconds){
   skyCamera(camera,eye)
   // The low bank is tens of metres overhead. Keep it in the same
   // sky pass as the distant cumulus without clipping its underside.

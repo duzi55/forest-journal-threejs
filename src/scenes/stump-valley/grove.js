@@ -3,6 +3,7 @@ import {plantValley,valleySites} from './habitat.js'
 import {pineFooting} from './pine-roots.js'
 import {valleyPines,valleyThickets,valleyOverhang} from '../../../library/scenes.js'
 import {fieldVegetation} from '../../environment/vegetation.js'
+import {treePlan} from '../../../library/models/tree-distance.js'
 import canopies from './canopies.json'
 import {recipe,byId} from '../../../library/catalog.js'
 import {rivenStump} from '../../../library/models/riven-stump.js'
@@ -190,5 +191,18 @@ export function frameTrees(heightAt,request,bindMaterial,chart){
   const fringe=seams(heightAt,chart)
   return eye=>{shade(eye);fringe(eye)}
  }
- return {trunks,stand,plant}
+ // The same packed pineneedle sprays as the permanent distant model.
+ // Neither view-dependent LOD nor the time of year removes these evergreens.
+ function crowns(stamp){
+  for(const row of rows.slice(0,trunks.length)){
+   const {position,yaw,scale,data}=treePlan(row,heightAt,canopies[row.id])
+   const [w,h,d]=data.size,packed=atob(data.leaves),u=i=>packed.charCodeAt(i)/255
+   for(let i=0;i<packed.length;i+=16){
+    const x=(u(i)-.5)*w*scale,z=(u(i+2)-.5)*d*scale
+    stamp(position.x+cos(yaw)*x+sin(yaw)*z,position.y+h*u(i+1)*scale,
+     position.z+cos(yaw)*z-sin(yaw)*x,Math.max(.24,.42*u(i+3)*w*scale))
+   }
+  }
+ }
+ return {trunks,stand,plant,crowns}
 }

@@ -23,7 +23,7 @@ function snapshot(camera){
 }
 
 // Shared by the full scene and the single-file player.
-export function groveSceneCapture({renderer,camera,pivot,flow,animate,lamps,shadows,elapsed,paused,lightEnabled,restore,draw,seasonPaint}){
+export function groveSceneCapture({renderer,camera,pivot,flow,animate,lamps,shadows,elapsed,paused,lightEnabled,restore,draw,seasonPaint,weather}){
  const seasons=seasonPaint?.capture?.()
  let freeEye
  const adapter=sceneCapture({
@@ -42,5 +42,6 @@ export function groveSceneCapture({renderer,camera,pivot,flow,animate,lamps,shad
  adapter.season=seasons?.initial
  adapter.freeView=()=>freeEye?snapshot(freeEye):null
  adapter.view={...snapshot(camera),pivot,elapsed,paused,wind:wind.value,lighting:adapter.lighting}
+ if(weather)adapter.view.shower=weather.save(elapsed)
  return adapter
 }

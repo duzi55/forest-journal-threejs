@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {coatSurfaces} from '../../materials/shower.js'
 import {light} from '../../lighting/light.js'
 import {sunFilter} from '../../lighting/sun-filter.js'
 import {lowBank} from '../../environment/valley-clouds.js'
@@ -51,18 +52,21 @@ export function overhead(world){
   root.position.x+=dx-x
   root.position.z+=dz-z
   x=dx;z=dz
-  bank.cloud.update(seconds,null,{wind:wind.value})
+  const storm=bank.brush.material.uniforms.storm?.value??0
+  bank.cloud.update(seconds,null,{wind:wind.value,opticalDepth:params.opticalDepth+2.1*storm})
   root.updateMatrixWorld(true)
  }
  update(0)
  return {...bank,update}
 }
 
-export function valleySun(scene,ground,banks){
- return sunFilter(scene,ground.mesh.material,{
+export function valleySun(scene,ground,banks,weather){
+ const sun=sunFilter(scene,ground.mesh.material,{
   banks,beam:light.beam,center:[0,5,-55],span:252,size:384,
   // Warm direct sun, with a cooler diffuse sky under the moving banks.
   // Wood, water, grass and rock all receive the same illuminants.
   key:[1.276,1.018,.862],ambient:[.511,.524,.561]
  })
+ if(weather)coatSurfaces(sun,scene,weather)
+ return sun
 }

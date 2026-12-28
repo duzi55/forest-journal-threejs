@@ -53,10 +53,11 @@ function scenePlayer(data,canvas){
  light.enabledForest.value=options.daylight===false?0:1
  const {eye,pivot}=view?{eye:takeCamera(view),pivot:view.pivot}:initialCamera(plan)
  wind.value=view?.wind??.3
+ if(view?.shower)built.weather?.seek(view.elapsed??0,view.shower.time,view.shower.playing)
  lamps.attach(scene);shadows.attach(scene,built.shadowSpan??options.shadowSpan??16,options.shadowFrame)
  return {
   capture:()=>groveSceneCapture({
-   renderer,camera:eye,pivot,lamps,shadows,flow:built.flow,animate:built.animate,seasonPaint:built.seasonPaint,
+   renderer,camera:eye,pivot,lamps,shadows,flow:built.flow,animate:built.animate,seasonPaint:built.seasonPaint,weather:built.weather,
    elapsed:view?.elapsed??0,paused:view?.paused??false,lightEnabled:options.daylight!==false,
    draw(eye){if(close)optics.portrait(scene,eye);else optics.render(scene,eye,depth,built.sky)}
   }),

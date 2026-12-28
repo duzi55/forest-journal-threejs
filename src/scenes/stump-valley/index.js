@@ -4,6 +4,7 @@ import {routeCamera} from '../../camera/walk.js'
 import {land,trail} from './land.js'
 import {buildGround,buildBanks,buildTerrain} from './terrain.js'
 import {rootBed} from './root-bed.js'
+import {valleyShower} from './shower.js'
 import {horizon} from './horizon.js'
 import {gradedMeshes} from '../../environment/graded-meshes.js'
 import {deadwood,crags,frameTrees} from './grove.js'
@@ -111,7 +112,7 @@ export function build(season,request){
  const stone=crags(ground.heightAt)
  const banks=buildBanks(ground)
  let sunlight
- const {trunks,plant,stand}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m),banks.chart)
+ const {trunks,plant,stand,crowns}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m),banks.chart)
  const guests=lookout(stone,trunks[0])
  floors=footing(ground,[stone,wood.hero,...wood.logs,...wood.snags,...trunks],guests)
  const soil=bed.plant(floors.occupied)
@@ -120,17 +121,19 @@ export function build(season,request){
  const detail=gradedMeshes()
  for(const tree of [wood.hero,...wood.logs,...wood.snags])detail.add(tree.children[0])
  for(const person of guests.children)detail.add(person)
- sunlight=valleySun(scene,ground,sky.banks)
+ const weather=valleyShower(scene,floors.rainSurface,crowns)
+ sunlight=valleySun(scene,ground,sky.banks,weather)
  sky.prepareLight=sunlight.update
  async function prepare(camera,current){
   await Promise.all([stand.prepare(camera,current),detail.prepare(camera,current)])
  }
- return {sky,sunlight,stand,prepare,animate(seconds,camera){
+ return {sky,sunlight,stand,prepare,weather,animate(seconds,camera){
+  const airTime=weather.update(seconds,sunlight,sky)
   air.value=0
   floor.update(seconds,camera)
   ferns(camera)
   const streaming=stand.update(camera)
   if(detail.update(camera)||streaming)request?.()
-  sky.update(seconds,camera)
+  sky.update(airTime,camera)
  }}
 }

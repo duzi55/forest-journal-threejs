@@ -1,3 +1,4 @@
+import {showerControls} from '../ui/shower-controls.js'
 import {viewCursor} from '../ui/view-cursor.js'
 import {sceneOptions} from '../ui/scene-options.js'
 import {measureScene,frameOverview} from '../camera/framing.js'
@@ -78,7 +79,8 @@ seasons.onchange=e=>{
  seasonPaint?.apply(e.target.value,!matchMedia('(prefers-reduced-motion: reduce)').matches)
  request()
 }
-let animateScene,farSky,flow,mode='camp',atGate=false,portrait=false
+const shower=showerControls(request,()=>elapsed,()=>{if(paused)$('pause').click()})
+let weather,animateScene,farSky,flow,mode='camp',atGate=false,portrait=false
 const closeCamera=new T.PerspectiveCamera(42,1,.1,80)
 let view={}
 const heading=()=>atGate?-.295:0
@@ -126,6 +128,8 @@ export function loadScene(value,plan=plans[value]){
  lamps.attach(scene)
  shadows.attach(scene,built.shadowSpan??view.shadowSpan??16,view.shadowFrame)
  day.attach(view,plan.floorY)
+ weather=built.weather
+ shower.attach(weather)
  animal.attach?.(!!view.woodland)
  orbit.tilt=orbit.targetTilt=home=view.homeTilt??.475
  if(atGate)orbit.tilt=orbit.targetTilt=gateTilt
@@ -179,6 +183,7 @@ function render(now){
  frame=0
  if(capturing||preparing)return
  drawScene(now)
+ shower.update(flight.active?flight.eye:shown,paused,liveActive)
  if(startTake&&shown){
   // The web loader imports the runtime before the requested scene is ready.
   // Transfer a free shot only after that scene has its own primary camera.
@@ -408,7 +413,10 @@ function liveScene(audio,muted){
    liveActive=active;audio.muted=active||muted
    document.body.classList.toggle('live-take',active)
    $('mode').disabled=active||wasDisabled
-   if(active&&snapshot)setFlight(true,takeCamera(snapshot))
+   if(active&&snapshot){
+    setFlight(true,takeCamera(snapshot))
+    if(snapshot.shower)weather?.seek(elapsed,snapshot.shower.time,snapshot.shower.playing)
+   }
    if(active&&season&&seasonPaint){
     for(const choice of seasons.querySelectorAll('input'))if(choice.value===season)choice.checked=true
     seasonPaint.apply(season)
@@ -439,7 +447,7 @@ bindRecorder($('captureScene'),()=>{
  const audio=window.frameElement?.grovePlayer?.audio||$('score')
  const playing=!audio.paused,muted=audio.muted
  const adapter=groveSceneCapture({
-  renderer,camera:eye,pivot,flow,animate:animateScene,lamps,shadows,seasonPaint,
+  renderer,camera:eye,pivot,flow,animate:animateScene,lamps,shadows,seasonPaint,weather,
   draw(cam){if(close)optics.portrait(scene,cam);else optics.render(scene,cam,depth,farSky)},
   elapsed,paused,lightEnabled:view.daylight!==false,
   restore(){
@@ -447,7 +455,7 @@ bindRecorder($('captureScene'),()=>{
    last=performance.now();resize()
   }
  })
- audio.muted=true;capturing=true
+ shower.quiet();audio.muted=true;capturing=true
  return {
   adapter,title:sceneById[mode].name,
   live:liveScene(audio,muted),

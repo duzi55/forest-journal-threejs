@@ -269,3 +269,16 @@ body.live-take .brand{pointer-events:none}
  body.live-take #atmosphere input{width:auto;flex:1;min-width:0;margin:0 4px}
  body.live-take :is(#cycle,.wind-row output){width:30px}
 }
+
+#showerPanel{border-top:1px solid #d6dace;padding-top:6px;font-size:12px}
+#showerPanel>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#showerPanel button{min-height:30px;font-size:12px;color:#425e69}
+#showerPlay,#showerSound[aria-pressed=true]{font-weight:700;background:#deeaeb;border-radius:12px;padding:0 8px}
+#showerSound:before{content:"";width:6px;height:6px;border-radius:50%;background:#a5aeaa;margin-right:5px}
+#showerSound[aria-pressed=true]:before{background:#357369}
+#atmosphere #showerTime{display:block;margin:3px 0;width:100%}
+#showerTime::-webkit-slider-runnable-track{background:linear-gradient(90deg,#e6c98e,#8cabb7 30%,#41617c 50%,#93adb4 74%,#f6cd82);height:4px}
+#showerTime::-webkit-slider-thumb{background:#39586a}
+#rainIcon{color:#4c778a}
+#weatherPanel{max-height:calc(100dvh - 94px);overflow-y:auto}
+@media(max-width:520px){#atmosphere #rainIcon{display:none}}
