@@ -14,7 +14,7 @@ const source=`
  import {leafBrush} from './library/models/leaf-brushes.js'
  import {dressLeaves} from './library/models/tree-foliage.js'
  import {grove,planting,sceneById,treeRow} from './library/scenes.js'
- import {build,roam,identify} from './src/scenes/forest/index.js'
+ import {build,roam,identify,floorY} from './src/scenes/forest/index.js'
  import {capture,scene,V} from './src/materials/batches.js'
  import {light,paletteRow} from './src/lighting/light.js'
  import {forestTrees} from './presets/风格化的树/forest.js'
@@ -202,6 +202,60 @@ const source=`
   built.animate(.35)
   check(before.every((v,i)=>i<42*16||v===litter.instanceMatrix.array[i]),'litter moved')
   check(before.some((v,i)=>v!==litter.instanceMatrix.array[i]),'no leaves flutter')
+  const year=built.seasonPaint,{flush}=crown.geometry.attributes
+  check(crown.material.uniforms.woodlandYear===depth.uniforms.woodlandYear,'season differs in shadow')
+  const roots=scene.getObjectByName('林下表根与根颈土')
+  check(roots?.userData.solidOccluder&&roots.geometry.attributes.position.array.every(Number.isFinite),'root contact')
+  check(new Set(roots.geometry.attributes.flex.array).size===grove.length,'missing rooted owner')
+  const keeps=new Set(['spruce','blue-spruce','black-pine','juniper','fir'])
+  let held=0
+  for(let i=0;i<flush.count;i++){
+   const key=grove[leafNormal.getW(i)][5].foliage,release=flush.getW(i)
+   check(keeps.has(key)===(release<0),'wrong winter foliage '+key)
+   if(release>1){held++;check(key==='oak','winter leaves on '+key)}
+  }
+  check(held>0,'no retained oak leaves')
+  const {tracked,airborne,drifts}=litter.userData
+  const dab=litter.geometry.attributes.dab,families=new Set()
+  check(cols===16&&rows===12,'litter expanded the woodland atlas')
+  for(let i=dab.count-drifts;i<dab.count;i++){
+   check(dab.getX(i)>=12&&dab.getY(i)<4,'ground atlas overlaps the canopy')
+   families.add(Math.floor(dab.getW(i)))
+  }
+  check(families.size===3,'missing deciduous, needle or dry grass layer')
+  const matrices=()=>litter.instanceMatrix.array.slice(airborne*16,(airborne+tracked)*16)
+  function sample(p){
+   year.seek(p);built.animate(.35)
+   const data=matrices()
+   let falling=0,landed=0
+   for(let i=0;i<data.length;i+=16){
+    if(Math.hypot(data[i],data[i+1],data[i+2])===0)continue
+    const above=data[i+13]-floorY(data[i+12],data[i+14])
+    check(above>=.02,'leaf passed through soil')
+    if(above>.05)falling++
+    else landed++
+   }
+   return {falling,landed,data,density:litter.material.uniforms.layers.value.toArray()}
+  }
+  const summer=sample(1),autumn=sample(2.52),winter=sample(3),spring=sample(3.8)
+  check(winter.density.every((v,i)=>v>autumn.density[i]&&autumn.density[i]>summer.density[i]),'no winter buildup')
+  check(summer.density[1]>summer.density[0]&&spring.density[0]<winter.density[0],'duff turnover')
+  check(litter.instanceMatrix.updateRanges[0].count===(tracked+airborne)*16,'uploaded static drifts')
+  check(!summer.falling&&!summer.landed,'premature leaf fall')
+  check(autumn.falling&&autumn.landed&&autumn.falling+autumn.landed<tracked,'no staggered release')
+  check(winter.landed===tracked&&!winter.falling,'missing winter litter')
+  check(!spring.falling&&!spring.landed,'leaves flew back from floor')
+  check(sample(2.52).data.every((v,i)=>v===autumn.data[i]),'scrub changed leaf pose')
+  const capture=year.capture()
+  capture.sample({from:'winter',to:'spring',mix:.8})
+  capture.restore()
+  check(matrices().every((v,i)=>v===autumn.data[i]),'capture lost canopy phase')
+  year.toggle();year.tick(0);year.tick(180)
+  const stop=year.position
+  year.tick(370,true);year.tick(870)
+  check(year.position===stop&&stop>2.52,'pause jumped across release')
+  year.apply('autumn')
+  check(litter.instanceMatrix.array.every((v,i)=>i<airborne*16||v===before[i]),'autumn did not reset')
   wolf.attach(true);wolf.open(true)
   let fade=0,detected=false
   for(let i=0;i<60;i++){
@@ -218,7 +272,7 @@ const source=`
   check(fade>.35&&detected,'wolf visibility or tree identification failure')
   wolf.open(false);wolf.attach(false)
   check(light.transmission.value.every(v=>v===0),'tree stayed hidden')
-  return {trees:grove.length,species:species.length,stamps:anchor.count,woodTriangles:wood.length/9,litter:litter.count,fade}
+  return {trees:grove.length,species:species.length,stamps:anchor.count,woodTriangles:wood.length/9,litter:litter.count,drifts,tracked,falling:autumn.falling,landed:autumn.landed,held,fade}
  }
  // Sample the painted volume in both horizontal axes, independently of
  // the angle of a particular gallery shot. Compare only default recipes.

@@ -8,7 +8,7 @@ const {shared,scenes}=__SCENE_FILES__
 const params=new URLSearchParams(location.search)
 const preset=params.get('preset')||document.body.dataset.preset
 const initial=Object.hasOwn(scenes,preset)?preset:'forest'
-if(params.get('season')==='summer')document.body.dataset.season='summer'
+if(['spring','summer','autumn','winter'].includes(params.get('season')))document.body.dataset.season=params.get('season')
 const resolve=path=>new URL(path,document.baseURI).href
 const screen=window.frameElement?.groveLoading||loadingScreen(document.body,id=>resolve('./library/thumbs/'+id+'.webp'))
 const select=document.getElementById('mode')

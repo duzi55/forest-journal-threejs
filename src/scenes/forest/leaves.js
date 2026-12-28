@@ -1,5 +1,9 @@
 import * as T from 'three'
-import {air,scene,depthTint,V,r,choose,TAU,sin,cos,min,exp} from '../../materials/batches.js'
+import {drifts,paintDrifts} from './forest-floor.js'
+import {forestYear} from './year.js'
+import {crownYear,rank} from './crown-year.js'
+import {descent,evergreenTree} from '../../../library/growth/phenology.js'
+import {air,scene,depthTint,V,TAU,sin,cos,exp} from '../../materials/batches.js'
 import {light,paletteRow,dyeGLSL} from '../../lighting/light.js'
 import {brushEdges,coverageGLSL} from '../../materials/coverage.js'
 import {palettes} from '../../materials/tree-colours.js'
@@ -50,10 +54,10 @@ function canopyDepth(atlas){
 // Keep the original 32 tree owners for depth, picking, collisions and
 // wolf visibility. The atlas is indexed independently of the tree index.
 // At 128 texels per tile this woodland uses one 2048 x 1536 sheet.
-export function woodland(floorY,inBounds){
+export function woodland(floorY,inBounds,trail,bank){
  const keys=grove.map(row=>row[5].foliage)
  const species=[...new Set(keys)]
- const columns=Math.ceil(Math.sqrt(species.length)),rows=Math.ceil(species.length/columns)
+ const columns=Math.ceil(Math.sqrt(species.length)),rows=Math.ceil((species.length+1)/columns)
  const side=512,canvas=document.createElement('canvas')
  canvas.width=columns*side;canvas.height=rows*side
  const c=canvas.getContext('2d')
@@ -70,6 +74,9 @@ export function woodland(floorY,inBounds){
   source.dispose()
   source.image.width=0
  }
+ const column=species.length%columns,row=Math.floor(species.length/columns)
+ paintDrifts(c,column*side,row*side)
+ slots.set('floor',4*column+16*columns*(rows-row-1))
  const atlas=new T.CanvasTexture(canvas)
  atlas.premultiplyAlpha=true
  atlas.userData.grid=[columns*4,rows*4]
@@ -83,14 +90,18 @@ export function woodland(floorY,inBounds){
  // a per-metre extinction coefficient. Give the crowns the same haze as bark.
  crown.material.defines.WOODLAND_AIR=1
  crown.userData.species=species
- return litter(atlas,cell,floorY,inBounds)
+ return litter(atlas,cell,floorY,inBounds,crownYear(crown,grove,floorY),drifts(grove,floorY,inBounds,trail,bank))
 }
 
 // Fallen, falling and live leaves sample the same drawings and colour
 // ramps. The moving instances come first, so a breeze only updates 42
 // matrices and never uploads the static forest floor again.
-function litter(atlas,cell,floorY,inBounds){
- const sources=grove.filter(([name])=>['红枫','栎树','白桦','银杏','落叶松','山樱'].includes(name))
+function smooth(lo,hi,x){
+ const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)))
+ return t*t*(3-2*t)
+}
+function litter(atlas,cell,floorY,inBounds,canopy,patches){
+ const sources=grove.filter(row=>!evergreenTree(row[5].foliage))
  const ground=[]
  function drop(row,p,w,h,angle,tone,tile){
   if(!row){
@@ -103,8 +114,9 @@ function litter(atlas,cell,floorY,inBounds){
   }
   ground.push({row,p,w,h,angle,tone,tile})
  }
- function finish(){
-  const moving=42,count=moving+ground.length,leaves=[]
+ function finish(initial,updateFloor){
+  const {fallers}=canopy
+  const ambient=42,moving=ambient+fallers.length,count=moving+ground.length+patches.length
   const shape=new T.PlaneGeometry(1,1)
   const dab=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
   const [cols,rows]=atlas.userData.grid
@@ -115,16 +127,22 @@ function litter(atlas,cell,floorY,inBounds){
   shape.setAttribute('dab',dab)
   const mat=new T.ShaderMaterial({
    ...brushEdges,side:T.DoubleSide,
-   uniforms:{...light,air,brushSamples:{value:0},brush:{value:atlas},grid:{value:new T.Vector2(cols,rows)}},
+   uniforms:{...light,air,layers:{value:V()},carpet:{value:1},dry:{value:0},brushSamples:{value:0},brush:{value:atlas},grid:{value:new T.Vector2(cols,rows)}},
    vertexShader:`
     uniform vec2 grid;
+    uniform float carpet;
+    uniform vec3 layers;
     attribute vec4 dab;
     varying vec2 coord,tone;
     varying vec3 world,axis;
     void main(){
      mat4 m=modelMatrix*instanceMatrix;
      axis=normalize(m[2].xyz+vec3(0.,.000001,0.));
-     world=(m*vec4(position,1.)).xyz;
+     float rank=fract(float(gl_InstanceID)*.618034);
+     float layer=floor(dab.w);
+     float density=layer<1.?carpet:layer<2.?layers.x:layer<3.?layers.y:layers.z;
+     float span=gl_InstanceID<${moving}?1.:smoothstep(rank*.74,rank*.74+.26,density);
+     world=(m*vec4(position*span,1.)).xyz;
      coord=(dab.xy+uv)/grid;tone=dab.zw;
      gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
     }`,
@@ -133,6 +151,7 @@ function litter(atlas,cell,floorY,inBounds){
     ${dyeGLSL}
     ${coverageGLSL}
     uniform sampler2D brush;
+    uniform float dry;
     varying vec2 coord,tone;
     varying vec3 world,axis;
     void main(){
@@ -140,7 +159,10 @@ function litter(atlas,cell,floorY,inBounds){
      float area=brushCoverage(mark.a,.36);
      float face=dot(axis,beam);
      float grain=clamp(mark.r/mark.a,.18,.84)-.5;
-     vec3 base=dye(tone.x,tone.y+.12*face+.16*grain);
+     bool patchMark=tone.y>=1.;
+     vec3 base=dye(tone.x,fract(tone.y)+.09*face+(patchMark?.89:.22)*grain);
+     float value=dot(base,vec3(.33,.56,.11));
+     base=mix(base,value*vec3(1.12,.71,.45),dry*(patchMark?.27:.54));
      gl_FragColor=vec4(illuminate(base,world,0.,face,axis),area);
      #include <colorspace_fragment>
      gl_FragColor.rgb=aerial(gl_FragColor.rgb);
@@ -151,44 +173,121 @@ function litter(atlas,cell,floorY,inBounds){
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   mesh.frustumCulled=false
   scene.add(mesh)
-  for(let i=0;i<moving;i++){
-   const row=choose(sources),[name,x,z,h,w]=row
-   const a=r(0,TAU),u=x+cos(a)*w*.87,v=z+sin(a)*w
-   const tone=name==='山樱'?.82:name==='红枫'?.67:r(.54,.88)
-   pigment(i,row,(i*7)%16,tone)
-   leaves.push({u,v,h:h*r(.48,.77),a,phase:r(),speed:r(.08,.184),size:r(.047,.096)})
-  }
+  // Each tracked mark starts at a known crown socket, with the same
+  // atlas tile and release time as its parent spray. Use stable landing
+  // points so changing wind cannot move litter already on the ground.
   const o=new T.Object3D(),normal=V(),axis=V(0,0,1)
+  const settle=(x,z)=>normal.set(floorY(x-.06,z)-floorY(x+.06,z),.12,
+    floorY(x,z-.06)-floorY(x,z+.06)).normalize()
+  const down=new T.Quaternion()
+  const flights=Array.from({length:moving},(_,i)=>{
+   const source=fallers[i<ambient?Math.floor(rank(i+850)*fallers.length):i-ambient]
+   const {x,y,z,level,tile,row,needle,owner}=source
+   const seed=rank(i*17+60),phase=rank(i+6000)
+   const bearing=TAU*seed
+   const width=(needle?.085:.188)*(.72+.62*phase)
+   const reach=.24+.91*level
+   let dx=reach*(.85+.86*cos(bearing)),dz=reach*(.31+.8*sin(bearing))
+   // At the painted vignette edge aim back towards the supporting slope.
+   if(!inBounds(x+dx,z+dz,.018)){
+    dx=(grove[owner][1]-x)*.81;dz=(grove[owner][2]-z)*.81
+   }
+   const land=floorY(x+dx,z+dz)+.033
+   dab.setXYZW(i,tile%cols,Math.floor(tile/cols),row,.41+.43*rank(i+579))
+   down.setFromUnitVectors(axis,settle(x+dx,z+dz))
+   o.quaternion.copy(down);o.rotateZ(bearing)
+   return {...source,dx,dz,land,seed,phase,bearing,width,
+    duration:.121+.072*level+.033*phase,flat:o.quaternion.clone()}
+  })
   for(const [i,{row,p,w,h,angle,tone,tile}] of ground.entries()){
-   const {x,z}=p
-   normal.set(floorY(x-.06,z)-floorY(x+.06,z),.12,floorY(x,z-.06)-floorY(x,z+.06)).normalize()
    o.position.copy(p)
-   o.quaternion.setFromUnitVectors(axis,normal)
+   o.quaternion.setFromUnitVectors(axis,settle(p.x,p.z))
    o.rotateZ(angle)
-   o.scale.set(w*1.24,h*1.45,1)
+   const needle=row[5].foliage==='larch'
+   o.scale.set(w*(needle?.91:1.24),h*(needle?.62:1.45),1)
    o.updateMatrix()
    mesh.setMatrixAt(moving+i,o.matrix)
    pigment(moving+i,row,tile,tone)
   }
-  let time=0,last=0
-  return t=>{
-   time+=min(.24,Math.max(0,t-last))*wind.value*2.3;last=t
-   for(let i=0;i<leaves.length;i++){
-    const {u,v,h,a,phase,speed,size}=leaves[i]
-    const k=(phase+time*speed)%1,theta=k*TAU
-    const x=u+.43*sin(theta*1.72+a)+.8*k,z=v+.39*sin(theta*1.28-a)
-    const y=floorY(x,z)+(1-k)*h+.07
-    const distance=(x-gust.value[0])**2+(z-gust.value[2])**2
-    const puff=gust.value[3]*exp(-distance*.37)
-    o.position.set(x+.36*puff,y+.13*puff,z)
-    o.rotation.set(a+theta*2.4,theta*3,theta*.45+.43*sin(theta*4.25))
-    o.scale.setScalar(2.17*size*min(1,k*6,(1-k)*7)*(inBounds(x,z)?1:0))
-    o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
-   }
-   mesh.instanceMatrix.clearUpdateRanges()
-   mesh.instanceMatrix.addUpdateRange(0,moving*16)
-   mesh.instanceMatrix.needsUpdate=true
+  for(const [j,{x,y,z,w,h,angle,slot,row,tone,layer}] of patches.entries()){
+   const i=moving+ground.length+j,tile=cell('floor',slot)
+   o.position.set(x,y,z)
+   o.quaternion.setFromUnitVectors(axis,settle(x,z));o.rotateZ(angle)
+   o.scale.set(w,h,1);o.updateMatrix()
+   mesh.setMatrixAt(i,o.matrix)
+   dab.setXYZW(i,tile%cols,Math.floor(tile/cols),row,layer+tone)
   }
+  mesh.userData.drifts=patches.length
+  mesh.userData.airborne=ambient
+  mesh.userData.tracked=fallers.length
+  const batches=mesh.instanceMatrix
+  const hide=i=>{
+   o.position.set(0,0,0);o.quaternion.identity()
+   o.scale.set(0,0,1);o.updateMatrix()
+   mesh.setMatrixAt(i,o.matrix)
+  }
+  function flight(i,u,strength){
+   if(strength<=0){hide(i);return}
+   const {x,y,z,dx,dz,land,seed,bearing,width,needle,flat}=flights[i]
+   const q=descent(u),arc=sin(u*Math.PI),phase=bearing+u*(11+6*seed)
+   const distance=(x-gust.value[0])**2+(z-gust.value[2])**2
+   const breeze=wind.value*(.61+.42*sin(y+9*u-.9*x))+.6*gust.value[3]*exp(-distance*.37)
+   const sway=(needle?.118:.234)*arc
+   const px=x+q*dx+sway*(sin(phase)+3*breeze)
+   const pz=z+q*dz+sway*(cos(.83*phase)+1.2*breeze)
+   const py=y+(land-y)*q+sway*.44*sin(phase*1.35)
+   o.position.set(px,Math.max(py,floorY(px,pz)+.028),pz)
+   o.rotation.set(phase*.89,phase*1.27,bearing+u*4+.7*sin(phase))
+   o.quaternion.slerp(flat,smooth(.78,1,u))
+   const scale=width*strength*(1-.23*smooth(.77,1,u))
+   o.scale.set(scale,scale*(needle?.24:.74),1)
+   o.updateMatrix()
+   mesh.setMatrixAt(i,o.matrix)
+  }
+  let airWeight=1,changed=true
+  const floorCover={spring:.12,summer:.07,autumn:.91,winter:1}
+  const layers={spring:[.29,.56,.23],summer:[.10,.43,.035],autumn:[.42,.71,.31],winter:[1,.98,1]}
+  const target=V()
+  const paint=(from,to,t)=>{
+   canopy.set(from,to,t)
+   updateFloor(from,to,t)
+   const q=smooth(.03,.97,t)
+   const buildup=to==='winter'?smooth(.24,.93,t):q
+   mat.uniforms.layers.value.fromArray(layers[from]).lerp(target.fromArray(layers[to]),buildup)
+   mat.uniforms.carpet.value=floorCover[from]+q*(floorCover[to]-floorCover[from])
+   mat.uniforms.dry.value=(from==='winter'?1-q:0)+(to==='winter'?q:0)
+   airWeight=from==='autumn'&&to==='autumn'?1:
+    from==='autumn'?1-smooth(0,.32,t):to==='autumn'?smooth(.65,1,t):0
+   for(let i=ambient;i<moving;i++){
+    const {release,duration}=flights[i]
+    if(from==='winter'){
+     flight(i,1,to==='winter'?1:1-smooth(.01,.64,t))
+    }else if(to==='winter'){
+     const u=Math.min(1,(t-release)/duration)
+     flight(i,u,smooth(0,.075,u))
+    }else hide(i)
+   }
+   changed=true
+  }
+  const seasonPaint=forestYear(initial,paint)
+  const animate=time=>{
+   // A few loose leaves keep moving at peak autumn while the calendar
+   // is held. The larger release, including gravity in still air, follows
+   // only the season clock. Static soil marks never need a matrix upload.
+   if(airWeight>0||changed){
+    for(let i=0;i<ambient;i++){
+     const {phase,seed}=flights[i]
+     const u=(phase+time*(.085+.073*seed))%1
+     flight(i,u,airWeight*smooth(0,.06,u)*(1-smooth(.90,1,u)))
+    }
+    batches.clearUpdateRanges()
+    batches.addUpdateRange(0,(changed?moving:ambient)*16)
+    batches.needsUpdate=true
+    changed=false
+   }
+  }
+  animate(0)
+  return {animate,seasonPaint}
  }
  return {drop,finish,sheds:row=>sources.includes(row)}
 }

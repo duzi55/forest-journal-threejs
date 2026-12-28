@@ -32,7 +32,7 @@ export function groveSceneCapture({renderer,camera,pivot,flow,animate,lamps,shad
   render(eye,t,pose){
    freeEye=pose.shot?.free?eye:null
    seasons?.sample(pose.season)
-   flow?.(t);animate?.(t,eye);lamps.update();shadows.update()
+   flow?.(t);animate?.(t,eye);lamps.update();shadows.update(seasonPaint?.shadowChanged?.())
    const night=light.sky.value.z
    renderer.setClearColor(night?0x14233c:0xffffff,night||1)
    if(draw)draw(eye)

@@ -1,6 +1,6 @@
 import {leafFall} from './leaf-fall.js'
 import {paletteRow,paletteSource} from '../../src/lighting/light.js'
-import {palette} from '../../src/materials/batches.js'
+import {spring,summer,golden,bronze,frosty,petal,evergreenTree} from './phenology.js'
 
 // Reuse the actual branch paths emitted with the wood triangles. Each
 // attachment has a fixed position along its parent segment, independent
@@ -17,12 +17,6 @@ const firstAge=(t,mark)=>t+(mark<3 ? .073 : 0)-.24*(mark/120)**.66
 // Three adjacent rows in the linearly sampled pigment atlas. Each bud
 // can move from fresh to summer green, then to its own original colours.
 // Register each ramp only once. No light, opacity or shader changes.
-const spring=palette('173c31 245538 387238 539037 75ad40 94c650 aedb69 c8ed8b')
-const summer=palette('132f2a 1e4431 2d5c36 437636 5e903c 7aaa47 9cc55d b9df7b')
-const golden=palette('4b3323 775222 9e721f bf9324 e5b431 f3ce4b f7dc80 fceda5')
-const bronze=palette('392520 50312a 70412e 875234 a16740 b98056 d1a477 e2c088')
-const frosty=palette('182830 253639 314541 415b4c 566c50 78875c 9ba675 c1c688')
-const petal=palette('5a2e3c 7b4153 a3626b c67b79 e79a94 f4b8a9 f5d8bf fff2df')
 const flushRows=new Map()
 function flushRow(row){
  if(!flushRows.has(row)){
@@ -106,7 +100,7 @@ export function treeGrowth(model,asset){
  const stride=Math.max(6,Math.ceil(anchor.count/120))
  const handover=key==='longleaf' ? .68 : .61
  const pigment=ink.array.slice(),axes=direction.array.slice()
- const evergreen=tiers&&key!=='larch'||key==='juniper'||key==='redwood'
+ const evergreen=evergreenTree(key)
  const lateColour=evergreen ? .52 : .79
  const yellow=paletteRow(golden),dry=paletteRow(bronze),cold=paletteRow(frosty),pink=paletteRow(petal)
  const yellowInFall=['cherry','honey-crown','birch','silver-birch','apple'].includes(key)||

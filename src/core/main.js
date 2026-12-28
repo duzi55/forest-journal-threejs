@@ -60,6 +60,38 @@ function setFlight(on,from=shown){
 }
 $('freeCamera').onclick=()=>setFlight(!flight.active)
 const seasons=$('seasons')
+const yearPlay=$('yearPlay'),yearTime=$('yearTime')
+const yearLabels={spring:'春',summer:'夏',autumn:'秋',winter:'冬',shedding:'落叶',budding:'萌芽'}
+function yearControls(){
+ if(!seasonPaint?.seek)return
+ const {position,selected,playing}=seasonPaint
+ const value=Math.round(position*1000),run=playing&&!paused
+ if(yearTime.valueAsNumber!==value){yearTime.value=value;rangeFill(yearTime)}
+ const label=yearLabels[seasonPaint.phase]
+ if($('yearLabel').textContent!==label){
+  $('yearLabel').textContent=label
+  yearTime.setAttribute('aria-valuetext',label)
+ }
+ if(yearPlay.classList.contains('running')!==run){
+  yearPlay.classList.toggle('running',run)
+  yearPlay.title=run?'暂停换季':'播放四季'
+  yearPlay.setAttribute('aria-label',yearPlay.title)
+  yearPlay.querySelector('path').setAttribute('d',run?'M5 4h3v12H5zm7 0h3v12h-3z':'M6 4l10 6-10 6z')
+ }
+ const choice=seasons.querySelector('input[value="'+selected+'"]')
+ if(choice&&!choice.checked)choice.checked=true
+}
+yearTime.oninput=()=>{
+ seasonPaint?.seek?.(yearTime.valueAsNumber/1000)
+ yearControls();request()
+}
+yearPlay.onclick=()=>{
+ if(paused){
+  $('pause').click()
+  if(seasonPaint?.playing)return
+ }
+ seasonPaint?.toggle?.();yearControls();request()
+}
 const selectMusic=soundtrack()
 function photo(on){
  flight.stop()
@@ -75,6 +107,7 @@ let startTake=window.frameElement?.groveStart
 const startSeason=startTake?.season||document.body.dataset.season
 for(const choice of seasons.querySelectorAll('input'))if(choice.value===startSeason)choice.checked=true
 seasons.onchange=e=>{
+ if(paused&&seasonPaint?.seek)$('pause').click()
  seasonPaint?.apply(e.target.value,!matchMedia('(prefers-reduced-motion: reduce)').matches)
  request()
 }
@@ -119,6 +152,8 @@ export function loadScene(value,plan=plans[value]){
  animateScene=built.animate
  seasonPaint=built.seasonPaint
  document.body.classList.toggle('has-seasons',!!seasonPaint)
+ $('forestYear').hidden=!seasonPaint?.seek
+ yearControls()
  flow=built.flow
  measureScene(scene,surfaces,bounds,view)
  cloud.attach(atGate||view.immersive?null:value,brush)
@@ -192,7 +227,8 @@ function drawScene(now){
  const delta=max(0,(now-last)/1000),dt=min(.15,delta);last=now
  if(!paused)elapsed+=min(.22,delta)
  clock.value=elapsed
- const changingSeason=seasonPaint?.tick(now)
+ const changingSeason=seasonPaint?.tick(now,paused)
+ yearControls()
  day.tick(paused?0:dt)
  cloud.update(elapsed,dt,paused)
  // Suspend rail progress, spin and follow input while the separate
@@ -204,7 +240,7 @@ function drawScene(now){
   const night=(walk.active||animal.active)?light.sky.value.z:0
   if(paper&&!portrait&&!night)renderer.setClearColor(0xffffff,1)
   else renderer.setClearColor(0x14233c,night)
-  flow?.(elapsed);animateScene?.(elapsed,eye);lamps.update();shadows.update()
+  flow?.(elapsed);animateScene?.(elapsed,eye);lamps.update();shadows.update(seasonPaint?.shadowChanged?.())
   const interacting=!view.immersive&&(moving||day.dragging)
   if(interacting&&delta>.067)slowFrames++
   for(const m of surfaces)m.geometry=(interacting&&slowFrames>=3&&m.userData.draft)||m.userData.full
@@ -223,9 +259,9 @@ function drawScene(now){
   if(view.immersive)day.sync(eye.rotation.y)
   animateScene?.(elapsed,eye)
   if(view.localLights)lamps.update()
-  shadows.update()
+  shadows.update(seasonPaint?.shadowChanged?.())
   optics.render(scene,eye,0,farSky)
-  if(!paused)request()
+  if(!paused||changingSeason)request()
   return
  }
  const ease=1-Math.exp(-max(.008,dt)*19)
@@ -240,7 +276,7 @@ function drawScene(now){
  frameOverview(camera,bounds,view,orbit.yaw,orbit.tilt,orbit.zoom,orbit.offset,portrait?closeCamera:null)
  flow?.(elapsed);animateScene?.(elapsed,camera)
  lamps.update()
- shadows.update()
+ shadows.update(seasonPaint?.shadowChanged?.())
  const moving=pending||spin
  // Keep the same shadow casters while the main pass uses fewer dabs.
  // Releasing the sun requests one full-quality frame even when paused.

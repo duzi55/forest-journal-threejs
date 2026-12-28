@@ -15,7 +15,7 @@ const bundle=await build({...options,stdin:testPlayer(`
   window.nextFrame=()=>{render(last+60);return window.pose}
  `)})
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
- args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
+ args:['--disable-accelerated-2d-canvas','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
 try{
  const page=await browser.newPage({viewport:{width:900,height:540},hasTouch:true,offline:true})
  page.setDefaultTimeout(120000)
@@ -55,6 +55,30 @@ try{
   if(id!=='giants')await page.selectOption('#mode',id)
   await check(id)
  }
+ // Same clock through a change of camera, including a frozen airborne frame.
+ const result=await page.evaluate(()=>{
+  const year=document.querySelector('#yearTime'),toggle=document.querySelector('#yearPlay')
+  function seek(t){year.value=t;year.dispatchEvent(new Event('input',{bubbles:true}))}
+  seek(2000);document.querySelector('#seasons [value=winter]').click()
+  for(let i=0;i<5;i++)window.nextFrame()
+  const inMotion=year.valueAsNumber
+  toggle.click();window.nextFrame()
+  const stop=year.valueAsNumber
+  document.querySelector('#freeCamera').click()
+  seek(2450)
+  const label=document.querySelector('#yearLabel').textContent
+  window.nextFrame()
+  document.querySelector('#freeCamera').click();window.nextFrame()
+  const held=year.valueAsNumber
+  toggle.click();window.nextFrame();window.nextFrame()
+  const resumed=year.valueAsNumber
+  seek(2000)
+  return {inMotion,stop,label,held,resumed}
+ })
+ assert(result.inMotion>2000&&result.inMotion===result.stop)
+ assert.equal(result.label,'落叶')
+ assert(result.held===2450&&result.resumed>result.held)
+ console.log('forest season in free camera',result)
  await page.click('#walk')
  for(let i=0;i<45;i++)await tick()
  const bar=page.locator('#distance'),at=await bar.inputValue()

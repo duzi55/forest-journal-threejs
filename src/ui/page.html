@@ -53,6 +53,11 @@
 <label style="--tint:#a34f22"><input type="radio" name="season" value="autumn" checked><span>秋</span></label>
 <label style="--tint:#466883"><input type="radio" name="season" value="winter"><span>冬</span></label>
 </div>
+<div id="forestYear" hidden>
+<button type="button" id="yearPlay" aria-label="播放四季" title="播放四季"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button>
+<input id="yearTime" type="range" min="0" max="4000" step="1" value="2000" aria-label="森径四季进度">
+<output for="yearTime" id="yearLabel">秋</output>
+</div>
 <div id="atmosphere">
 <button id="weatherToggle" aria-expanded="false" aria-controls="weatherPanel" title="时间、风力和打光">
 <span id="clockLabel"><svg id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.8"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
