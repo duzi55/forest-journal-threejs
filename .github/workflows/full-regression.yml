@@ -1,0 +1,26 @@
+name: MyGames full regression
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and run browser regressions without write credentials
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          git diff --exit-code --stat -- '*.html' library/manifest.json
+          export CHROME_BIN="$(command -v google-chrome)"
+          npm test
