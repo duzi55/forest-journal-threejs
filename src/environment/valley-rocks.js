@@ -100,18 +100,28 @@ export function outcrop(kind,place,index,emit,niche){
   }
   n.normalize()
   if(reverse)n.negate()
-  const ids=ring.map(i=>emit(points[i],n,ink,0,0,project===top&&!reverse&&kind==='slab'?coords[i]:null))
+  // The crown uses the natural bedding frame. The front uses depth
+  // from the rim so each chip starts at its actual corner.
+  const ids=ring.map(i=>{
+   const [x,z,h]=coords[i]
+   let grain=null
+   if(kind==='slab'&&!reverse){
+    if(project===top)grain=[x,z,1]
+    else if(ring[0]>=20)grain=[x,h===0?.9:-.9,-1]
+   }
+   return emit(points[i],n,ink,0,0,grain)
+  })
   for(const [a,b,c] of tris)index.push(ids[a],ids[reverse?b:c],ids[reverse?c:b])
  }
  const top=([u,v])=>new Vector2(u,v)
  // A small, low bed in the recess of the broken lip. It finishes at
  // three actual corners of the ledge. There is no green on the dry plane.
  const lip=[
-  [.337,.113,.96],[.328,.104,.96],[.299,.12,.965],[.296,.118,.965],
-  [.283,.131,.967],[.268,.126,.968],[.245,.139,.971],[.218,.13,.972],
-  [.21,.146,.974],[.182,.152,.974],[.194,.17,.973],[.181,.18,.973],
-  [.22,.189,.97],[.215,.207,.97],[.246,.204,.966],[.265,.237,.964],
-  [.28,.211,.963],[.3,.224,.954]
+  [.327,.102,.96],[.307,.108,.962],[.296,.115,.964],[.278,.118,.966],
+  [.269,.125,.967],[.245,.141,.969],[.231,.145,.971],[.204,.128,.974],
+  [.182,.144,.975],[.193,.158,.976],[.149,.172,.978],[.157,.204,.978],
+  [.19,.218,.974],[.208,.208,.974],[.202,.249,.971],[.235,.261,.968],
+  [.247,.296,.965],[.279,.281,.96],[.274,.236,.961],[.299,.252,.954]
  ]
  function mossLip(ring){
   const seam=lip.map(([x,z,t])=>{
@@ -120,13 +130,13 @@ export function outcrop(kind,place,index,emit,niche){
   })
   panel([21,...seam,...ring.slice(2)],top,0)
   const rim=[21,22,23,...seam.reverse()]
-  const center=place(.278,.975,.187)
+  const center=place(.249,.977,.181)
   const edge=rim.map(i=>emit(points[i],points[i].clone().sub(center).normalize()
     .multiplyScalar(.24).add(new Vector3(.155,1,.037)).normalize(),0,1,0))
-  const raised=rim.map(i=>points[i].clone().lerp(center,.258))
+  const raised=rim.map(i=>points[i].clone().lerp(center,.215))
   const cap=raised.map((p,i)=>{
-   p.y+=.02+.008*Math.sin(4*i)
-   return emit(p,new Vector3(.149+Math.sin(i)*.062,1,.028+.059*Math.cos(i)).normalize(),0,1,1)
+   p.y+=.029+.012*Math.sin(4*i)
+   return emit(p,new Vector3(.149+Math.sin(i)*.062,1,.028+.059*Math.cos(i)).normalize(),.072*Math.sin(i*1.65),1,1)
   })
   for(let i=0;i<edge.length;i++){
    const j=(i+1)%edge.length

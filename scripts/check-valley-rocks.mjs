@@ -47,6 +47,7 @@ function check(g){
   for(let j=0;j<3;j++){
    const a=index[i+j],b=index[i+(j+1)%3]
    assert.equal(load.getY(a),load.getY(b))
+   assert.equal(load.getW(a),load.getW(b))
    const x=ids[a],y=ids[b]
    assert.notEqual(x,y)
    const k=Math.min(x,y)*position.count+Math.max(x,y)
@@ -57,6 +58,21 @@ function check(g){
 }
 const stone=slateBed(cuts)
 check(stone.geometry)
+// The top and return are independent paint studies. A closed moss lip
+// can still fold inward at a tight notch, so check winding as well.
+const slab=slateBed(cuts.filter(c=>c.at(-1)==='slab'))
+const {position,load}=slab.geometry.attributes
+const panels=new Set(),indices=slab.geometry.index.array
+let capFaces=0
+for(let i=0;i<indices.length;i+=3){
+ panels.add(load.getW(indices[i]))
+ if(!load.getY(indices[i]))continue
+ const [a,b,c]=[0,1,2].map(j=>v().fromBufferAttribute(position,indices[i+j]))
+ assert(b.sub(a).cross(c.sub(a)).y>0,'Folded moss lip')
+ capFaces++
+}
+assert.deepEqual(panels,new Set([-1,0,1]))
+assert(capFaces>0)
 // Exercise crossings of the two taper planes beyond the fixed cliff seeds.
 for(let seed=0;seed<16;seed++){
  const cut=cuts[seed%5].slice()

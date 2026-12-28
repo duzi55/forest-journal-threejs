@@ -107,7 +107,7 @@ const source=`
     if(!rocks)throw Error('No rock surfaces on '+id+' at '+level)
    }
    if(id==='nature.slate-ledge'){
-    // Three mineral channels share a raw RGBA texture. A is reserved.
+    // Two brush channels and two slab panels share a raw RGBA texture.
     // The far material box-filters each channel once.
     let texture
     root.traverse(o=>{texture??=o.material?.uniforms?.brush?.value})
@@ -120,7 +120,7 @@ const source=`
     if(width!==512/stride||width!==height||data.length!==4*width*height)throw Error('Invalid mineral field')
     if(!minerals){
      minerals=data.slice()
-     for(let c=0;c<3;c++)if(!data.some((v,i)=>i%4===c&&v!==data[c]))throw Error('Empty mineral channel '+c)
+     for(let c=0;c<4;c++)if(!data.some((v,i)=>i%4===c&&v!==data[c]))throw Error('Empty mineral channel '+c)
     }
     for(let y=0;y<height;y++)for(let x=0;x<width;x++)for(let c=0;c<4;c++){
      const i=(y*512+x)*4*stride+c

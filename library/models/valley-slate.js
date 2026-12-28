@@ -24,7 +24,7 @@ export function slateBed(cuts){
    normals.push(n.x,n.y,n.z)
    brush.add(p,n,moss)
    retention.push(cover)
-   tints.push(tone+ink,moss,crest,grain?1:0)
+   tints.push(tone+ink,moss,crest,grain?.[2]??0)
    if(local)bed.push(local.x,local.y,local.z,radius)
    else bed.push(grain?.[0]??0,0,grain?.[1]??0,radius)
    return id
