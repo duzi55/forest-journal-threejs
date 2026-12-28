@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>远山 · 岩层造型｜林间集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#dae4e6;font:14px/1.45 system-ui,"Microsoft YaHei",sans-serif;color:#23454a}
+canvas{display:block;width:100vw;height:100dvh;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+nav{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:max-content;max-width:96vw;padding:6px;gap:3px;background:#fffef7ed;border-radius:20px;box-shadow:0 4px 22px #183b4b22}
+button{background:transparent;font:inherit;color:inherit;border:0;padding:9px 15px;border-radius:15px;cursor:pointer}
+button:hover{background:#dde8e6}
+button[aria-pressed=true]{background:#26535b;color:white}
+body .sun-field.compact{bottom:100px}
+body .sun-field .sun-note{top:calc(100% + 19px)}
+@media(max-width:480px){button{padding:8px;font-size:13px}}
+</style>
+<body>
+<canvas aria-label="左侧山口的三维造型。拖动旋转，滚轮缩放"></canvas>
+<nav class="controls" aria-label="造型检查">
+<button data-view="home" aria-pressed="true">山口</button><button data-view="side">侧面</button><button data-view="top">俯视</button>
+<button id="solo" aria-pressed="false">只看主山</button>
+</nav>
+<script>/*viewer*/</script>
+</body></html>

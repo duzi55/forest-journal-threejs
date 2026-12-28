@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {passCut,westernPass} from './western-pass.js'
+import {drainage,escarpment,outcrops} from './strata.js'
 import {scene} from '../../materials/batches.js'
 import {light,washGLSL} from '../../lighting/light.js'
 import {valleySkyGLSL} from '../../lighting/valley-diffuse.js'
@@ -132,32 +134,36 @@ const shoulders=[
   [.7344,.0383]
  ],
  [
-  [-.7215,.1063],[-.5863,.1003],[-.4868,.1014],[-.4417,.0967],[-.4132,.0794],[-.3734,.069],
-  [-.3548,.0612],[-.3328,.0424],[-.307,.0418],[-.2776,.0252],[-.2424,.0274],[-.2314,.0217],
-  [-.1699,.0074],[-.1506,.0006],[-.093,.0016],[-.0595,-.0043],[-.0387,-.0043],[-.0109,.0056],
+  [-.7215,.1063],[-.604,.116],[-.554,.084],[-.533,.079],[-.51,.076],
+  [-.478,.06],[-.446,.062],[-.428,.053],[-.414,.042],[-.384,.037],
+  [-.346,.018],[-.329,.023],[-.281,.01],[-.264,.013],[-.205,-.003],[-.1506,.0006],[-.093,.0016],[-.0595,-.0043],[-.0387,-.0043],[-.0109,.0056],
   [.0089,.0095],[.0535,.0075],[.1675,-.0238],[.2992,-.0259],[.3531,-.0124],[.3756,-.0104],
   [.3997,.0042],[.4433,.0077],[.4543,.013],[.4764,.0137],[.5357,.0225],[.5868,.0324],
   [.6025,.0313],[.6178,.0405],[.7296,.0841]
  ],
  [
-  [-.7166,.1761],[-.5856,.1687],[-.5189,.1602],[-.4602,.1576],[-.4362,.1482],[-.4037,.1486],
-  [-.3899,.1433],[-.3696,.1454],[-.3493,.1402],[-.3232,.1424],[-.3129,.1347],[-.27,.1328],
-  [-.2418,.1254],[-.2291,.1154],[-.1879,.1136],[-.1805,.1052],[-.1614,.1056],[-.1606,.097],
-  [-.1414,.0983],[-.1329,.0897],[-.1116,.0881],[-.1088,.0804],[-.0805,.0787],[-.0718,.0681],
-  [-.0522,.0691],[-.0463,.0613],[-.0315,.0624],[-.0178,.0507],[.0099,.0419],[.0336,.0399],
-  [.0356,.0331],[.0533,.033],[.0997,.0153],[.1884,-.0081],[.3543,-.0189],[.4109,.0168],
+  [-.7166,.1761],[-.591,.166],[-.53,.15],[-.488,.135],[-.458,.126],
+  [-.43,.129],[-.406,.121],[-.393,.11],[-.372,.107],[-.358,.092],
+  [-.325,.082],[-.299,.065],[-.259,.073],[-.232,.068],[-.205,.053],
+  [-.189,.049],[-.174,.051],[-.152,.044],[-.128,.036],[-.101,.027],
+  [-.08,.014],[-.034,.009],[.018,.021],[.055,.019],[.0997,.0153],[.1884,-.0081],[.3543,-.0189],[.4109,.0168],
   [.4449,.0254],[.471,.0286],[.4922,.0386],[.5179,.0381],[.5396,.046],[.5631,.047],
   [.5935,.0582],[.6191,.0619],[.7457,.097]
  ],
  [
-  [-.7303,.1346],[-.456,.1305],[-.3373,.1146],[-.2734,.1067],[-.19,.1041],[-.1136,.0803],
-  [-.0207,.0546],[.0996,.0251],[.1571,.0172],[.2719,-.0013],[.3498,.0089],[.3805,.0189],
+  [-.7303,.1346],[-.514,.126],[-.477,.105],[-.433,.111],[-.4,.117],
+  [-.381,.121],[-.354,.116],[-.344,.117],[-.333,.11],[-.318,.108],[-.31,.103],[-.279,.103],
+  [-.261,.111],[-.245,.11],[-.238,.106],[-.224,.107],[-.205,.101],[-.191,.099],[-.16,.093],
+  [-.151,.091],[-.146,.085],[-.118,.079],[-.09,.061],[-.071,.062],
+  [-.034,.047],[.009,.026],[.0996,.0251],[.1571,.0172],[.2719,-.0013],[.3498,.0089],[.3805,.0189],
   [.4196,.0275],[.4368,.0433],[.4505,.0439],[.476,.0537],[.5043,.0546],[.5287,.0723],
   [.5483,.0698],[.5671,.0747],[.583,.074],[.6048,.0816],[.6153,.081],[.7482,.1052]
  ],
  [
-  [-.7335,.1349],[-.4325,.1224],[-.3065,.1404],[-.2662,.1375],[-.2218,.1072],[-.1513,.0799],
-  [-.0503,.0545],[.0287,.034],[.1232,.0133],[.2343,.0159],[.2948,-.0022],[.3577,.0301],
+  [-.7335,.1349],[-.547,.141],[-.486,.147],[-.445,.139],[-.424,.138],[-.411,.14],[-.41,.135],
+  [-.389,.14],[-.359,.147],[-.349,.144],[-.336,.149],[-.323,.147],[-.31,.138],[-.292,.137],[-.27,.137],
+  [-.245,.122],[-.231,.121],[-.224,.114],[-.201,.112],[-.194,.106],[-.178,.105],[-.138,.087],[-.102,.083],
+  [-.083,.076],[-.075,.069],[-.033,.062],[.013,.048],[.06,.029],[.1232,.0133],[.2343,.0159],[.2948,-.0022],[.3577,.0301],
   [.4064,.0457],[.4483,.0562],[.4666,.0713],[.4959,.072],[.5244,.0842],[.5361,.0961],
   [.5602,.098],[.5671,.1121],[.6014,.1159],[.6127,.1236],[.7503,.1481]
  ]
@@ -178,9 +184,16 @@ function ridgeForm(a,k){
  const radius=radii[k]*(1+.07*sin(a*5+k*4)+.041*cos(a*13+k*7))
  const lip=.00071*sin(189*a+3*k)+.00045*cos(374*a-9*k)+.00056*sin(613*a-4*k)
  const foothill=k===0?.002*cos(31*a)+.0016*sin(21*a+1.13):0
- const hollow=k>2?-.031*(1-smooth(a,-.17,.28)):0
- const peak=slope(a,k)
- const height=10+radius*(peak+lip+foothill+hollow)
+ const opening=smooth(a,-.73,-.54)*(1-smooth(a,.01,.16))
+ const hollow=k>2?-.031*(1-smooth(a,-.17,.28))*(1-opening):0
+ const peak=slope(a,k)-(.007+.004*(k===2))*drainage(a,k,1)
+ // The long step of a broken ridge survives the aerial wash. Fine
+ // chips decrease in amplitude on successive mountain chains.
+ const notch=(.0052*Math.abs(sin(53*a+2*k))-.0035*Math.abs(cos(112*a-k))+
+  .0025*sin(24*a-1.7*k))*(k===0?.4:k>2?.68:1)
+ const bluff=smooth(a,-.68,-.48)*(1-smooth(a,-.061,.12))
+ const chips=1-.47*bluff
+ const height=10+radius*(peak+(lip+notch)*chips+foothill+hollow)
  // The scree at the toe averages the narrow cracks in the summit.
  // Keep the cuts sharp at the skyline without dragging them down the wall.
  let broad=peak
@@ -199,9 +212,9 @@ function strata(u,fault){
 // The ridges run into the meadow in oblique spurs, each defined by
 // stations along its crest [z,x,elevation,left run,right run]. Let their
 // sides sink into the actual triangle surface, outside the flight bounds.
-function foothills(points,bands,ids,heightAt){
+function foothills(points,bands,ids,heightAt,rockwork){
  function spur(stations,phase){
-  const across=23
+  const across=57
   let row=0
   for(let i=1;i<stations.length;i++){
    const a=stations[i-1],b=stations[i]
@@ -209,36 +222,65 @@ function foothills(points,bands,ids,heightAt){
    for(let j=i===1?0:1;j<=count;j++,row++){
     const t=j/count
     const [z,center,crest,left,right]=a.map((value,k)=>lerp(value,b[k],t))
-    const meander=1.12*sin(.239*z+phase)+.68*cos(.443*z-phase)+.21*sin(1.31*z)
+    const meander=.36*sin(.239*z+phase)+.24*cos(.443*z-phase)
+    const shelf=.206+.12*sin(.176*z+phase)
+    const split=.61+.084*cos(.096*z+phase)
+    const fault=.32+.159*cos(.115*z-phase)
     for(let s=0;s<across;s++){
-     const u=2*s/(across-1)-1,dist=Math.abs(u)
-     const x=center+meander+u*(u<0?left:right)
+     // Place samples on both sides of each bevel, even where a
+     // rock bench narrows down to a few metres.
+     const jx=s-(across-1)/2,d=Math.abs(jx)
+     const q=d<6?d*shelf/6:d<9?shelf+.037*(d-6)/3:
+      d<17?lerp(shelf+.037,split,(d-9)/8):d<20?split+.063*(d-17)/3:lerp(split+.063,1,(d-20)/8)
+     const x=center+meander+q*(jx<0?-left:right)
      const ratio=Math.min(1,164/-z,96/Math.abs(x))
      const edge=heightAt(T.MathUtils.clamp(x*ratio,-96,96),Math.max(-164,z*ratio))
      const r=Math.hypot(x,z),rim=r*ratio,summit=ridgeForm(Math.atan2(x,-z),0)
      const outer=T.MathUtils.clamp((r-rim)/(summit.radius-rim),0,1)
      const join=lerp(edge,summit.base,outer)
-     const ground=lerp(edge,-9,smooth(-z,164,217))-.64-9*smooth(r-rim,0,25)*smooth(dist,.73,1)
-     const glide=.48+.14*cos(.089*z+phase)
-     const cut=smooth(dist,glide,glide+.17)
-     const taper=1-.52*dist-.21*cut-.27*dist*dist
-     const chip=.27*sin(.41*x+.11*z)+.18*cos(.22*x-.73*z)+.27*sin(.61*x+.17*z)+.13*cos(1.08*x+.83*z)
+     const ground=lerp(edge,-9,smooth(-z,164,217))-.64-9*smooth(r-rim,0,25)*smooth(q,.73,1)
+     const ramp=(a,b)=>T.MathUtils.clamp((d-a)/(b-a),0,1)
+     const exposure=.2+.8*smooth(Math.abs(z+157+phase),1.7,14)
+     const bevel=(jx>0?fault:.49-fault*.76)*exposure
+     const lip=.055*ramp(0,6)+bevel*ramp(6,9)+.09*ramp(9,17)
+     const crumble=.042+.143*smooth(Math.abs(z+149-1.6*phase),1,12)
+     const fall=lip+crumble*ramp(17,20)+(.855-crumble-bevel)*ramp(20,28)
+     const along=z+.32*(x-center)+phase
+     const notch=Math.max(0,1-Math.abs(along+175)/7,1-Math.abs(along+140)/5.7,1-Math.abs(along+158)/3.7)
+     const groove=notch*(.082+.11*ramp(1,9))*(1-ramp(16,28))
+     const taper=1-lerp(q,fall+groove,smooth(z,-236,-198))
+     const chip=.13*sin(.41*x+.11*z)+.094*cos(.22*x-.73*z)
      const y=lerp(ground,crest+chip,taper)
+     const talus=exposure*ramp(7,10)*(1-ramp(10,15))+
+      crumble*4*ramp(18,21)*(1-ramp(21,26))
+     // The prevailing wind comes from the west. Measure the upwind
+     // horizon over the same cross-section, before adding this vertex.
+     let shelter=0
+     for(let offset=3;offset<=s&&offset<=18;offset+=3){
+      const j=points.length-3*offset
+      const run=x-points[j]
+      if(run>18)break
+      shelter=Math.max(shelter,(points[j+1]-y)/run)
+     }
+     const lipSoil=1-ramp(4,7)+.68*ramp(9,13)*(1-ramp(15,17))
+     rockwork.push(notch,talus,.53*lipSoil+.47*smooth(shelter,.11,.59))
      const p=points.length/3
      points.push(x,y,z)
-     const raised=smooth(y-join,0,1.47+outer*3.8)
+     const raised=smooth(y-join,.18,3.25+outer*3.8)
      bands.push(outer,.52+.103*chip,1,raised)
      if(s&&row)ids.push(p-across-1,p-1,p-across,p-1,p,p-across)
     }
    }
   }
  }
- spur([[-254,-157,-12,57,63],[-228,-134,18,53,72],[-193,-99,15.7,49,67],
-  [-172,-84,12.8,43,51],[-148,-63,9.3,32,42],[-136,-49,6.1,28,30],
-  [-125,-46,5.31,22,24],[-116,-41,3.51,19,18],[-112,-37,.79,16,15]],2.6)
- spur([[-234,-89,-12,42,72],[-207,-76,11.5,41,56],[-173,-56,10.6,34,41],
-  [-156,-42,8.34,23,31],[-141,-32,6.72,17,23],[-132,-22,4.83,16,16],
-  [-120,-19,1.1,12,13]],7.4)
+ spur([[-254,-157,-12,57,63],[-229,-139,14,53,64],[-204,-112,14.7,49,53],[-196,-105,13.02,47,52],
+  [-186,-91,13.27,43,48],[-181,-86,14.74,42,49],[-178,-84,14.23,40,48],[-175,-83,12.98,40,45],[-172,-82,12.24,36,42],
+  [-166,-78,11.28,29,38],[-162,-74,12.17,29,34],[-155,-69,11.64,31,32],[-153,-67,9.98,31,34],[-145,-63,9.43,31,37],
+  [-140,-56,8.27,27,31],[-133,-50,6.72,27,24],[-124,-43,4.85,19,17],[-120,-39,2.81,14,18],[-116,-34,-2,13,19]],2.6)
+ spur([[-234,-89,-12,42,72],[-207,-76,8.86,41,56],[-193,-62,9.24,34,45],
+  [-187,-55,9.02,26,35],[-179,-51,8.72,24,29],[-171,-43,6.01,23,34],
+  [-161,-39,4.93,20,28],[-154,-29,4.08,16,23],[-146,-19,1.56,13,24],
+  [-139,-15,-2,11,16]],7.4)
  spur([[-252,155,-12,58,66],[-220,143,18,53,52],[-183,117,14.3,47,45],
   [-156,101,11.6,51,41],[-141,93,9.1,38,42],[-134,86,7.31,32,31],
   [-124,79,4.28,25,34],[-114,73,1.22,22,28]],4.1)
@@ -254,6 +296,7 @@ function uplands({mesh,heightAt},stain){
  for(let j=0;j<h;j++)rim.push(j*(w+1)+w)
  for(let i=w;i>0;i--)rim.push(h*(w+1)+i)
  for(let j=h;j>0;j--)rim.push(j*(w+1))
+ const rockwork=new Array(rim.length*3).fill(0)
  const columns=[]
  for(const [slot,at] of rim.entries()){
   const x=p.getX(at),z=p.getZ(at),y=p.getY(at)
@@ -288,7 +331,7 @@ function uplands({mesh,heightAt},stain){
  // Walk outward through the near plateau, the two western escarpments
  // and the cooler walls on the opposite side of the valley.
  const rows=[.018,.042,.083,.128,.192,.267,.361,.472,.587,.705,.782,.835,.873,.898,.928,.969,1]
- for(let k=1;k<=4;k++)for(const t of [.153,.326,.518,.579,.671,.749,.792,.928,.976,1])rows.push(k+t)
+ for(let k=1;k<=4;k++)for(const t of [.083,.153,.243,.326,.422,.518,.579,.671,.739,.749,.781,.792,.806,.85,.884,.892,.913,.928,.94,.957,.976,.985,1])rows.push(k+t)
  rows.push(5.28)
  for(const [index,{x,y,z,slot}] of samples.entries()){
   const next=samples[index+1]?.slot??n
@@ -298,6 +341,9 @@ function uplands({mesh,heightAt},stain){
   const rad=Math.hypot(x,z),a=Math.atan2(x,-z)
   const near=shoulder(slot,9),mid=shoulder(slot,25),broad=shoulder(slot,63)
   const forms=radii.map((_,k)=>ridgeForm(a,k))
+  const cutaway=passCut(a)
+  forms[2].height=lerp(forms[2].height,1,cutaway)
+  forms[2].base=lerp(forms[2].base,1,cutaway)
   forms.unshift({radius:rad,height:y,base:y})
   forms.push({radius:1265,height:-34,base:-34})
   for(const [i,ring] of rows.entries()){
@@ -306,7 +352,7 @@ function uplands({mesh,heightAt},stain){
    const lower=lerp(v.height,v.base,smooth(u,0,.241))
    const upper=lerp(b.base,b.height,smooth(u,.754,1))
    const hollow=level?Math.min(v.base,b.base)*.38+7:1
-   const length=r*.013
+   const length=r*.015
    const skew=(.047*sin(8*a+2.44*level)-.028*cos(4*a-1.8*level)+.011*sin(21*a+level))*sin(u*Math.PI)*smooth(ring,0,1.9)
    const x1=r*sin(a+skew),z1=-r*cos(a+skew)
    const wrinkle=.33*sin(.15*x1+.096*z1)+.24*sin(.27*z1-.133*x1)+.21*cos(.57*x1+.07*z1)
@@ -320,11 +366,23 @@ function uplands({mesh,heightAt},stain){
    const toe=lerp(lower,bottom,Math.min(1,u/.326))
    const fault=.083*sin(18*a+level*3.13)+.047*cos(83*a+level*5.3)
    const cliff=lerp(toe,upper,strata(u,fault))
-   const wall=level>0&&level<5?.49:0
+   const wall=level>0&&level<5?.62:0
    const crest=1-smooth(u,.8,.992)
    const rock=(.19*wrinkle+fold*(.12+.69*sin(u*Math.PI)))*(.13+.87*crest)
    let height=lerp(ramp,cliff,wall)+roll*smooth(reach,0,15)*(1-smooth(ring,.5,1))+
     length*rock*smooth(ring,0,1.7)*Math.min(1,(1-u)*17.4,u*17.4)
+   let cut=0,talus=0,soil=0
+   if(level>=1&&level<=4){
+    cut=drainage(a,level,u)
+    const face=escarpment(u,lower,upper,bottom,fault,cut)
+    const sculpt=smooth(Math.abs(a),.64,1.04)
+    height=lerp(face,height,.27+.73*sculpt)
+    const foot=smooth(u,.552,.712)*(1-smooth(u,.712,.784))
+    const fan=smooth(u,.77,.806)*(1-smooth(u,.806,.88))
+    talus=(foot+fan)*(.31+.69*cut)
+    soil=.84*smooth(u,.792,.83)*(1-smooth(u,.86,.895))+.64*smooth(u,.962,1)
+   }
+   rockwork.push(cut,talus,soil)
    if(!level){
     // The exposed foot of the escarpment dips under an eroded turf lip.
     const width=1.-smooth(Math.abs(a),.57,1.04)
@@ -338,22 +396,54 @@ function uplands({mesh,heightAt},stain){
    if(i>0)ids.push(base+i-1,beyond+i-1,base+i,beyond+i-1,beyond+i,base+i)
   }
  }
- foothills(points,bands,ids,heightAt)
+ foothills(points,bands,ids,heightAt,rockwork)
+ outcrops(points,bands,ids,rockwork)
+ westernPass(points,bands,ids,rockwork)
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
  g.setAttribute('ridge',new T.Float32BufferAttribute(bands,4))
+ g.setAttribute('geology',new T.Float32BufferAttribute(rockwork,3))
  g.setIndex(ids)
  g.computeVertexNormals()
+ // Long thin triangles meet the contour at uneven angles. Estimate
+ // the cross-slope tangent over a consistent span in metres, independent
+ // of the spacing of the underlying terrain tiles.
+ const pos=g.attributes.position,axis=g.attributes.normal
+ const along=new T.Vector3(),uphill=new T.Vector3(),v=new T.Vector3(),pivot=new T.Vector3()
+ const address=(col,i)=>n+((col+samples.length)%samples.length)*rows.length+i
+ function end(k,i,dir){
+  let j=k
+  do{
+   j+=dir
+   v.fromBufferAttribute(pos,address(j,i))
+  }while(v.distanceToSquared(pivot)<12&&Math.abs(j-k)<14)
+  return address(j,i)
+ }
+ for(let k=0;k<samples.length;k++){
+  for(let i=1;i<rows.length-1;i++){
+   if(rows[i]<.78)continue
+   const idx=address(k,i)
+   pivot.fromBufferAttribute(pos,idx)
+   along.fromBufferAttribute(pos,end(k,i,1)).sub(v.fromBufferAttribute(pos,end(k,i,-1)))
+   // At a divide, the descending back face must not tip the
+   // whole visible edge into a horizontal grassy shelf.
+   uphill.fromBufferAttribute(pos,Number.isInteger(rows[i])?idx:idx+1).sub(v.fromBufferAttribute(pos,idx-1))
+   v.crossVectors(along,uphill).normalize()
+   if(v.y<0)v.negate()
+   if(v.lengthSq()>.5)axis.setXYZ(idx,v.x,v.y,v.z)
+  }
+ }
  for(const [i,j] of rim.entries())g.attributes.normal.copyAt(i,normal,j)
  const material=new T.ShaderMaterial({
   uniforms:{sky:light.sky,beam:light.beam,brush:stain,
    sod:mesh.material.uniforms.brush,strokeScale:mesh.material.uniforms.strokeScale},
   vertexShader:`
    attribute vec4 ridge;
-   varying vec3 world,normalAt;
+   attribute vec3 geology;
+   varying vec3 world,normalAt,depositAt;
    varying float band,pigment,soilCover,apron;
    void main(){
-    world=position;normalAt=normal;band=ridge.x;pigment=ridge.y;soilCover=ridge.z;apron=ridge.w;
+    depositAt=geology;world=position;normalAt=normal;band=ridge.x;pigment=ridge.y;soilCover=ridge.z;apron=ridge.w;
     gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
    }`,
   fragmentShader:`
@@ -364,34 +454,25 @@ function uplands({mesh,heightAt},stain){
    uniform sampler2D brush,sod;
    uniform float strokeScale;
    ${daleGLSL}
-   varying vec3 world,normalAt;
+   varying vec3 world,normalAt,depositAt;
    varying float band,pigment,soilCover,apron;
    void main(){
-    vec3 plane=normalize(cross(dFdx(world),dFdy(world)));
-    vec3 n=normalize(mix(normalAt,plane,.26*smoothstep(.78,1.95,band)));
-    float face=dot(n,beam),sun=smoothstep(-.21,1.,face);
+    vec3 n=normalize(normalAt);
+    float face=dot(n,beam);
     float dist=length(world-cameraPosition);
     float high=smoothstep(.11,.655,band);
     // A horizontal stroke lays out the pastures. Longer broken loads
     // follow the change in grade where the stone comes through.
     vec2 p=world.xz;
     vec2 angle=normalize(p);
-    float relief=.29*(1.-smoothstep(.72,1.6,band));
-    vec2 front=vec2(p.x,world.y-.2*abs(p.x)+relief*(abs(p.y)-245.));
-    vec2 side=vec2(p.y,world.y-.17*abs(p.y)+relief*(abs(p.x)-245.));
-    float mixAxis=angle.x*angle.x;
-    vec2 block=mix(texture2D(brush,front*.0053).rg,texture2D(brush,side*.0053).rg,mixAxis)-.47;
-    vec2 split=mix(texture2D(brush,front*.0115).rg,texture2D(brush,side*.0115).rg,mixAxis)-.47;
-    float laid=1.-smoothstep(.16,.97,band);
-    block=mix(block,texture2D(brush,p*.0115).rg-.47,laid);
-    split=mix(split,texture2D(brush,p*.029).rg-.47,laid);
+    // Blend samples from stable projections, never their UVs.
+    vec3 w=rockWeight(n);
+    vec2 block=rockMark(brush,world,w,vec2(.0064,.008))-.47;
+    vec2 split=rockMark(brush,world,w,vec2(.015,.017))-.47;
     float drag=block.x,dry=block.y,tooth=split.x;
-    float fold=dab(.019*p+.23*tooth);
-    float edge=clamp(.86*fold+.77*dry+.65*drag+.41*tooth,.0,1.);
     vec2 flatMark=texture2D(brush,p*.067).rg-.47;
     float earth=flatMark.y;
-    vec2 stipple=mix(texture2D(brush,front*.051).rg,texture2D(brush,side*.051).rg,mixAxis)-.47;
-    stipple=mix(stipple,flatMark,laid);
+    vec2 stipple=rockMark(brush,world,w,vec2(.047,.055))-.47;
     float field=pigment+.17*earth+.138*stipple.y+.164*stipple.x+.108*dry;
     vec3 turf=meadowInk(field);
     float facing=face;
@@ -404,51 +485,74 @@ function uplands({mesh,heightAt},stain){
      turf=mix(turf,load,contact);
      facing=mix(face,brokenPlane(face+.071*chip),.48*contact);
     }
-    vec3 grass=valleyAir(meadowLight(turf,facing,opening(world),0.),world);
-    // Follow the inclined rock bedding in world space. Weathered faces
-    // share a broad orientation, broken locally by the mesh and pigment.
-    vec2 hi=vec2(dot(p,vec2(.84,.52)),world.y+.23*p.x-.061*p.y);
-    vec2 plates=texture2D(brush,hi*vec2(.0087,.026)+.096*block).rg-.46;
-    float terrace=smoothstep(.27,.86,.42*n.y+.59*dry+.39*plates.g+.42*tooth+.11*fold);
-    float bedding=smoothstep(.13,.71,.318+.45*plates.g+.21*dry+.09*fold);
-    vec3 plate=normalize(vec3(-angle.x+.83*plates.x,.31+.57*bedding,-angle.y+.72*plates.y));
-    float wall=smoothstep(-.27,.93,dot(beam,normalize(mix(plate,n,.165))));
-    vec3 rock=mix(vec3(.227,.325,.447),vec3(.447,.551,.606),.68*wall+.32*edge);
-    rock=mix(rock,vec3(.439,.561,.505),terrace*.32*wall);
-    rock+=.117*drag+.133*tooth+.063*dry+.069*plates.x+.039*(fold-.5)+.081*stipple.x*(1.-smoothstep(.77,2.26,band));
-    vec3 shade=mix(vec3(.466,.606,.682),vec3(.715,.796,.899),smoothstep(1.46,4.91,band));
+    float daylight=opening(world);
+    vec3 grass=valleyAir(meadowLight(turf,facing,daylight,0.),world);
+    // Three independent samples. The rock beds dip across the range.
+    // Long marks follow the bedding. Chutes cut down through the beds.
+    float incision=depositAt.x;
+    float fan=depositAt.y;
+    float shelf=depositAt.z;
+    float nearSlope=1.-smoothstep(.82,2.15,band);
+    float bed=world.y-.126*p.x+.064*p.y;
+    vec2 scale=vec2(.0055,.021)*mix(1.,2.3,nearSlope);
+    vec2 seam=texture2D(brush,vec2(p.x,bed)*scale).rg*w.z+
+     texture2D(brush,vec2(p.y,bed)*scale).rg*w.x+block*w.y-.47*(1.-w.y);
+    vec2 scree=rockMark(brush,world,w,vec2(.017,.005))-.47;
+    vec2 stems=rockMark(sod,world,w,vec2(.021,.038))-.48;
+    // Thin weathering along contacts, leaving large quiet interior planes.
+    float stratum=bed+.84*seam.y+.49*dry;
+    float seamA=paintStep(31.,.58,stratum)-paintStep(36.,1.23,stratum);
+    float seamB=paintStep(52.,.55,stratum)-paintStep(55.,.49,stratum);
+    float erosion=smoothstep(.16,.79,incision+.14*scree.x);
+    float weather=seamA*.62+seamB*.89;
+    float joint=paintStep(.115,.038,scree.y+.32*dry)*(1.-smoothstep(.52,.92,n.y));
+    float fracture=paintStep(.113,.053,seam.g+.41*seam.x);
+    float wall=smoothstep(-.13,.93,face);
+    float chisel=brokenPlane(face+.049*seam.y+.028*scree.y);
+    float sun=daylight*smoothstep(-.074,.945,mix(face,chisel,.79));
+    float skyLight=smoothstep(.39,.88,n.y);
+    float beamPower=sun*(.64+.36*skyLight);
+    vec3 rock=vec3(.231,.341,.452)+.092*(n.y-.48);
+    rock+=.068*seam.x+.051*seam.y+.042*tooth+.047*stipple.x;
+    rock+=.059*fracture*(.63+dry+.49*weather)-.056*joint;
+    rock+=vec3(.067,.062,.045)*weather*(.83+seam.x);
+    rock-=vec3(.062,.068,.071)*erosion*(.92+.45*scree.x);
+    rock+=beamPower*(vec3(.216,.207,.15)+vec3(.148,.116,.066)*weather);
+    float lip=paintStep(.592,.058,face+.071*seam.x+.042*drag);
+    rock+=vec3(.162,.135,.078)*lip*sun*skyLight;
+    // Drainage and shelter control soil retention. Fresh rockfall
+    // interrupts the turf just below a cliff, even on level ground.
+    float wet=smoothstep(.04,.54,incision)*(1.-smoothstep(.57,.94,incision));
+    float lee=smoothstep(-.38,.52,.91*n.x+.41*n.z);
+    float depth=.16+.39*nearSlope+.58*shelf+.27*wet+.14*lee-.37*fan-.21*erosion;
+    float binding=smoothstep(.56,.93,n.y);
+    float pasture=paintStep(.609,.126,depth*binding+.21*stems.x+.17*seam.g+.18*dry);
+    float fragments=paintStep(.109,.074,.72*stipple.x+.28*scree.x);
+    float rubble=paintStep(.49,.123,fan+.21*stipple.x+.17*scree.y);
+    vec3 talus=vec3(.298,.387,.422)+.147*fragments+.08*scree.x;
+    talus+=beamPower*vec3(.22,.188,.105);
+    rock=mix(rock,talus,.85*rubble);
+    vec3 moss=vec3(.251,.366,.277)+.163*stems.x+.103*tooth+.127*stems.y+.07*fracture;
+    moss+=vec3(.05,.039,.016)*shelf-vec3(.05,.034,.003)*wet;
+    float blades=paintStep(.095,.055,stems.g+.44*seam.x+.29*tooth+.44*stipple.x);
+    moss+=sun*vec3(.39,.34,.128)+vec3(.086,.071,.03)*(blades-.31);
+    moss-=vec3(.055,.04,.015)*erosion;
+    vec3 mineral=mix(rock,moss,pasture);
+    // Valleys hold the cool wash. The same crest can catch light from
+    // either direction without turning into a continuous pale outline.
     float opposed=smoothstep(-.22,.43,-dot(angle,beam.xz));
-    shade=mix(shade,vec3(.669,.769,.921),.62*opposed);
-    float haze=.32+.58*smoothstep(156.,773.,dist)+.091*opposed;
-    haze+=.067*(1.-smoothstep(6.,68.,world.y));
-    // Mist at the watershed softens the edges of the successive cols.
-    float crown=smoothstep(.71,1.,cos(6.2832*band)+.22*drag);
-    float veil=smoothstep(2.27,2.97,band)*crown;
-    shade=mix(shade,vec3(.698,.775,.854),veil*.325);
-    haze+=.109*veil;
-    vec3 stone=mix(rock,shade,clamp(haze,.1,.91));
-    float crack=.46+.67*split.y+.38*block.y;
-    float shelf=smoothstep(.62,.83,crack+.48*drag-.37*tooth)*wall*(1.-smoothstep(1.95,3.91,band));
-    stone+=vec3(.071,.065,.038)*shelf*terrace;
-    float outcrop=smoothstep(.872,.968,band+.041*dry+.033*tooth)*(1.-smoothstep(1.04,1.135,band));
-    float sodLight=smoothstep(-.09,.89,dot(n,beam));
-    float edgeGrass=smoothstep(.27,.79,.65+.51*drag+.38*plates.y+.23*fold-.16*(1.-n.y));
-    vec3 verge=mix(vec3(.317,.427,.414),vec3(.737,.723,.421),sodLight*edgeGrass);
-    float knoll=smoothstep(.28,.79,.24+.42*cos(19.*angle.x+2.)+.15*fold+.24*dry+.19*drag);
-    stone=mix(stone,verge,.62*outcrop*knoll*(1.-.46*opposed));
+    float altitude=smoothstep(6.,41.,world.y);
+    float low=(1.-altitude)*smoothstep(188.,351.,dist);
+    float haze=.328+.58*smoothstep(246.,887.,dist)+.055*opposed+.107*low;
+    vec3 shade=mix(vec3(.462,.597,.681),vec3(.719,.806,.91),smoothstep(1.83,4.94,band));
+    shade=mix(shade,vec3(.669,.769,.921),.48*opposed);
+    float air=.276+.19*smoothstep(110.,256.,dist)+.116*opposed;
+    haze=mix(haze,air,apron);
+    vec3 stone=mix(mineral,shade,clamp(haze,.1,.91));
     if(apron>0.){
-     float grit=texture2D(brush,hi*vec2(.049,.115)+.07*plates).r-.47;
-     float shoulder=1.-smoothstep(4.,10.,world.y);
-     float ledge=smoothstep(.52,.98,n.y*.51+.43*drag+.41*dry+.64*plates.g+.7*tooth+.25*grit+.17*shoulder);
-     float glint=smoothstep(.65,.927,ledge*.68+.44*fold+.32*stipple.y-.38*dry);
-     vec3 moss=mix(vec3(.247,.369,.296),vec3(.479,.547,.343),sun);
-     moss+=glint*sun*vec3(.213,.186,.088);
-     vec3 closeRock=mix(vec3(.201,.298,.378),vec3(.344,.446,.487),sun)+.113*drag+.073*tooth+.086*grit;
-     float air=.38+.32*smoothstep(105.,256.,dist)+.18*opposed;
-     stone=mix(stone,mix(mix(closeRock,moss,ledge),shade,air),apron);
      // A high viewpoint sees a shorter path through the cold valley air.
      float overhead=smoothstep(.069,.34,(cameraPosition.y-world.y)/dist);
-     float veil=smoothstep(35.,131.,dist)*(1.-.88*overhead);
+     float veil=smoothstep(35.,125.,dist)*(1.-.88*overhead);
      high=mix(high,veil,apron);
     }
     gl_FragColor=vec4(mix(grass,wash(stone,wall,0.),high),1.);
@@ -476,8 +580,8 @@ function passMist(stain){
    const center=angle+u*width*.545/distance
    const lift=.47*v+.088*sin(7*u+phase)+turn*u
    const size=.24+.29*r()**1.41
-   const span=width*size,thick=height*(size*.78+.23*r())+.049*span
-   const tilt=turn+(r()-.5)*.57,seed=r()*13
+   const span=width*size*1.13,thick=height*(size*.72+.23*r())+.042*span
+   const tilt=.52*turn+(r()-.5)*.34,seed=r()*13
    const k=points.length/3
    for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
     points.push(depth*sin(center),y+height*lift,-depth*cos(center))
@@ -493,11 +597,12 @@ function passMist(stain){
   [-0.4453,246,22.77,28.72,3.19,.4,35],
   [-0.4004,279,23.53,30.35,8.07,.49,48],
   [-0.3476,294,22.94,18.49,4.69,.52,28],
-  [-0.3241,335,30.9,44.6,18.7,.88,102],
-  [-0.2973,334,31.78,24.67,14.67,.63,47],
-  [-0.2717,312,22.72,32.2,13.66,.7,57],
+  [-0.3241,301,23.1,29.6,15.7,.81,100],
+  [-0.2973,313,25.78,24.67,11.67,.6,47],
+  [-0.2717,312,21.4,32.2,11.66,.62,57],
+  [-.344,254,19.2,41,8.4,.45,70],[-.228,281,19.83,38,6.5,.56,68],
   [-0.2401,332,25.4,18.89,8.28,.53,39],
-  [-0.2247,311,20.83,33.15,16.39,.78,62],
+  [-0.2247,311,22.8,33.15,16.39,.78,62],
   [-0.1684,385,24.05,28.43,8.84,.52,49],
   [-0.1397,310,15.33,18.87,8.97,.44,46],
   [-0.1036,342,17.17,26.31,12.99,.69,55],
@@ -542,17 +647,26 @@ function passMist(stain){
    varying vec3 ink;
    void main(){
     vec3 center=position;
-    float eddy=.083*t+tuft.z;
-    center.x+=.14*coords.z*(sin(eddy)+.21*sin(.71*eddy+tuft.y));
-    center.y+=.105*coords.w*cos(.8*eddy+tuft.y);
+    // Each ravine supplies short-lived wisps to the same prevailing
+    // wind. Three overlapping ages let a ribbon cross a fixed spur
+    // without exposing a wrap or leaving its source empty.
+    float cohort=mod(floor(tuft.y*2.),3.)-1.;
+    float phase=.5+.304*cohort+.116*(fract(tuft.y*2.)-.5);
+    float speed=.0127+.0025*sin(tuft.z);
+    float age=fract(phase+t*speed);
+    float life=smoothstep(.01,.27,age)*(1.-smoothstep(.69,.992,age));
+    float drift=(age-.5)*(54.+12.*cos(tuft.z));
+    float eddy=.09*t+tuft.z;
+    center.xz+=vec2(.91,.41)*drift;
+    center.y+=.105*coords.w*cos(.8*eddy+tuft.y)+1.4*sin(.12*drift+tuft.z);
     vec4 p=viewMatrix*vec4(center,1.);
-    float a=tuft.x+.08*sin(eddy+tuft.y);
+    float a=tuft.x+.051*sin(eddy+tuft.y);
     p.xy+=mat2(cos(a),sin(a),-sin(a),cos(a))*coords.xy*coords.zw*.5;
     gl_Position=projectionMatrix*p;
-    at=vec4(coords.xy,tuft.y,tuft.w);
+    at=vec4(coords.xy,tuft.y,tuft.w*life);
     vec3 n=normalize(tone);
     float lit=clamp(.38+.29*beam.y+.34*dot(n,beam)+.13*n.y+.043*sin(tuft.y),.0,1.);
-    vec3 color=mix(vec3(.594,.701,.815),vec3(.842,.904,.97),lit);
+    vec3 color=mix(vec3(.594,.701,.815),vec3(.783,.855,.94),lit);
     ink=wash(color,lit,0.);
    }`,
   fragmentShader:`
@@ -564,10 +678,10 @@ function passMist(stain){
     vec2 uv=at.xy;
     vec2 pigment=texture2D(stain,uv*.114+at.z).rg-.467;
     uv.y+=.16*(uv.x*uv.x-.36);
-    float drag=.49*pigment.r+.42*pigment.g+.34*(dab(uv*4.+at.z)-.5);
+    float drag=.76*pigment.r+.62*pigment.g+.35*(dab(uv*vec2(3.,6.)+at.z)-.5);
     float edge=length(uv)+drag;
-    float mask=(1.-smoothstep(.31,.89,edge))*(1.-smoothstep(.83,1.,max(abs(uv.x),abs(at.y))));
-    gl_FragColor=vec4(ink+.102*pigment.g,mask*at.w*.397);
+    float mask=(1.-smoothstep(.49,.793,edge))*(1.-smoothstep(.83,1.,max(abs(uv.x),abs(at.y))));
+    gl_FragColor=vec4(ink+.149*pigment.g,mask*at.w*.352);
    }`
  })
  const cloud=new T.Mesh(g,mat)

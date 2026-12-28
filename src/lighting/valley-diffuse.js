@@ -50,7 +50,8 @@ export const valleyDiffuseGLSL=`
    float hemi=1.+dot(lower,vec3(.2126,.7152,.0722));
    vec3 response=mix(.5*horizon,radiance,skyView)*(2./hemi);
    float dispersion=1.-.5*rough*rough/(rough*rough+.33);
-   float direct=skyLight*(1.-covered)*max(0.,facing)*dispersion;
+   float key=max(0.,facing);
+   float direct=skyLight*(1.-covered)*key*dispersion*(1.+.44*smoothstep(.22,.82,key));
    vec3 diffuse=response*sunAmbient*(1.-.18*covered);
    #ifdef ROOT_BED
     // Estimate the visible ground hemisphere at each root. Near the
