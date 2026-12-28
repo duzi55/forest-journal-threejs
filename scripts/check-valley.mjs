@@ -186,6 +186,9 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const receivers=verifyLight()
  const meshes=[]
  for(const root of [scene,model.sky.scene])root.traverse(o=>{if(o.isMesh)meshes.push([o,o.geometry,o.material])})
+ // A preceding camera or resolution probe may leave the wood halfway
+ // through an LOD transition. Settle the levels before varying only light.
+ await model.prepare(camera)
  const directions={dawn:null,left:[-1,.72,.05],right:[1,.72,.05],front:[0,.72,1],back:[0,.72,-1],top:[0,1,0],restore:null}
  // Draw the fitted timber alone against transparent black. A change in
  // the sunlit grass between the branches must not pass a wood test.
