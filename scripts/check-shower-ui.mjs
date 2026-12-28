@@ -30,14 +30,20 @@ const bundle=await build({...options,stdin:testPlayer(`
 `)})
 const browser=await chromium.launch({
  executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
- args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
+ args:['--disable-accelerated-2d-canvas','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
 })
 try{
  const page=await browser.newPage({offline:true,viewport:{width:390,height:844}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.setContent(renderSceneHTML({preset:'stump-valley'}))
- await page.evaluate(()=>window.requestAnimationFrame=()=>1)
+ await page.evaluate(()=>{
+  window.requestAnimationFrame=()=>1
+  // The first synchronous load runs before the test hooks in the bundle.
+  // Leave WebGL resource creation intact, skip only draw submissions.
+  for(const op of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])
+   WebGL2RenderingContext.prototype[op]=()=>{}
+ })
  await page.addScriptTag({content:bundle.outputFiles[0].text})
  await page.locator('#view[aria-busy=true]').waitFor({state:'detached',timeout:180000})
  const advance=n=>page.evaluate(n=>window.advance(n),n)
@@ -77,6 +83,23 @@ try{
  await page.selectOption('#mode','camp',{force:true})
  assert.ok((await advance()).hidden)
  assert.equal(await page.locator('#showerSound').getAttribute('aria-pressed'),'false')
+ // The valley and forest share the weather panel, but keep separate clocks.
+ await page.selectOption('#mode','forest',{force:true,timeout:180000})
+ assert.ok((await advance()).hidden)
+ assert.equal(await page.locator('#forestYear').evaluate(el=>el.hidden),false)
+ for(const [value,phase] of [[2300,'落叶'],[3000,'冬'],[3700,'萌芽'],[2000,'秋']]){
+  await page.locator('#yearTime').evaluate((el,value)=>{
+   el.value=value
+   el.dispatchEvent(new Event('input'))
+  },value)
+  assert.equal(await page.locator('#yearLabel').textContent(),phase)
+ }
+ await page.selectOption('#mode','stump-valley',{force:true,timeout:180000})
+ await page.locator('#view[aria-busy=true]').waitFor({state:'detached',timeout:180000})
+ const back=await advance()
+ assert.equal(back.hidden,false)
+ assert.deepEqual(back.state,[0,0,0])
+ assert.equal(await page.locator('#forestYear').evaluate(el=>el.hidden),true)
  assert.deepEqual(errors,[])
- console.log('Valley weather controls, playback, cameras, rewind and unload passed')
+ console.log('Valley weather controls, playback, cameras, rewind, seasonal UI and unload passed')
 }finally{await browser.close()}

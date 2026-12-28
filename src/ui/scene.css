@@ -270,6 +270,23 @@ body.live-take .brand{pointer-events:none}
  body.live-take :is(#cycle,.wind-row output){width:30px}
 }
 
+/* Seasonal playback sits below the existing four season choices. */
+#forestYear:not([hidden]){
+ display:flex;align-items:center;gap:6px;position:fixed;right:var(--pad);z-index:3;
+ top:calc(max(4.6vh,env(safe-area-inset-top),18px) + 101px);
+ padding:3px 9px 3px 4px;border-radius:20px;color:#335745;background:#fffef9f5;
+ box-shadow:0 0 0 1px #473c2119,0 3px 12px #1b261612
+}
+#yearPlay{width:28px;height:28px;background:#345644;color:#fffdf2;border-radius:50%;justify-content:center}
+#yearPlay svg{width:16px;height:16px;fill:currentColor;stroke:none}
+#yearTime{width:75px;margin:0;height:24px;cursor:ew-resize;touch-action:none;accent-color:#97512b}
+#yearLabel{font:600 13px var(--serif);text-align:center;width:30px;white-space:nowrap}
+body:has(#finishLight:not([hidden])) #forestYear,body:has(#weatherPanel:not([hidden])) #forestYear{visibility:hidden}
+@media(max-width:650px),(max-height:550px){
+ #forestYear:not([hidden]){top:calc(max(16px,env(safe-area-inset-top)) + 96px)}
+ #yearTime{width:63px}
+}
+
 #showerPanel{border-top:1px solid #d6dace;padding-top:6px;font-size:12px}
 #showerPanel>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #showerPanel button{min-height:30px;font-size:12px;color:#425e69}

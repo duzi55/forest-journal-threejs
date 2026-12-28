@@ -219,6 +219,37 @@ ST 编号均指 Gilman 和 Watson 为佛罗里达大学 IFAS 撰写的树木资�
 - 沿用《禾草季相依据》的陇东冬小麦和科尔沁北部温带草地参照。物候阶段、季节与衰老可分别调整。切季时从源季相向目标季相平滑插值，包含可见发育进度、叶色、穗色、草高、展幅和覆盖度。自动季相取当前年龄对应的原色。
 - 一年生小麦按未收割的自然衰枯表现。多年生草甸演示的是这一茬地上茎叶枯死，地下根茎是否存活、翌年是否返青未作判定。弯曲角度、颜色和过渡长短均为视觉推演，未模拟气象、产量或分解速率。
 
+## 森径表根与林下季相
+
+树脚仅画出土面以上的根张、外露侧根和少量分支。接点、粗细和范围随原主干变化，沿局部坡面缓弯、变细并入土。受土层、缺氧、侵蚀和邻株影响，露根不能直接当作地下根系深度的量尺。
+
+| 森径原型 | 查阅的生态依据 | 画面处理与限度 |
+|---|---|---|
+| 红枫 | [Gilman 和 Watson 的红花槭资料转录](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/acer_rubrum.txt#L128-L134)提及地表大根。 | 以红花槭作近缘参照，主根肩较宽，可见侧向分叉。无法仅凭红叶判定森径红枫的种。 |
+| 栎树 | [白栎的根张](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/quercus_alba.txt#L9-L17)与[排水良好土壤中的深根](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/quercus_alba.txt#L113-L117)。 | 树基宽，外露侧根收得较早。以白栎为例，未测量森径土壤或推算主根长度。 |
+| 云杉、冷杉 | [挪威云杉](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/picea_abies.txt#L16-L20)浅层细根多，[美国农业部香脂冷杉资料转录](https://github.com/ae86zhizhi/crawlPDF/blob/be3d4564820e7d593c1fa8e9c942bee19e9b0f56/crawlPDF/texts/fs_ABBA.txt#L27-L37)也描述浅根。 | 云杉用多条较细的贴坡根，冷杉稍短。蓝杉与黑松没有直接套用挪威云杉的分枝数。 |
+| 其他林木、草本 | [草本基部居间分生组织](https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66596/index.cnxml#L83)可作为禾草基部持续伸长的依据。 | 白桦、山樱、银杏、圆柏、蓝杉、黑松和落叶松的露根长度、方向与分枝概率是造型推演。林下按草、蕨、莲座叶与酢浆草区分伸长和留叶，未拟合具体种群的季节高度。 |
+
+实现参考只借鉴思路。阅读 [CPlantBox 的根方向候选](https://github.com/Plant-Root-Soil-Interactions-Modelling/CPlantBox/blob/113259d9ae38fdb7332c018550cfbdbd4deb1d6e/src/structural/tropism.cpp#L113-L158)（GPL v3）后，以前一段为出发方向，逐段检查边界。森径直接采样现有坡高，没有移植地下向性求解。[Three.js r180 表面采样](https://github.com/mrdoob/three.js/blob/r180/examples/jsm/math/MeshSurfaceSampler.js#L95-L130)和[局部贴花空间](https://github.com/mrdoob/three.js/blob/r180/examples/jsm/geometries/DecalGeometry.js#L52-L79)（MIT）帮助区分地面分布与朝向，单株采用局部坐标里的程序笔触，场景用坡面法线定向落叶。[GodotGrass 的草叶着色器](https://github.com/2Retr0/GodotGrass/blob/3785bec8e2567f57faf3b9a6c0e617af710d090a/assets/shaders/spatial/grass.gdshader#L57-L98)（MIT）把叶幅、弯曲和长度分开。这里保留林地的笔刷、根点与共享光照，按季节插值叶片尺寸。
+
+### 林下枯落层
+
+[OpenStax 的温带林和针叶林概述](https://github.com/openstax/osbooks-biology-bundle/blob/b015417337900ae8d3a6cce8df5cfedec673ed4d/modules/m66420/index.cnxml#L90-L96)描述了林地枯落层及针叶缓慢分解的情况。[马尾松凋落松针研究](https://doi.org/10.5846/stxb201609211906)在贵州龙里林场对三个林分密度连续观察 12 个月，记录到年内不同落针高峰。因此松杉下全年留有薄层旧针，不沿用马尾松的具体月份。[ORNL DAAC 草地数据](https://doi.org/10.3334/ORNLDAAC/654)区分活体、立枯和地表凋落物。森林里分别处理未完全枯去的植被、短秆和倒伏草束，没有套用草地样方的生物量。
+
+叶片剪影参考同一组树种资料的[红花槭](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/acer_rubrum.txt#L54-L62)、[银杏](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/ginkgo_biloba.txt#L57-L65)、[垂枝桦](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/betula_pendula.txt#L47-L55)、[白栎](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/quercus_alba.txt#L50-L58)。在路肩和冠下，用掌裂红叶、金黄扇叶、短卵叶和圆裂褐叶分别成簇。眼高看叶面的透视很窄，笔触刻意放大。转色时序、草茎弯曲、积叶范围、路心踩踏和覆盖量都是这片示范林的画面参数。
+
+阅读 [Three.js TerrainGenerator](https://github.com/mrdoob/three.js/blob/9f75186752b0f456519e854f49f326e368bfa956/examples/jsm/generators/TerrainGenerator.js#L425-L452) 和 [Tidewater Terrain](https://github.com/dgreenheck/tidewater/blob/4811ba48d795197de5621985f404e765c0b7c0ef/src/world/Terrain.js#L458-L473)（均为 MIT）后，借鉴枯草与褐色地表成片分布、远处并入大色块的思路。这里用固定种子的叶簇和路肩曲线控制聚集方向，复用林地原本的笔触图集与太阳。单株参考 [Three.js r180 CanvasTexture](https://github.com/mrdoob/three.js/blob/r180/src/textures/CanvasTexture.js#L26-L39)（MIT），贴图在创建素材时画一次，季节切换只调通道权重。
+
+### 秋日森径的落叶来源与草丛倒向
+
+[Fanin 等在松桦纯林和混交林的观测](https://doi.org/10.1016/j.foreco.2025.122827)按来源区分凋落量。[茂兰喀斯特森林的地形研究](https://github.com/DreamBlooms/ChinaXiv-201601-to-202209/blob/b13a740d2705c884af43414b8399202fbc996858/md/ChinaXiv-201908.00084V1.md#L128-L132)讨论坡地冲刷与洼地积聚。[徐霞等的草地风速综述](https://doi.org/10.5846/stxb201606161164)提到强风可使草本倒伏。这里借鉴来源混合、地形再分配和局部成丛倒伏，把原草根、朝向和坡面共同作为依据。没有模拟地表径流、风折或落定后的二次搬运。2.85 米的取样上限、针叶较短的飘移距离、路面踩踏和倒向变化幅度都是演示参数。
+
+参考 UF/IFAS 树种资料存档的[观赏樱](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/prunus_serrulata.txt#L56-L64)、[垂枝桦](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/betula_pendula.txt#L47-L55)和[白栎](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/quercus_alba.txt#L16-L20)，用近缘树种的秋色范围区分山樱的铜橙、白桦的黄和栎树的红褐。山樱的粉色只在春花阶段出现。常绿树的枯针统一老化为土褐色，参照[黑松](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/inus_thunbergiana.txt#L8-L14)、[挪威云杉](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/picea_abies.txt#L49-L57)和[圆柏](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/juniperus_chininsis.txt#L46-L53)区分成对长针、短针与鳞叶。这些是风格化林地的形态参照，未鉴定具体栽培品种。
+
+- [EcoLearn，EcoSynth 草地覆盖](https://github.com/jgain/EcoLearn/blob/eb0e3a3ffd68d7196bd697861b3423ba972f9bb9/EcoSynth/viewer/grass.cpp#L145-L176)（GPL-3.0-or-later）使用树冠范围和物种属性影响林下覆盖。森径直接从模型的挂点取样，按飘落终点建立空间索引，在相邻冠幅相交处按距离和局部密度选一棵来源树，保留各自笔刷。仅借鉴思路。
+- [ObjectTalk 的草丛着色器](https://github.com/goossens/ObjectTalk/blob/743dac6e3f0f260ec022559af69a3b5ffd7085d0/shaders/grass/common.glsl#L95-L132)（MIT）将主风向和单丛偏转分开。这里地表枯秆按丛弯曲后固定在坡面，不再逐帧计算风摆。
+- [Three.js r180 纹理上传](https://github.com/mrdoob/three.js/blob/r180/src/renderers/webgl/WebGLTextures.js#L878-L879)（MIT）用于核对画布行方向和预乘透明度。叶堆在建场时从树冠图集重取剪影，着色器再赋予该树种的秋色和枯化程度。
+
 ## 巨木溪谷的松根和林下群落
 
 - `tree.black-pine-ink` 沿用日本黑松 *Pinus thunbergii*。关于向阳、排水良好的砂土或壤土，参考 [Thunderhead 栽培品种资料对 RHS 的转述](https://github.com/plantcards-app/Timber/blob/634d2da64f62e8b1eb78ab24892dcc21324c3a73/data/held-photos/2026-11-05/entry-0.json#L26)。[辐射松笔记](https://github.com/busterbenson/notes/blob/49e4d4f928eeac682caa9f778cefb4e069aeb8aa/archive/trees/trees/pinaceae.monterey-pine.yml#L232)只作同属侧根铺展的形态参考。未核实原始研究，不能据此推定黑松的根深、根幅或年龄。`tree.windswept-pine` 保留横枝崖松原型，种未定。

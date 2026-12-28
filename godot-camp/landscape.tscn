@@ -1,0 +1,261 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/solids.gdshader" id="1_es8h0"]
+[ext_resource type="Texture2D" path="res://art/brush.res" id="2_78h3l"]
+[ext_resource type="Texture2D" path="res://art/exposure.res" id="3_qq71g"]
+[ext_resource type="Texture2D" path="res://art/swatches.res" id="4_u4iv4"]
+[ext_resource type="Texture2D" path="res://art/weave.res" id="5_hacm0"]
+[ext_resource type="ArrayMesh" path="res://art/Wood.res" id="6_ga5sv"]
+[ext_resource type="ArrayMesh" path="res://art/Bank.res" id="7_8bsb0"]
+[ext_resource type="ArrayMesh" path="res://art/Rug.res" id="8_b28jh"]
+[ext_resource type="ArrayMesh" path="res://art/Tent.res" id="9_sd30q"]
+[ext_resource type="ArrayMesh" path="res://art/Flowers.res" id="10_ef6rh"]
+[ext_resource type="Shader" path="res://shaders/strokes.gdshader" id="11_au2qf"]
+[ext_resource type="ArrayMesh" path="res://art/Crown.res" id="12_ph6w7"]
+[ext_resource type="ArrayMesh" path="res://art/Fringe.res" id="13_6q4yv"]
+[ext_resource type="ArrayMesh" path="res://art/Marks.res" id="14_ov3sk"]
+[ext_resource type="ArrayMesh" path="res://art/Cloud.res" id="15_cvh3h"]
+[ext_resource type="Shader" path="res://shaders/grass.gdshader" id="16_a5t57"]
+[ext_resource type="ArrayMesh" path="res://art/Grass45.res" id="17_wmu1u"]
+[ext_resource type="ArrayMesh" path="res://art/Grass120.res" id="18_vnsv3"]
+[ext_resource type="ArrayMesh" path="res://art/Grass255.res" id="19_lu1tq"]
+[ext_resource type="Shader" path="res://shaders/brook.gdshader" id="20_2m3qy"]
+[ext_resource type="ArrayMesh" path="res://art/Brook.res" id="21_pe6h7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aed8b"]
+render_priority = 0
+shader = ExtResource("1_es8h0")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 0
+shader_parameter/textile = ExtResource("5_hacm0")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6dlau"]
+render_priority = 0
+shader = ExtResource("1_es8h0")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 1
+shader_parameter/textile = ExtResource("5_hacm0")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jyrqs"]
+render_priority = 0
+shader = ExtResource("1_es8h0")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 2
+shader_parameter/textile = ExtResource("5_hacm0")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sp8up"]
+render_priority = 0
+shader = ExtResource("1_es8h0")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 3
+shader_parameter/textile = ExtResource("5_hacm0")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u0ky8"]
+render_priority = 0
+shader = ExtResource("1_es8h0")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 4
+shader_parameter/textile = ExtResource("5_hacm0")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_avs18"]
+render_priority = 0
+shader = ExtResource("11_au2qf")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dkspw"]
+render_priority = 0
+shader = ExtResource("11_au2qf")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_n55c5"]
+render_priority = 0
+shader = ExtResource("11_au2qf")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r1eqj"]
+render_priority = 0
+shader = ExtResource("11_au2qf")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+shader_parameter/kind = 3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s0x1i"]
+render_priority = 0
+shader = ExtResource("16_a5t57")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nf8mk"]
+render_priority = 0
+shader = ExtResource("16_a5t57")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wpe0d"]
+render_priority = 0
+shader = ExtResource("16_a5t57")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c4gph"]
+render_priority = 0
+shader = ExtResource("20_2m3qy")
+shader_parameter/brush = ExtResource("2_78h3l")
+shader_parameter/swatches = ExtResource("4_u4iv4")
+shader_parameter/exposure_map = ExtResource("3_qq71g")
+shader_parameter/sun = Vector3(-0.68604, 0.71945, 0.10838)
+shader_parameter/moment = 0.0
+shader_parameter/weather = Vector4(0, 0, 0, 0)
+shader_parameter/fire = 1.0
+
+[node name="Landscape" type="Node3D" unique_id=331990538]
+
+[node name="Wood" type="MeshInstance3D" parent="." unique_id=1775036129]
+material_override = SubResource("ShaderMaterial_aed8b")
+cast_shadow = 2
+extra_cull_margin = 2.0
+mesh = ExtResource("6_ga5sv")
+
+[node name="Bank" type="MeshInstance3D" parent="." unique_id=279789818]
+material_override = SubResource("ShaderMaterial_6dlau")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("7_8bsb0")
+
+[node name="Rug" type="MeshInstance3D" parent="." unique_id=319368349]
+material_override = SubResource("ShaderMaterial_jyrqs")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("8_b28jh")
+
+[node name="Tent" type="MeshInstance3D" parent="." unique_id=1371906723]
+material_override = SubResource("ShaderMaterial_sp8up")
+cast_shadow = 2
+extra_cull_margin = 2.0
+mesh = ExtResource("9_sd30q")
+
+[node name="Flowers" type="MeshInstance3D" parent="." unique_id=1509583019]
+material_override = SubResource("ShaderMaterial_u0ky8")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("10_ef6rh")
+
+[node name="Crown" type="MeshInstance3D" parent="." unique_id=529069855]
+material_override = SubResource("ShaderMaterial_avs18")
+cast_shadow = 2
+extra_cull_margin = 2.0
+mesh = ExtResource("12_ph6w7")
+
+[node name="Fringe" type="MeshInstance3D" parent="." unique_id=1505480907]
+material_override = SubResource("ShaderMaterial_dkspw")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("13_6q4yv")
+
+[node name="Marks" type="MeshInstance3D" parent="." unique_id=979564759]
+material_override = SubResource("ShaderMaterial_n55c5")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("14_ov3sk")
+
+[node name="Cloud" type="MeshInstance3D" parent="." unique_id=48409751]
+transform = Transform3D(0.89, 0, 0, 0, 0.89, 0, 0, 0, 0.89, 0.096, 5.76, -0.78)
+material_override = SubResource("ShaderMaterial_r1eqj")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("15_cvh3h")
+
+[node name="Grass45" type="MeshInstance3D" parent="." unique_id=424386892]
+material_override = SubResource("ShaderMaterial_s0x1i")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("17_wmu1u")
+
+[node name="Grass120" type="MeshInstance3D" parent="." unique_id=372442778]
+material_override = SubResource("ShaderMaterial_nf8mk")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("18_vnsv3")
+
+[node name="Grass255" type="MeshInstance3D" parent="." unique_id=718138213]
+material_override = SubResource("ShaderMaterial_wpe0d")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("19_lu1tq")
+
+[node name="Brook" type="MeshInstance3D" parent="." unique_id=1930070185]
+material_override = SubResource("ShaderMaterial_c4gph")
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = ExtResource("21_pe6h7")

@@ -11,6 +11,8 @@
 - **在线体验**：[打开场景集](https://duzi55.github.io/mygames/) · [浏览素材库](https://duzi55.github.io/mygames/#assets/tree)
 - **核心文档**：[架构与演进规划](ARCHITECTURE.md) · [光源与素材接入](LIGHTING.md) · [性能预算与实测](PERFORMANCE.md) · [视觉参考](REFERENCES.md) · [开发协作约定](AGENTS.md)
 
+**Godot 4 试点**　[溪畔营地运行说明](godot-camp/README.md) · [迁移路线与验收计划](docs/godot-migration.md)。Three.js 网页和素材库继续独立运行。
+
 ## 源码导航
 
 | [运行核心](src/core) | [光照](src/lighting) | [生态环境](src/environment) | [相机](src/camera) | [共享材质](src/materials) | [场景](src/scenes) | [交互界面](src/ui) |
@@ -30,7 +32,7 @@
 | **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/mygames/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
 | **四季山门** (`shrine`) | 春花/夏荫/秋枫/冬雪实时平滑换季、唐破风山门与夜间暖灯 | [进入场景](https://duzi55.github.io/mygames/scenes/shrine.html) |
 | **溪畔营地** (`camp`) | 风格化溪流、暖光帐篷、跳动篝火、灯串与连绵草甸 | [进入场景](https://duzi55.github.io/mygames/scenes/camp.html) |
-| **秋日森径** (`forest`) | 32 株树、11 种枝叶笔触与随风落叶、白狼自主探索与跟随漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/forest.html) |
+| **秋日森径** (`forest`) | 11 种树的林间四季、随风落叶与贴坡表根、白狼跟随漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/forest.html) |
 | **风格化的树** (`trees`) | 橙叶白桦与青松双树形态、枝层与风动观察 | [进入场景](https://duzi55.github.io/mygames/scenes/trees.html) |
 | **溪石与草** (`meadow`) | 削面苔岩、河道笔触与动态水流高光 | [进入场景](https://duzi55.github.io/mygames/scenes/meadow.html) |
 
@@ -91,6 +93,7 @@ npm run test:glossary -- --standalone dist-offline/glossary.html
 - 全部场景均可点击**自由视角**或按 `F` 切换。桌面用 `WASD` 移动、鼠标环顾、`Q`/`E` 升降、`Shift` 加速。触屏用摇杆平移、拖动环顾。按 `Home` 或双击复位，按 `Esc` 或 `F` 返回原视角。
 - **手动打光**：点击右上角时间 →「手动打光」可拖动太阳方向，双击复位；时间滑杆独立控制昼夜。
 - **四季山门**：右上角「春、夏、秋、冬」平滑切换季节（约 1.4 秒，保持机位与手动光向不变），支持「阶前仰望 / 回到全景」。
+- **秋日森径**默认停在秋色。点右上角「冬」看树冠分批落叶，点三角按钮循环四季，拖动滑条停在任意时刻。「沿径漫步」时也能换季。离线版用 `npm run build:offline -- forest` 生成 `dist-offline/scenes/forest.html`。
 - **巨木森径**：默认沿红杉林道漫步，滚轮、`W`/`S` 或底部进度条控制前后位置，按 `H` 进入纯净取景模式。
 - **纯净取景与配乐**：按 `H` 或点击取景框按钮隐藏全部界面（轻点画面、`H` 或 `Esc` 恢复）；左上角唱片可切歌、拖动进度与调节音量（每个场景独立记忆配置）。
 

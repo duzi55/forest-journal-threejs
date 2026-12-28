@@ -1,5 +1,6 @@
 // Emit a plain-data index usable from another tool without Three.js / WebGL.
 import {writeFileSync,existsSync,readdirSync,readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
 import {execFileSync} from 'node:child_process'
 import {writeFarSet,prepareLevels,loadCatalogue} from './prepare-levels.mjs'
@@ -31,7 +32,15 @@ export async function writeManifest(){
  const preview=a=>'library/thumbs/'+a.id+'.webp'
  const thumbnails=a=>({near:preview(a),middle:'library/thumbs/middle/'+a.id+'.webp',far:'library/thumbs/far/'+a.id+'.webp'})
  const previous=existsSync('library/manifest.json')?JSON.parse(readFileSync('library/manifest.json','utf8')).assets:[]
- const {revision}=await prepareLevels()
+ const {revision:modelRevision}=await prepareLevels()
+ // The painted foot belongs to the specimen view, not to geometry or
+ // impostor caches. Only the vegetation stills depend on this module.
+ const ground=readFileSync('library/models/specimen-floor.js','utf8').replaceAll('\r\n','\n')
+ function revision(a){
+  const base=modelRevision(a)
+  if(a.category!=='tree'&&(a.category!=='plant'||a.kind==='grassland'))return base
+  return createHash('sha256').update(base).update(ground).digest('hex').slice(0,16)
+ }
  const {metadata}=await prepareImpostors()
  const changes=assets.filter(a=>{
   if(a.kind==='audio')return false

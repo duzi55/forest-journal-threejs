@@ -1,3 +1,4 @@
+import {descent,oldOakLeaf} from './phenology.js'
 import {light} from '../../src/lighting/light.js'
 
 const wave=i=>i*.61803398875%1
@@ -7,11 +8,6 @@ function smooth(x,a,b){
  const t=clamp((x-a)/(b-a))
  return t*t*(3-2*t)
 }
-// Displacement under gravity with linear drag, normalized at touchdown.
-// A closed form keeps a falling leaf in the same place after a backward seek.
-const travelAt=u=>u-(1-Math.exp(-5*u))*.2
-const touchdown=travelAt(1)
-
 // A brush mark represents a spray. Thin it as individual leaves separate.
 // Reuse its own texture, anchor and shadow caster through the entire flight.
 export function leafFall(model,crown,wood,{buds,h,dry,yellow,evergreen,key,limbs}){
@@ -31,7 +27,7 @@ export function leafFall(model,crown,wood,{buds,h,dry,yellow,evergreen,key,limbs
  }
  function dormant(season,t,i){
   if(season!=='winter'||evergreen)return false
-  return !(key==='oak'&&wave(i*7)<.18-.12*t&&c[i*3+1]-floor<.68*h)
+  return !oldOakLeaf(key,wave(i*7),(c[i*3+1]-floor)/h,t)
  }
  function ageWood(amount){
   if(!amount&&!weathered)return
@@ -119,7 +115,7 @@ export function leafFall(model,crown,wood,{buds,h,dry,yellow,evergreen,key,limbs
    if(loss>release-.17-.07*turn&&(!autumn||u>.65))ink.array[j]=yellow
    if(loss>release-.08*tilt&&(!bare||turn<.42||u>.84))ink.array[j]=dry
    if(!u)continue
-   const flutter=Math.sin(Math.PI*u),travel=travelAt(u)/touchdown
+   const flutter=Math.sin(Math.PI*u),travel=descent(u)
    const seed=6.2831853*turn
    const glide=Math.sqrt(level)*h*(needles?.055:.082)
    const sweep=flutter*Math.sin(seed+u*(10+6*tilt))
