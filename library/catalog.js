@@ -137,7 +137,7 @@ const foliage='树种叶形'
 add('tree.windswept-pine','横枝崖松','Windswept Pine',foliage,'windswept',
  {stature:12.4,spread:4.6,girth:.85,density:1,seed:4749,wind:.3},
  {source:'presets/风格化的树/windswept.js',foliage:'windswept-pine',collection:foliage,
-  description:'主干斜折，长枝横伸。扁平的松针分成几层，枝下留出透光的空隙。'})
+  description:'侧根从宽厚的根颈分出，沿岩面逐渐收细。长枝横伸，松针层层铺开，梢头留着几笔挑起的短针。'})
 for(const [key,label,description,brush=key] of [
  ['maple','掌裂叶','主叶分出五个尖角，侧叶翻转，枝梢处露出掌状叶脉。'],
  ['ginkgo','扇叶','长柄托起成对的扇面，叶缘有轻微波折，中央开一道浅口。'],

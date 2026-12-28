@@ -89,11 +89,13 @@ function lookout(stone,trunk){
  contact(1,0,.015,.405)
  contact(1,.044,-.463,.234)
  // Follow the three exposed downhill roots on the east face.
- const paths=trunk.userData.rootPaths.slice().sort((a,b)=>b.at(-1).seat.x-a.at(-1).seat.x)
+ const paths=trunk.userData.rootPaths.filter(line=>!line[0].fork).sort((a,b)=>b.at(-1).seat.x-a.at(-1).seat.x)
  for(const line of paths.slice(0,3)){
-  for(const i of [-3,-2,-2,-1]){
+  // End the contact at the last exposed ring. Projecting the buried
+  // tip onto the stone paints a dark streak beyond the visible wood.
+  for(const i of [-4,-3,-3,-2]){
    const {seat:p,r}=line.at(i)
-   rootLine.push(new T.Vector4(p.x,p.y,p.z,Math.max(.034,.72*r)))
+   rootLine.push(new T.Vector4(p.x,p.y,p.z,r*.54))
   }
  }
  stone.material.defines.ROCK_CONTACTS=1

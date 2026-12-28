@@ -223,7 +223,12 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
    require(closest<r+.08,'Wood misses seated root '+closest+' '+group.name+' '+tip.toArray())
   }
  }
- require(rootDepths.length===18&&axes.size===4&&nearBark.userData.rootPaths===pine[0].children.find(o=>o.userData.rootPaths).userData.rootPaths,
+ const cliffPaths=nearBark.userData.rootPaths
+ const forks=cliffPaths.filter(line=>line[0].fork)
+ require(forks.length===3&&forks.every(([start])=>cliffPaths.some(parent=>
+  !parent[0].fork&&parent.some(node=>node.r>start.r&&node.seat.distanceTo(start.seat)<.04))),
+  'Broken pine root fork')
+ require(rootDepths.length===21&&axes.size===4&&nearBark.userData.rootPaths===pine[0].children.find(o=>o.userData.rootPaths).userData.rootPaths,
   'Lost root plan across levels')
  // At the low readback resolution these small plants have already
  // faded out. Stream the real batches at the reference camera scale.

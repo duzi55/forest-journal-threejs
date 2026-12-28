@@ -26,7 +26,7 @@ export function windswept(asset,{stature,spread,girth,density}){
  branchOwner(0)
  // Two leaders separate low down. Interrupt the taper with elbows and
  // short shoulders at the forks. The tips belong to a few unequal tiers.
- limb([[0,0,0,1.04],[.31,.88,.06,.93],[.22,1.76,.16,.73],[.03,2.65,.05,.81],
+ limb([[0,0,0,1.19],[0,.45,0,1.03],[.31,.94,.06,.88],[.22,1.76,.16,.73],[.03,2.65,.05,.81],
   [.43,3.92,.18,.61],[.8,4.48,.31,.52],[.76,5.41,.35,.54],[1.29,6.43,.22,.43],
   [1.87,6.92,-.12,.37],[1.97,7.62,-.32,.344],[1.79,8.27,-.37,.31],
   [2.06,9.18,-.29,.238],[2.81,9.92,-.37,.202],[3.07,10.49,-.42,.153],
@@ -48,14 +48,27 @@ export function windswept(asset,{stature,spread,girth,density}){
   [4.31,3.87,-.14,.034],[4.75,3.58,-.07,.009]],5)
  limb([[2.91,5.28,-.16,.076],[3.35,5.24,-.04,.045],[3.61,5.01,-.11,.019],
   [4.57,4.96,-.09,.008]],5)
- const silhouetteSegments=forks.length
- // Exposed roots grip the lip of a shelf. They also spread behind the bole.
- for(const [x,z,b] of [[2.37,.76,.44],[2.05,2.06,.35],[2.05,-.99,.25],
-  [.13,-2.33,.31],[-1.49,-.36,.33],[-.59,1.72,.24]]){
-  limb([[.13,1.63,.02,b],[.32*x,1.01,.26*z,b*.77],
-   [.55*x,.52,.49*z+.23,b*.54],[.76*x,.24,.76*z,b*.48],
-   [.89*x,.043,.88*z,b*.4],[x,-.074,z,.052]],7)
+ // Buttresses begin inside the lower bole. Follow a different seam on
+ // each side, flattening the run as the shoulder reaches the ground.
+ const roots=[
+  [[.23,1.73,.09,.48],[.78,1.02,.22,.407],[1.25,.56,.45,.298],[1.72,.31,.52,.227],[2.07,.15,.82,.146],[2.52,-.074,.86,.043]],
+  [[.24,1.32,.14,.41],[.59,.83,.72,.352],[.94,.47,1.19,.266],[1.45,.27,1.42,.194],[1.79,.074,1.84,.117],[1.83,-.074,2.24,.035]],
+  [[.27,1.5,.03,.34],[.81,.86,-.41,.293],[1.15,.46,-.81,.204],[1.53,.22,-.89,.154],[1.89,.093,-1.16,.103],[2.27,-.074,-1.27,.032]],
+  [[.13,1.24,-.13,.33],[.02,.71,-.74,.28],[-.27,.34,-1.21,.195],[-.24,.12,-1.73,.115],[.08,-.074,-2.29,.042]],
+  [[.12,1.01,.08,.36],[-.55,.67,-.17,.29],[-.95,.36,-.12,.19],[-1.24,.12,-.38,.112],[-1.72,-.074,-.43,.041]],
+  [[.22,1.18,.16,.28],[-.18,.78,.59,.237],[-.54,.39,.92,.179],[-.51,.14,1.41,.095],[-.78,-.074,1.79,.033]]
+ ]
+ for(const path of roots)limb(path,8)
+ // Fork at a real parent ring. Share the knot across all three levels.
+ for(const [i,j,run] of [
+  [0,3,[[1.96,.22,.18,.087],[2.28,.116,.06,.057],[2.47,-.058,-.21,.021]]],
+  [1,2,[[.91,.32,1.55,.124],[.59,.17,1.88,.079],[.64,-.07,2.3,.026]]],
+  [2,2,[[1.14,.25,-1.16,.088],[1.27,.11,-1.51,.067],[1.18,-.067,-1.83,.019]]]
+ ]){
+  const [x,y,z,b]=roots[i][j]
+  limb([[x,y,z,b*.56],...run],6)
  }
+ const silhouetteSegments=forks.length
  function shelf(center,angle,span,thickness,tone=0,join=false){
   const p=point(center)
   // Connect the centre of each fan to the closest elbow in the scaffold.
@@ -150,29 +163,49 @@ export function windswept(asset,{stature,spread,girth,density}){
   const along=axis(angle),across=axis(angle+Math.PI*.5)
   const size=span/sqrt(density)
   const slope=r(-.16,.15)
-  const count=Math.ceil(density*(6+3*span/w))
+  const count=Math.ceil(density*(5+2.45*span/w))
   const base=along.clone().multiplyScalar(r(-.42,.34)).addScaledVector(across,r(-.47,.52))
   for(let i=0;i<count;i++){
    const a=i*2.4,d=sqrt(i/count),u=d*cos(a),v=d*sin(a)
-   const top=i?r(-.58,.77)*(1-.39*d):.08
+   const top=i?r(-.44,.59)*(1-.45*d):.08
    const q=tip.clone().addScaledVector(along,span*u).addScaledVector(across,.66*span*v)
    q.y+=depth*(top-.24*d*d+slope*u)
    // The body is a single wash. Small touches along its rim catch the
    // current light, using the fan's tilt and the normal of the broken edge.
-   const n=base.clone().addScaledVector(along,.52*u).addScaledVector(across,.46*v)
-   n.y=.46+top-.2*d
+   const n=base.clone().addScaledVector(along,.36*u).addScaledVector(across,.32*v)
+   n.y=.4+.86*top-.19*d
    n.normalize()
-   const scale=i?size*r(.87,1.66)*(1-.41*d*d):span*2.13
+   // Gather the spray into one connected wash. The last two
+   // marks break only the rim, like a loaded flat brush lifted away.
+   const rim=i>0&&i>=count-2
+   const scale=i?size*r(1.09,1.69)*(1-.36*d*d):span*2.36
+   const tile=rim?floor(r(11,16)):floor(r(0,11))
    offsets.push(...q)
    ink.push(row,.14+tone,r(-.023,.024))
-   dirs.push(along.x,r(-.12,.14),along.z,1)
-   shape.push(scale,scale*r(.32,.61),slope+r(-.28,.28),floor(r(0,16)))
+   dirs.push(along.x,r(-.058,.088),along.z,1)
+   shape.push(scale,scale*(rim?r(.34,.51):r(.45,.62)),slope+r(-.13,.14),tile)
    normals.push(...n,0)
    radial.push(.38*u+.11*along.x,.38*v+.11*along.z)
   }
  }
  solids(true)
  const trunk=scene.children.at(-1)
+ // The first cross section sits level even under a leaning bole.
+ // Sink the tapered undersides into the common substrate and blend
+ // the radial normals into the shoulder before the root turns out.
+ const {position,normal,color}=trunk.geometry.attributes
+ const n=V(),out=V(),{smoothstep:s}=T.MathUtils
+ for(let i=0;i<position.count;i++){
+  const y=position.getY(i)/h
+  if(y>1.93)continue
+  const x=position.getX(i),z=position.getZ(i),d=Math.hypot(x,z)
+  const flare=s(d,.44*k,1.16*k)*(1-s(y,1.21,1.93))
+  position.setY(i,h*Math.max(0,y-.154*(1-s(y,.02,.75))*flare))
+  const shoulder=flare*(1-s(d,1.05*k,1.81*k))
+  n.fromBufferAttribute(normal,i).lerp(out.set(x,.18*d,z).normalize(),.7*shoulder).normalize()
+  normal.setXYZ(i,n.x,n.y,n.z)
+  color.setZ(i,color.getZ(i)*(1-.34*flare))
+ }
  trunk.userData.silhouetteSegments=silhouetteSegments
  scene.userData.openCrown=true
  strokes.apply(trunk)

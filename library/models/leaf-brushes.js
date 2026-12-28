@@ -154,13 +154,33 @@ function evergreen(c,stroke,r,key,tile){
   brush(x0,y0,x1,y1,8,bend,load-.12,.21)
  }
  if(key==='windswept-pine'){
-  // Low, windswept shelves, with horizontal gaps beneath the tips.
-  brush(-84,27,76,5,48,-19,load-.035,.3)
-  brush(-62,20,66,36,32,-4,load+.03,.28)
-  for(const [x,a,d] of [[-61,-1.73,49],[-52,-.84,67],[-15,-.51,81],[15,-.25,64]]){
-   tuft(x,16,a+r(-.15,.15),d*r(.78,1.08),22,.44,wash?2:4,-8,load+r(-.07,.07))
+  // A low cloud of ink pressed sideways along a pine bough. Scallop
+  // its crown in unequal steps, leaving a long notch under the tip.
+  const a=r(-15,11),b=r(-12,9),dip=r(6,22)
+  c.transform(r(.91,1.01),r(-.09,.09),r(-.11,.11),r(.84,1.05),0,0)
+  if(wash){
+   const mass=new Path2D(`M-80 17 Q-82 -3 -65 -5 Q-58 ${-32+a} -37 ${-28+a}
+    Q-26 ${-56+b} 4 ${-45+b} L20 -30 Q47 ${-40+a} 53 -17
+    Q77 -18 82 -4 L61 8 L${29+a} ${dip} L51 26 Q35 36 0 31
+    L-18 41 Q-42 42 -56 27 Z`)
+   c.fillStyle=grey(load-.039)
+   c.fill(mass)
+   c.save();c.clip()
+   for(let i=0;i<6;i++)stroke(r(-45,42),r(-34,32),r(50,112),r(14,35),
+    r(-.41,.04),grey(load+r(-.14,.093)),r(.48,.91))
+   c.restore()
+   stroke(-13,21,100,17,r(-.16,.04),grey(load-.073),.88)
+  }else{
+   midrib(-76,29,53,1,-8)
+   brush(-61,24,53,-13,35,-13,load-.055,.42)
   }
-  if(accent)tuft(12,12,.16,71,7,.29,4,-11)
+  // Two or three short fans suggest bundled needles. Keep the
+  // paired split on the smallest accents, away from the main silhouette.
+  for(const [x,y,d] of [[-57,12,51],[-12,7,64],[24,6,49]]){
+   const u=r(-.94,-.54),len=d*r(.79,1.12)
+   brush(x,y,x+len*cos(u),y+len*sin(u),wash?29:21,-9,load+r(-.08,.076),.37)
+   if(accent)brush(x,y,x+len*.99,y-len*r(.12,.41),9,-8,load+.036,.21)
+  }
  }else if(key==='black-pine'){
   // Pairs of splayed, bent needles emerge from one dark elbow.
   midrib(-80,42,1,10,-9)

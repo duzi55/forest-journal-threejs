@@ -44,6 +44,23 @@ const source=`
    }
   }
  }
+ function checkPineRoots(model,growth,check){
+  const wood=model.content.children.find(m=>m.userData.treePart==='wood')
+  const {position}=wood.geometry.attributes,paths=wood.userData.branchPaths
+  const roots=paths.filter(({line})=>line.at(-1)[1]<0)
+  check(roots.length===9,'missing root or fork')
+  for(const {line} of roots){
+   check(line.every((p,i)=>!i||p[3]<line[i-1][3]),'root lost taper')
+  }
+  for(const age of [0,.28,.67,1]){
+   growth.set(age)
+   for(const root of roots){
+    const end=paths[paths.indexOf(root)+1].start
+    // The last triangle in each tube contains a tip vertex.
+    check(Math.abs(position.getY(end-1)+model.content.position.y)<.002,'raised root at '+age)
+   }
+  }
+ }
  async function verify(asset){
   const {id,category}=asset,model=await createThumbnail(id,'near')
   const update=model.update
@@ -77,6 +94,7 @@ const source=`
    return {all,shape,wood,crown}
   }
   const adult=snapshot(),growth=createGrowth(model,asset)
+  if(id==='tree.windswept-pine')checkPineRoots(model,growth,check)
   if((asset.baseId||id)==='tree.larch')checkLarch(model,growth,check)
   const seek=(age,season)=>{growth.set(age,season);return snapshot()}
   const parts=category==='tree'?['wood','crown']:['shape']

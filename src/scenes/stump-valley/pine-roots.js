@@ -26,6 +26,9 @@ export function pineFooting(heightAt,chart){
     const p=a.p.clone().lerp(b.p,.5)
     if((chart.surface(p.x,p.z)?.y??-Infinity)>heightAt(p.x,p.z))nodes.splice(j,0,{p,r:.5*(a.r+b.r)})
    }
+   // The crown compiler sorts the thicker parent first. Quantization
+   // nudges the two ring centres apart by a few millimetres.
+   const join=roots.flat().find(q=>q.p.distanceTo(nodes[0].p)<.04)
    const tip=nodes.at(-1).p,span=Math.hypot(tip.x-origin.x,tip.z-origin.z)
    // A rising ledge covers the uphill roots. Do not force a root that
    // entered a cleft to emerge again on top as isolated wooden stubs.
@@ -39,6 +42,10 @@ export function pineFooting(heightAt,chart){
     const reveal=k===nodes.length-1?-(.05+r+.13*buried):lerp(r*(.68-.57*t),-r-.13,buried)
     const lift=bed+reveal-p.y
     node.dy=clamp(lift,-1.42,1.85)*smoothstep(t,.13,.56)
+    if(!k&&join){
+     node.dy=join.dy
+     node.fork=true
+    }
     node.seat=new Vector3(p.x,p.y+node.dy,p.z)
    }
    roots.push(nodes)
