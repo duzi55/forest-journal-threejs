@@ -4,11 +4,11 @@ import {understorySeasons} from './understory-seasons.js'
 import {understory} from '../../environment/understory.js'
 import {dryBrush} from '../../materials/fringe.js'
 import {V,C,r,sin,cos,exp,abs,sqrt,TAU,max,min,floor,sat,palette,tri,stem,heightAt,solids,resetSeed,scene} from '../../materials/batches.js'
-import {paint,renderMarks,fir,autumn} from '../../materials/brush.js'
+import {paint,renderMarks,fir} from '../../materials/brush.js'
 import {grove} from '../../../presets/风格化的树/forest.js'
 import {growth} from '../../../library/models/tree-habits.js'
 import {meadowGreen as grass} from '../../environment/land.js'
-const earth=palette('433033 604033 835533 a7753e c6934f deb66a f6d48c fde7b0')
+const earth=palette('402e30 5b3e32 775137 986841 b58250 cf9f66 eac28a fbe2aa')
 const rx=12.6,rz=9.55
 export const trail=z=>1.68*sin(.594*z-.58)+z*.124+.24*cos(1.21*z+.36)
 const bank=(x,z)=>abs(x-trail(z))-(.79+.026*z+.089*cos(z*1.36))
@@ -44,7 +44,11 @@ export function forest(season='autumn'){
  // Keep brush marks on the slope when seen at eye height.
  function onSoil(p,w,h,a,c,green=true){
   const {x,z}=p
-  if(green)grassMarks.push(ink.length/3)
+  if(green){
+   // Neighbouring strokes share a lay, independent of the camera and trail.
+   a+=1.22*sin(.94*x+.7*z)+.68*cos(1.41*z-.61*x)
+   grassMarks.push(ink.length/3)
+  }
   offsets.push(...p);ink.push(...c)
   angles.push((floorY(x+.06,z)-floorY(x-.06,z))/.12,0,(floorY(x,z+.06)-floorY(x,z-.06))/.12,-1)
   sizes.push(w,h,a,floor(r(0,16)))
@@ -123,12 +127,12 @@ export function forest(season='autumn'){
    const x=trail(z)+u*(.77+.026*z)*(1-.34*f)
    const t=sat(f+.17*sin(9*u)+.14*u*u)
    if(rand()<t**1.41)continue
-   const leaf=rand()<.047
-   const c=leaf?autumn(rand(.54,1)):earth(rand(.52,.92))
-   const w=rand(.23,.66)*(1-.61*f)*(leaf?.56:1)
+   const fleck=rand()<.047
+   const c=earth(rand(.52,.92))
+   const w=rand(.23,.66)*(1-.61*f)*(fleck?.56:1)
    const slope=Math.atan2(1,5*(trail(z+.1)-trail(z-.1)))
    edge.dab(x,earthY(x,z)+rand(.012,.055),z,w,w*rand(.34,.77),slope+rand(-.61,.61),
-    c.lerp(C(0xfffcf4),t*t*(leaf?.5:.96)),.028,-.094)
+    c.lerp(C(0xfffcf4),t*t*(fleck?.5:.96)),.028,-.094)
   }
  }
  edge.finish()
@@ -138,8 +142,8 @@ export function forest(season='autumn'){
   const a=TAU*i/2600,f=reach(a)-r(.004,.04)
   const x=rx*cos(a)*f,z=rz*sin(a)*f
   const t=sample(x,z)+r(-.128,.14)
-  if(bank(x,z)>=0)grassMarks.push(ink.length/3)
-  dab(ground(x,z,.028),r(.135,.297),r(.068,.154),r(-.42,.51),bank(x,z)<0?earth(t):grass(t))
+  const path=bank(x,z)<0
+  onSoil(ground(x,z,.028),r(.135,.297),r(.068,.154),r(-.42,.51),path?earth(t):grass(t),!path)
  }
  // Lower woodland plants sit in small groups, with roots set into the slope.
  resetSeed(892316)
@@ -185,14 +189,13 @@ export function forest(season='autumn'){
  resetSeed(402774)
  // A scatter of fallen leaves and small brushy shrubs around the trunks.
  for(const tree of grove){
-  const [species,x,z,,w]=tree
-  const flame=['红枫','白桦','银杏','落叶松'].includes(species)
+  const [,x,z,,w]=tree
   for(let i=0;i<88;i++){
    const a=r(0,TAU),s=w*r(.087,1.53),u=x+cos(a)*s,v=z+sin(a)*s
    if(!inBounds(u,v,.027))continue
-   const q=ground(u,v,r(.024,.044)),tone=flame?r(.36,.96):r(.33,.91)
+   const q=ground(u,v,r(.024,.044)),tone=r(.33,.91)
    const width=r(.064,.143),height=r(.036,.094),angle=r(-2,2)
-   if(leaves.sheds(tree))leaves.drop(tree,q,width,height,angle,tone,floor(r(0,16)))
+   if(leaves.sheds(tree))leaves.drop(q,width,height,angle,tone,r(0,1))
    else onSoil(q,width,height,angle,earth(tone),false)
   }
   for(let i=0;i<3;i++){
@@ -214,7 +217,7 @@ export function forest(season='autumn'){
   const z=r(-9.24,9.36),x=trail(z)+r(-.84,.84)
   if(!inBounds(x,z,.035))continue
   const p=ground(x,z,.036)
-  leaves.drop(null,p,r(.072,.165),r(.044,.092),r(-2,2),r(.36,.99),floor(r(0,16)))
+  leaves.drop(p,r(.072,.165),r(.044,.092),r(-2,2),r(.36,.99),r(0,1))
  }
  for(let i=0;i<54;i++){
   const a=TAU*(.515+.47*i/54),radius=r(.80,.945)*reach(a)
@@ -236,5 +239,5 @@ export function forest(season='autumn'){
  marks.material.defines.WOODLAND_GROUND=1
  soil.material.defines.WOODLAND_GROUND=1
  const updateFloor=understorySeasons({herbs,soil,cover,marks,grassMarks,shrubStart,flowers,fringe,bank})
- return {brush,...leaves.finish(season,updateFloor)}
+ return {brush,...leaves.finish(season,updateFloor,herbs)}
 }

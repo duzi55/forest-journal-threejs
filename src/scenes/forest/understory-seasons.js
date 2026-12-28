@@ -1,7 +1,7 @@
 import {BufferAttribute,InstancedBufferAttribute,Vector3} from 'three'
 
-// Local temperate illustration. The original woodland is the autumn
-// endpoint. Keep the same rooted strips, flower heads and dry-brush edges.
+// Local temperate illustration. Keep the same rooted strips, flower heads
+// and dry-brush edges, including the greener hollows between dry patches.
 const mix=(a,b,f)=>f===0?a:f===1?b:a+(b-a)*f
 function smooth(t){
  const f=Math.min(1,Math.max(0,t))
@@ -27,11 +27,16 @@ function pigments(material,weights,output){
  material.uniforms.floorSeason=weights
  material.vertexShader=`
   uniform vec3 floorSeason;
-  vec3 understoryTint(vec3 c,float dry){
+  vec3 understoryTint(vec3 c,float dry,vec2 foot){
    float value=dot(c,vec3(.3,.62,.08));
-   return c+vec3(.19*c.g,.23*c.g,-.10*c.b)*floorSeason.x
+   float autumn=max(0.,1.-dot(floorSeason,vec3(1.)));
+   float bank=.50+.24*sin(foot.x*1.2+foot.y*.77)+.24*cos(foot.y*1.66-foot.x*.57);
+   vec3 sage=c*vec3(.68,.85,1.18);
+   vec3 gold=vec3(1.25,.89,.39)*value;
+   vec3 fall=mix(sage,gold,dry*(.24+.72*bank));
+   return c+(fall-c)*autumn+vec3(.19*c.g,.23*c.g,-.10*c.b)*floorSeason.x
     +c*vec3(-.26,-.035,.31)*floorSeason.y
-    +(vec3(1.24,.83,.48)*value-c)*floorSeason.z*dry;
+    +(vec3(1.14,.87,.56)*value-c)*floorSeason.z*dry;
   }
  `+material.vertexShader.replace(/}\s*$/,output+'}')
 }
@@ -62,7 +67,7 @@ function inkMask(mesh,weights){
  full.setAttribute('growthMask',mask)
  draft.setAttribute('growthMask',small)
  mesh.material.vertexShader='attribute vec2 growthMask;\n'+mesh.material.vertexShader
- pigments(mesh.material,weights,'col=mix(col,understoryTint(col,growthMask.y),growthMask.x);')
+ pigments(mesh.material,weights,'col=mix(col,understoryTint(col,growthMask.y,anchor.xz),growthMask.x);')
  return {mask,finish(){
   for(let i=0;i<small.count;i++)small.copyAt(i,mask,i*stride)
  }}
@@ -79,8 +84,8 @@ export function understorySeasons({herbs,soil,cover,marks,grassMarks,shrubStart,
  const weights={value:new Vector3()}
  pigments(herbs[0].material,weights,`
   float dry=facing.w<6. ? .94 : facing.w<8. ? .48 : facing.w<12. ? .57 : .90;
-  base=understoryTint(base,.66*dry);
-  glow=understoryTint(glow,dry);
+  base=understoryTint(base,.66*dry,anchor.xz);
+  glow=understoryTint(glow,dry,anchor.xz);
  `)
  const {position,flex}=soil.geometry.attributes,first=cover.length
  const green=new Float32Array(position.count).fill(1,first)
@@ -89,7 +94,7 @@ export function understorySeasons({herbs,soil,cover,marks,grassMarks,shrubStart,
  soil.geometry.setAttribute('grassCover',groundMask)
  soil.userData.draft.setAttribute('grassCover',groundMask)
  soil.material.vertexShader='attribute float grassCover;\n'+soil.material.vertexShader
- pigments(soil.material,weights,'ink=mix(ink,understoryTint(ink,.8),grassCover);')
+ pigments(soil.material,weights,'ink=mix(ink,understoryTint(ink,.8,position.xz),grassCover);')
  const stalk=position.array.slice(3*first),bend=flex.array.slice(first)
  const edge=inkMask(fringe,weights),dabs=inkMask(marks,weights)
  const {anchor,direction,shape}=marks.geometry.attributes

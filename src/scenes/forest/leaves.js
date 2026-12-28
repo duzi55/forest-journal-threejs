@@ -1,12 +1,12 @@
 import * as T from 'three'
-import {drifts,paintDrifts} from './forest-floor.js'
+import {deposits,drifts,paintDrifts} from './forest-floor.js'
 import {forestYear} from './year.js'
 import {crownYear,rank} from './crown-year.js'
 import {descent,evergreenTree} from '../../../library/growth/phenology.js'
 import {air,scene,depthTint,V,TAU,sin,cos,exp} from '../../materials/batches.js'
-import {light,paletteRow,dyeGLSL} from '../../lighting/light.js'
+import {light,dyeGLSL} from '../../lighting/light.js'
 import {brushEdges,coverageGLSL} from '../../materials/coverage.js'
-import {palettes} from '../../materials/tree-colours.js'
+import {larchNeedle} from './species.js'
 import {wind,gust} from '../../environment/wind.js'
 import {leafBrush,finishLeaves} from '../../../library/models/leaf-brushes.js'
 import {dressLeaves} from '../../../library/models/tree-foliage.js'
@@ -75,12 +75,12 @@ export function woodland(floorY,inBounds,trail,bank){
   source.image.width=0
  }
  const column=species.length%columns,row=Math.floor(species.length/columns)
- paintDrifts(c,column*side,row*side)
+ const cell=(key,tile)=>slots.get(key)+tile%4+Math.floor(tile/4)*4*columns
+ paintDrifts(c,column*side,row*side,cell)
  slots.set('floor',4*column+16*columns*(rows-row-1))
  const atlas=new T.CanvasTexture(canvas)
  atlas.premultiplyAlpha=true
  atlas.userData.grid=[columns*4,rows*4]
- const cell=(key,tile)=>slots.get(key)+tile%4+Math.floor(tile/4)*4*columns
  const crown=forestTrees(floorY,grove,false,atlas)
  dressLeaves(crown,keys,cell)
  finishLeaves(crown)
@@ -90,7 +90,7 @@ export function woodland(floorY,inBounds,trail,bank){
  // a per-metre extinction coefficient. Give the crowns the same haze as bark.
  crown.material.defines.WOODLAND_AIR=1
  crown.userData.species=species
- return litter(atlas,cell,floorY,inBounds,crownYear(crown,grove,floorY),drifts(grove,floorY,inBounds,trail,bank))
+ return litter(atlas,cell,floorY,inBounds,crownYear(crown,grove,floorY),trail,bank)
 }
 
 // Fallen, falling and live leaves sample the same drawings and colour
@@ -100,30 +100,23 @@ function smooth(lo,hi,x){
  const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)))
  return t*t*(3-2*t)
 }
-function litter(atlas,cell,floorY,inBounds,canopy,patches){
- const sources=grove.filter(row=>!evergreenTree(row[5].foliage))
+function litter(atlas,cell,floorY,inBounds,canopy,trail,bank){
+ const {fallers,seeds}=canopy
+ const sample=deposits(seeds,grove,floorY,inBounds,bank)
  const ground=[]
- function drop(row,p,w,h,angle,tone,tile){
-  if(!row){
-   // Leaves on the trail come from the nearest deciduous crown.
-   let best=Infinity
-   for(const tree of sources){
-    const d=((tree[1]-p.x)**2+(tree[2]-p.z)**2)/tree[4]
-    if(d<best){best=d;row=tree}
-   }
-  }
-  ground.push({row,p,w,h,angle,tone,tile})
+ const single=s=>s.needle?cell('floor',larchNeedle):s.tile
+ function drop(p,w,h,angle,tone,roll){
+  const s=sample(p.x,p.z,roll,true)
+  if(s)ground.push({s,p,w,h,angle,tone})
  }
- function finish(initial,updateFloor){
-  const {fallers}=canopy
+ function finish(initial,updateFloor,herbs){
+  const patches=drifts(seeds,sample,herbs,floorY,inBounds,trail,bank)
   const ambient=42,moving=ambient+fallers.length,count=moving+ground.length+patches.length
   const shape=new T.PlaneGeometry(1,1)
   const dab=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
   const [cols,rows]=atlas.userData.grid
-  const pigment=(i,row,tile,tone)=>{
-   const slot=cell(row[5].foliage,tile)
-   dab.setXYZW(i,slot%cols,Math.floor(slot/cols),paletteRow(palettes[row[0]]),tone)
-  }
+  const arrival=new T.InstancedBufferAttribute(new Float32Array(count),1)
+  shape.setAttribute('arrival',arrival)
   shape.setAttribute('dab',dab)
   const mat=new T.ShaderMaterial({
    ...brushEdges,side:T.DoubleSide,
@@ -133,6 +126,7 @@ function litter(atlas,cell,floorY,inBounds,canopy,patches){
     uniform float carpet;
     uniform vec3 layers;
     attribute vec4 dab;
+    attribute float arrival;
     varying vec2 coord,tone;
     varying vec3 world,axis;
     void main(){
@@ -141,6 +135,8 @@ function litter(atlas,cell,floorY,inBounds,canopy,patches){
      float rank=fract(float(gl_InstanceID)*.618034);
      float layer=floor(dab.w);
      float density=layer<1.?carpet:layer<2.?layers.x:layer<3.?layers.y:layers.z;
+     // Late-shedding oak drifts build up after birch, not all at once.
+     if(arrival>0.)density+=1.35*(.61-arrival)*density*(1.-density);
      float span=gl_InstanceID<${moving}?1.:smoothstep(rank*.74,rank*.74+.26,density);
      world=(m*vec4(position*span,1.)).xyz;
      coord=(dab.xy+uv)/grid;tone=dab.zw;
@@ -160,9 +156,9 @@ function litter(atlas,cell,floorY,inBounds,canopy,patches){
      float face=dot(axis,beam);
      float grain=clamp(mark.r/mark.a,.18,.84)-.5;
      bool patchMark=tone.y>=1.;
-     vec3 base=dye(tone.x,fract(tone.y)+.09*face+(patchMark?.89:.22)*grain);
+     vec3 base=dye(tone.x,fract(tone.y)+.09*face+(patchMark?.71:.22)*grain);
      float value=dot(base,vec3(.33,.56,.11));
-     base=mix(base,value*vec3(1.12,.71,.45),dry*(patchMark?.27:.54));
+     base=mix(base,value*vec3(1.12,.71,.45),dry*(patchMark?.50:.54));
      gl_FragColor=vec4(illuminate(base,world,0.,face,axis),area);
      #include <colorspace_fragment>
      gl_FragColor.rgb=aerial(gl_FragColor.rgb);
@@ -182,32 +178,25 @@ function litter(atlas,cell,floorY,inBounds,canopy,patches){
   const down=new T.Quaternion()
   const flights=Array.from({length:moving},(_,i)=>{
    const source=fallers[i<ambient?Math.floor(rank(i+850)*fallers.length):i-ambient]
-   const {x,y,z,level,tile,row,needle,owner}=source
+   const {x,z,dx,dz,row,needle}=source,tile=single(source)
    const seed=rank(i*17+60),phase=rank(i+6000)
    const bearing=TAU*seed
-   const width=(needle?.085:.188)*(.72+.62*phase)
-   const reach=.24+.91*level
-   let dx=reach*(.85+.86*cos(bearing)),dz=reach*(.31+.8*sin(bearing))
-   // At the painted vignette edge aim back towards the supporting slope.
-   if(!inBounds(x+dx,z+dz,.018)){
-    dx=(grove[owner][1]-x)*.81;dz=(grove[owner][2]-z)*.81
-   }
-   const land=floorY(x+dx,z+dz)+.033
+   const width=(needle?.083:.177)*(.72+.62*phase)
    dab.setXYZW(i,tile%cols,Math.floor(tile/cols),row,.41+.43*rank(i+579))
    down.setFromUnitVectors(axis,settle(x+dx,z+dz))
    o.quaternion.copy(down);o.rotateZ(bearing)
-   return {...source,dx,dz,land,seed,phase,bearing,width,
-    duration:.121+.072*level+.033*phase,flat:o.quaternion.clone()}
+   return {...source,seed,phase,bearing,width,flat:o.quaternion.clone()}
   })
-  for(const [i,{row,p,w,h,angle,tone,tile}] of ground.entries()){
+  for(const [i,{s,p,w,h,angle,tone}] of ground.entries()){
    o.position.copy(p)
    o.quaternion.setFromUnitVectors(axis,settle(p.x,p.z))
    o.rotateZ(angle)
-   const needle=row[5].foliage==='larch'
-   o.scale.set(w*(needle?.91:1.24),h*(needle?.62:1.45),1)
+   const tile=single(s)
+   o.scale.set(w*(s.needle?.66:1.34),h*(s.needle?.27:1.65),1)
    o.updateMatrix()
    mesh.setMatrixAt(moving+i,o.matrix)
-   pigment(moving+i,row,tile,tone)
+   dab.setXYZW(moving+i,tile%cols,Math.floor(tile/cols),s.row,tone)
+   arrival.setX(moving+i,s.release+s.duration)
   }
   for(const [j,{x,y,z,w,h,angle,slot,row,tone,layer}] of patches.entries()){
    const i=moving+ground.length+j,tile=cell('floor',slot)
@@ -216,6 +205,7 @@ function litter(atlas,cell,floorY,inBounds,canopy,patches){
    o.scale.set(w,h,1);o.updateMatrix()
    mesh.setMatrixAt(i,o.matrix)
    dab.setXYZW(i,tile%cols,Math.floor(tile/cols),row,layer+tone)
+   arrival.setX(i,patches[j].arrival)
   }
   mesh.userData.drifts=patches.length
   mesh.userData.airborne=ambient
@@ -245,8 +235,9 @@ function litter(atlas,cell,floorY,inBounds,canopy,patches){
    mesh.setMatrixAt(i,o.matrix)
   }
   let airWeight=1,changed=true
-  const floorCover={spring:.12,summer:.07,autumn:.91,winter:1}
-  const layers={spring:[.29,.56,.23],summer:[.10,.43,.035],autumn:[.42,.71,.31],winter:[1,.98,1]}
+  const floorCover={spring:.12,summer:.07,autumn:.73,winter:1}
+  const layers={spring:[.29,.56,.23],summer:[.10,.43,.035],autumn:[.54,.68,.36],winter:[1,.98,1]}
+  const old={spring:.99,summer:.89,autumn:.18,winter:.96}
   const target=V()
   const paint=(from,to,t)=>{
    canopy.set(from,to,t)
@@ -255,7 +246,7 @@ function litter(atlas,cell,floorY,inBounds,canopy,patches){
    const buildup=to==='winter'?smooth(.24,.93,t):q
    mat.uniforms.layers.value.fromArray(layers[from]).lerp(target.fromArray(layers[to]),buildup)
    mat.uniforms.carpet.value=floorCover[from]+q*(floorCover[to]-floorCover[from])
-   mat.uniforms.dry.value=(from==='winter'?1-q:0)+(to==='winter'?q:0)
+   mat.uniforms.dry.value=old[from]+q*(old[to]-old[from])
    airWeight=from==='autumn'&&to==='autumn'?1:
     from==='autumn'?1-smooth(0,.32,t):to==='autumn'?smooth(.65,1,t):0
    for(let i=ambient;i<moving;i++){
@@ -289,5 +280,5 @@ function litter(atlas,cell,floorY,inBounds,canopy,patches){
   animate(0)
   return {animate,seasonPaint}
  }
- return {drop,finish,sheds:row=>sources.includes(row)}
+ return {drop,finish,sheds:row=>!evergreenTree(row[5].foliage)}
 }

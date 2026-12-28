@@ -1,4 +1,5 @@
 import {InstancedBufferAttribute,Vector3} from 'three'
+import {fallPaint} from './species.js'
 import {paletteRow} from '../../lighting/light.js'
 import {palette} from '../../materials/batches.js'
 import {spring,summer,bronze,petal,evergreenTree,oldOakLeaf} from '../../../library/growth/phenology.js'
@@ -60,8 +61,8 @@ function dyeCycle(){
   if(b==3.&&flush.w>=0.){
    float drop=min(1.,flush.w);
    if(a!=2.)return mix(mix(leafSeason(a,level),leafSeason(2.,level),smoothstep(0.,drop*.8,t)),
-      leafSeason(3.,level),smoothstep(.74*drop,drop,t)*(flush.w>1.?1.:.28+.72*flush.z));
-   f=smoothstep(.52*drop,drop,t)*(.28+.72*flush.z);
+      leafSeason(3.,level),smoothstep(.74*drop,drop,t)*(flush.w>1.?1.:.09+.26*flush.z));
+   f=smoothstep(.52*drop,drop,t)*(.09+.26*flush.z);
    if(flush.w>1.)f=smoothstep(.35,1.,t);
   }
   if(a==3.&&flush.w>=0.)f=smoothstep(0.,.14,t);
@@ -74,14 +75,14 @@ function dyeCycle(){
 export function crownYear(crown,grove,floorY){
  const {anchor,leafNormal,shape,ink}=crown.geometry.attributes
  const flush=new InstancedBufferAttribute(new Float32Array(anchor.count*4),4)
- const year={value:new Vector3(2,2,1)},fallers=[]
+ const year={value:new Vector3(2,2,1)},fallers=[],seeds=[]
  const trees=grove.map(([,x,z,h,w,{foliage:key}],owner)=>({
   key,foot:floorY(x,z),h,delay:rank(owner)*.025,
-  keep:evergreenTree(key),
+  keep:evergreenTree(key),autumn:paletteRow(fallPaint[key]),
   summer:paletteRow(['cherry','maple'].includes(key)?cool:['larch','ginkgo','birch'].includes(key)?fern:summer),
   spring:paletteRow(['ginkgo','birch'].includes(key)?lime:spring)
  }))
- const blossom=paletteRow(petal),ochre=paletteRow(bronze)
+ const blossom=paletteRow(petal)
  for(let i=0;i<anchor.count;i++){
   const owner=leafNormal.getW(i),tree=trees[owner],{key}=tree
   const x=anchor.getX(i),y=anchor.getY(i),z=anchor.getZ(i)
@@ -94,11 +95,14 @@ export function crownYear(crown,grove,floorY){
    const ready=first+width*(.40*patch+.60*rank(i+3107))+tree.delay
    const pulse=Math.sin(35*ready-x*.87-.33*z-.56*y)
    release=oldOakLeaf(key,rank(i+417),level)?1.5:ready-.023*pulse
-   // Oak retains warm brown on the lower limbs after the gold turns.
-   if(key==='oak')ink.setX(i,ochre)
-   if(release<1&&rank(i+11332)<.038){
-    fallers.push({x,y,z,owner,level,release,tile:shape.getW(i),row:ink.getX(i),needle:key==='larch'})
-   }
+   ink.setX(i,tree.autumn)
+  }
+  // Sample the actual 3D crown including gaps, lean and overlapping trees.
+  // Keep old needles as floor sources without making conifers go bare.
+  if(release<1&&rank(i+11332)<(tree.keep?.021:.038)){
+   const source={x,y,z,owner,key,level,release,tile:shape.getW(i),row:tree.autumn,needle:key==='larch'}
+   seeds.push(source)
+   if(!tree.keep)fallers.push(source)
   }
   flush.setXYZW(i,key==='cherry'&&bud>.38?blossom:tree.spring,tree.summer,bud,release)
  }
@@ -115,5 +119,5 @@ export function crownYear(crown,grove,floorY){
   if(!shader.includes('span=leafSize')||colour&&!shader.includes('col=seasonDye'))throw Error('森径季相着色器不匹配')
   material.vertexShader=shader
  }
- return {fallers,set(a,b,t){year.value.set(number[a],number[b],t)}}
+ return {fallers,seeds,set(a,b,t){year.value.set(number[a],number[b],t)}}
 }
