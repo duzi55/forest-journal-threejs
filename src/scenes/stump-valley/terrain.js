@@ -5,6 +5,7 @@ import {visibleIndices} from '../../core/visible-indices.js'
 import {slopeLevels} from '../../environment/slope-levels.js'
 import {daleSurface} from '../../environment/dale.js'
 import {valleyBrook} from '../../environment/valley-brook.js'
+import {rockSurfaces} from '../../environment/rock-habitat.js'
 import {windSwath} from '../../environment/wind-swath.js'
 import {recipe} from '../../../library/catalog.js'
 import {extent,land,waterMargin,turf,bareStone,canopy} from './land.js'
@@ -43,14 +44,18 @@ function stature(x,z){
  return .83+1.69*verge(x,z)+(.57+.868*clumps)*ribbon+.52*veil+
   .39*silhouette+.96*fringe*clumps+.259*clumps
 }
-export function buildTerrain(){
+export function buildGround(){
  const base=recipe('nature.dale')
  const ground=daleSurface({bounds:extent,segments:sampling,floorY:land,tone:turf,margin:waterMargin,
   cover,seed:base.params.seed,strokeScale:base.params.strokeScale,
   bands:{detail:[18,39],merge:[24,43]}})
+ ground.mesh.material.defines.STREAM_BANK=1
  ground.mesh.userData.recipe=base
  scene.add(ground.mesh)
- const slope=slopeLevels(ground.mesh)
+ return ground
+}
+// Map both banks before planting the rock shelves and the grass below them.
+export function buildBanks(ground){
  const cells=visibleIndices()
  const water=new T.Group(),grass=new T.Group()
  water.name='银蓝山溪'
@@ -63,8 +68,28 @@ export function buildTerrain(){
   return valleyBrook({heightAt:ground.heightAt,brush:paint(),...water.userData.recipe.params})
  })
  cells.add(creek.water,7,.54)
+ return {cells,water,grass,creek,chart:rockSurfaces(scene)}
+}
+export function buildTerrain(ground=buildGround(),bed,banks=buildBanks(ground)){
+ const {cells,water,grass,creek,chart:{surface}}=banks
+ // Capture soil pigment at the toe before generating terrain levels.
+ const {position,pigments}=ground.mesh.geometry.attributes
+ for(let i=0;i<position.count;i++){
+  const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
+  if(x< -14||x>19||z< -36||z> -8)continue
+  const hit=surface(x,z)
+  if(hit&&hit.y>y) pigments.setX(i,pigments.getX(i)-.24)
+ }
+ const slope=slopeLevels(ground.mesh)
+ function occupied(x,z,y,h,w,lean){
+  if(x< -9||x>19||z< -35||z> -8)return false
+  const check=(dx,dz,limit)=>(surface(x+dx,z+dz)?.y??-Infinity)>limit
+  return check(0,0,y+.016)||check(lean*h*.53,.069,y+.052)||check(0,w*.18,y+.059)
+ }
  const wind=capture(grass,()=>windSwath(ground,grass.userData.recipe.params,
-  {bounds:[-62,-119,69,28],tone:turf,cover,stature}))
+  {bounds:[-62,-119,69,28],tone:turf,occupied,
+   cover:bed?(x,z)=>cover(x,z)*bed.cover(x,z):cover,
+   stature:bed?(x,z)=>stature(x,z)*bed.stature(x,z):stature}))
  return {ground,water,grass,creek,update(seconds,camera){
   slope(camera)
   cells.update(camera)

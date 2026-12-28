@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {scene} from '../../materials/batches.js'
 import {light,washGLSL} from '../../lighting/light.js'
+import {valleySkyGLSL} from '../../lighting/valley-diffuse.js'
 import {valleyLight} from '../../materials/valley.js'
 import {daleGLSL} from '../../materials/gouache.js'
 import {dabGLSL} from '../../materials/grain.js'
@@ -30,6 +31,7 @@ function firmament(stain){
    varying vec3 ray;
    uniform vec3 beam,sky;
    uniform sampler2D stain;
+   ${valleySkyGLSL}
    void main(){
     vec3 d=normalize(ray),p=d*vec3(.49,.89,.49);
     float streak=dot(d*d,vec3(texture2D(stain,p.zy).g,texture2D(stain,p.xz).g,texture2D(stain,p.xy).g))-.46;
@@ -37,18 +39,14 @@ function firmament(stain){
     float a=d.y+.054*gust+.072*streak;
     float facing=clamp(dot(d,beam),0.,1.);
     float halo=facing*facing;
-    vec3 blue=mix(vec3(.836,.891,.959),vec3(.607,.739,.88),smoothstep(-.04,.35,a));
-    blue=mix(blue,vec3(.232,.422,.634),smoothstep(.26,.91,a));
-    blue+=.178*streak+.044*gust+vec3(.24,.164,.073)*halo;
-    vec3 peach=mix(vec3(.988,.705,.507),vec3(.423,.422,.601),smoothstep(.024,.53,a));
-    vec3 day=mix(blue,peach+vec3(.188,.103,.042)*halo,.86*sky.y);
+    vec3 day,night;
+    valleySkyBands(a,.178*streak+.044*gust,halo,day,night);
     // The solar disc belongs behind the weather. Even a narrow curl
     // can hide the disc itself while the adjacent sky still glows.
     float aureole=exp(-13.*(1.-facing))*.22+exp(-180.*(1.-facing))*.43;
     float disc=1.-smoothstep(.0034,.0057,length(d-beam));
     day+=vec3(1.,.88,.62)*aureole;
     day=mix(day,vec3(1.,.993,.948),disc);
-    vec3 night=mix(vec3(.168,.247,.35),vec3(.049,.093,.19),smoothstep(-.045,.45,a));
     gl_FragColor=vec4(mix(night+.074*streak,day,sky.x),1.);
    }`
  })

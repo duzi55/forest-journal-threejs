@@ -98,9 +98,13 @@ add('nature.boulder','覆苔岩','Mossy Boulder','山石','rock',{width:1,tall:1
 add('nature.shale','溪边碎石','River Stones','山石','rock',{width:1,tall:1,seed:687})
 add('nature.coast','潮汐海岸','Tidal Shore','水体','coast',{swell:1,speed:1,seed:7321},{source:'src/environment/coast.js'})
 add('nature.brook','浅溪','Brook','水体','water',{width:1,speed:1})
-add('nature.valley-brook','银蓝山溪','Silver Brook','水体','water',{speed:1,seed:764},{source:'src/environment/valley-brook.js'})
+add('nature.valley-brook','银蓝山溪','Silver Brook','水体','water',{speed:1,seed:764},{
+ source:'src/environment/valley-brook.js',collection:'溪谷岩石',
+ description:'沿水流摆放拱顶卵石，大小伴石偏向一侧。湿痕随局部水位变化，白沫沿石头与水面的交线展开。'})
 add('nature.dale','青岚坡地','Gouache Hillside','地形刷','terrain',{strokeScale:1,tone:.56,seed:5191},{source:'src/environment/dale.js'})
-add('nature.slate-ledge','青黛岩台','Slate Ledge','山石','slate',{width:1,tall:1,depth:1,seed:817},{source:'library/models/slate.js'})
+add('nature.slate-ledge','青黛岩台','Slate Ledge','山石','slate',{width:1,tall:1,depth:1,seed:817},{
+ source:'library/models/slate.js',collection:'溪谷岩石',
+ description:'斜顶下叠着不同倾角的短岩层，断口错开，苔床微微隆起。适合前景板岩，可调整宽、高、进深与种子。'})
 for(const [key,name,en,form,seed] of [
  ['riven-stump','裂冠巨木','Riven Heartwood','hero',4711],
  ['snag','枯木残桩','Weathered Snag','snag',278],

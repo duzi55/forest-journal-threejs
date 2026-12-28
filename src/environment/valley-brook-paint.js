@@ -26,7 +26,7 @@ export function shalePaint(){return slatePaint(true)}
 
 export function brookPaint({ink,field,span,length,sample,t,brush}){
  return new T.ShaderMaterial({
-  side:T.DoubleSide,
+  side:T.DoubleSide,transparent:!sample,forceSinglePass:true,
   defines:{...(sample?{BROOK_SWATCH:1}:{}),...(brush?{BROOK_ATLAS:1}:{})},
   uniforms:{...light,t,brush:{value:ink},ink:{value:field},
    fieldScale:{value:new T.Vector2(1/span,1/length)},...(brush?{paintAtlas:{value:brush}}:{})},
@@ -168,7 +168,17 @@ export function brookPaint({ink,field,span,length,sample,t,brush}){
      paint+=vec3(.119,.083,.049)*(1.-farWash)*(1.-.84*dark)*open;
      paint*=mix(vec3(.961,.976,1.),mix(vec3(1.),sunKey,.203),sun*sky.x);
     #endif
-    gl_FragColor=vec4(waterLight(paint,n,sun,blocked*.84),1.);
+    // Reveal the immersed shoulder through a narrow window in the
+    // silver wash. The actual submerged triangles supply the silhouette.
+    float alpha=1.;
+    #ifndef BROOK_SWATCH
+     float toe=1.-smoothstep(.036,.245,rim+.071*drag);
+     float refractDepth=texture2D(ink,bank.xy-dir*.107).a;
+     float shallows=max(.67*toe,refractDepth)*low;
+     paint=mix(paint,vec3(.121,.249,.302)+.21*drag,.43*shallows*(1.-foam));
+     alpha-=.65*shallows*(1.-foam)*(.72+.28*up);
+    #endif
+    gl_FragColor=vec4(waterLight(paint,n,sun,blocked*.84),alpha);
     #include <colorspace_fragment>
    }`
  })

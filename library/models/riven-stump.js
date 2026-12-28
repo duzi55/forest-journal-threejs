@@ -23,13 +23,33 @@ function section(path,t,hardness=0){
 // separate hewn section with a long flat face and two shorter bevels.
 const plate=[
  [0,-.763],[.437,-.691],[.682,-.626],[.768,-.455],[.581,-.117],[.648,.178],
- [.545,.469],[.414,.817],[.101,1.02],[-.363,.926],[-.627,.705],[-.545,.277],
+ [.566,.47],[.463,.876],[.165,.993],[-.434,.909],[-.59,.62],[-.545,.277],
  [-.548,-.014],[-.737,-.294],[-.831,-.546],[-.53,-.712],[0,-.763]
+]
+// A standing fin carries the trunk into the bank. Its outside cheek
+// flares into the soil. On the low shelves a ripped lip interrupts
+// the flattened top, so neighbouring ridges catch the sun separately.
+const fin=[
+ [0,-.94],[.56,-.89],[.75,-.74],[.59,-.42],[.35,-.29],[.45,.21],
+ [.33,.71],[.26,.93],[.07,1.12],[-.25,.95],[-.5,.46],[-.66,.21],
+ [-.65,-.08],[-.94,-.46],[-1.04,-.71],[-.65,-.88],[0,-.94]
+]
+const ledge=[
+ [0,-.86],[.49,-.83],[.87,-.65],[.92,-.33],[.76,-.19],[.65,.23],
+ [.41,.63],[.29,.74],[.19,.56],[.047,.93],[-.33,.79],[-.61,.68],
+ [-.76,.169],[-.72,-.29],[-.97,-.64],[-.55,-.82],[0,-.86]
+]
+// The heavy root in the approach has one broad sawn cheek. Its narrow
+// bevel ends before the heel, where the side disappears into the turf.
+const apron=[
+ [0,-.82],[.49,-.68],[.81,-.62],[.86,-.34],[.72,-.06],[.6,.22],
+ [.51,.77],[.32,.92],[.12,.84],[-.16,.53],[-.41,.56],[-.47,.39],
+ [-.61,.16],[-.71,-.15],[-.83,-.57],[-.53,-.81],[0,-.82]
 ]
 const plank=[
  [-.945,-.15],[-.81,-.61],[-.47,-.84],[-.13,-.864],[.24,-.84],
- [.71,-.71],[.876,-.52],[.928,-.12],[.93,.235],[.84,.61],[.52,.827],
- [.24,.89],[-.02,.921],[-.33,.912],[-.76,.81],[-.94,.58],[-.945,-.15]
+ [.74,-.722],[.891,-.548],[.907,-.129],[.926,.307],[.872,.664],[.536,.814],
+ [.24,.877],[-.02,.906],[-.33,.884],[-.81,.819],[-.931,.564],[-.945,-.15]
 ]
 function crossSection(shape,u){
  const q=(u-Math.floor(u))*16,j=Math.floor(q),f=q-j
@@ -188,7 +208,7 @@ function timber(seed,heightAt,detail,variant){
   }
  }
 
- function sweep(path,{n=18,steps=17,tear=0,root=false,ripple=1,heart=0,side,slips=[]}={}){
+ function sweep(path,{n=18,steps=17,tear=0,root=false,ripple=1,heart=0,side,slips=[],shape=root?plate:plank}={}){
   const count=n
   const divisions=max(6,round(count*detail))
   const density=count<25 ? .72 : .86
@@ -210,16 +230,22 @@ function timber(seed,heightAt,detail,variant){
   const profile=[]
   for(let i=0;i<divisions;i++){
    const [a,k,s]=spokes[round(i*count/divisions)]
-   const cleft=divisions>=16&&(!root||sin(a)>-.1)
+   const cleft=shape!==apron&&divisions>=16&&(!root||sin(a)>-.1)
     &&(i+Math.floor(phase))%(root?12:17)===1
+   // Split only one cheek of the forward buttress. Insert the two lips
+   // in the same rings as the wood, so the scar can pinch shut at both ends.
+   if(shape===apron&&i===round(divisions*.307)){
+    for(const [shift,bite] of [[-.009,.09],[0,-1],[.014,.16]])
+     profile.push([a+turn*shift,k,s,i/divisions+shift,bite])
+    continue
+   }
    const spread=.328*turn/divisions
    if(cleft)profile.push([a-spread,k,s,(i-.32)/divisions,.45+s])
    profile.push([a,k,s,i/divisions,cleft?-1:0])
    if(cleft)profile.push([a+spread,k,s,(i+.32)/divisions,.46-s])
   }
   n=profile.length
-  const broken=root&&tear>0
-  const hardness=root ? .781 : .717
+  const hardness=shape===apron ? .37 : root ? .83 : .842
   const p=t=>V(...section(path,t,hardness))
   const rings=[]
   let row,prev,length=0
@@ -227,14 +253,19 @@ function timber(seed,heightAt,detail,variant){
    const t=j/steps,[x,y,z,w,h]=section(path,t,hardness),centre=V(x,y,z)
    if(j)length+=prev.distanceTo(centre)
    prev=centre
-   const dir=p(t+.018).sub(p(t-.018)).normalize()
+   const span=shape===apron ? .061 : .018
+   const dir=p(t+span).sub(p(t-span)).normalize()
    // Follow the horizontal tangent through a root bend. An end-to-end
    // axis twists the whole cross section over on itself at the fork.
    const right=root&&hypot(dir.x,dir.z)>.001?V(dir.z,0,-dir.x).normalize():across
    const up=dir.clone().cross(right).normalize(),lateral=up.clone().cross(dir)
    const adapt=root?smoothstep(t,.05,.63):0
-   const jag=tear*smoothstep(t,broken ? .71 : .63,1)
+   const jag=tear*smoothstep(t,.63,1)
    const earth=root?smoothstep(t,.1,.71):0
+   const buttress=shape===fin||shape===ledge||shape===apron
+   const bank=buttress?smoothstep(t,.18,.58):0
+   const roll=shape===apron ? -.08+.16*smoothstep(t,.58,.71)
+    : buttress ? .34*sin(phase+8.9*t)+.19*cos(13.1*t-.6*phase) : 0
    // Keep the backs of the large splinters within the wall of the hollow.
    // Narrow each in its own radial plane rather than flattening the bowl.
    const inner=y>3.5&&hypot(x,z)<9?V(x,0,z).normalize():null
@@ -251,20 +282,32 @@ function timber(seed,heightAt,detail,variant){
     const cuts=sin(5*a+phase+.51*sin(t*6))
     const ridge=root?max(0,sin(b)):0
     const r=1+.072*cuts+.081*cos(3*a-phase+t*2.3)+.102*k+.049*sin(11*t+phase+7*a)
-    const notch=jag*(.41*sin(a+phase)+.14*cuts+.81*sliver-(broken ? .5*sin(a) : 0))
+    const notch=jag*(.41*sin(a+phase)+.14*cuts+.81*sliver)
     const hold=root?1+.145*ripple*cos(3*b+phase+.83*cos(t*7.1)):1
     let dx,dy
-    const [px,py,nx,ny]=crossSection(root?plate:plank,u)
+    let station=u
+    if(shape===apron){
+     const drift=.014*sin(12*t+.54)+.021*smoothstep(t,.59,.72)
+     station+=drift*(1-smoothstep(Math.abs(u-.307),.032,.167))
+    }
+    const [px,py,nx,ny]=crossSection(shape,station)
     const twist=.113*sin(phase+t*6.1)+.051*cos(phase+3.8*t)
     const lift=1+.078*cos(phase+7*t+2*a)+.051*sliver
-    if(root){
+    if(shape===apron){
+     // A local fracture takes a bite out of the long upper edge. The
+     // two adjacent planes share one contour, with no raised strips.
+     const cut=(1-smoothstep(Math.abs(t-.569+.109*px),.004,.061))*max(0,py)
+     const split=(1-smoothstep(Math.abs(t-.62),.032,.099))*max(0,1-17*Math.abs(u-.314))
+     dx=w*(px*(.97+.08*cuts)-roll*py-.17*cut-.12*split)
+     dy=h*(py*lift+roll*px-.315*cut+.052*k-.08*split)
+    }else if(root){
      const tilt=.15*sin(phase+4.1*t)+.068*sin(phase+10*t)
      const ridge=max(0,py)
      // A short side shear breaks the ridge in its own grain direction.
      const nick=Math.abs(t-(.49+.164*sin(phase))+.071*px)
      const chip=(1-smoothstep(nick,.014,.118))*(.62+.38*cos(phase+a))
-     dx=w*(px*(1+.138*earth)*hold+.074*(k+.56*cuts)*ridge+tilt*py-.16*chip*ridge)
-     dy=h*(py*lift+.052*cuts*ridge+.051*k-.105*earth-.38*chip*ridge)
+     dx=w*(px*(1+.138*earth)*hold+.074*(k+.56*cuts)*ridge+tilt*py-.16*chip*ridge-roll*py)
+     dy=h*(py*lift+.052*cuts*ridge+.051*k-.105*earth-.38*chip*ridge+roll*px)
     }else{
      const tip=1-.184*smoothstep(t,.27,.96)
      dx=(px-twist*py)*w*r*tip
@@ -272,26 +315,32 @@ function timber(seed,heightAt,detail,variant){
     }
     const v=centre.clone().addScaledVector(lateral,dx*taper).addScaledVector(up,dy*taper).addScaledVector(dir,notch)
     const open=smoothstep(t,.04,.25+.29*(.5+k))*(1-smoothstep(t,.77+.17*sliver,1))
-    const bite=relief*open*min(h*.29,.12+.125*(.5+k))*(.84+.28*sin(phase+21*t+3*a)+.19*cos(t*37+a))
+    const gap=shape===apron ? smoothstep(t,.393,.53)*(1-smoothstep(t,.63,.793)) : open
+    const bite=relief*gap*min(h*.29,.12+.125*(.5+k))*(.84+.28*sin(phase+21*t+3*a)+.19*cos(t*37+a))
     v.addScaledVector(lateral,cos(b)*bite).addScaledVector(up,sin(b)*bite)
     if(root){
-     v.y+=min(0,sin(b))*earth*(.61+.36*h)
-     v.y-=earth*(.36+min(h,.89)*(.22*sliver+.19*sin(17*t+phase+2*a)+.133*cos(21*t-4*a)))
+     // Stretch the buried skirt down to the slope without stretching
+     // the dry top of the root or flattening its broken tip.
+     v.y-=bank*(1-smoothstep(py,-.79,.06))*max(0,y-.43)*.09
+     const arch=shape===fin ? smoothstep(t,.22,.44)*(1.-smoothstep(t,.52,.68)) : 0
+     v.y+=min(0,sin(b))*earth*(.61+.36*h-arch*(.51+.29*h))
+     const sink=shape===apron ? .39 : 1
+     v.y-=sink*earth*(.36+min(h,.89)*(.22*sliver+.19*sin(17*t+phase+2*a)+.133*cos(21*t-4*a)))
      const edge=smoothstep(t,.47,.82)
-     v.y-=edge*(.21+.31*cos(17*t+phase)+.113*sin(5*a+phase))
-     if(j===steps&&!broken)v.y=min(v.y,-.12-.19*(.5+sliver))
+     v.y-=sink*edge*(.21+.31*cos(17*t+phase)+.113*sin(5*a+phase))
+     if(j===steps)v.y=min(v.y,-.12-.19*(.5+sliver))
     }
     collar(v)
-    const axis=lateral.clone().multiplyScalar(nx*h).addScaledVector(up,ny*w).normalize()
+    const axis=lateral.clone().multiplyScalar((nx-roll*ny)*h).addScaledVector(up,(ny+roll*nx)*w).normalize()
     // Below the crest a plate turns down abruptly into a shaded undercut.
     // Keep that break even when neighbouring face normals are averaged.
     if(root)axis.y-=.097*smoothstep(t,.15,.49)*(1-smoothstep(ridge,.27,.95))
     const radial=V(v.x-.03*y,.085+earth*3.72,v.z).normalize()
     const stem=1-smoothstep(hypot(x,z),6,11.4)
     const branch=1-smoothstep(y,17.76,21.72)
-    const weight=root ? .143+.223*(1-earth) : .134+.171*branch+.166*stem
+    const weight=root ? .098+.167*(1-earth) : .087+.132*branch+.128*stem
     axis.lerp(radial,weight).normalize()
-    const weather=heart+.042*k+.46*smoothstep(t,.87,1)*min(tear,1)+open*min(0,relief)*.67
+    const weather=heart+.042*k+.46*smoothstep(t,.87,1)*min(tear,1)+gap*min(0,relief)*.67
     point(v,offset+(wrap===1?1+u:u)*width,bias+length+notch,weather,adapt,axis,0,dir)
    },row)
    rings.push(row)
@@ -303,18 +352,9 @@ function timber(seed,heightAt,detail,variant){
    }
    if(j===steps){
     centre.addScaledVector(dir,-.19*tear)
-    if(root){
-     // A broken end is capped inside the actual section. Its underside
-     // is lowered far more than its upper lip, unlike the intact shaft.
-     if(broken)centre.y-=.45
-     else centre.y=min(-.31,centre.y-.47)
-    }
+    if(root)centre.y=min(-.31,centre.y-.47)
     collar(centre)
-    // The upper fibres stop short. The exposed cut follows the slant
-    // of the fracture, not the tangent of the long undamaged shaft.
-    const normal=broken?dir.clone().addScaledVector(up,.5*tear/(h+.64)).normalize():dir
-    const rise=normal.clone().cross(lateral).normalize()
-    endGrain(n,row,centre,normal,lateral,rise,adapt,tear)
+    endGrain(n,row,centre,dir,lateral,up,adapt,tear)
    }
   }
   // Give each flute its share of the real perimeter. Even the steep
@@ -380,13 +420,18 @@ function bole({ring,point,rand,close,endGrain},detail){
  const spokes=Array.from({length:n},(_,i)=>rays[Math.round(i*156/n)])
  // Broad longitudinal flutes grow out of the buttresses. A narrow groove
  // inside a flute carries the split down the grain, well below its lip.
+ // The same long folds shape the wall and turn its normals. Keep a
+ // short bevel at the crest and broader, quieter faces between crests.
+ const bevel=.414,peak=1/hypot(1,bevel)
+ const fold=(a,y)=>11*a-.06*y+phase
  const surface=(i,t)=>{
   const [a,tip,k,b,groove]=spokes[i]
   const y=lerp(-.68,tip,t)
   const twist=.036*sin(y*.26-.2)+.06*smoothstep(y,10,23)
   const phi=a+twist+.018*cos(9*a+y*.47)+.018*k
+  const ridge=cos(fold(a,y))
   const radial=6.12+2.07*(1-smoothstep(y,-4,8))+.26*sin(y*.37)
-    +.49*sin(a*5+phase+y*.07)+.35*cos(11*a-.06*y+phase)
+    +.49*sin(a*5+phase+y*.07)+.38*Math.asin(peak*ridge)
     +.089*sin(19*a+phase+.21*y)
     +.15*k-.26*max(0,1-8*groove)+.048*sin(y*1.3+23*a)
   const lean=-1.19+.073*y+.61*sin(.3*y-1.3)+.18*max(y-16,0)
@@ -398,8 +443,10 @@ function bole({ring,point,rand,close,endGrain},detail){
  for(let j=0;j<=steps;j++){
   top=ring(n,(i,u)=>{
    const v=surface(i,j/steps)
-   const a=spokes[i][0]
-   point(v,u*turn*6,v.y,.45*smoothstep(j/steps,.94,1),1-smoothstep(v.y,0,6),V(cos(a),.04,sin(a)))
+   const a=spokes[i][0],s=sin(fold(a,v.y))
+   // Use the slope of asin(peak*cos(fold)) for the broad face.
+   const face=a+.235*s/hypot(bevel,s)
+   point(v,u*turn*6,v.y,.45*smoothstep(j/steps,.94,1),1-smoothstep(v.y,0,6),V(cos(face),.04,sin(face)))
   },top,true)
   if(!j)close(n,top,point(V(0,-.8,0),0,0,0,0,V(0,-1,0)))
  }
@@ -450,29 +497,29 @@ function crown({sweep}){
  // The rear wall comes away in three planks. Keep the highest one offset
  // from the front teeth so the opening reads from the far bank too.
  tine([[1.8,8,-2,3.5,4.1],[3.2,12.8,-2.6,3.76,3.65],[4.6,17,-2.9,3.28,3.22],
-       [6.27,19.89,-2,2.47,2.11],[8.52,21.69,-1.42,1.46,1.37],[11.41,25.14,-.91,.89,.98]],33,1.04)
- tine([[3.4,11,-2.8,2.9,3.2],[6.2,17.3,-1.7,2.27,1.85],[8.8,20.3,-1.6,1.87,1.32],
-       [11.67,22.96,-1.48,.65,.54]],19,.85)
- tine([[2.2,13,-.8,2.1,1.89],[4.7,18.5,.35,1.45,1.25],[7.12,21.51,.7,.87,.53],
-       [9.64,24.55,.98,.35,.31]],18,.61,.28)
+       [6.41,19.73,-2,2.16,2.49],[9.16,21.84,-1.42,1.76,1.78],[11.29,24.76,-.91,1.29,1.24]],33,1.35)
+ tine([[3.4,11,-2.8,2.9,3.2],[6.2,17.3,-1.7,2.27,1.85],[9.4,20.8,-1.6,1.87,1.43],
+       [12.68,23.48,-1.48,.83,.49]],19,.73)
+ tine([[2.2,13,-.8,2.1,1.89],[4.7,18.5,.35,1.45,1.25],[7.18,20.83,.24,1.1,.89],
+       [9.36,22.94,.48,.66,.44]],18,.95,.28)
  // Broken bough with the underside scalloped out and a narrow second fork.
  tine([[2.2,8.72,.6,3.1,3.45],[5.4,11.76,1.2,2.81,2.7],[7.25,13.31,.45,2.44,1.97],
-       [10.98,14.28,.63,1.74,1.49],[14.81,16.42,.66,1.42,1.14],[18.93,19.35,.68,.71,.59]],30,.87)
- tine([[10,14.7,.67,1.41,1.21],[13.7,15.32,1.14,1.39,1.27],[15.78,15.5,1.61,.98,.79],
-       [17.08,14.6,1.55,.74,.47],[18.42,14.05,1.69,.53,.39],[19.23,13.92,2.1,.23,.21]],17,.52)
- tine([[11.4,15.39,.42,.61,.89],[13.63,17.08,1,.59,.41],[14.44,18.17,1.2,.26,.21]],11,.49)
- tine([[12.24,15.85,.09,.84,.95],[16.57,17.23,-.81,.76,.77],[19.64,18.81,-1.18,.33,.29]],13,.62)
- tine([[4.71,10.11,2.33,1.79,1.71],[6.7,12.53,2.9,1.23,1.34],[9.6,14.05,2.5,.94,.71],
-       [12.41,15.62,2.51,.51,.38],[13.06,16.2,2.22,.29,.18]],15,.51)
+       [10.98,14.76,.63,1.83,1.69],[15.02,15.62,.66,1.49,1.51],[18.87,18.37,.8,1.07,.97]],30,1.28)
+ tine([[10,14.7,.67,1.41,1.21],[13.7,15.32,1.14,1.39,1.07],[15.78,15.17,1.37,1.08,.89],
+       [16.28,14.61,1.55,.75,.58],[17.89,14.4,1.69,.6,.41],[19.67,13.42,1.87,.44,.27]],17,.81)
+ tine([[11.4,15.39,.42,.61,.89],[13.66,16.56,.93,.83,.68],[14.85,17.53,.98,.39,.37]],11,.49)
+ tine([[12.24,15.85,.09,.84,.95],[16.27,17.21,-.51,.86,.78],[19.89,18.03,-.82,.61,.48]],13,.62)
+ tine([[4.71,10.11,2.33,1.79,1.71],[6.7,12.53,2.9,1.23,1.34],[9.6,14.37,2.33,.96,.77],
+       [11.04,14.91,1.86,.64,.53],[11.68,15.75,1.57,.39,.29]],15,.51)
  // Uneven front lips. A small split interrupts the high central bastion.
- tine([[-5.37,9,2.11,2.23,1.85],[-5.32,14,2.52,2.05,1.66],[-4.73,17.4,3.13,1.48,1.18],
-       [-4.21,19.46,3.32,.87,.71]],22,1.28,.14)
- tine([[-5.4,10,2.63,1.32,1.17],[-5.3,15.7,3.79,.86,.68],[-5.01,19.03,3.65,.34,.32]],12,.7,.31)
+ tine([[-5.37,9,2.11,2.23,1.85],[-5.32,14,2.52,2.05,1.66],[-4.46,17.13,3.13,1.41,1.2],
+       [-3.71,19.49,3.12,1.19,.88]],22,1.36,.14)
+ tine([[-5.4,10,2.63,1.32,1.17],[-5.3,15.7,3.79,.86,.68],[-4.57,18.46,3.65,.57,.52]],12,.7,.31)
  tine([[-6.02,8.2,1.69,1.81,1.34],[-6.64,11.23,2,1.53,1.16],[-6.71,14.8,1.8,.86,.81],
-       [-6.38,17.99,1.81,.54,.57]],15,.69,.22)
+       [-6.39,16.35,1.81,.74,.78]],15,.69,.22)
  tine([[-.33,7.03,4.38,1.44,1.21],[-.34,13.4,5.64,1.73,1.52],[.21,17.7,5.46,1.52,1.61],
-       [.48,20.68,5,1.31,1.48],[.72,21.59,5,.98,.82],[.93,22.11,4.97,.88,.67]],24,1.19,.07)
- tine([[.51,10.11,5.61,1.19,.96],[1.19,16.3,6.09,1.41,.96],[1.47,19,5.62,.98,.89],[2.18,20.43,5.52,.62,.65]],15,.65)
+       [.46,20.14,5,1.31,1.42],[.88,21.85,5.23,1.36,1.27],[1.23,22.44,5.31,1.19,1.04]],24,1.48,.07)
+ tine([[.51,10.11,5.61,1.19,.96],[1.19,16.3,6.09,1.41,.96],[1.47,19,5.62,1.18,1.06],[2.04,20.82,5.52,.81,.72]],15,.65)
  tine([[3.7,4,-3,2.81,2.5],[4.98,10.6,-4.28,1.66,1.86],[6.8,14.19,-6.83,1.07,.93],
        [7.9,15.4,-7.86,.42,.48]],15,1.1)
 }
@@ -489,21 +536,21 @@ function fractures({sweep}){
       [6.37,18.81,1.42,.74,.41],[7.09,19.91,1.26,.29,.24]],16,.67)
  lip([[7.43,20.4,-.95,.83,.82],[8.84,21.71,-.41,.68,.71],
       [10.44,22.75,.45,.47,.57],[11.04,22.95,.41,.31,.27]])
- lip([[13.08,15.2,.13,.74,.51],[14.82,16.33,1.41,.53,.31],[15.32,17.48,1.48,.21,.19]])
+ lip([[13.08,15.2,.13,.74,.51],[14.82,16.33,1.41,.53,.31],[15.26,17.08,1.49,.28,.27]])
  lip([[14.69,15.43,1.13,.8,.71],[16.71,15.21,1.97,.53,.49],[17.37,14.87,2.46,.38,.27]])
  lip([[7.45,12.92,1.44,1.13,.95],[9.53,13.68,1.84,.77,.67],[12.86,14.1,2.39,.17,.16]])
  lip([[3.32,6.32,5.17,1.43,1.03],[2.88,11.15,5.59,1.15,1.34],
-      [2.94,15.73,5.84,1.23,1.05],[3.27,18.26,5.12,.79,.73],[3.05,20.41,4.81,.51,.56]],19,.72)
- lip([[-2.86,6.94,4.66,1.51,1.12],[-2.79,10.61,6.14,1.17,1.33],[-2.72,13.46,6.31,.78,.61],
-      [-2.37,15.21,6.31,.45,.37]],14,.81)
+      [2.94,15.73,5.84,1.23,1.05],[3.27,18.26,5.12,.79,.73],[3.57,21.18,4.81,.87,.86]],19,.72)
+ lip([[-2.86,6.94,4.66,1.51,1.12],[-2.79,10.61,6.14,1.17,1.33],[-2.27,12.2,6.21,.84,.85],
+      [-1.91,13.15,6.19,.66,.51]],14,.81)
  // Small remnants of the fork break the outer silhouette on both sides.
- lip([[6.13,14.37,.74,1.08,.74],[8.14,15.61,1.51,.63,.42],[9.28,16.51,1.08,.31,.23]],10,.45)
- lip([[10.64,14.62,1,.93,.77],[12.11,16.4,1.31,.41,.41],[12.35,17.29,1.36,.17,.24]],9,.39)
- lip([[13.62,15.99,1.12,.79,.65],[14.99,17.03,1.57,.47,.38],[16.2,17.56,1.84,.23,.26]],10,.53)
+ lip([[6.13,14.37,.74,1.08,.74],[8.14,15.39,1.51,.88,.67],[9.17,15.91,1.08,.44,.36]],10,.45)
+ lip([[10.64,14.62,1,.93,.77],[12.11,16.4,1.31,.41,.41],[12.38,17.18,1.46,.31,.34]],9,.39)
+ lip([[13.62,15.99,1.12,.79,.65],[14.99,17.03,1.57,.47,.38],[16.51,17.86,1.83,.37,.29]],10,.53)
  lip([[14.34,15.83,1.09,.79,.65],[15.96,15.89,1.46,.52,.53],[17.34,15.34,1.76,.29,.25]],9,.47)
- lip([[16.41,14.79,1.41,.57,.42],[17.77,14.56,2.09,.43,.37],[18.85,14.42,1.96,.17,.18]],8,.44)
+ lip([[16.41,14.79,1.41,.57,.42],[17.77,14.56,2.09,.43,.37],[18.1,14.36,1.96,.36,.29]],8,.44)
  lip([[11.18,14.43,.51,.64,.45],[12.13,13.82,.87,.63,.24],[12.83,13.33,1,.19,.13]],8,.39)
- lip([[6.55,20.34,-.11,.92,.74],[7.66,22.31,.41,.67,.57],[8.21,23.67,.71,.26,.21]],10,.59)
+ lip([[6.55,20.34,-.11,.92,.74],[7.47,21.62,.21,.87,.75],[7.68,22.21,.17,.32,.43]],10,.59)
  lip([[-3.36,5.82,7.24,1.04,.72],[-3.93,7.61,8.04,.88,.74],[-3.53,8.91,7.62,.34,.21]],12,.41)
  lip([[-6.91,5.01,5.27,.98,.64],[-6.54,6.89,6.08,.56,.47],[-6.06,8.64,6.17,.31,.33]],11,.61)
  lip([[-6.43,7.41,1.1,1.38,.88],[-7.29,10.31,1.53,.96,.79],[-7.25,13.43,1.47,.65,.48],
@@ -519,20 +566,20 @@ function fractures({sweep}){
 // Root plates double as the outside flutes of the trunk. The high point
 // of each plate belongs to the wood above the break in slope, not its toe.
 const buttresses=[
- [[-5.12,13.68,1.62,1.43,1.08],[-6.39,9.12,2.04,2.38,1.85],[-9.14,5.71,3.36,2.57,1.71],
-  [-12.94,3.79,4.53,2.86,1.86],[-15.81,2.71,5.82,2.57,1.68],[-18.65,2.45,7.66,2.48,1.39],
-  [-21.36,1.97,8.44,2.33,1.35],[-26.66,1.52,9.76,1.94,.99],[-33.71,-.53,13.86,.75,.51]],
+ [[-5.12,13.68,1.62,1.43,1.08],[-6.39,8.76,2.04,2.29,1.61],[-9.14,5.26,3.36,2.54,1.81],
+  [-11.16,4.32,4.17,2.79,1.51],[-14.74,2.91,5.82,2.6,1.53],[-18.45,2.44,7.66,2.49,1.33],
+  [-22.73,1.67,8.29,2.67,1.14],[-26.48,.95,9.76,1.72,.83],[-33.71,-.53,13.86,.75,.51]],
  [[-3.89,14.82,3.53,.86,1.08],[-5.64,9.54,4.54,1.78,1.26],[-6.76,5.01,5.79,1.87,1.46],
   [-9.82,2.74,7.61,2.19,1.09],[-12.11,1.78,8.44,2.28,1.07],[-16.43,1.03,8.97,1.82,.79],
   [-22.74,-.61,6.73,.66,.41]],
- [[-1.64,14.7,4.6,1.19,1.23],[-2.76,10.17,5.71,1.91,1.41],[-4.03,7.59,7.16,1.93,1.38],
-  [-6.44,4.54,10.31,2.31,1.67],[-8.94,3.21,11.34,2.68,1.71],[-12.12,2.36,13.71,2.13,1.54],
-  [-13.82,1.26,15.62,1.16,.87],[-15.83,.82,17.43,1.05,.71],[-20.71,-.52,18.61,.33,.34]],
- [[.34,15.51,4.59,1.55,.93],[-.03,10.78,5.53,1.77,1.12],[-.58,7.48,6.4,1.82,1.14],
-  [-.69,4.17,8.42,1.71,1.22],[.66,2.77,11.48,2.37,1.19],[1.78,2.11,14.76,2.12,.89],
+ [[-1.42,13.47,4.64,1.41,1.17],[-2.39,10.11,5.68,1.84,1.38],[-3.71,7.33,7.48,1.91,1.47],
+  [-5.32,5.06,9.74,1.99,1.81],[-8.42,3.78,11.53,2.23,1.52],[-11.32,1.92,13.69,1.92,1.21],
+  [-13.82,1.02,15.62,1.45,.78],[-15.83,.61,17.43,.87,.49],[-20.71,-.52,18.61,.33,.34]],
+ [[.34,15.51,4.59,1.55,.93],[-.03,10.78,5.53,1.77,1.12],[-.58,7.48,6.4,1.97,1.09],
+  [-.73,3.73,8.42,1.67,1.17],[.94,2.25,11.48,2.4,1.04],[2.16,1.71,14.29,2.01,.92],
   [4.21,.72,16.8,1.41,.55],[9.71,-.51,18.49,.32,.33]],
- [[2.91,12.5,3.41,1.42,.87],[3.43,9.27,4.84,2.13,1.42],[3.9,5.87,5.43,2.27,1.49],
-  [6.15,3.36,7.28,2.63,1.49],[9.46,1.55,8.61,2.14,1.35],[13.79,.66,11.23,1.25,.84],
+ [[2.91,12.5,3.41,1.42,.87],[3.43,9.27,4.84,2.13,1.42],[3.77,5.72,5.43,2.21,1.45],
+  [6.84,2.69,7.15,2.88,1.61],[9.46,1.31,8.61,2.26,1.16],[13.79,.66,11.23,1.25,.84],
   [16.11,-.71,12.5,.58,.53]],
  [[4.48,12.26,.81,2.11,1.27],[5.94,10.37,.78,2.7,1.46],[6.42,8.52,1.06,2.87,1.41],
   [7.73,5.88,3.07,2.62,1.32],[11.28,3.5,4.38,2.77,1.46],[15.71,1.59,5.65,1.78,1.17],
@@ -542,8 +589,8 @@ const buttresses=[
   [26.9,-.35,-.35,.46,.61]],
  [[2.54,12,-3.9,1.86,1.29],[3.1,6.72,-6.36,2.3,2.24],[5.8,4.28,-10.2,2.53,1.61],
   [6.61,2.92,-12.46,2.32,1.56],[10.74,1.27,-14.76,1.77,1.14],[14.25,-.39,-17.7,.47,.56]],
- [[.31,10.92,-4.17,1.62,1],[-.71,7.65,-6.4,2.54,2.36],[.66,3.83,-10.41,2.44,1.83],
-  [-2.42,2.84,-13.08,2.98,1.44],[-4.93,1.26,-17.42,1.61,1.26],[-5.21,-.43,-22.72,.52,.71]],
+ [[.31,10.92,-4.17,1.62,1],[-.51,7.55,-6.11,2.27,1.94],[.31,4.23,-9.21,2.14,1.43],
+  [-2.91,2.49,-13.51,2.27,1.51],[-4.93,1.23,-17.42,1.36,1.18],[-5.21,-.43,-22.72,.52,.71]],
  [[-2.93,12.4,-3.3,2.43,1.08],[-3.8,9.3,-4.9,2.64,2.46],[-6.11,6.32,-7.23,2.41,2.56],
   [-9.88,3.13,-10.37,2.64,2.12],[-11.12,1.76,-14.3,1.72,1.72],[-15.82,-.41,-18.79,.42,.46]],
  [[-4.99,12.1,-1.23,1.92,1.61],[-6.47,7.88,-1.86,2.44,2.04],[-9.83,5.82,-3.36,2.23,2.01],
@@ -562,7 +609,8 @@ function roots({sweep,rand}){
   10:[[.629,.62,.32,.34,.41,.06]]
  }
  for(const [i,path] of buttresses.entries()){
-  sweep(path,{n:i<6?32:24,steps:path.length*4,root:true,slips:splinters[i],ripple:i===3 ? .44 : .74})
+  const shape=[ledge,plate,fin,plate,ledge,fin,ledge,plate,fin,ledge,plate][i]
+  sweep(path,{n:i<6?32:24,steps:path.length*4,root:true,shape,slips:splinters[i],ripple:i===3 ? .44 : .74})
   if(i<6)continue
   const tail=path.at(-1),d=hypot(tail[0],tail[2]),dx=tail[0]/d,dz=tail[2]/d
   for(const sign of [-1,1]){
@@ -579,16 +627,18 @@ function roots({sweep,rand}){
  }
  // A fork divides the apron in front. One toe goes into the turf early,
  // the other follows the earth much further towards the ford.
- const foot=(path,n=15,heart=.13,tear=0)=>sweep(path,{n,steps:path.length*3,root:true,heart,tear,ripple:.51,
-  slips:tear?[[.38,.51,.742,.183,.22,.22],[.564,.67,.89,.257,.241,.217]]:[]})
- foot([[-2.25,8.96,4.66,.81,.72],[-2.21,5.51,7.13,1.39,1.27],
-       [-2.06,3.67,9.65,1.33,1.12],[-2.24,2.7,12.33,1.68,1.21],[-2.87,1.77,14.55,1.51,1.11],
-       [-4.37,1.66,16.68,1.38,1.38],[-5.22,1.31,18.05,1.35,1.12],[-5.97,.902,19.47,1.15,.83]],26,.14,1.76)
+ const foot=(path,n=15,heart=.13,shape=plate)=>sweep(path,{n,steps:path.length*(shape===apron?5:3),root:true,heart,shape,ripple:.51})
+ // Flare out at ground contact. The lower edge sinks first so the
+ // crest can lose its width without forming a rounded tip.
+ foot([[-2.25,8.96,4.66,.81,.72],[-2.28,5.38,7.13,1.28,1.31],
+       [-2.41,3.85,9.19,1.31,1.21],[-2.36,2.61,11.81,1.54,1.31],[-3.61,1.93,14.42,1.38,1.29],
+       [-5.02,1.32,16.22,1.66,1.09],[-6.93,.85,17.64,1.21,.81],[-8.12,.45,18.43,.77,.61],
+       [-9.42,.28,19.12,.79,.34],[-11.46,-.56,19.94,.23,.21]],26,.13,apron)
  foot([[.13,2.73,10.26,.96,.82],[.47,2.24,12.25,.98,.98],[.68,1.82,14.03,.91,.76],
        [1.07,1.34,16.06,.69,.66],[1.84,.63,17.65,.65,.49],[3.95,-.46,19.75,.27,.43]])
  foot([[2.81,1.14,15.11,.61,.46],[4.63,1.03,16.51,.81,.79],
        [6.43,.56,16.41,.67,.56],[8.49,-.46,17.84,.34,.3]])
- foot([[-7.77,3.47,10.51,.94,.57],[-10.51,2.77,11.34,1.24,.97],
+ foot([[-7.77,3.47,10.51,.94,.57],[-9.73,1.98,11.34,1.24,.97],
        [-13.45,1.13,11.75,.94,.87],[-15.63,.55,13.78,.73,.68],[-18.7,-.49,14.88,.32,.29]])
  foot([[-12.28,1.36,14.27,.55,.42],[-13.75,.63,15.65,.67,.54],
        [-15.77,.66,16.92,.68,.64],[-19.26,-.47,18.4,.35,.26]])
@@ -599,8 +649,8 @@ function roots({sweep,rand}){
  foot([[9.49,3.93,3.8,1.42,.72],[12.28,2.26,5.18,1.26,1.01],
        [15.17,1.12,6.93,1.11,.78],[19.89,.73,8.77,.91,.59],[23.14,-.78,8.95,.44,.33]])
  // Two slim ledges branch into the sheltered gap between the front plates.
- foot([[-2.79,5.39,7.64,.58,.87],[-3.63,3.29,8.91,.63,.83],[-5.71,2.08,10.24,.94,.68],
-       [-6.79,1.34,12.71,.71,.73],[-9.57,-.35,15.66,.41,.38]],13,.06)
+ foot([[-3.32,5.19,7.75,.59,.61],[-4.66,3.39,9.41,.88,.86],[-5.13,1.82,11.62,1.04,.84],
+       [-6.36,.97,13.48,.96,.73],[-10.28,-.36,15.97,.52,.34]],13,.06,ledge)
  foot([[-1.91,4.86,8.23,.61,.67],[-1.24,3.31,10.31,.79,.82],[.48,2.31,12.81,.96,.73],
        [1.89,1.66,14.04,.83,.64],[3.73,.89,15.48,.76,.62],[5.89,-.6,16.62,.39,.28]],17,.24)
  // Snapped fibres rise out of the foreground spur. Their bases penetrate
@@ -608,12 +658,11 @@ function roots({sweep,rand}){
  const shard=path=>sweep(path,{n:9,steps:8,tear:.34,heart:.22,side:[1,0,0]})
  shard([[.91,1.23,14.19,.32,.29],[.61,2.13,13.61,.43,.32],
         [.62,2.78,12.71,.26,.23],[.67,3.09,12.23,.13,.079]])
- // A broken toe has a torn short end and a couple of splints that
- // carry on past it at different depths, then disappear under the grass.
- foot([[-3.64,.92,16.29,.42,.4],[-4.24,.88,17.83,.61,.4],
-       [-5.06,.49,19.97,.59,.51],[-6.61,.24,20.87,.43,.24],[-7.84,-.29,22.23,.19,.17]],14,.27)
- foot([[-5.53,.57,17.19,.38,.41],[-6.03,.86,18.65,.45,.38],
-       [-7.25,.614,19.19,.418,.458],[-8.17,.26,20.21,.36,.29],[-9.02,-.34,22.21,.17,.18]],16,.18)
+ // The two smaller fibres fork at different heights and sink into turf.
+ foot([[-2.49,1.46,13.86,.63,.61],[-2.56,1.09,15.26,1.06,.57],
+       [-3.46,.53,16.23,.85,.44],[-4.36,.11,17.02,.66,.26],[-6.87,-.37,17.95,.25,.18]],14,.14,plate)
+ foot([[-3.41,1.43,13.83,.41,.62],[-5.72,.71,14.93,.98,.51],
+       [-7.12,.45,15.51,.87,.49],[-8.04,.38,16.06,.53,.42],[-9.62,-.42,16.46,.22,.16]],16,.18,fin)
 }
 
 // The silhouette is drawn in stations. The long grain follows the run of
@@ -699,14 +748,14 @@ function log(frame,detail){
  // lip rises in broken planes, while the lower lip rests on the bank.
  const bed=fork?[
   [-7.24,-.47,.13,1.09,1.04,1.12,-.089],[-5.48,-.112,.08,1.08,1.013,1.22,.018],
-  [-3.63,.282,-.127,1.19,1.051,1.29,-.033],[-1.13,.696,-.17,1.26,1.162,1.36,-.058],
-  [1.72,1.19,.132,1.37,1.206,1.71,.034],[3.67,1.562,.21,1.64,1.208,2.189,.063],
+  [-3.63,.282,-.127,1.19,1.182,1.29,-.072],[-1.13,.696,-.17,1.26,1.096,1.36,-.118],
+  [1.72,1.19,.132,1.37,1.267,1.71,.047],[3.67,1.562,.21,1.64,1.208,2.189,.063],
   [5.28,1.82,.11,1.86,1.34,2.431,.066],[8.08,2.25,-.31,2.11,1.43,3.31,-.132]
  ]:[
   [-5.79,-.78,-.31,1.01,1.04,1.27,-.128],[-4.12,.013,-.19,1.09,1.12,1.23,-.03],
-  [-2.41,.426,.023,1.137,1.15,1.26,.059],[.34,.87,.09,1.17,1.113,1.38,-.033],
-  [2.72,1.27,.26,1.39,1.27,1.57,.052],[4.18,1.38,.18,1.49,1.41,1.51,.176],
-  [5.61,1.72,.14,1.84,1.644,2.07,.078],[6.82,1.925,-.173,1.89,1.84,2.89,-.094]
+  [-2.41,.38,.023,1.137,1.01,1.26,.059],[.34,.926,.09,1.17,1.224,1.38,-.033],
+  [2.72,1.27,.26,1.39,1.27,1.57,.052],[4.18,1.38,.18,1.49,1.32,1.51,.176],
+  [5.61,1.72,.14,1.84,1.63,2.07,.078],[6.82,2.008,-.173,1.89,2.04,2.89,-.094]
  ]
  const slips=fork?[
   [.719,.47,.19,.153,.221,.16],[.583,.64,.49,.097,.173,.02],
@@ -717,14 +766,30 @@ function log(frame,detail){
   [.817,.48,.34,.107,.161,.11],[.593,.67,.91,.177,.213,.1],
   [.433,.8,.97,.192,.251,.29]
  ]
- shaft(frame,detail,bed,timberEdge,{base:true,slips})
+ // Split the raised end on the left bank. The bottom cheek stays in
+ // the turf while the two top ridges shear off at different lengths.
+ const outline=fork?timberEdge:[
+  ...timberEdge.slice(0,5),[.94,.09,.93,.08],[.77,.514,.29,1.03],
+  [.33,1.14,.19,1.43],[.06,.62,.58,.04],[-.21,.48,-.26,-1.49],
+  [-.49,1.09,.29,-.16],[-.83,.61,-.43,-.72],[-.978,.51,-.42,-.91],
+  ...timberEdge.slice(13)
+ ]
+ shaft(frame,detail,bed,outline,{base:true,slips})
  if(fork){
   // The knot widens into the shaft. Only a short, torn shoulder projects
   // above it. Taper into the wood so the join disappears on either side.
-  const edge=timberEdge.map(([x,y,l,h])=>[x,y,l*.49,h*.29])
-  shaft(frame,detail,[[-3.11,2.69,-.57,.61,.66,.56,.17],[-2.42,2.11,-.45,.75,.825,.85,-.153],
-   [-1.77,1.61,-.385,1.13,.721,.94,-.169],[-.39,1.25,-.219,.96,.59,.96,-.103],
-   [.97,1.17,.04,.76,.14,.43,.15]],edge)
+  // A short diagonal break has two unequal ears separated by a bite.
+  // Both lips grow out of the same section so no square peg sits on top.
+  const edge=[
+   [-.84,-.32,-.36,0],[-.43,-.78,-.15,0],[.09,-.87,.31,0],[.76,-.52,.23,0],
+   [.97,.07,-.05,0],[.64,.45,-.28,.1],[.34,.56,-.44,.08],[.17,.51,.17,-.04],
+   [-.07,.62,.02,-.06],[-.23,1.16,-.34,.09],[-.41,1.18,-.23,0],
+   [-.48,.91,-.32,0],[-.53,.51,.21,0],[-.83,.39,-.38,0],
+   [-1,.24,-.44,0],[-.93,.08,-.16,0]
+  ]
+  shaft(frame,detail,[[-3.25,2.645,-.51,.68,.745,.64,.03],[-2.56,2.23,-.47,.89,.65,.93,-.04],
+   [-1.77,1.61,-.385,1.13,.69,.94,-.169],[-.39,1.25,-.219,.96,.59,.96,-.103],
+   [.97,1.17,.04,.76,.14,.43,.15]],edge,{slips:[[.683,.65,.08,.125,.171,.12]]})
  }else{
   const spur=timberEdge.map(([x,y,l,h])=>[x,y,l*.28,h*.23])
   shaft(frame,detail,[[3.1,.82,.62,.34,.4,.53,-.17],[4.74,.946,.99,.43,.56,.71,-.35],

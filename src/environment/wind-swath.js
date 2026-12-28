@@ -44,7 +44,7 @@ function swathMesh(level){
  g.setIndex(ids)
  return g
 }
-function fillTiles(ground,params,{bounds,tone,cover,plot,stature}){
+function fillTiles(ground,params,{bounds,tone,cover,plot,stature,occupied}){
  const [x0,z0,x1,z1]=bounds
  const tiles=[],shadow=[]
  const {heightAt}=ground
@@ -76,7 +76,11 @@ function fillTiles(ground,params,{bounds,tone,cover,plot,stature}){
    const heading=.29*sin(.68*x)+.167*wave+r(-.59,.73)
    const color=tone(x,z)+.161*(key-.5)+.033*wave+.116*(heart-.48)+r(-.038,.052)
    const crest=s(heart+.42*key+.11*wave,.4,1.06)
-   data.push(x,y,z,h,width*cos(heading),width*sin(heading),dx,dz,lean,floor(r(0,16)),color,crest)
+   const tile=floor(r(0,16))
+   // Consume the tile seed even if a stone occupies this tuft. Nearby
+   // roots and the shadow caster then stay stable when a rock moves.
+   if(occupied?.(x,z,y,h,width,lean))continue
+   data.push(x,y,z,h,width*cos(heading),width*sin(heading),dx,dz,lean,tile,color,crest)
    box.expandByPoint(v.set(x,y,z))
    const u=width*.47
    shadow.push(x-u,y-dx*u,z,x+u,y+dx*u,z,x+lean*h*.83,y+h*.57,z+h*.19)

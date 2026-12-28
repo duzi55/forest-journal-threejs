@@ -1,8 +1,10 @@
 import * as T from 'three'
+import {valleyOverhang} from '../../../library/scenes.js'
 import {air,scene} from '../../materials/batches.js'
 import {routeCamera} from '../../camera/walk.js'
 import {land,trail} from './land.js'
-import {buildTerrain} from './terrain.js'
+import {buildGround,buildBanks,buildTerrain} from './terrain.js'
+import {rootBed} from './root-bed.js'
 import {horizon} from './horizon.js'
 import {gradedMeshes} from '../../environment/graded-meshes.js'
 import {deadwood,crags,frameTrees} from './grove.js'
@@ -74,19 +76,47 @@ function lookout(stone){
   if(!top)throw Error('旅人脚下缺少岩台')
   person.position.y=top.point.y-.006
  }
+ // Short-range, non-directional contact only. Track the actual boot,
+ // staff and seat transforms. Long shadows remain in the shared sun pass.
+ pair.updateMatrixWorld(true)
+ const sole=[],rootLine=[]
+ function contact(person,x,z,r){
+  const p=pair.children[person].localToWorld(new T.Vector3(x,0,z))
+  sole.push(new T.Vector4(...p,r))
+ }
+ contact(0,-.119,-.008,.19)
+ contact(0,.119,-.074,.184)
+ contact(0,.336,-.236,.086)
+ contact(1,0,.015,.405)
+ contact(1,.044,-.463,.234)
+ const {x,y,z,yaw}=valleyOverhang
+ function joint(u,h,v,r){
+  const p=new T.Vector3(u,h,v).applyAxisAngle(new T.Vector3(0,1,0),yaw)
+  rootLine.push(new T.Vector4(p.x+x,p.y+y,p.z+z,r))
+ }
+ for(const [u,v,b] of [[2.37,.76,.44],[2.05,2.06,.35],[2.05,-.99,.25]]){
+  joint(.55*u,.52,.49*v+.23,b*.54)
+  joint(.76*u,.24,.76*v,b*.48)
+  joint(.76*u,.24,.76*v,b*.48)
+  joint(u,-.074,v,.085)
+ }
+ stone.material.defines.ROCK_CONTACTS=1
+ Object.assign(stone.material.uniforms,{sole:{value:sole},rootLine:{value:rootLine}})
  scene.add(pair)
  return pair
 }
 export function build(season,request){
- const floor=buildTerrain()
- const {ground}=floor
+ const ground=buildGround()
+ const wood=deadwood(ground.heightAt)
+ const bed=rootBed(ground,wood.hero)
  const sky=horizon(ground)
  const stone=crags(ground.heightAt)
- const wood=deadwood(ground.heightAt)
+ const banks=buildBanks(ground)
  let sunlight
- const {trunk,ferns,stand}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m))
+ const {trunk,ferns,stand}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m),banks.chart)
  const guests=lookout(stone)
  floors=footing(ground,[stone,wood.hero,...wood.logs,...wood.snags,trunk],guests)
+ const floor=buildTerrain(ground,bed.plant(floors.occupied),banks)
  const detail=gradedMeshes()
  for(const tree of [wood.hero,...wood.logs,...wood.snags])detail.add(tree.children[0])
  for(const person of guests.children)detail.add(person)

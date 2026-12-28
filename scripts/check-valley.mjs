@@ -8,12 +8,13 @@ import {valleyPlugins} from './valley-plugins.mjs'
 import {options} from './options.mjs'
 
 async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,clock,wind,
- miniature,treeShadows,clearScene,facetedRock,writeRock,valleyOverhang}){
+ miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land},bench){
  function require(ok,msg){if(!ok)throw Error(msg)}
  // A cut has one shared boundary. Every edge has a neighbour and every
  // triangle winds outward, including the bevels of water-worn stones.
  for(const worn of [true,false])for(let seed=0;seed<256;seed++){
-  const faces=facetedRock(seed,(x,y,z)=>new T.Vector3(3*x+.13*y,y-.27*x,z),worn)
+  const place=(x,y,z)=>new T.Vector3(3*x+.13*y,y-.27*x,z)
+  const faces=worn?riverPebble(seed,place,seed%2===0):facetedRock(seed,place)
   const vertices=new Map(),edges=new Map(),index=[],points=[]
   const id=v=>{
    if(!vertices.has(v))vertices.set(v,vertices.size)
@@ -28,6 +29,15 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
    }
   }
   require(vertices.size-edges.size+faces.length===2&&[...edges.values()].every(n=>n===2),'Open cut '+seed)
+  if(worn){
+   const local=[...vertices.keys()].map(q=>q.local)
+   const reach=pts=>Math.max(...pts.map(p=>Math.hypot(p.x,p.z)))
+   const belt=reach(local.filter(p=>p.y>.36&&p.y<.53))
+   require(belt>.9&&reach(local.filter(p=>p.y>.90))<.8*belt,'Flat cobble crown '+seed)
+   require(reach(local.filter(p=>p.y<.16))<.9*belt,'Vertical cobble heel '+seed)
+   for(const f of faces)for(const n of f.normals)
+    require(n.dot(f.normal)>0,'Inverted cobble normal '+seed)
+  }
   writeRock(faces,index,({p},normal)=>points.push({p,normal})-1)
   for(let i=0;i<index.length;i+=3){
    const {p:a,normal}=points[index[i]],b=points[index[i+1]].p,c=points[index[i+2]].p
@@ -61,7 +71,9 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   steps++
  }
  require(maxRise<.03&&minEye>1.25,'Camera jumps or clips the route')
- const {position,section}=scene.getObjectByName('银溪 · 碎光与回水').geometry.attributes
+ const water=scene.getObjectByName('银溪 · 碎光与回水')
+ require(water.material.transparent,'Lost submerged rock pass')
+ const {position,section}=water.geometry.attributes
  const widthOfRow=position.count/561
  require(widthOfRow%2===1,'Missing midstream station')
  let reaches=0,wet=false
@@ -154,7 +166,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
    root.traverse(o=>{
     if(!o.isMesh)return
     const m=o.material,u=m.uniforms
-    for(const key of ['beam','sky','crownMap','sunFilterMap','sunU','sunV','sunAmbient','sunKey']){
+    for(const key of ['beam','sky','crownMap','sunFilterMap','sunU','sunV','sunAmbient','sunKey','sunControl']){
      require(u[key]=== (light[key]??sun[key]),'Split '+key+' on '+(o.name||root.name))
     }
     require(m.defines.SUN_FILTER,'No cloud projection on '+o.name)
@@ -183,11 +195,72 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   require(gap>.025&&gap<.3,'Cliff pine root is detached or buried '+gap)
   return +gap.toFixed(3)
  })
+ // At the low readback resolution these small plants have already
+ // faded out. Stream the real batches at the reference camera scale.
+ function rockAnchors(z){
+  sample(z)
+  const roots=new Map()
+  scene.traverse(o=>{
+   if(!o.visible||o.name!=='林下草丛与蕨叶')return
+   const {attributes,instanceCount}=o.geometry
+   for(let i=0;i<instanceCount;i++){
+    const p=new T.Vector3().fromBufferAttribute(attributes.anchor,i)
+    if(p.y<valleyOverhang.y-1||Math.hypot(p.x-valleyOverhang.x,p.z-valleyOverhang.z)>3.5)continue
+    roots.set(p.toArray().join(','),p)
+   }
+  })
+  return roots
+ }
+ light.canvasHeight.value=810
+ const anchored=rockAnchors(0),shelfRoots=anchored.size
+ require(shelfRoots>30,'Empty cliff pine shelf '+shelfRoots)
+ for(const p of anchored.values()){
+  down.ray.origin.copy(p).y+=10
+  const depth=down.intersectObject(slabs,false)[0]?.point.y-p.y
+  require(depth>.005&&depth<.09,'Floating or buried cliff plant '+p.toArray()+' depth '+depth)
+ }
+ require(!rockAnchors(plan.endZ).size,'Cliff plants retained outside the view')
+ const returned=rockAnchors(0)
+ require(returned.size===shelfRoots&&[...anchored.keys()].every(k=>returned.has(k)),
+  'Cliff plants changed on return')
+ light.canvasHeight.value=height
+ sample(0)
  const receivers=verifyLight()
  const meshes=[]
  for(const root of [scene,model.sky.scene])root.traverse(o=>{if(o.isMesh)meshes.push([o,o.geometry,o.material])})
+ // A preceding camera or resolution probe may leave the wood halfway
+ // through an LOD transition. Settle the levels before varying only light.
+ await model.prepare(camera)
  const directions={dawn:null,left:[-1,.72,.05],right:[1,.72,.05],front:[0,.72,1],back:[0,.72,-1],top:[0,1,0],restore:null}
- const passes=[],frames=[]
+ // Draw the fitted timber alone against transparent black. A change in
+ // the sunlit grass between the branches must not pass a wood test.
+ const woodTarget=new T.WebGLRenderTarget(width,height)
+ function readWood(){
+  const data=new Uint8Array(width*height*4)
+  const previous=renderer.getRenderTarget(),alpha=renderer.getClearAlpha()
+  renderer.setRenderTarget(woodTarget)
+  renderer.setClearAlpha(0)
+  renderer.clear()
+  renderer.render(timber,camera)
+  renderer.readRenderTargetPixels(woodTarget,0,0,width,height,data)
+  renderer.setRenderTarget(previous)
+  renderer.setClearAlpha(alpha)
+  return data
+ }
+ function woodDelta(a,b,box){
+  const [l,t,r,bottom]=box
+  let n=0,delta=0
+  for(let y=t*height|0;y<bottom*height;y++)for(let x=l*width|0;x<r*width;x++){
+   const i=4*((height-1-y)*width+x)
+   if(a[i+3]<250||b[i+3]<250)continue
+   for(let k=i;k<i+3;k++)delta+=Math.abs(a[k]-b[k])
+   n++
+  }
+  require(n>60,'Too few wood samples '+n+' at '+box)
+  return +(delta/(3*n)).toFixed(3)
+ }
+ const rightLog=[.755,.543,.999,.677]
+ const passes=[],frames=[],woodFrames=[]
  let withoutFine
  const info=renderer.info.render
  for(const [name,dir] of Object.entries(directions)){
@@ -217,6 +290,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
    gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,withoutFine)
    delete fine.userData.shadowSource
   }
+  woodFrames.push(readWood())
  }
  function difference(a,b,x0,y0,x1,y1){
   let sum=0,n=0
@@ -254,6 +328,14 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  }
  for(let i=1;i<=5;i++)for(let j=0;j<i;j++)require(difference(frames[i],frames[j],0,0,1,1)>.3,'Repeated lighting')
  require(difference(frames[0],frames.at(-1),0,0,1,1)<.025,'Default light did not return')
+ const [woodDawn,...turns]=woodFrames
+ const woodSunResponse={}
+ for(const [name,box] of Object.entries({hero:[.584,.194,.735,.481],left:[.236,.475,.37,.545],right:rightLog})){
+  const changes=turns.slice(0,-1).map(frame=>woodDelta(woodDawn,frame,box))
+  require(Math.min(...changes)>.35,'Unlit timber at '+name+' '+changes)
+  woodSunResponse[name]=changes
+ }
+ require(turns.at(-1).every((v,i)=>v===woodDawn[i]),'Fitted wood did not return after turning the sun')
  // Compare the light map with the cloud itself. In still air at full
  // cover the coordinates are undeformed, so an independent fine CPU
  // integration can check the oblique GPU trace at actual texel centres.
@@ -358,6 +440,8 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  // Only the cloud has moved. Hold every plant and the stream clock still.
  wind.value=0
  const swept=capture()
+ const logCloudResponse=woodDelta(woodDawn,readWood(),rightLog)
+ require(logCloudResponse>1,'Moving clouds only changed grass beside the log '+logCloudResponse)
  const logDrift=difference(frames[0],swept,.863,.584,.96,.629)
  require(logDrift>1,'The right-hand log ignored the low bank '+logDrift)
  wind.value=.3
@@ -471,12 +555,151 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   if(hour===9)require(difference(data,frames[0],0,0,1,1)<.025,'Daylight reset failed')
  }
  for(const k of [1,2,3])require(cycle[1][k]>cycle[3][k]+15,'Unresponsive time of day '+cycle)
- for(const z of [-15,-32,-53,0]){
+ // Check the visible timber and its brush tips before lighting. All
+ // three geometry tiers share the fitted material within each group.
+ const paints=new Set()
+ timber.traverse(o=>{if(o.isMesh)paints.add(o.material)})
+ for(const m of paints){
+  m.defines.INSPECT_ALBEDO=1
+  m.needsUpdate=true
+ }
+ const raw=readWood()
+ require(woodDelta(woodDawn,raw,rightLog)>2,'Wood albedo inspection inactive')
+ function samePigment(){
+  const now=readWood()
+  require(now.every((v,i)=>v===raw[i]),'Light or weather changed a wood pigment')
+ }
+ for(const dir of Object.values(directions).filter(Boolean)){
+  setSunDirection(new T.Vector3(...dir))
+  shadow.update()
+  sun.update(renderer)
+  samePigment()
+ }
+ setSunDirection(null)
+ shadow.update()
+ const pos=low.cloud.root.position.clone()
+ low.cloud.root.position.x+=8
+ sun.update(renderer)
+ samePigment()
+ low.cloud.root.position.copy(pos)
+ sun.update(renderer)
+ for(const m of paints){
+  delete m.defines.INSPECT_ALBEDO
+  m.needsUpdate=true
+ }
+ const woodReturn=readWood()
+ require(woodReturn.every((v,i)=>v===woodDawn[i]),'Wood did not reset under the original light')
+ // Stand beside the fork, walk back to the lookout, then revisit the
+ // same cut. The flight camera uses a different floor from the gallery.
+ const hero=timber.children.find(group=>group.userData.recipe.id==='nature.riven-stump')
+ const solid=hero.children.find(o=>o.userData.solidOccluder)
+ const sight=new T.Raycaster()
+ async function atFork(){
+  const eye=camera.position.copy(hero.position).add(new T.Vector3(-8.53,0,23.29))
+  eye.y=plan.floorY(eye.x,eye.z)+1.62
+  require(!plan.view.flight.blocked(eye.x,eye.z,eye.y),'Root blocked the approach')
+  plan.view.flight.frame(camera,camera.aspect,eye)
+  camera.lookAt(hero.position.clone().add(new T.Vector3(-5.13,1.66,17.81)))
+  camera.updateProjectionMatrix()
+  camera.updateMatrixWorld()
+  model.animate(0,camera)
+  await model.prepare(camera)
+  sight.setFromCamera(new T.Vector2(),camera)
+  const hit=sight.intersectObject(solid,false)[0]
+  require(solid.visible&&hit&&hit.distance>1&&hit.distance<9,'Missing close root or obstructed eye')
+  return readWood()
+ }
+ const forkView=await atFork()
+ // Test the actual earth bank. The foot is seated in deformed terrain,
+ // not merely surrounded by a ring of differently coloured grass.
+ const {position:rootBank,pigments}=soil.geometry.attributes
+ let heave=0
+ for(let i=0;i<rootBank.count;i++){
+  if(pigments.getZ(i)>=0)continue
+  heave=Math.max(heave,rootBank.getY(i)-land(rootBank.getX(i),rootBank.getZ(i)))
+ }
+ require(heave>.08&&heave<.6,'Missing or excessive root heave '+heave)
+ // Change just the ground sampled by the wood. Direct light, root
+ // pigment, camera and shadows stay fixed throughout both readbacks.
+ const groundSamples=[]
+ hero.traverse(o=>{
+  if(!o.isMesh)return
+  for(const key of ['soilA','soilB']){
+   const a=o.geometry.attributes[key]
+   require(a?.array.every(Number.isFinite),'Invalid ground sample '+key)
+   groundSamples.push([a,a.array.slice()])
+   for(let i=0;i<a.count;i++)a.setW(i,-.46)
+   a.needsUpdate=true
+  }
+ })
+ const rootBounce=woodDelta(forkView,readWood(),[.11,.49,.52,.79])
+ require(rootBounce>.5,'Ground pigments do not reach the root '+rootBounce)
+ for(const [a,values] of groundSamples){
+  a.array.set(values)
+  a.needsUpdate=true
+ }
+ for(const z of [-53,-32,-15,0]){
   sample(z)
   await model.prepare(camera)
   verifyLight()
  }
  require(blends>0,'No intermediate timber level sampled')
+ const forkReturn=await atFork()
+ require(forkReturn.every((v,i)=>v===forkView[i]),'Wood or brush tips shifted at the fork on return')
+ woodTarget.dispose()
+ // Optional timing of the actual floor, bank, timber tiers and sky. Keep
+ // the grass and cloud clock still so only the indicated input changes.
+ const runs=[]
+ if(bench){
+  const next=()=>new Promise(requestAnimationFrame)
+  const pixel=new Uint8Array(4),beam=new T.Vector3()
+  const ext=gl.getExtension('WEBGL_debug_renderer_info')
+  const gpu=gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)
+  function paint(mode,t){
+   if(mode==='sun'){
+    const a=t*2*Math.PI
+    setSunDirection(beam.set(Math.cos(a),.72,Math.sin(a)))
+   }else{
+    const z=plan.endZ*t
+    camera.position.set(plan.trail(z),plan.eyeY(z),z)
+    plan.compose(camera)
+   }
+   model.animate(0,camera)
+   renderer.info.reset()
+   shadow.update()
+   lens.render(scene,camera,0,model.sky)
+   gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+  }
+  for(const mode of ['walk','sun']){
+   plan.startCamera(camera)
+   await model.prepare(camera)
+   let last=await next(),start=last
+   while(last-start<5000){
+    paint(mode,(last-start)/5000)
+    last=await next()
+   }
+   for(let round=1;round<=3;round++){
+    const times=[]
+    let calls=0,triangles=0
+    start=last=await next()
+    while(last-start<30000){
+     paint(mode,(last-start)/30000)
+     calls=Math.max(calls,info.calls)
+     triangles=Math.max(triangles,info.triangles)
+     const now=await next()
+     times.push(now-last)
+     last=now
+    }
+    require(!gl.isContextLost()&&gl.getError()===gl.NO_ERROR,'Failed valley motion readback')
+    const first=times[0]
+    times.sort((a,b)=>a-b)
+    const n=times.length
+    runs.push({gpu,mode,round,n,fps:1000*n/(last-start),first,p50:times[Math.ceil(n*.5)-1],
+     p95:times[Math.ceil(n*.95)-1],max:times.at(-1),calls,triangles})
+   }
+  }
+  setSunDirection(null)
+ }
  const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
  shadow.dispose()
  clearScene(scene)
@@ -484,12 +707,13 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {buildMs,steps,minEye,maxRise,silhouettes,rootDepths,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,cycle}
+ return {runs,heave,rootBounce,buildMs,steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`
  import * as T from 'three'
  import * as plan from './src/scenes/stump-valley/index.js'
+ import {land} from './src/scenes/stump-valley/land.js'
  import {valleyProbes} from './scripts/valley-probes.js'
  import {valleyOverhang} from './library/scenes.js'
  import {scene,resetSeed} from './src/materials/batches.js'
@@ -498,13 +722,13 @@ const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolv
  import {miniature} from './src/core/lens.js'
  import {clearScene} from './src/core/resources.js'
  import {wind,clock} from './src/environment/wind.js'
- import {facetedRock,writeRock} from './src/environment/valley-facets.js'
- window.runValley=()=> (${inspect})({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,
-  clock,wind,miniature,treeShadows,clearScene,facetedRock,writeRock,valleyOverhang})
+ import {facetedRock,riverPebble,writeRock} from './src/environment/valley-facets.js'
+ window.runValley=bench=> (${inspect})({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,
+  clock,wind,miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land},bench)
 `}})
 const browser=await chromium.launch({
  executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
- args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
+ args:process.argv.includes('--system-gl')?[]:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
 })
 try{
  const page=await browser.newPage({offline:true})
@@ -512,8 +736,9 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,512))})
  await page.addScriptTag({content:bundle.outputFiles[0].text})
- const {passes,...results}=await page.evaluate(()=>window.runValley())
+ const {passes,runs,...results}=await page.evaluate(bench=>window.runValley(bench),process.argv.includes('--bench'))
  console.table(passes)
+ if(runs.length)console.log('Valley motion',JSON.stringify(runs))
  console.log('Valley topology, banks, route, lighting and release',results)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
