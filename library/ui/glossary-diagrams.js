@@ -239,6 +239,28 @@ function normals(weighted){
   dot(236,85,4,rust,bone)+note(130,109,'宽面')+note(338,107,'斜面')+
   line('M310 103L258 106',ink,1.5)+callout((u+236)/2,(v+85)/2,333,37,weighted?'偏向宽面':'平均方向')
 }
+function triangulation(fractured){
+ const outline='M46 111L78 78 110 44 168 21 225 30 276 59 336 73 352 100 306 119 222 125 96 121Z'
+ const right='M168 21L225 30 276 59 336 73 352 100 306 119 222 125 200 124 184 68Z'
+ const cap='M78 78L110 44 168 21 184 68 146 74Z'
+ const front='M78 78L146 74 184 68 200 124 222 125 96 121 46 111Z'
+ const ridge='M168 21L184 68 200 124'
+ const base=path(outline,'#7d908c')+path(right,'#506775')+path(front,'#a9bcb4')+
+  path(cap,'#c7d0b6')+line(outline,pine,2)
+ if(fractured)return base+line(ridge,bone,2.8)+line(ridge,pine,1.5)+callout(188,82,300,22,'主棱')
+ const A=[84,79],B=[184,68],C=[198,122],D=[60,113],rows=4,cols=5
+ const at=(u,v)=>[0,1].map(k=>Math.round(((1-u)*(1-v)*A[k]+u*(1-v)*B[k]+(1-u)*v*D[k]+u*v*C[k])*10)/10)
+ let facets='',diags=''
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const p=at(i/cols,j/rows),q=at((i+1)/cols,j/rows),r=at((i+1)/cols,(j+1)/rows),s=at(i/cols,(j+1)/rows)
+  const alt=(i+j)%2
+  facets+=path(`M${p}L${q} ${s}Z`,alt?'#96aaa5':'#bdc8b6',bone,.7)+
+   path(`M${q}L${r} ${s}Z`,alt?'#506875':'#7d908c',bone,.7)
+  diags+=line(`M${q}L${s}`,bone,2.6)+line(`M${q}L${s}`,sun,1.5)
+ }
+ const [tx,ty]=at(.5,1.5/rows)
+ return base+facets+diags+callout(tx,ty,58,24,'对角线')
+}
 function grain(mixed){
  const rock=path('M30 87L69 31 151 13 242 25 317 18 365 69 346 117 224 124 102 121Z','#667980')+
   path('M30 87L69 31 151 13 242 25 317 18 268 53 124 69Z','#9ba797')+
@@ -311,7 +333,8 @@ const drawings={
  'z-fighting':[conflict,'两个面挨得太近，露出杂斑','给表面明确的前后层次'],
  'bevel':[bevel,'两个面直接相接，轮廓锐利','切出窄斜面，让边缘接住光'],
  'weighted-normals':[normals,'两面等权，小斜面拉偏法线','宽面权重大，受光更平整'],
- 'texture-directionality':[grain,'笔触齐刷刷朝一个方向','笔触顺着岩面转折，长短有别']
+ 'texture-directionality':[grain,'笔触齐刷刷朝一个方向','笔触顺着岩面转折，长短有别'],
+ 'triangulation-artifacts':[triangulation,'网格对角线露出成排三角形','平滑小折角，保留岩体主棱']
 }
 
 export function diagram(term){

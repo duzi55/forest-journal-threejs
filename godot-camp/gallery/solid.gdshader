@@ -1,9 +1,13 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, ambient_light_disabled;
 #include "res://gallery/specimen_margin.gdshaderinc"
+#include "res://gallery/house.gdshaderinc"
 
 uniform vec3 sun = vec3(-0.88, 0.65, 0.22);
 uniform float moment = 0.0;
+uniform bool study_apple = false;
+uniform int study_apple_start = 3420;
+uniform float study_fruit = 38.0;
 // Raw sRGB dye rows: 256 wide, any positive number of rows.
 uniform sampler2D swatches : filter_linear, repeat_disable;
 // Original gouache/bristle/mineral source texture, raw RGBA.
@@ -16,6 +20,9 @@ varying vec4 vD;
 varying vec3 vWorld;
 varying vec3 vN;
 varying float vSun;
+varying vec3 vWood;
+varying vec3 vPeel;
+varying float vHide;
 
 float h21(vec2 p){
  vec3 q = fract(p.xyx * vec3(.1031, .1030, .0973));
@@ -43,12 +50,33 @@ vec3 dye(float row, float t){
  vec2 uv = vec2(clamp(t, 0.002, 0.998), (clamp(row, 0.0, max(0.0, sz.y - 1.0)) + 0.5) / max(1.0, sz.y));
  return texture(swatches, uv).rgb;
 }
+vec3 galleryToLinear(vec3 c){
+ return mix(c * 0.0773993808, pow(c * 0.9478672986 + vec3(0.0521327014), vec3(2.4)), step(vec3(0.04045), c));
+}
+// light.js washGLSL at the 9am sky (sky.x = 1, sky.y = 0), in display pigments.
+vec3 galleryWash9(vec3 ink, float sunlight, float leaf){
+ float l = dot(ink, vec3(.287, .59, .123));
+ float soft = .09 + .03 * leaf;
+ vec3 c = mix(ink, vec3(l), soft);
+ c = c * .963 + vec3(.034, .036, .028);
+ vec3 cool = c * vec3(.77, .86, .92) + vec3(.015, .026, .051);
+ vec3 warm = c * vec3(1.061, 1.044, .982) + vec3(.025, .023, .014);
+ return mix(ink, mix(cool, warm, sunlight), .24);
+}
+vec3 gallerySkin(vec3 c, float dab, float scatter){
+ c *= 1.0 + .113 * dab;
+ c += c.r * vec3(.118, .162, .104) * scatter;
+ return c;
+}
 
 void vertex(){
  vA = CUSTOM0;
  vB = CUSTOM1;
  vC = CUSTOM2;
  vD = CUSTOM3;
+ vWood = vec3(0.0);
+ vPeel = vec3(0.0);
+ vHide = 0.0;
  int cls = int(floor(CUSTOM3.x + 0.5));
  vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
  float t = moment;
@@ -84,9 +112,23 @@ void vertex(){
  if(length(wn) < 0.001) wn = vec3(0.0, 1.0, 0.0);
  vN = normalize(wn);
  vSun = dot(vN, normalize(sun));
+ if(cls == 1){
+  vWood = dye(CUSTOM0.x, CUSTOM0.y + CUSTOM0.z * vSun);
+  int vid = int(VERTEX_ID);
+  int row = int(floor(CUSTOM0.x + 0.5));
+  bool confirmed = vid >= study_apple_start && vid < study_apple_start + 38 * 732;
+  if(study_apple && confirmed){
+   if(row == 1) vPeel = vN;
+   if(row != 0){
+    int group = (vid - study_apple_start) / 732;
+    if(float(group) >= study_fruit) vHide = 1.0;
+   }
+  }
+ }
 }
 
 void fragment(){
+ if(vHide > 0.5) discard;
  int cls = int(floor(vD.x + 0.5));
  int variant = int(floor(vD.y + 0.5));
  int flags = int(floor(vD.z + 0.5));
@@ -100,17 +142,28 @@ void fragment(){
  float rough = 0.94;
  float emitAmt = 0.04;
  float keepAlbedo = 1.0;
+ vec3 houseLit = vec3(0.0);
+ vec3 houseAmb = vec3(0.0);
+ bool houseSplit = false;
 
- if(cls == 1){ // WOOD: palette row + value + beam strength
-  c = dye(vA.x, vA.y + vA.z * facing);
-  if(hasBrush){
-   float br = texture(brush, UV).r - 0.502;
-   c *= 1.0 + 1.15 * br;
-  }else{
-   float fibre = grain(vec2(vWorld.x * 1.7 + vWorld.z * 1.1, vWorld.y * 5.0));
-   c *= 0.84 + 0.30 * fibre;
+ if(cls == 1){ // WOOD: source per-vertex dye, 9am wash and shade split
+  vec3 ink = vWood;
+  float woodFacing = 0.68;
+  float sunLit = clamp((0.93 - 0.72 * 0.0) * (0.84 + 0.20 * woodFacing), 0.05, 1.0);
+  float sunShade = clamp((0.93 - 0.72) * (0.84 + 0.20 * woodFacing), 0.05, 1.0);
+  vec3 litInk = galleryWash9(ink, sunLit, 0.0);
+  vec3 shadeInk = galleryWash9(ink, sunShade, 0.0) * vec3(0.68, 0.735, 0.84);
+  if(dot(vPeel, vPeel) > 0.01){
+   vec3 pn = normalize(vPeel);
+   vec2 pt = vec2(pn.x + 0.63 * pn.z, pn.y - 0.31 * pn.z);
+   float dab = grain(pt * vec2(12.0, 8.0)) - 0.49;
+   float scatter = smoothstep(0.68, 0.92, dot(pn, normalize(sun)) + 0.32 * dab);
+   litInk = gallerySkin(litInk, dab, scatter);
+   shadeInk = gallerySkin(shadeInk, dab, scatter);
   }
-  c = mix(c, c * vec3(0.82, 0.92, 1.05), smoothstep(0.05, 0.65, up) * 0.22);
+  houseLit = galleryToLinear(litInk);
+  houseAmb = galleryToLinear(shadeInk);
+  houseSplit = true;
   rough = 0.88;
  }else if(cls == 3){ // PLANT: cool/base/warm pigments and dry fibres
   float l = facing;
@@ -184,49 +237,21 @@ void fragment(){
   if(hasBrush) c *= texture(brush, UV).rgb;
   c *= 0.79 + 0.38 * dry;
   rough = 0.96;
- }else if(cls == 7){ // PAINTED HOUSES: gouache masses, material classes, contact
-  float material_id = floor(vA.w * 255.0 + 0.5);
-  float contact = clamp(vB.x, 0.0, 1.0);
-  float v = (grain(vWorld.xz * 11.0 + vWorld.y * 3.0) - 0.5) * 0.7
-   + (grain(vWorld.xz * 31.0 - vWorld.y * 7.0) - 0.5) * 0.3;
+ }else if(cls == 7){ // PAINTED HOUSES: shared gouache response with details cat 1
+  vec3 mass = vec3(0.0);
+  vec3 dash = vec3(0.0);
+  vec3 dry_tex = vec3(0.0);
   if(hasBrush){
-   vec3 mass = texture(brush, UV * 0.77).rgb - 0.5;
-   vec3 dash = texture(brush, vec2(UV.y, -UV.x) * 2.71 + 0.237).rgb - 0.5;
-   vec3 dryTex = texture(brush, UV * 7.33 + 0.512).rgb - 0.5;
-   v = mass.r * 0.74 + dash.r * 0.29 + dryTex.r * 0.12;
-   float k = 0.72;
-   if(material_id == 0.0) k = 0.662;
-   else if(material_id == 1.0) k = 0.98;
-   else if(material_id == 10.0) k = 0.86;
-   else if(material_id == 6.0) k = 1.16;
-   else if(material_id == 7.0) k = 0.61;
-   c = clamp(c * (1.0 + k * 0.51 * v) + vec3(0.071 * v, 0.031 * v, -0.022 * v), 0.01, 1.0);
-  }else{
-   c = clamp(c * (1.0 + 0.24 * v), 0.01, 1.0);
+   mass = texture(brush, UV * 0.766).rgb - 0.5;
+   dash = texture(brush, vec2(UV.y, -UV.x) * 2.71 + 0.237).rgb - 0.5;
+   dry_tex = texture(brush, UV * 7.33 + 0.512).rgb - 0.5;
   }
-  float f = facing + 0.16 * v + 0.09 * up;
-  vec3 shade = c * vec3(0.54, 0.64, 0.80) * (0.62 + 0.38 * max(up, 0.0))
-   + c * vec3(0.34, 0.24, 0.13) * (0.4 + 0.6 * max(-up, 0.0));
-  vec3 lit = c * vec3(1.09, 1.02, 0.91) + vec3(0.045, 0.035, 0.022);
-  float band = smoothstep(-0.08, 0.13, f) * 0.38
-   + smoothstep(0.22, 0.38, f) * 0.34 + smoothstep(0.48, 0.68, f) * 0.28;
-  c = mix(shade, lit, band);
-  if(material_id == 0.0 || material_id == 3.0){
-   float stone = smoothstep(-0.22, 0.28, v + 0.3 * dry);
-   c = mix(c, mix(vec3(0.35, 0.52, 0.67), vec3(0.92, 0.85, 0.68), 0.2 + 0.6 * stone), 0.24);
-  }
-  if(material_id == 1.0) c = c * vec3(1.10, 0.93, 0.90) + vec3(0.02, 0.005, 0.006);
-  if(material_id == 10.0) c = c * vec3(0.88, 0.90, 1.04) + vec3(0.015, 0.012, 0.02);
-  if(material_id == 6.0) c *= vec3(0.76, 0.88, 0.78);
-  if(material_id == 7.0) c *= vec3(0.86, 0.90, 0.94);
-  if(material_id == 5.0) c = mix(c, vec3(0.63, 0.73, 0.79), smoothstep(0.30, 0.88, facing + 0.25 * v) * 0.62);
-  if(material_id == 8.0){ c = vec3(1.0, 0.76, 0.32); emitAmt = 0.45; }
-  c *= mix(0.58, 1.0, contact);
-  c *= 0.89 + 0.13 * dry;
-  if(material_id != 8.0){
-   c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), 0.18);
-   c = c * 0.82 + vec3(0.095, 0.09, 0.09);
-  }
+  vec3 axis = nW * (FRONT_FACING ? 1.0 : -1.0);
+  // OPEN_SKY is undefined in gallery; baked house.farm impasto has k2.w=0.
+  house_paint(mass, dash, dry_tex, vA.rgb, floor(vA.w * 255.0 + 0.5),
+   axis, vB.x, normalize(sun), 0.0, distance(vWorld, CAMERA_POSITION_WORLD),
+   houseLit, houseAmb);
+  houseSplit = true;
   rough = 0.91;
  }else if(cls == 8){ // SLATE / SHALE
   vec3 pat = hasBrush ? texture(brush, vWorld.xz * 0.19 + vec2(vWorld.y * 0.23, -vWorld.y * 0.17)).rgb : vec3(0.5);
@@ -525,14 +550,23 @@ void fragment(){
   }
  }
 
- c = max(c, vec3(0.0));
- float margin = specimen_margin_amount(vWorld.xz);
- ALBEDO = c * keepAlbedo * 0.36 * margin;
- ROUGHNESS = clamp(rough, 0.08, 1.0);
- METALLIC = 0.0;
- SPECULAR = 0.05;
- vec3 emission = c * (0.64 * keepAlbedo + emitAmt);
- EMISSION = mix(vec3(1.0), emission, margin);
+ if(houseSplit){
+  float margin = specimen_margin_amount(vWorld.xz);
+  ALBEDO = max(houseLit - houseAmb, vec3(0.0)) * margin;
+  ROUGHNESS = clamp(rough, 0.08, 1.0);
+  METALLIC = 0.0;
+  SPECULAR = 0.05;
+  EMISSION = mix(vec3(1.0), houseAmb, margin);
+ }else{
+  c = max(c, vec3(0.0));
+  float margin = specimen_margin_amount(vWorld.xz);
+  ALBEDO = c * keepAlbedo * 0.36 * margin;
+  ROUGHNESS = clamp(rough, 0.08, 1.0);
+  METALLIC = 0.0;
+  SPECULAR = 0.05;
+  vec3 emission = c * (0.64 * keepAlbedo + emitAmt);
+  EMISSION = mix(vec3(1.0), emission, margin);
+ }
 }
 
 void light(){

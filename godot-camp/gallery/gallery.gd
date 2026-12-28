@@ -6,6 +6,7 @@ extends Node3D
 const AssetLibrary = preload("res://gallery/library.gd")
 const CatalogData = preload("res://art/catalog.json")
 const PaperShader = preload("res://gallery/paper.gdshader")
+const CrownLight = preload("res://gallery/crown_light.gd")
 
 const PINE := Color("13251e")
 const PINE_FIELD := Color("0d1d17")
@@ -82,6 +83,20 @@ const VIEW_ALIASES := {
 	"camp.pail": "bucket_water",
 	"camp.logs": "resource_lumber",
 }
+const BRANCH_FRAMING := {
+	"windswept-pine": Vector4(0.26, 0.0, 0.05, 3.9),
+	"longleaf": Vector4(-0.16, 0.33, 0.12, 5.7),
+	"redwood": Vector4(-0.12, 0.15, 0.09, 7.4),
+	"mist-fir": Vector4(-0.18, 0.076, 0.09, 6.7),
+	"sun-pine": Vector4(-0.18, 0.127, 0.11, 5.5),
+	"juniper": Vector4(-0.17, 0.095, 0.23, 5.6),
+	"spruce": Vector4(-0.23, 0.023, 0.07, 5.1),
+	"fir": Vector4(-0.24, 0.031, 0.095, 5.1),
+	"blue-spruce": Vector4(-0.21, 0.037, 0.088, 5.1),
+	"pine": Vector4(-0.22, 0.048, 0.098, 4.8),
+	"larch": Vector4(-0.16, 0.058, 0.068, 5.3),
+}
+const BRANCH_DEFAULT := Vector4(-0.216, 0.19, 0.156, 4.6)
 const FLOOR_NEEDLES := [
 	"pine", "sun-pine", "black-pine", "windswept-pine", "spruce",
 	"blue-spruce", "fir", "mist-fir", "redwood", "juniper", "larch",
@@ -113,6 +128,37 @@ const CONTROLS_H := 54.0
 const WIDE_ASPECT := 1.22
 const NARROW_ASPECT := 0.82
 
+const EMBED_PAPER := Color("faf9f1")
+const EMBED_PAPER_VEC := Vector3(0.980392, 0.976471, 0.945098)
+const CLOUD_SKY := Color("3174a0")
+const CROWN_LIGHT_DEBOUNCE := 0.13
+const MAX_FRUIT := 38.0
+const MIN_DENSITY := 0.45
+const MAX_DENSITY := 1.45
+const INSPECTOR_ACTIONS := [
+	"select", "rotate", "reset", "branch", "light", "resetSun",
+	"pause", "music", "params", "growth", "level",
+]
+const STUDY_SEASONS := {
+	"auto": 0.0,
+	"spring": 1.0,
+	"summer": 2.0,
+	"autumn": 3.0,
+	"winter": 4.0,
+}
+const TREE_LEVELS := ["near", "middle", "far", "auto"]
+const TREE_LEVEL_DETAIL := {
+	"near": 1.0,
+	"middle": 0.72,
+	"far": 0.42,
+	"auto": 1.0,
+}
+const TREE_EVERGREENS := [
+	"pine", "sun-pine", "black-pine", "windswept-pine", "spruce",
+	"blue-spruce", "fir", "mist-fir", "redwood", "juniper", "cedar",
+	"cypress", "hemlock", "yew",
+]
+
 # Exposed for QA.
 var current_id: String = ""
 var model: Node3D = null
@@ -135,6 +181,31 @@ var _web_pending_id: String = ""
 var _web_error_id: String = ""
 var _web_request_serial: int = 0
 var _web_http: HTTPRequest = null
+var _embed_mode: bool = false
+var _godot_command_callback: Variant = null
+
+var _inspector_asset_id: String = ""
+var _inspector_wind: float = 1.0
+var _inspector_fruit: float = MAX_FRUIT
+var _inspector_density: float = 1.0
+var _study_age: float = 1.0
+var _study_season: String = "auto"
+var _study_decline: float = 0.0
+var _study_level: String = "near"
+var _tree_height_ratio: float = 1.0
+var _tree_radius_ratio: float = 1.0
+var _house_width_ratio: float = 1.0
+var _house_tall_ratio: float = 1.0
+var _house_depth_ratio: float = 1.0
+
+var _model_base_scale: Vector3 = Vector3.ONE
+var _model_base_position: Vector3 = Vector3.ZERO
+var _model_local_min_y: float = 0.0
+var _model_local_size: Vector3 = Vector3.ONE
+var _model_ground_y: float = 0.0
+
+var _crown_light_pending: bool = false
+var _crown_light_timer: float = 0.0
 
 var _initial_asset: String = ""
 var _clean_mode: bool = false
@@ -157,6 +228,12 @@ var _animating: bool = true
 var _moment: float = 0.0
 var _sun_angle: float = 0.0
 var _sun_axis: Vector3 = SUN_BASE.normalized()
+var _light_mode: bool = false
+var _auto_rotate: bool = false
+var _has_branch: bool = false
+var _branch_offset: Vector3 = Vector3.ZERO
+var _branch_near: float = 0.0
+var _sun_dial
 var _materials: Array[ShaderMaterial] = []
 
 var _is_audio_asset: bool = false
@@ -203,6 +280,10 @@ var _controls_panel: PanelContainer
 var _hint_label: Label
 var _pause_button: Button
 var _play_button: Button
+var _light_toggle_button: Button
+var _branch_detail_button: Button
+var _reset_sun_button: Button
+var _auto_rotate_button: Button
 var _filter_buttons: Dictionary = {}
 var _asset_buttons: Dictionary = {}
 var _font_sans: Font
@@ -225,6 +306,8 @@ func _ready() -> void:
 		_ui_root.visible = false
 		_ui_layer.visible = false
 	_layout_ui()
+	if _embed_mode:
+		_register_command_bridge()
 	var start_id := _initial_asset
 	if not _assets.has(start_id):
 		start_id = _default_asset_id()
@@ -287,6 +370,8 @@ func _parse_args() -> void:
 		var raw = _js_eval("new URLSearchParams(window.location.search).get('asset') || ''")
 		var requested := str(raw) if raw != null else ""
 		_initial_asset = requested if _assets.has(requested) else "house.farm"
+		var raw_embed = _js_eval("new URLSearchParams(window.location.search).get('embed') || ''")
+		_embed_mode = str(raw_embed) == "1" if raw_embed != null else false
 
 
 # JavaScriptBridge is a web-only singleton; fetch it by name so native builds
@@ -306,6 +391,93 @@ func _default_asset_id() -> String:
 	if not _asset_ids.is_empty():
 		return _asset_ids[0]
 	return ""
+
+
+func _register_command_bridge() -> void:
+	if not _embed_mode or not OS.has_feature("web"):
+		return
+	var bridge := Engine.get_singleton("JavaScriptBridge")
+	if bridge == null:
+		return
+	_godot_command_callback = bridge.call("create_callback", Callable(self, "_on_js_command"))
+	if _godot_command_callback == null:
+		return
+	var window = bridge.call("get_interface", "window")
+	if window != null:
+		window.set("godotCommand", _godot_command_callback)
+
+
+func _on_js_command(args: Array) -> void:
+	if args.is_empty():
+		return
+	dispatch_command(str(args[0]))
+
+
+func dispatch_command(payload: String) -> bool:
+	var json := JSON.new()
+	if json.parse(payload) != OK:
+		return false
+	var parsed: Variant = json.data
+	if not (parsed is Dictionary):
+		return false
+	var message: Dictionary = parsed
+	var action_value: Variant = message.get("action", null)
+	if not (action_value is String):
+		return false
+	var action := str(action_value)
+	if not INSPECTOR_ACTIONS.has(action):
+		return false
+	return _apply_inspector_action(action, message.get("value", null))
+
+
+func _apply_inspector_action(action: String, value: Variant) -> bool:
+	match action:
+		"select":
+			if not (value is String):
+				return false
+			var id := str(value)
+			if not _assets.has(id):
+				return false
+			select_asset(id)
+			return true
+		"rotate":
+			if not (value is bool):
+				return false
+			_set_auto_rotate(bool(value))
+			return true
+		"reset":
+			reset_view()
+			return true
+		"branch":
+			focus_branch()
+			return true
+		"light":
+			if not (value is bool):
+				return false
+			_set_light_mode(bool(value))
+			return true
+		"resetSun":
+			reset_sun()
+			return true
+		"pause":
+			toggle_animation()
+			return true
+		"music":
+			toggle_music()
+			return true
+		"params":
+			if not (value is Dictionary):
+				return false
+			return _apply_inspector_params(value as Dictionary)
+		"growth":
+			if not (value is Dictionary):
+				return false
+			return _apply_inspector_growth(value as Dictionary)
+		"level":
+			if not (value is String):
+				return false
+			return _set_inspector_level(str(value))
+	return false
 
 
 func _resolve_scene_nodes() -> void:
@@ -353,13 +525,26 @@ func _resolve_scene_nodes() -> void:
 func _setup_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color.WHITE
+	env.background_color = EMBED_PAPER if _embed_mode else Color.WHITE
 	env.background_energy_multiplier = 1.0
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(1.0, 0.97, 0.93)
 	env.ambient_light_energy = 0.78
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	world_environment.environment = env
+
+
+func _update_environment_for_asset(_id: String, asset: Dictionary) -> void:
+	if not _embed_mode:
+		return
+	if world_environment == null or world_environment.environment == null:
+		return
+	var env := world_environment.environment
+	env.background_mode = Environment.BG_COLOR
+	if str(asset.get("kind", "")) == "cloudBank":
+		env.background_color = CLOUD_SKY
+	else:
+		env.background_color = EMBED_PAPER
 
 
 func _setup_sun() -> void:
@@ -383,6 +568,8 @@ func _setup_floor() -> void:
 
 	_floor_material = ShaderMaterial.new()
 	_floor_material.shader = PaperShader
+	if _embed_mode:
+		_floor_material.set_shader_parameter("paper_color", EMBED_PAPER_VEC)
 
 	_floor_mesh = MeshInstance3D.new()
 	_floor_mesh.name = "ShadowFloor"
@@ -411,6 +598,8 @@ func _select_asset_sync(id: String) -> void:
 		return
 	if id == current_id and model != null and is_instance_valid(model):
 		return
+	if _inspector_asset_id != id:
+		_reset_inspector_state_for(id)
 
 	_release_current()
 	current_id = id
@@ -437,6 +626,7 @@ func _select_asset_sync(id: String) -> void:
 	_materials.clear()
 	_gather_materials(model)
 	_prepare_visuals(id, asset, used_fallback)
+	_capture_model_base_transform()
 
 	_camera_yaw = _base_yaw
 	_camera_pitch = _base_pitch
@@ -444,6 +634,10 @@ func _select_asset_sync(id: String) -> void:
 
 	_update_sun_light()
 	_apply_material_state()
+	_apply_inspector_state()
+	_crown_light_pending = false
+	_crown_light_timer = 0.0
+	_apply_crown_light_now()
 	_load_audio_for(id, asset)
 	_update_camera()
 	_update_info(id, asset)
@@ -486,7 +680,14 @@ func _restore_displayed_selection(id: String) -> void:
 	_clear_web_status()
 	current_id = id
 	var asset: Dictionary = _assets[id]
+	var reset_state := _inspector_asset_id != id
+	if reset_state:
+		_reset_inspector_state_for(id)
 	_is_audio_asset = _asset_is_audio(asset)
+	_update_environment_for_asset(id, asset)
+	if reset_state:
+		_apply_inspector_state()
+		_apply_crown_light_now()
 	_load_audio_for(id, asset)
 	_update_info(id, asset)
 	_mark_selected_button(id)
@@ -495,11 +696,16 @@ func _restore_displayed_selection(id: String) -> void:
 
 func _start_web_scene_load(id: String) -> void:
 	var asset: Dictionary = _assets[id]
+	if _inspector_asset_id != id:
+		_reset_inspector_state_for(id)
+	_crown_light_pending = false
+	_crown_light_timer = 0.0
 	_cancel_web_request()
 	_clear_web_status()
 	_web_pending_id = id
 	current_id = id
 	_is_audio_asset = _asset_is_audio(asset)
+	_update_environment_for_asset(id, asset)
 	_load_audio_for(id, asset)
 	_update_info(id, asset)
 	_mark_selected_button(id)
@@ -577,6 +783,8 @@ func _on_web_scene_request_completed(result: int, response_code: int, _headers: 
 
 func _commit_web_loaded(id: String, loaded: Node3D) -> void:
 	var asset: Dictionary = _assets[id]
+	if _inspector_asset_id != id:
+		_reset_inspector_state_for(id)
 	_release_current()
 	current_id = id
 	_moment = 0.0
@@ -590,6 +798,7 @@ func _commit_web_loaded(id: String, loaded: Node3D) -> void:
 	_materials.clear()
 	_gather_materials(model)
 	_prepare_visuals(id, asset, false)
+	_capture_model_base_transform()
 
 	_camera_yaw = _base_yaw
 	_camera_pitch = _base_pitch
@@ -597,6 +806,10 @@ func _commit_web_loaded(id: String, loaded: Node3D) -> void:
 
 	_update_sun_light()
 	_apply_material_state()
+	_apply_inspector_state()
+	_crown_light_pending = false
+	_crown_light_timer = 0.0
+	_apply_crown_light_now()
 	_load_audio_for(id, asset)
 	_update_camera()
 	_update_info(id, asset)
@@ -611,6 +824,8 @@ func _web_models_base() -> String:
 		return ""
 	if base.ends_with("/index.html"):
 		base = base.trim_suffix("index.html")
+	elif base.ends_with("/stage.html"):
+		base = base.trim_suffix("stage.html")
 	if not base.ends_with("/"):
 		base += "/"
 	return base + "models/"
@@ -695,20 +910,97 @@ func _layout_web_status() -> void:
 
 
 func reset_view() -> void:
+	_auto_rotate = false
 	_camera_yaw = _base_yaw
 	_camera_pitch = _base_pitch
 	_camera_zoom = 1.0
+	_update_light_controls()
 	_update_camera()
 
 
+func focus_branch() -> void:
+	if not _has_branch:
+		return
+	_auto_rotate = false
+	_camera_yaw = _base_yaw
+	_camera_pitch = 0.039
+	_camera_zoom = _branch_near
+	_update_light_controls()
+	_update_camera()
+
+
+func toggle_light_mode() -> void:
+	_set_light_mode(not _light_mode)
+
+
+func _on_light_toggled(enabled: bool) -> void:
+	_set_light_mode(enabled)
+
+
+func _set_light_mode(enabled: bool) -> void:
+	_light_mode = enabled
+	if enabled:
+		_orbiting = false
+	_layout_sun_dial()
+	_update_light_controls()
+	_update_hint_text()
+	if enabled:
+		_sync_sun_dial()
+
+
+func reset_sun() -> void:
+	_sun_angle = 0.0
+	_sun_axis = SUN_BASE.normalized()
+	_update_sun_light()
+	_apply_material_state()
+	_sync_sun_dial()
+	_schedule_crown_light_update()
+
+
+func _on_sun_direction_changed(axis: Vector3) -> void:
+	if axis.length_squared() <= 0.000001:
+		return
+	_sun_axis = axis.normalized()
+	_update_sun_light()
+	_apply_material_state()
+	_sync_sun_dial()
+	_schedule_crown_light_update()
+
+
+func _sync_sun_dial() -> void:
+	if _sun_dial == null or not is_instance_valid(_sun_dial):
+		return
+	_sun_dial.sync(_sun_axis, _camera_yaw)
+
+
+func _set_auto_rotate(enabled: bool) -> void:
+	_auto_rotate = enabled
+	_update_light_controls()
+
+
+func _on_auto_rotate_toggled(enabled: bool) -> void:
+	_set_auto_rotate(enabled)
+
+
+func toggle_auto_rotate() -> void:
+	_set_auto_rotate(not _auto_rotate)
+
+
+func _open_original_params() -> void:
+	if current_id.is_empty():
+		return
+	var _err := OS.shell_open("https://duzi55.github.io/mygames/#asset/" + current_id)
+
+
 func zoom_view(factor: float) -> void:
-	_camera_zoom = clampf(_camera_zoom * factor, 0.55, 3.8)
+	var max_zoom := 9.0 if _has_branch else 3.8
+	_camera_zoom = clampf(_camera_zoom * factor, 0.55, max_zoom)
 	_update_camera()
 
 
 func orbit_view(delta_x: float, delta_y: float) -> void:
-	_camera_yaw = wrapf(_camera_yaw - delta_x * 0.0075, -PI, PI)
-	_camera_pitch = clampf(_camera_pitch - delta_y * 0.0055, _min_pitch, 1.49)
+	_camera_yaw = wrapf(_camera_yaw - delta_x * 0.012, -PI, PI)
+	_camera_pitch = clampf(_camera_pitch + delta_y * 0.007, _min_pitch, 1.49)
 	_update_camera()
 
 
@@ -717,6 +1009,8 @@ func rotate_sun(degrees: float = 30.0) -> void:
 	_sun_axis = SUN_BASE.normalized().rotated(Vector3.UP, _sun_angle).normalized()
 	_update_sun_light()
 	_apply_material_state()
+	_sync_sun_dial()
+	_schedule_crown_light_update()
 
 
 func toggle_animation() -> void:
@@ -740,6 +1034,8 @@ func toggle_music() -> void:
 
 func _release_current() -> void:
 	_orbiting = false
+	_crown_light_pending = false
+	_crown_light_timer = 0.0
 	if player != null:
 		player.stop()
 		player.stream = null
@@ -797,6 +1093,37 @@ func _update_pause_button() -> void:
 	_pause_button.tooltip_text = "暂停标本的呼吸与摆动" if _animating else "继续播放标本动画"
 
 
+func _update_hint_text() -> void:
+	if _hint_label == null:
+		return
+	if _light_mode:
+		_hint_label.text = "拖动光源调整方向 · 双击复位光照"
+	else:
+		_hint_label.text = "Godot 实时 · 拖动环绕 · 滚轮缩放"
+
+
+func _update_light_controls() -> void:
+	if _light_toggle_button != null:
+		_light_toggle_button.text = "完成" if _light_mode else "打光"
+		_light_toggle_button.tooltip_text = "完成打光" if _light_mode else "手动打光"
+		if _light_toggle_button.button_pressed != _light_mode:
+			_light_toggle_button.set_pressed_no_signal(_light_mode)
+	if _reset_sun_button != null:
+		_reset_sun_button.disabled = not _light_mode
+		_reset_sun_button.tooltip_text = "恢复默认光照方向" if _light_mode else "进入打光模式后可用"
+	if _auto_rotate_button != null:
+		if _auto_rotate_button.button_pressed != _auto_rotate:
+			_auto_rotate_button.set_pressed_no_signal(_auto_rotate)
+		_auto_rotate_button.tooltip_text = "停止自动旋转" if _auto_rotate else "自动旋转展示视角（不移动世界光照）"
+
+
+func _update_branch_button() -> void:
+	if _branch_detail_button == null:
+		return
+	_branch_detail_button.visible = _has_branch
+	_branch_detail_button.tooltip_text = "拉近观察枝叶特写" if _has_branch else ""
+
+
 func _asset_is_audio(asset: Dictionary) -> bool:
 	return str(asset.get("category", "")) == "music" or str(asset.get("kind", "")) == "audio"
 
@@ -840,6 +1167,372 @@ func _apply_material_state() -> void:
 			material.set_shader_parameter("moment", _moment)
 
 
+func _apply_moment_state() -> void:
+	for material in _materials:
+		if is_instance_valid(material):
+			material.set_shader_parameter("moment", _moment)
+
+
+# ------------------------------------------------------------ inspector state
+
+
+func _finite_number(value: Variant) -> Variant:
+	if value is bool:
+		return null
+	if value is int or value is float:
+		var number := float(value)
+		if is_finite(number):
+			return number
+	return null
+
+
+func _default_number(asset: Dictionary, keys: Array) -> float:
+	var scopes: Array = []
+	var defaults: Variant = asset.get("defaults", null)
+	if defaults is Dictionary:
+		scopes.append(defaults)
+	scopes.append(asset)
+	for scope_variant in scopes:
+		var scope: Dictionary = scope_variant
+		for key in keys:
+			if scope.has(key):
+				var number: Variant = _finite_number(scope[key])
+				if number != null and float(number) > 0.0:
+					return float(number)
+	return 0.0
+
+
+func _current_asset() -> Dictionary:
+	if _assets.has(current_id):
+		var asset: Variant = _assets[current_id]
+		if asset is Dictionary:
+			return asset as Dictionary
+	return {}
+
+
+func _asset_is_tree(id: String) -> bool:
+	if id.is_empty():
+		return false
+	if _assets.has(id):
+		var asset: Variant = _assets[id]
+		if asset is Dictionary and str((asset as Dictionary).get("category", "")) == "tree":
+			return true
+	return id.begins_with("tree.")
+
+
+func _is_apple_id(id: String) -> bool:
+	return id == "tree.apple" or id == "tree.apple-ink"
+
+
+func _is_evergreen_asset(id: String, asset: Dictionary) -> bool:
+	if TREE_EVERGREENS.has(_floor_key(id)):
+		return true
+	var kind := str(asset.get("kind", "")).to_lower()
+	if kind == "evergreen" or kind == "conifer":
+		return true
+	var defaults: Variant = asset.get("defaults", null)
+	if defaults is Dictionary:
+		var data: Dictionary = defaults
+		for key in ["evergreen", "conifer"]:
+			if data.has(key):
+				var flag: Variant = data[key]
+				if flag is bool and bool(flag):
+					return true
+				if flag is String:
+					var text := str(flag).to_lower()
+					if text == "true" or text == "evergreen":
+						return true
+	return false
+
+
+func _growth_scale_factor() -> float:
+	return lerpf(0.4, 1.0, clampf(_study_age, 0.0, 1.0))
+
+
+func _level_detail_factor() -> float:
+	return float(TREE_LEVEL_DETAIL.get(_study_level, 1.0))
+
+
+func _effective_leaf_factor() -> float:
+	# sprays.gdshader already thins study_leaf by season; only apply decline here.
+	return clampf(1.0 - _study_decline, 0.0, 1.0)
+
+
+func _effective_fruit_count() -> float:
+	var age_factor := clampf(_study_age, 0.0, 1.0)
+	var season_factor := 1.0
+	match _study_season:
+		"spring":
+			season_factor = 0.8
+		"summer":
+			season_factor = 1.0
+		"autumn":
+			season_factor = 0.65
+		"winter":
+			season_factor = 0.0
+		_:
+			season_factor = 1.0
+	var decline_factor := clampf(1.0 - _study_decline, 0.0, 1.0)
+	return clampf(_inspector_fruit * age_factor * season_factor * decline_factor, 0.0, MAX_FRUIT)
+
+
+func _reset_inspector_state_for(id: String) -> void:
+	_inspector_asset_id = id
+	_inspector_wind = 1.0
+	_inspector_fruit = MAX_FRUIT
+	_inspector_density = 1.0
+	_study_age = 1.0
+	_study_season = "auto"
+	_study_decline = 0.0
+	_study_level = "near"
+	_tree_height_ratio = 1.0
+	_tree_radius_ratio = 1.0
+	_house_width_ratio = 1.0
+	_house_tall_ratio = 1.0
+	_house_depth_ratio = 1.0
+	_crown_light_pending = false
+	_crown_light_timer = 0.0
+
+
+func _capture_model_base_transform() -> void:
+	if model == null or not is_instance_valid(model):
+		return
+	_model_base_scale = model.scale
+	_model_base_position = model.position
+	var local_bounds := _bounds_of_node(model)
+	_model_local_min_y = local_bounds.position.y
+	_model_local_size = local_bounds.size
+	_model_ground_y = _model_base_position.y + _model_local_min_y * _model_base_scale.y
+
+
+func _apply_inspector_params(params: Dictionary) -> bool:
+	var asset := _current_asset()
+	var category := str(asset.get("category", ""))
+	var is_tree := category == "tree" or current_id.begins_with("tree.")
+	var is_house := category == "house" or current_id.begins_with("house.")
+
+	var next_height_ratio := _tree_height_ratio
+	var next_radius_ratio := _tree_radius_ratio
+	var next_width_ratio := _house_width_ratio
+	var next_tall_ratio := _house_tall_ratio
+	var next_depth_ratio := _house_depth_ratio
+	var next_wind := _inspector_wind
+	var next_fruit := _inspector_fruit
+	var next_density := _inspector_density
+
+	if is_tree and (params.has("height") or params.has("stature")):
+		var height_value: Variant = params.get("height", params.get("stature"))
+		var height_number: Variant = _finite_number(height_value)
+		if height_number == null:
+			return false
+		var height_base := _default_number(asset, ["height", "stature"])
+		if height_base <= 0.0:
+			height_base = 1.0
+		next_height_ratio = clampf(float(height_number) / height_base, 0.15, 4.0)
+	if is_tree and (params.has("radius") or params.has("spread")):
+		var radius_value: Variant = params.get("radius", params.get("spread"))
+		var radius_number: Variant = _finite_number(radius_value)
+		if radius_number == null:
+			return false
+		var radius_base := _default_number(asset, ["radius", "spread"])
+		if radius_base <= 0.0:
+			radius_base = 1.0
+		next_radius_ratio = clampf(float(radius_number) / radius_base, 0.15, 4.0)
+
+	if is_house:
+		if params.has("width"):
+			var width_number: Variant = _finite_number(params["width"])
+			if width_number == null:
+				return false
+			var width_base := _default_number(asset, ["width"])
+			if width_base <= 0.0:
+				width_base = 1.0
+			next_width_ratio = clampf(float(width_number) / width_base, 0.15, 4.0)
+		if params.has("tall") or params.has("height"):
+			var tall_value: Variant = params.get("tall", params.get("height"))
+			var tall_number: Variant = _finite_number(tall_value)
+			if tall_number == null:
+				return false
+			var tall_base := _default_number(asset, ["tall", "height"])
+			if tall_base <= 0.0:
+				tall_base = 1.0
+			next_tall_ratio = clampf(float(tall_number) / tall_base, 0.15, 4.0)
+		if params.has("depth"):
+			var depth_number: Variant = _finite_number(params["depth"])
+			if depth_number == null:
+				return false
+			var depth_base := _default_number(asset, ["depth"])
+			if depth_base <= 0.0:
+				depth_base = 1.0
+			next_depth_ratio = clampf(float(depth_number) / depth_base, 0.15, 4.0)
+
+	if params.has("wind"):
+		var wind_number: Variant = _finite_number(params["wind"])
+		if wind_number == null:
+			return false
+		next_wind = clampf(float(wind_number), 0.0, 4.0)
+	if params.has("fruit"):
+		var fruit_number: Variant = _finite_number(params["fruit"])
+		if fruit_number == null:
+			return false
+		next_fruit = clampf(float(fruit_number), 0.0, MAX_FRUIT)
+	if params.has("density"):
+		var density_number: Variant = _finite_number(params["density"])
+		if density_number == null:
+			return false
+		next_density = clampf(float(density_number), MIN_DENSITY, MAX_DENSITY)
+
+	_tree_height_ratio = next_height_ratio
+	_tree_radius_ratio = next_radius_ratio
+	_house_width_ratio = next_width_ratio
+	_house_tall_ratio = next_tall_ratio
+	_house_depth_ratio = next_depth_ratio
+	_inspector_wind = next_wind
+	_inspector_fruit = next_fruit
+	_inspector_density = next_density
+	_apply_inspector_state()
+	return true
+
+
+func _apply_inspector_growth(growth: Dictionary) -> bool:
+	var next_age := _study_age
+	var next_season := _study_season
+	var next_decline := _study_decline
+	if growth.has("age"):
+		var age_number: Variant = _finite_number(growth["age"])
+		if age_number == null:
+			return false
+		next_age = clampf(float(age_number), 0.0, 1.0)
+	if growth.has("season"):
+		var season_value: Variant = growth["season"]
+		if not (season_value is String):
+			return false
+		var season_key := str(season_value).to_lower()
+		if not STUDY_SEASONS.has(season_key):
+			return false
+		next_season = season_key
+	if growth.has("decline"):
+		var decline_number: Variant = _finite_number(growth["decline"])
+		if decline_number == null:
+			return false
+		next_decline = clampf(float(decline_number), 0.0, 1.0)
+	_study_age = next_age
+	_study_season = next_season
+	_study_decline = next_decline
+	_apply_inspector_state()
+	return true
+
+
+func _set_inspector_level(level: String) -> bool:
+	var key := level.to_lower()
+	if not TREE_LEVELS.has(key):
+		return false
+	_study_level = key
+	_apply_inspector_state()
+	return true
+
+
+func _shader_uniform_names(shader: Shader) -> Dictionary:
+	var names: Dictionary = {}
+	if shader == null:
+		return names
+	for entry in shader.get_shader_uniform_list():
+		if entry is Dictionary:
+			var uniform_name := str((entry as Dictionary).get("name", ""))
+			if not uniform_name.is_empty():
+				names[uniform_name] = true
+	return names
+
+
+func _set_tree_lod_bias(root: Node, bias: float) -> void:
+	if root == null:
+		return
+	if root is GeometryInstance3D:
+		(root as GeometryInstance3D).lod_bias = bias
+	for child in root.get_children():
+		_set_tree_lod_bias(child, bias)
+
+
+func _apply_inspector_materials(is_tree: bool) -> void:
+	var season_code := float(STUDY_SEASONS.get(_study_season, 0.0))
+	if _study_season == "winter" and _is_evergreen_asset(current_id, _current_asset()):
+		season_code = 0.0
+	var leaf := _effective_leaf_factor()
+	var detail := _level_detail_factor() if is_tree else 1.0
+	var density := clampf(_inspector_density * detail, 0.0, 2.0)
+	var fruit := _effective_fruit_count()
+	var apple := _is_apple_id(_model_id)
+	for material in _materials:
+		if not is_instance_valid(material) or material.shader == null:
+			continue
+		var shader := material.shader
+		var shader_path := shader.resource_path
+		if is_tree:
+			var uniforms := _shader_uniform_names(shader)
+			var spray := (
+				uniforms.has("study_density")
+				or uniforms.has("study_leaf")
+				or uniforms.has("study_season")
+				or shader_path.to_lower().contains("spray")
+			)
+			if spray:
+				material.set_shader_parameter("study_density", density)
+				material.set_shader_parameter("study_leaf", leaf)
+				material.set_shader_parameter("study_season", season_code)
+		if apple and shader_path == "res://gallery/solid.gdshader":
+			material.set_shader_parameter("study_apple", true)
+			var apple_start := 3420 if _model_id == "tree.apple-ink" else 19260
+			material.set_shader_parameter("study_apple_start", apple_start)
+			material.set_shader_parameter("study_fruit", fruit)
+
+
+func _apply_inspector_state() -> void:
+	var asset := _current_asset()
+	var category := str(asset.get("category", ""))
+	var is_tree := category == "tree" or current_id.begins_with("tree.")
+	var is_house := category == "house" or current_id.begins_with("house.")
+	if model != null and is_instance_valid(model) and _model_id == current_id and _model_id == _inspector_asset_id:
+		var scale_multiplier := Vector3.ONE
+		if is_tree:
+			var age_scale := _growth_scale_factor()
+			scale_multiplier = Vector3(
+				_tree_radius_ratio * age_scale,
+				_tree_height_ratio * age_scale,
+				_tree_radius_ratio * age_scale
+			)
+		elif is_house:
+			scale_multiplier = Vector3(_house_width_ratio, _house_tall_ratio, _house_depth_ratio)
+		model.scale = _model_base_scale * scale_multiplier
+		model.position = _model_base_position
+		model.position.y = _model_ground_y - _model_local_min_y * model.scale.y
+		if is_tree:
+			var bias := 1.0
+			var detail := _level_detail_factor()
+			if detail < 0.999:
+				bias = clampf(1.0 / maxf(detail, 0.1), 1.0, 4.0)
+			_set_tree_lod_bias(model, bias)
+		_apply_inspector_materials(is_tree)
+
+
+func _apply_crown_light_now() -> void:
+	if model == null or not is_instance_valid(model):
+		return
+	if _model_id.is_empty() or _model_id != current_id:
+		return
+	if not _asset_is_tree(_model_id):
+		return
+	CrownLight.apply(model, _sun_axis)
+
+
+func _schedule_crown_light_update() -> void:
+	if not _asset_is_tree(current_id):
+		return
+	if model == null or not is_instance_valid(model) or _model_id != current_id:
+		return
+	_crown_light_pending = true
+	_crown_light_timer = CROWN_LIGHT_DEBOUNCE
+
+
 func _update_sun_light() -> void:
 	if sun == null:
 		return
@@ -852,6 +1545,7 @@ func _update_sun_light() -> void:
 func _prepare_visuals(id: String, asset: Dictionary, used_fallback: bool) -> void:
 	var kind := str(asset.get("kind", ""))
 	var category := str(asset.get("category", ""))
+	_update_environment_for_asset(id, asset)
 	var bounds: AABB
 	if used_fallback:
 		bounds = _bounds_of_node(model)
@@ -878,6 +1572,15 @@ func _prepare_visuals(id: String, asset: Dictionary, used_fallback: bool) -> voi
 				material.set_shader_parameter("specimen_rect", specimen_rect)
 
 	var dim := bounds.size
+	_has_branch = kind == "foliage" or id == "tree.windswept-pine"
+	if _has_branch:
+		var framing: Vector4 = BRANCH_FRAMING.get(_floor_key(id), BRANCH_DEFAULT)
+		_branch_offset = Vector3(framing.x, framing.y, framing.z) * dim
+		_branch_near = framing.w
+	else:
+		_branch_offset = Vector3.ZERO
+		_branch_near = 0.0
+	_update_branch_button()
 	var angles := _view_angles(id, kind)
 	_base_yaw = angles.x
 	_base_pitch = angles.y
@@ -921,7 +1624,7 @@ func _prepare_visuals(id: String, asset: Dictionary, used_fallback: bool) -> voi
 		_distance = 22.0
 
 	if _floor_mesh != null and _floor_material != null:
-		_floor_mesh.visible = _show_floor
+		_floor_mesh.visible = _show_floor and _camera_pitch > 0.0
 		if _show_floor:
 			var extent := maxf(dim.x, maxf(dim.y, dim.z))
 			var plane_size := clampf(extent * 8.0, 80.0, 2400.0)
@@ -1164,6 +1867,8 @@ func _make_placeholder_specimen() -> Node3D:
 func _update_camera() -> void:
 	if camera == null:
 		return
+	if _floor_mesh != null:
+		_floor_mesh.visible = _show_floor and _camera_pitch > 0.0
 	var viewport_size := _viewport_size()
 	var rect := _stage_rect
 	var rect_w := maxf(rect.size.x, 1.0)
@@ -1185,14 +1890,18 @@ func _update_camera() -> void:
 		sin(_camera_pitch),
 		cos(_camera_yaw) * cos(_camera_pitch)
 	).normalized()
-	camera.position = _focus + dir * _distance
-	camera.look_at(_focus, Vector3.UP)
+	var look := _focus
+	if _has_branch:
+		look += _branch_offset * smoothstep(1.0, _branch_near, _camera_zoom)
+	camera.position = look + dir * _distance
+	camera.look_at(look, Vector3.UP)
 
 	var dx := rect.get_center().x - viewport_size.x * 0.5
 	var dy := rect.get_center().y - viewport_size.y * 0.5
 	var world_per_pixel := camera.size / maxf(viewport_size.y, 1.0)
 	camera.h_offset = -dx * world_per_pixel
 	camera.v_offset = dy * world_per_pixel
+	_sync_sun_dial()
 
 
 func _viewport_size() -> Vector2:
@@ -1206,7 +1915,7 @@ func _viewport_size() -> Vector2:
 
 
 func _input(event: InputEvent) -> void:
-	if not _orbiting:
+	if not _orbiting or _light_mode:
 		return
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
@@ -1226,6 +1935,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _stage_rect.has_point(button.position):
 		return
 	if button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
+		if _light_mode:
+			return
 		_orbiting = true
 		get_viewport().set_input_as_handled()
 	elif button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -1241,9 +1952,18 @@ func _process(delta: float) -> void:
 		var current_text := _search.text
 		if current_text != _last_search_text:
 			_on_search_changed(current_text)
+	if _auto_rotate and not _orbiting and not _light_mode:
+		_camera_yaw = wrapf(_camera_yaw + delta * 0.47, -PI, PI)
+		_update_camera()
 	if _animating and model != null and is_instance_valid(model):
-		_moment += delta
-		_apply_material_state()
+		_moment += delta * _inspector_wind
+		_apply_moment_state()
+	if _crown_light_pending:
+		_crown_light_timer -= delta
+		if _crown_light_timer <= 0.0:
+			_crown_light_pending = false
+			_crown_light_timer = 0.0
+			_apply_crown_light_now()
 
 
 func _capture_and_quit() -> void:
@@ -1311,12 +2031,23 @@ func _build_ui() -> void:
 	_build_sidebar()
 	_build_mobile_header()
 	_build_info_panel()
+	_build_sun_dial()
 	_build_controls()
 	if OS.has_feature("web"):
 		_build_web_status()
 	_refresh_list()
 	_update_pause_button()
 	_update_music_button()
+	_update_light_controls()
+
+
+func _build_sun_dial() -> void:
+	_sun_dial = preload("res://gallery/sun_dial.gd").new()
+	_sun_dial.name = "SunDial"
+	_sun_dial.visible = false
+	_ui_root.add_child(_sun_dial)
+	_sun_dial.direction_changed.connect(_on_sun_direction_changed)
+	_sun_dial.reset_requested.connect(reset_sun)
 
 
 func _build_web_status() -> void:
@@ -1609,12 +2340,27 @@ func _build_controls() -> void:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(row)
 
-	row.add_child(_make_control_button("缩小", Callable(self, "zoom_view").bind(0.8), "ZoomOut"))
-	row.add_child(_make_control_button("放大", Callable(self, "zoom_view").bind(1.25), "ZoomIn"))
+	var original_button := _make_control_button("原版参数", Callable(self, "_open_original_params"), "OriginalParams")
+	original_button.tooltip_text = "在 Three.js 原版中查看生成参数、阶段与远近层级"
+	row.add_child(original_button)
+	_light_toggle_button = _make_control_button("打光", Callable(), "LightToggle")
+	_light_toggle_button.toggle_mode = true
+	_light_toggle_button.toggled.connect(_on_light_toggled)
+	row.add_child(_light_toggle_button)
+	_branch_detail_button = _make_control_button("枝叶特写", Callable(self, "focus_branch"), "BranchDetail")
+	_branch_detail_button.visible = false
+	row.add_child(_branch_detail_button)
+	_reset_sun_button = _make_control_button("复位光照", Callable(self, "reset_sun"), "ResetSun")
+	row.add_child(_reset_sun_button)
+	_auto_rotate_button = _make_control_button("自动旋转", Callable(), "AutoRotate")
+	_auto_rotate_button.toggle_mode = true
+	_auto_rotate_button.toggled.connect(_on_auto_rotate_toggled)
+	row.add_child(_auto_rotate_button)
 	row.add_child(_make_control_button("重置视角", Callable(self, "reset_view"), "ResetView"))
 	_pause_button = _make_control_button("暂停动画", Callable(self, "toggle_animation"), "Animation")
 	row.add_child(_pause_button)
-	row.add_child(_make_control_button("转动日光", Callable(self, "rotate_sun").bind(30.0), "RotateSun"))
+	row.add_child(_make_control_button("缩小", Callable(self, "zoom_view").bind(0.8), "ZoomOut"))
+	row.add_child(_make_control_button("放大", Callable(self, "zoom_view").bind(1.25), "ZoomIn"))
 	_play_button = _make_control_button("播放音乐", Callable(self, "toggle_music"), "Music")
 	row.add_child(_play_button)
 	_style_scrollbars(scroll, Color(0.12, 0.2, 0.16, 0.35), 5.0, Color(0.0, 0.0, 0.0, 0.0))
@@ -1623,6 +2369,7 @@ func _build_controls() -> void:
 	_hint_label.name = "StageHint"
 	_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui_root.add_child(_hint_label)
+	_update_hint_text()
 
 
 func _make_search() -> LineEdit:
@@ -1767,7 +2514,8 @@ func _make_control_button(text: String, action: Callable, node_name: String) -> 
 	button.add_theme_color_override("font_pressed_color", INK)
 	button.add_theme_color_override("font_focus_color", INK)
 	button.add_theme_color_override("font_disabled_color", Color("a49c8e"))
-	button.pressed.connect(action)
+	if action.is_valid():
+		button.pressed.connect(action)
 	return button
 
 
@@ -2032,7 +2780,13 @@ func _layout_ui() -> void:
 	if _ui_root == null:
 		return
 	var viewport_size := _viewport_size()
-	get_viewport().scaling_3d_scale = clampf(1920.0 / maxf(1.0, float(get_window().size.x)), 1.0, 2.0)
+	if OS.has_feature("web"):
+		get_viewport().scaling_3d_scale = 1.0
+	else:
+		get_viewport().scaling_3d_scale = clampf(1920.0 / maxf(1.0, float(get_window().size.x)), 1.0, 2.0)
+	if _embed_mode:
+		_layout_embed(viewport_size)
+		return
 	if _clean_mode:
 		_stage_rect = Rect2(Vector2.ZERO, viewport_size)
 		_update_camera()
@@ -2089,18 +2843,54 @@ func _layout_ui() -> void:
 
 	var stage_w := _stage_rect.size.x
 	var stage_h := _stage_rect.size.y
-	var controls_w := clampf(stage_w - 24.0, 140.0, 610.0)
+	var controls_gap := 24.0 if stage_w >= 180.0 else 8.0
+	var controls_w := minf(610.0, maxf(0.0, stage_w - controls_gap))
 	_controls_panel.size = Vector2(controls_w, CONTROLS_H)
 	_controls_panel.position = Vector2(
 		_stage_rect.position.x + (stage_w - controls_w) * 0.5,
 		_stage_rect.end.y - CONTROLS_H - 16.0
 	)
 	_controls_panel.visible = stage_h >= 96.0
+	_layout_sun_dial()
 
 	_hint_label.visible = _layout_mode != LAYOUT_NARROW and stage_w >= 460.0 and stage_h >= 260.0
 	_hint_label.position = _stage_rect.position + Vector2(20.0, 16.0)
 	_update_camera()
 	_layout_web_status()
+
+
+func _layout_embed(viewport_size: Vector2) -> void:
+	_stage_rect = Rect2(Vector2.ZERO, viewport_size)
+	if _sidebar != null:
+		_sidebar.visible = false
+	if _mobile_header != null:
+		_mobile_header.visible = false
+	if _info_panel != null:
+		_info_panel.visible = false
+	if _controls_panel != null:
+		_controls_panel.visible = false
+	if _hint_label != null:
+		_hint_label.visible = false
+	_layout_sun_dial()
+	_update_camera()
+	_layout_web_status()
+
+
+func _layout_sun_dial() -> void:
+	if _sun_dial == null or not is_instance_valid(_sun_dial):
+		return
+	var rect := _stage_rect
+	var dial_min := 54.0
+	var side_margin := clampf((rect.size.x - dial_min) * 0.5, 0.0, 32.0)
+	var toolbar_reserve := (CONTROLS_H + 16.0 + 12.0) if _controls_panel.visible else 0.0
+	var usable_h := maxf(0.0, rect.size.y - toolbar_reserve)
+	var top_margin := clampf(usable_h - dial_min, 0.0, 64.0)
+	_sun_dial.position = rect.position + Vector2(side_margin, top_margin)
+	_sun_dial.size = Vector2(
+		maxf(0.0, rect.size.x - side_margin * 2.0),
+		maxf(0.0, usable_h - top_margin)
+	)
+	_sun_dial.visible = _light_mode
 
 
 func _configure_mode(mode: int) -> void:

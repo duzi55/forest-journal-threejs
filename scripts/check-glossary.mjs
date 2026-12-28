@@ -111,7 +111,7 @@ try{
   await page.locator('.case-pick [aria-current][href$="/'+key+'"]').waitFor()
   await ready(tri)
  }
- for(const [query,id] of [['bevel','bevel'],['加权法线','weighted-normals'],['笔触同向','texture-directionality'],['LOD',legacy.grass],['Light Cookie','light-cookie'],['体积云阴影','volumetric-cloud-shadows'],['Z-FIGHTING','z-fighting'],['阴影粉刺','shadow-acne'],['三平面投影',tri],['横纹',legacy.stretch],['橡皮泥',legacy.terrain]]){
+ for(const [query,id] of [['bevel','bevel'],['加权法线','weighted-normals'],['笔触同向','texture-directionality'],['LOD',legacy.grass],['Light Cookie','light-cookie'],['体积云阴影','volumetric-cloud-shadows'],['Z-FIGHTING','z-fighting'],['阴影粉刺','shadow-acne'],['规则三角形','triangulation-artifacts'],['triangulation artifacts','triangulation-artifacts'],['三平面投影',tri],['横纹',legacy.stretch],['橡皮泥',legacy.terrain]]){
   await field.fill(query)
   await ready(id)
  }

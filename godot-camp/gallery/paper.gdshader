@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled,specular_disabled,ambient_light_disabled;
+render_mode cull_back,specular_disabled,ambient_light_disabled;
 
 uniform vec2 patch_size = vec2(0.0);
 uniform vec3 patch_center = vec3(0.0);
@@ -8,6 +8,7 @@ uniform vec4 weather = vec4(0.0);
 uniform vec3 umber = vec3(0.0);
 uniform vec3 gold = vec3(0.0);
 uniform float contact_radius = 0.0;
+uniform vec3 paper_color = vec3(1.0);
 
 varying vec3 world_pos;
 
@@ -16,7 +17,7 @@ void vertex(){
 }
 
 void fragment(){
- vec3 paper=vec3(1.0);
+ vec3 paper=paper_color;
  if(patch_size.x>0.0&&patch_size.y>0.0){
   vec2 at=(world_pos.xz-patch_center.xz)/patch_size+vec2(0.5);
   vec4 m=texture(marks,at);
@@ -35,7 +36,7 @@ void fragment(){
   pigment=mix(pigment,litter,cover*min(1.0,weather.z*1.7));
   pigment*=0.76+0.24*smoothstep(0.0,0.153,d);
   vec3 base=pigment*0.978+vec3(0.027,0.029,0.018);
-  paper=mix(vec3(1.0),base,alpha);
+  paper=mix(paper_color,base,alpha);
  }
  if(contact_radius>0.0){
   float contact=1.0-smoothstep(

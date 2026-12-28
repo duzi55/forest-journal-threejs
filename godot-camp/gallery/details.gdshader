@@ -1,9 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled,ambient_light_disabled,specular_disabled,alpha_to_coverage;
+#include "res://gallery/house.gdshaderinc"
 uniform vec3 sun;
 uniform float moment;
 uniform sampler2D swatches : filter_linear, repeat_disable;
 uniform sampler2D brush : filter_linear_mipmap, repeat_disable;
+uniform sampler2D house_atlas : filter_linear_mipmap, repeat_enable;
 varying vec3 wp;
 varying vec3 wn;
 varying vec2 buv;
@@ -29,6 +31,23 @@ float stepb(float v){
  float aa=clamp(.52*fwidth(w),.08,.35);
  return .25*(floor(w)+smoothstep(.5-aa,.5+aa,fract(w)));
 }
+vec3 cloudToLinear(vec3 c){
+ return mix(c*.0773993808,pow(c*.9478672986+vec3(.0521327014),vec3(2.4)),step(vec3(.04045),c));
+}
+// light.js washGLSL at the 9am sky (sky.x = 1, sky.y = 0), in display pigments.
+vec3 cloudWash9(vec3 ink,float sunlight,float leaf){
+ float l=dot(ink,vec3(.287,.59,.123));
+ float soft=.09+.03*leaf;
+ vec3 c=mix(ink,vec3(l),soft);
+ c=c*.963+vec3(.034,.036,.028);
+ vec3 cool=c*vec3(.77,.86,.92)+vec3(.015,.026,.051);
+ vec3 warm=c*vec3(1.061,1.044,.982)+vec3(.025,.023,.014);
+ return mix(ink,mix(cool,warm,sunlight),.24);
+}
+float brushCoverage(float a,float edge){
+ float w=max(fwidth(a),.0001);
+ return smoothstep(edge-w,edge+w,a);
+}
 void vertex(){
  wp=VERTEX;
  wn=normalize((MODEL_MATRIX*vec4(NORMAL,0.)).xyz);
@@ -37,31 +56,55 @@ void vertex(){
  opac=0.;
  if(int(CUSTOM3.w+.5)==0){
   wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-  float wet=clamp((1.-CUSTOM0.y)*1.35,0.,1.)*CUSTOM2.z;
+  float cover=CUSTOM2.z;
+  float wet=smoothstep(-.066,.096,cover-CUSTOM0.y);
   float fringe=smoothstep(0.,.14,CUSTOM0.z);
   float broad=mod(CUSTOM2.w,2.);
+  float sunbreak=mod(floor(CUSTOM2.w*.5),2.);
   float cont;
   if(broad>.5){
-   opac=smoothstep(0.,.095,wet)*smoothstep(.02,.15,CUSTOM2.z);
+   opac=smoothstep(0.,.095,wet)*smoothstep(.02,.15,cover);
    cont=smoothstep(0.,.105,wet)*(.87+.13*wet);
   }else{
-   opac=smoothstep(0.,.45,wet)*smoothstep(.02,.15,CUSTOM2.z);
+   opac=smoothstep(0.,.45,wet)*smoothstep(.02,.15,cover);
    cont=pow(max(wet,.001),.76);
   }
   vec2 span=CUSTOM1.xy;
   float ang=CUSTOM1.z;
   vec4 vp=MODELVIEW_MATRIX*vec4(VERTEX,1.);
   vec3 nview=normalize((MODELVIEW_MATRIX*vec4(NORMAL,0.)).xyz);
+  vec3 bisector=vec3(0.,0.,1.);
+  vec3 plane=nview;
+  if(broad>.5){
+   float inner=smoothstep(.086,.64,abs(nview.z));
+   if(sunbreak>.5){
+    bool ortho=abs(PROJECTION_MATRIX[3][3])>.5;
+    vec3 sight=ortho?vec3(0.,0.,1.):normalize(vec3(-vp.xy,max(.01,-vp.z)));
+    bisector=normalize(sight+vec3(0.,0.,1.));
+    plane=vec3(nview.xy-2.*dot(nview,bisector)*bisector.xy,dot(nview,sight));
+    ang=ang*(.67+.33*inner)-.53*plane.x*plane.y-.25*plane.x;
+   }else{
+    ang=ang*(.21+.79*inner)-.43*plane.x*plane.y-.17*plane.x;
+   }
+   float tipRoll=1.-smoothstep(.18,.9,wet);
+   float full=inner*smoothstep(.22,.89,wet);
+   float baseX=(sunbreak>.5?.268:.198)+.084*tipRoll;
+   float baseY=(sunbreak>.5?.243:.163)+.048*tipRoll;
+   span.x=mix(baseX,span.x,full);
+   span.y=mix(baseY,span.y,full);
+  }
   vec2 off=(CUSTOM2.xy-.5)*span;
   vec2 d=mat2(vec2(cos(ang),sin(ang)),vec2(-sin(ang),cos(ang)))*off;
   d*=mix(1.,.62,fringe)*cont;
+  vec3 delta=vec3(d,0.);
   if(broad>.5){
-   float inner=smoothstep(.086,.64,abs(nview.z));
-   d*=mix(.55,1.,inner);
-   d-=.32*nview.xy*dot(nview.xy,d);
+   if(sunbreak>.5)delta-=bisector*2.*dot(delta,bisector);
+   else delta.xy-=.32*plane.xy*dot(plane.xy,delta.xy);
   }
-  vp.xyz+=vec3(d,0.);
+  vp.xyz+=delta;
   VERTEX=(inverse(MODELVIEW_MATRIX)*vp).xyz;
+ }else if(int(CUSTOM3.w+.5)==1){
+  wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
  }
 }
 void fragment(){
@@ -74,104 +117,79 @@ void fragment(){
  vec3 lit=vec3(1.);
  vec3 amb=vec3(.5);
  if(cat==0){
-  if(mark.a*opac<.38)discard;
-  float scatter=k0.z,row=k0.w,shadeS=k1.w,cover=k2.z,tags=k2.w;
+  float row=k0.w,shadeS=k1.w,cover=k2.z,tags=k2.w;
   float broad=mod(tags,2.);
   float sunbreak=mod(floor(tags*.5),2.);
+  float small=smoothstep(.049,.16,max(length(dFdx(buv)),length(dFdy(buv))));
+  float area=brushCoverage(min(1.,mark.a*(1.+.92*small))*opac,.38);
+  ALPHA=area;
+  ALPHA_SCISSOR_THRESHOLD=0.0;
+  if(area<=.0001)discard;
+  vec3 beam=normalize(sun);
   vec3 n=normalize(wn);
-  float facing=dot(n,sun);
-  float direct=smoothstep(-.56,.90,facing);
+  float facing=dot(n,beam);
+  // Density volume, shear, zones, origin/invSize and crownMap are not in the
+  // baked cloud records. Use the baked cover/thickness as the optical depth.
+  float fog=k3.y*(.37+.63*cover);
+  float scatter=exp(-.88*fog);
+  float direct=smoothstep(-.56,.90,facing)*exp(-1.43*fog);
   float exposure=.097+.195*scatter+.557*direct+.082*facing;
   float band=clamp(exposure+k0.x,.015,1.)*9.;
   float lev=(floor(band)+smoothstep(.14,.86,fract(band)))/9.;
+  float silver=exp(-.65*fog);
   if(broad>.5){
-   lev=clamp(mix(.964*exposure+.52*k0.x,.46+.59*facing,.418)+.022,.056,.992);
+   float rounded=.46+.59*facing;
    if(sunbreak>.5){
-    float milk=.095+.15*exp(-.88*k3.y)+.44*direct+.08*facing+.21*exposure;
-    lev=clamp(max(.33+.18*exp(-.65*k3.y),milk*.72),.106,.999);
+    float milk=.095+.15*scatter+.44*direct+.08*facing+.21*exposure;
+    float fieldLight=mix(milk,mix(.318,rounded,scatter),.166);
+    float reflected=.112+.278*scatter+.018*(1.+facing)+.157*max(0.,-n.y);
+    lev=max(reflected,fieldLight-.076+.113*scatter);
+    lev+=.088*silver;
+    lev=clamp(lev+.34*k0.x,.106,.999);
+   }else{
+    lev=clamp(mix(.964*exposure+.52*k0.x,rounded,.418)+.022,.056,.992);
    }
   }
   vec3 ink=dye(row,lev);
-  ink=mix(vec3(.996,.985,.951),ink,shadeS);
+  if(sunbreak>.5){
+   float diffuseLight=(.088+.115*silver)*smoothstep(-.09,.81,beam.y);
+   ink=mix(ink,vec3(1.,.961,.901),diffuseLight);
+  }
+  bool ortho=abs(PROJECTION_MATRIX[3][3])>.5;
+  if(!ortho){
+   vec3 toCam=wp-CAMERA_POSITION_WORLD;
+   float range=length(toCam);
+   float depth=smoothstep(3100.,17100.,range);
+   float elevation=normalize(toCam).y;
+   vec3 ambient=mix(vec3(.34,.51,.63),vec3(.19,.39,.54),smoothstep(.03,.26,elevation));
+   if(sunbreak>.5){
+    ambient=mix(vec3(.79,.855,.937),vec3(.635,.745,.865),smoothstep(.024,.278,elevation));
+    depth*=.69;
+    ink=mix(ink,ambient,.88*(1.-smoothstep(.025,.219,elevation)));
+    float angle=dot(normalize(toCam),beam);
+    float pearl=smoothstep(.043,.283,angle)*smoothstep(.289,.71,lev);
+    pearl*=smoothstep(.017,.617,beam.y);
+    ink=mix(ink,vec3(1.06,1.012,.943),.746*pearl);
+   }
+   float haze=.48*smoothstep(11600.,23000.,range)*(1.-smoothstep(.035,.16,elevation));
+   ink=mix(ink,ambient,min(.88,depth*(.53-.33*lev)+haze));
+  }
+  vec3 white=cloudWash9(vec3(.996,.985,.951),.94,0.);
+  ink=mix(white,cloudWash9(ink,lev,0.),shadeS);
   float relief=broad>.5?.0818:.132;
   ink+=(mark.r-.5)*relief*shadeS;
+  ink=cloudToLinear(ink);
   lit=ink;
   amb=ink*.62;
  }else if(cat==1){
   ALPHA=smoothstep(.037,.737,mark.a);
-  int midx=int(k0.w+.5);
-  vec2 q=k1.xy;
-  float m=vn(q*3.7+vec2(.13,.27));
-  float d=vn(q*13.1+vec2(.71,.42));
-  float gr=vn(q*37.+.512);
-  float v=(m-.5)*.74+(d-.5)*.29+(gr-.5)*.124;
-  float grain=(gr-.5)*.66+(d-.5)*.21;
-  float temp=(m-.5)+.36*(d-.5);
-  float bristle=(m-.5)+.32*(d-.5)+.117*(gr-.5);
+  vec2 coord=k1.xy;
+  vec3 mass=texture(house_atlas,coord*.766).rgb-.5;
+  vec3 dash=texture(house_atlas,vec2(coord.y,-coord.x)*2.71+.237).rgb-.5;
+  vec3 dry=texture(house_atlas,coord*7.33+.512).rgb-.5;
   vec3 axis=normalize(wn)*(FRONT_FACING?1.:-1.);
-  float f=dot(axis,sun);
-  float k=.72;
-  if(midx==0)k=.662;
-  else if(midx==1)k=.98;
-  else if(midx==10)k=.86;
-  else if(midx==6)k=1.16;
-  else if(midx==7)k=.61;
-  vec3 warm=vec3(.133,.043,-.123);
-  if(midx==1)warm=vec3(.195,.071,-.081);
-  else if(midx==6)warm=vec3(.141,.083,-.034);
-  vec3 pig=clamp(k0.rgb*(1.+k*.51*v)+(temp*warm+.071*v)*k,.01,1.);
-  float reach=clamp(sun.y*1.07,0.,1.);
-  float lean=clamp(.5+.5*axis.y,0.,1.);
-  float openv=clamp(k1.z+v*.06,.257,1.);
-  float beamTone=f+.097*bristle+.142*v;
-  float band=.358*smoothstep(-.05,.068,beamTone)+.35*smoothstep(.218,.366,beamTone)+.292*smoothstep(.483,.656,beamTone);
-  float exposed=band;
-  vec3 zenith=(pig*vec3(.464,.555,.708)+vec3(.032,.061,.106))*(.54+.74*lean);
-  vec3 honey=(pig*vec3(.263,.187,.095)+vec3(.061,.039,.021))*(.61+.4*reach)*(1.-.81*lean);
-  vec3 shade=(zenith+honey)*(.892+.111*max(f,0.));
-  vec3 lightc=pig*vec3(1.093,1.019,.907)+vec3(.067,.048,.027);
-  if(midx==1){
-   shade*=vec3(.842,.709,.791);
-   lightc=lightc*vec3(.894,.826,.881)+vec3(.009,.008,.015);
-   exposed*=.638+.34*smoothstep(.52,.949,beamTone);
-  }
-  if(midx==10){
-   shade=shade*vec3(.881,.852,.991)+vec3(.009,.003,.009);
-   lightc=lightc*vec3(1.074,.912,.946)+vec3(.042,.009,.008);
-   exposed*=.49+.45*smoothstep(.37,.97,beamTone);
-  }
-  if(midx==2)shade*=vec3(.964,.904,.961);
-  if(midx==6)shade*=vec3(.697,.791,.741);
-  if(midx==7)shade*=vec3(.83,.89,.934);
-  if(midx==5)lightc=mix(lightc,vec3(.638,.736,.783),smoothstep(.355,.98,grain*1.82+f*.6)*.65);
-  if(mod(k2.w,2.)>.5){
-   vec3 bounce=mix(vec3(1.,.721,.377),vec3(.56,.74,.92),smoothstep(.04,.89,lean));
-   float soft=smoothstep(.05,.86,openv);
-   shade+=bounce*(.012+.207*pig)*soft;
-   if(midx==0||midx==3){
-    float stone=smoothstep(-.23,.27,bristle+.32*(m-.5));
-    vec3 mortar=mix(vec3(.35,.519,.671),vec3(.918,.847,.683),.19+.59*stone);
-    shade=mix(shade,mortar,.245);
-    shade+=vec3(.108,.086,.044)*(.46+.54*stone)*soft;
-    lightc=mix(lightc,vec3(1.,.918,.714),.297);
-   }
-   if(midx==1){
-    shade=mix(shade,vec3(.44,.163,.213)+.24*pig,.41);
-    lightc=lightc*vec3(1.134,1.094,.971)+vec3(.04,.031,.025);
-    exposed=mix(exposed,band,.44);
-   }
-   openv=mix(openv,sqrt(openv),.26);
-  }
-  lit=mix(shade,lightc,clamp(exposed,0.,1.))*openv*(1.+.057*grain);
-  amb=shade*openv;
-  lit=mix(lit,k0.rgb,.15);
-  amb=mix(amb,k0.rgb,.17);
-  lit=lit*.85+vec3(.078,.076,.082);
-  amb=amb*.83+vec3(.082,.078,.09);
-  if(midx==1){
-   lit=mix(vec3(dot(lit,vec3(.2126,.7152,.0722))),lit,.78);
-   amb=mix(vec3(dot(amb,vec3(.2126,.7152,.0722))),amb,.78);
-  }
+  house_paint(mass,dash,dry,k0.rgb,k0.w,axis,k1.z,normalize(sun),
+   (mod(k2.w,2.)>.5?1.:0.),distance(wp,CAMERA_POSITION_WORLD),lit,amb);
  }else if(cat==2){
   ALPHA=smoothstep(.037,.737,mark.a);
   float f=dot(normalize(wn),sun);

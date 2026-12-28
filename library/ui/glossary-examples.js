@@ -13,7 +13,8 @@ export const photos={
  bank:{aspect:'502/193',alt:'溪流右岸的草坡、倒木与岩石'},
  grass:{aspect:'462/272',alt:'巨木根部到溪流间的远坡'},
  cliff:{aspect:'430/422',alt:'背光岩壁转角处的细纹'},
- terrain:{aspect:'16/9',alt:'山谷坡肩、河岸和浅滩'}
+ terrain:{aspect:'16/9',alt:'山谷坡肩、河岸和浅滩'},
+ faceting:{aspect:'800/661',alt:'同一几何与机位的灰模，右侧岩面从规则三角形明暗变为连续受光'}
 }
 export const examples={
  slopeBias:{
@@ -102,5 +103,11 @@ export const examples={
   title:'坡地像一层揉圆的橡皮泥',
   test:'隐藏草木和散石，从侧面看河岸。两岸都卷成相似的圆边，坡顶到谷底只剩连续的明暗渐变。',
   change:'在弯道安排长缓坡、短陡坎和浅滩。冲刷岸露出岩脚，堆积岸放低，沿溪交替变化。'
+ },
+ boulderFacet:{
+  image:'faceting',asset:'nature.boulder',sceneName:'覆苔岩',location:'右前侧岩面',topic:'triangulation-artifacts',
+  title:'右前侧岩面露出一排规则的三角形',
+  test:'固定模型、相机和光照，隐藏苔藓和纹理。看主岩右前侧那一列三角形，明暗分界正好落在网格对角线上。轮廓边缘的像素锯齿是另一个问题。',
+  change:'本例只平滑 32° 以内的法线转角，保留主要棱脊的硬边。规则三角分界明显减弱，但未完全消失，岩面受光更连续，外轮廓保持不变。'
  }
 }

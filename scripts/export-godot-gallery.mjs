@@ -3,6 +3,7 @@ import {spawnSync} from 'node:child_process'
 import {copyFileSync,cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
+import {buildGodotInspector} from './build-godot-inspector.mjs'
 
 const godot=process.env.GODOT||'godot'
 const omitted=resolve('godot-camp/gallery/data/assets')
@@ -66,6 +67,7 @@ try{
   throw new Error(`index.pck is ${sizes['index.pck']} bytes; must be < ${PCK_LIMIT} (95 MiB)`)
 
  copyTree(output,'godot-web')
+ await buildGodotInspector()
  console.log(`Godot gallery exported to godot-web (index.pck ${(sizes['index.pck']/1048576).toFixed(2)} MiB)`)
 }finally{
  for(const dir of owned)rmSync(dir,{recursive:true,force:true})

@@ -151,7 +151,7 @@ export const terms=[
   definition:'法线是用来计算表面受光方向的向量。多个面共用一个顶点时，可按面面积、顶角或两者组合来决定每个面对法线的影响。',
   symptom:'宽面和小倒角影响相当时，本来平整的岩面可能显得鼓起。模型的外轮廓保持原样，明暗却像在弯曲。',
   practice:'让主要平面对受光方向有更大影响，保留必要的硬边。锁住模型和光线，只切换法线，再用灰色材质复查。',
-  cases:['rock'],related:['bevel','flat-shading','shadow-acne'],
+  cases:['rock'],related:['bevel','flat-shading','shadow-acne','triangulation-artifacts'],
   refs:[['Blender · 面积与顶角权重',blender+'modifiers/intern/MOD_weighted_normal.cc#L373-L445'],
    ['Blender · 三种权重模式',blender+'makesrna/intern/rna_modifier.cc#L8145-L8162']]
  },
@@ -162,9 +162,20 @@ export const terms=[
   symptom:'平缓表面能看到三角形对角线。若受光混入过多面法线，即使同时使用平滑法线，也可能出现分面感。',
   practice:'小折角处平滑顶点法线，大折角处保留硬边。用单色侧光检查哪些分界属于设计，哪些暴露了网格拓扑。',
   check:'隐藏纹理和投影，只显示法线受光。旋转光源时，观察明暗分界能否和网格对角线重合。分面感与纹理梳齿可以同时存在。',
-  related:['weighted-normals','bevel','texture-aliasing'],
+  related:['weighted-normals','bevel','texture-aliasing','triangulation-artifacts'],
   refs:[['Three.js · 分面着色选项',three+'src/materials/MeshStandardMaterial.js#L394-L401'],
    ['Three.js · 按折角平滑法线',three+'examples/jsm/utils/BufferGeometryUtils.js#L1386-L1396']]
+ },
+ {
+  id:'triangulation-artifacts',name:'三角面分面伪影',english:'Triangulation artifacts',
+  synonyms:'规则三角形 三角网格 拓扑显形 伪节理 分面伪影 覆苔岩 triangulation faceting',
+  definition:'非共面的四边形按固定方向三角化后，各三角面若分别采用面法线，网格对角线会以明暗分界露出。分面着色可以是有意的造型选择，问题在人为网格意外显形。',
+  symptom:'岩面出现成排的三角明暗，像覆盖了一层规则网格。层理记录沉积层次，节理是两侧无明显相对剪切位移的裂面。节理也能成组规则出现。这里的明暗随网格重复，缺乏对应的岩层、裂隙或崩口，不能据此判定岩性。',
+  practice:'小折角处平滑法线，保留主要棱脊。再单独检查剪影。覆苔岩的底圈连向同一个低点，形成了像切割宝石的倒锥形尖底。平滑法线无法改变轮廓，单独陈列时要重塑岩脚，放回场景时可让岩脚嵌入地面。',
+  check:'锁定相机和灯光，打开线框，对比分面着色与平滑着色。看明暗分界是否贴住网格对角线。轮廓边缘的阶梯或锯齿则可能是剪影混叠，应与分面分开判断。',
+  cases:['boulderFacet'],related:['flat-shading','weighted-normals'],
+  refs:[['Three.js · 按折角平滑法线',three+'examples/jsm/utils/BufferGeometryUtils.js#L1386-L1396'],
+   ['Blender · 面积与顶角权重',blender+'modifiers/intern/MOD_weighted_normal.cc#L373-L445']]
  },
  {
   id:'shadow-acne',name:'阴影痤疮',english:'Shadow acne',

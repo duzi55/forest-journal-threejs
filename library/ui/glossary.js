@@ -131,7 +131,9 @@ function casePanel(term,example,standalone){
  const choices=term.cases.length===1?`<span>${label(example)}</span>`:
   `<div class="case-pick" role="group" aria-label="选择案例">${term.cases.map(id=>
    `<a href="${url(term.id)}/${id}" ${example===examples[id]?'aria-current="true"':''}>${label(examples[id])}</a>`).join('')}</div>`
- const scene=standalone?'':`<a class="scene-link" href="#scene/${example.scene}">进入场景 ${I('arrow',16)}</a>`
+ const scene=standalone?'':example.asset
+  ?`<a class="scene-link" href="#asset/${example.asset}">查看素材 ${I('arrow',16)}</a>`
+  :`<a class="scene-link" href="#scene/${example.scene}">进入场景 ${I('arrow',16)}</a>`
  return `<section class="case-panel">
   <div class="case-bar"><h3>案例对照</h3>${choices}${scene}</div>
   <div class="term-layout ${example.image}">

@@ -1,0 +1,182 @@
+/* Godot Web gallery overrides, loaded after style.css. */
+html,body{max-width:100%;overflow-x:hidden}
+body:has(#godot-gallery){margin:0;background:var(--paper);overflow-y:auto}
+body:has(#godot-gallery.is-inspecting){overflow:hidden}
+
+#godot-gallery{
+ --gg-green:var(--green,#244e40);
+ position:relative;isolation:isolate;display:block;
+ width:100%;max-width:none;min-height:100dvh;margin:0;padding:0;
+ color:var(--ink,#243e33);
+ background:radial-gradient(circle at 88% 0,#edf3e6 0,transparent 42%),var(--paper,#fcfbf7);
+}
+#godot-gallery *,#godot-gallery *::before,#godot-gallery *::after{box-sizing:border-box}
+
+/* Searchable, categorized asset library; it also sits blurred behind the inspector. */
+#godot-gallery .gg-library{position:relative;z-index:1;width:100%;max-width:1480px;margin:0 auto;padding:30px clamp(16px,4vw,52px) 70px}
+#godot-gallery .gg-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:18px 28px;margin-bottom:22px}
+#godot-gallery .gg-heading{min-width:0}
+#godot-gallery .gg-kicker{margin:0 0 4px;color:#996b37;font:600 11px/1.4 Georgia,serif;letter-spacing:.21em}
+#godot-gallery .gg-heading h1{margin:0 0 6px;color:#203f32;font:700 clamp(29px,2.7vw,40px)/1.3 var(--serif)}
+#godot-gallery .gg-count{margin:0;color:#697568;font-size:13px;letter-spacing:.04em}
+#godot-gallery .gg-search{display:flex;align-items:center;gap:9px;flex:0 1 340px;min-width:min(100%,220px);height:44px;padding:0 16px;border:1px solid #dfe3d8;border-radius:24px;background:#f6f6f0;color:#748075}
+#godot-gallery .gg-search:focus-within{border-color:#79907b;background:#fffefa}
+#godot-gallery .gg-search input{width:100%;min-width:0;border:0;padding:0;outline:0;background:none;color:var(--ink);font-size:14px}
+#godot-gallery .gg-cats{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}
+#godot-gallery .gg-cats button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 13px;border:1px solid #e4e5db;border-radius:20px;background:#fffefa;color:#546256;font-size:13px;line-height:1;white-space:nowrap}
+#godot-gallery .gg-cats button:hover{border-color:#b9c6b3;background:#f0f3e9;color:var(--green)}
+#godot-gallery .gg-cats button.sel{border-color:var(--green);background:var(--green);color:#fffef7}
+#godot-gallery .gg-cats button small{font-size:11px;opacity:.72;font-variant-numeric:tabular-nums}
+#godot-gallery .gg-results-head{display:flex;align-items:baseline;gap:10px;margin:22px 0 13px}
+#godot-gallery .gg-results-head h2{margin:0;color:#203f32;font:700 22px/1.3 var(--serif);letter-spacing:.05em}
+#godot-gallery .gg-results-head span{color:#858f82;font-size:13px}
+#godot-gallery .gg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+#godot-gallery .gg-card{position:relative;min-width:0;overflow:hidden;border:1px solid #e4e5db;border-radius:14px;background:#fffefa;transition:border-color .18s,box-shadow .18s,transform .18s}
+#godot-gallery .gg-card:hover{border-color:#b8c4b1;box-shadow:0 8px 24px #35452f0c;transform:translateY(-2px)}
+#godot-gallery .gg-open{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;width:100%;padding:0;border:0;border-radius:0;background:none;color:inherit;text-align:left}
+#godot-gallery .gg-open:hover{color:inherit}
+#godot-gallery .gg-pic{display:grid;place-items:center;width:100%;aspect-ratio:1.55;min-height:104px;border-bottom:1px solid #eeefe6;background:radial-gradient(ellipse at 50% 66%,#fffef9,#f2f3e8);color:#53735b}
+#godot-gallery .gg-caption{display:flex;flex-direction:column;gap:2px;min-width:0;padding:11px 14px 13px}
+#godot-gallery .gg-caption strong{color:#263f34;font:700 17px/1.35 var(--serif);letter-spacing:.04em}
+#godot-gallery .gg-caption small{overflow-wrap:anywhere;color:#7c887a;font:12px/1.4 Georgia,serif}
+#godot-gallery .gg-caption em{overflow-wrap:anywhere;color:#6f7e6f;font-size:12px;font-style:normal}
+#godot-gallery .gg-caption code{overflow-wrap:anywhere;color:#939b90;font-size:11px}
+#godot-gallery .gg-card .heart{position:absolute;right:9px;top:9px;z-index:2;width:32px;height:32px;border-radius:50%;background:#fffef9d9}
+#godot-gallery .gg-empty{grid-column:1/-1;padding:66px 20px;color:#687562;text-align:center}
+#godot-gallery .gg-empty svg{margin:0 auto 12px}
+#godot-gallery .gg-empty h3{margin:0 0 5px;color:#294438;font:700 21px/1.4 var(--serif)}
+#godot-gallery .gg-empty p{margin:0;font-size:13px}
+
+/* Feature-detectable capture and the original details dialog layout. */
+#godot-gallery.is-inspecting::before{
+ content:"";position:fixed;inset:0;z-index:20;
+ background:rgba(18,43,34,.74);
+ -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+}
+#inspect.details[open]{
+ position:fixed;z-index:30;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+ display:grid;grid-template-columns:minmax(0,1.35fr) minmax(370px,1fr);grid-template-rows:minmax(0,1fr);
+ width:min(1050px,92vw);
+ height:min(735px,92dvh);
+ max-width:none;max-height:none;margin:0;padding:0;overflow:hidden;
+ border:0;border-radius:21px;background:#fffef9;color:var(--ink);
+ box-shadow:0 28px 120px #192d2638;
+}
+#inspect.details>.preview{min-width:0;min-height:0;height:auto}
+#inspect.details>.info{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cbd6c5 transparent}
+#inspect .preview>iframe{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;border:0;background:transparent}
+#inspect .preview>.loading{z-index:4;top:10%;left:0;width:100%;padding:0 14px;color:#71826a;font-size:13px;text-align:center;pointer-events:none}
+#inspect .preview[data-state=error]>.loading{color:#7c4b38}
+#inspect .preview>.loading button{pointer-events:auto}
+#inspect .controls{z-index:5;left:24px;bottom:19px;gap:8px}
+#inspect .controls>button{flex:none}
+#inspect .controls #capture,
+#inspect .controls #branch,
+#inspect .controls .light-toggle,
+#inspect .controls .reset-sun{width:auto;height:34px;padding:0 12px;border-radius:20px;font-size:13px;line-height:1;white-space:nowrap}
+#inspect .controls .reset-sun{padding:0 9px;font-size:12px;gap:4px}
+#inspect .controls .reset-sun span{display:inline}
+#inspect .controls .light-toggle[aria-pressed=true]{background:var(--green);color:#fff}
+#inspect .controls .light-toggle[aria-pressed=true]:hover{background:#37624c;color:#fff}
+#inspect .controls:has(.light-toggle[aria-pressed=true])>span{display:none}
+#inspect .controls button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+#inspect .controls button.on{background:var(--green);color:#fff}
+#inspect .levels{z-index:5;right:24px;bottom:18px;align-items:center;white-space:nowrap}
+#inspect .levels[hidden]{display:none}
+#inspect .levels .level-unavailable{display:inline-flex}
+#inspect .levels button:disabled{opacity:.42;cursor:not-allowed;color:#7c8679;text-decoration:line-through;text-decoration-thickness:1px}
+#inspect .levels button:disabled:hover{background:transparent;color:#7c8679}
+#inspect .info>.line:first-child .close{position:static;flex:none;width:34px;height:34px;border-radius:50%;color:#6c796b}
+#inspect .info>.line:first-child .close:hover{background:#eef2e7;color:var(--green)}
+#inspect .info .name h2{min-width:0;overflow-wrap:anywhere}
+#inspect .info .ids{min-width:0}
+#inspect .info .ids code{overflow-wrap:anywhere}
+#inspect .info .copy-id{flex:none;width:28px;height:28px;border-radius:7px;color:#6c826c}
+#inspect .info .copy-id:hover{background:var(--sage);color:var(--green)}
+#inspect .params-empty{margin:8px 0;color:#7d887a;font-size:13px}
+#inspect .row.unsupported{gap:10px;color:#7d887a}
+#inspect .row.unsupported span{flex:none}
+#inspect .row.unsupported output{flex:1;min-width:0;overflow-wrap:anywhere;color:#7d887a;font-size:13px;text-align:right}
+#inspect .row.unsupported small{flex:none;padding:1px 6px;border:1px solid #e0e4da;border-radius:5px;background:#f6f7f1;color:#8b9487;font-size:11px;line-height:1.5}
+#inspect .row.seed-row{gap:10px}
+#inspect .row.seed-row label{flex:none;width:72px;color:#515e51}
+#inspect .row.seed-row input[type=number]{width:95px;margin-left:auto;border:1px solid #e0e4da;border-radius:6px;background:#f5f6ef;padding:5px 9px;color:#7d887a;cursor:default}
+#inspect .row.seed-row .readonly-tag{flex:none;padding:1px 6px;border:1px solid #e0e4da;border-radius:5px;background:#f6f7f1;color:#8b9487;font-size:11px;line-height:1.5}
+#inspect .actions{flex-wrap:wrap}
+#inspect .actions .action-toggle{flex:0 0 auto;padding:0 12px;gap:6px}
+#inspect .actions .action-toggle[aria-pressed=true]{background:var(--sage);border-color:#b9c9b2;color:var(--green)}
+#inspect .original-link{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin-top:14px;color:#3f6a52;font-size:13px;overflow-wrap:anywhere}
+#inspect .original-link:hover{color:#9d602d;text-decoration:underline;text-underline-offset:3px}
+#inspect .credit{overflow-wrap:anywhere}
+#inspect #toast{position:fixed;z-index:120}
+
+/* Keep the controls and level capsule clear of each other as the preview narrows. */
+@container (max-width:708px){
+ #inspect .controls>span{display:none}
+}
+@container (max-width:625px){
+ #inspect .controls{gap:5px;left:12px}
+ #inspect .controls:has(#branch) button:is(#branch,#capture,.light-toggle,.reset-sun),
+ #inspect .controls button:is(#capture,.light-toggle,.reset-sun){padding:0 8px;font-size:12px}
+ #inspect .controls~.levels{right:12px}
+ #inspect .controls~.levels button{padding:0 9px;font-size:12px}
+ #inspect .controls:has(.light-toggle[aria-pressed=true])~.levels{top:8px;bottom:auto}
+}
+@container (max-width:575px){
+ #inspect .controls{left:10px;bottom:10px}
+ #inspect .levels{right:10px;bottom:10px}
+ #inspect .levels button{font-size:12px;line-height:28px;padding:0 10px}
+}
+@container (max-width:492px){
+ #inspect .levels{top:8px;right:10px;bottom:auto}
+}
+@container (max-width:380px){
+ #inspect .controls{gap:3px;left:6px;max-width:calc(100% - 12px);flex-wrap:wrap}
+ #inspect .controls button:is(#branch,#capture,.light-toggle,.reset-sun){padding:0 7px;font-size:12px}
+}
+
+@media (max-width:800px){
+ #godot-gallery .gg-library{padding:22px 14px 54px}
+ #godot-gallery .gg-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:11px}
+ #godot-gallery .gg-caption{padding:9px 10px 11px}
+ #godot-gallery .gg-caption strong{font-size:15px}
+ #godot-gallery .gg-pic{min-height:92px}
+ #inspect.details[open]{
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(170px,38dvh) minmax(0,1fr);
+  width:min(560px,calc(100vw - 16px));
+  height:min(92dvh,820px);
+  border-radius:18px;
+ }
+ #inspect.details>.preview{height:auto;min-height:0}
+ #inspect.details>.info{overflow-y:auto;overscroll-behavior:contain;padding:20px 22px 22px;scrollbar-width:thin;scrollbar-color:#cbd6c5 transparent}
+ #inspect .info>.line:first-child{position:sticky;top:-20px;z-index:1;margin:-20px 0 -6px;padding:20px 0 8px;background:#fffef9}
+ #inspect .controls{left:12px;bottom:10px;max-width:calc(100% - 24px);gap:5px;flex-wrap:wrap}
+ #inspect .controls>span{display:none}
+ #inspect .controls #capture,
+ #inspect .controls #branch,
+ #inspect .controls .light-toggle,
+ #inspect .controls .reset-sun{height:32px;padding:0 9px;font-size:12px}
+ #inspect .levels{top:10px;right:10px;bottom:auto}
+ #inspect .levels button{line-height:28px;padding:0 10px;font-size:12px}
+ #inspect .row{min-height:38px}
+ #inspect .info .name h2{font-size:25px}
+}
+@media (max-width:480px){
+ #godot-gallery .gg-search{flex-basis:100%}
+ #godot-gallery .gg-head{align-items:stretch}
+ #inspect.details>.info{padding:17px 17px 20px}
+ #inspect .info>.line:first-child{top:-17px;margin:-17px 0 -5px;padding:17px 0 8px}
+ #inspect .controls #capture,
+ #inspect .controls #branch,
+ #inspect .controls .light-toggle,
+ #inspect .controls .reset-sun{padding:0 8px}
+ #inspect .levels button{padding:0 8px}
+ #inspect .row input[type=range]{min-width:0}
+ #inspect .actions{gap:8px}
+ #inspect .actions button{font-size:12px}
+}
+@media (max-width:330px){
+ #inspect .controls{gap:3px}
+ #inspect .levels button{padding:0 6px}
+}
