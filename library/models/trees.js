@@ -6,5 +6,5 @@ import {trees} from '../../presets/风格化的树/trees.js'
 export const treeForms={
  longleaf:(a,p)=>longleaf({...p,height:p.canopy}),
  tree:(a,p)=>{forestTrees(()=>0,[treeRow({id:a.id,...p})])},
- signature:(a,p)=>{trees(true,a.part,p.seed)}
+ signature:(a,p)=>{trees(true,a.part,p.seed,a.foliage)}
 }

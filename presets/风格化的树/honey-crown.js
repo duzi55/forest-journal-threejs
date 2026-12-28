@@ -18,13 +18,14 @@ export function honeyCrown(asset,{height:h,radius:w,density,flush}){
  branchOwner(0)
  const foot=V(0,-.024,0)
  const phase=r(0,TAU),lean=axis(phase),slope=r(-.17,.21)
- const point=(t,bend)=>foot.clone().addScaledVector(lean,(bend+t*slope)*w).setY(foot.y+t*h)
+ const arch=asset.foliage==='honey'
+ const point=(t,bend)=>foot.clone().addScaledVector(lean,arch?h*(.137*bend+.272*t*slope):(bend+t*slope)*w).setY(foot.y+t*h)
  const girth=Math.min(h*r(.023,.034),w*.127),crotch=r(.135,.293)
- const swing=axis(phase+1.57).multiplyScalar(r(-.094,.104)*w)
+ const swing=axis(phase+1.57).multiplyScalar(r(-.094,.104)*(arch?.175*h:w))
  const stem=[point(-.008,0),point(.044,-.012),point(.119,.017),point(crotch,.046),
   point(crotch+.114,.042).addScaledVector(swing,.61),point(.49,-.048).add(swing),
   point(.61,-.079).add(swing),point(.74,-.017),point(.91,.046)]
- const taper=[1.44,1.13,1,.91,.74,.48,.34,.2,.041]
+ const taper=arch?[1.59,1.19,1,.925,.79,.586,.39,.21,.054]:[1.44,1.13,1,.91,.74,.48,.34,.2,.041]
  limb(stem.map((p,i)=>[p,girth*taper[i]]),11)
  for(let j=0;j<6;j++){
   const end=axis(phase+j*2.4).multiplyScalar(girth*r(2.7,4.1)).add(foot)
@@ -66,11 +67,19 @@ export function honeyCrown(asset,{height:h,radius:w,density,flush}){
   const start=lateral?leaders[i===3?0:i-5]:stem[j].clone().lerp(stem[j+1],r(.02,.58))
   const reach=w*(.72-.52*f*f)*r(.79,1.1)
   const end=point(.42+.49*f+r(-.06,.043),.028).addScaledVector(u,reach)
+  // In the open, scaffold branches rise out of the trunk, then arch
+  // outwards. Keep the low fans broader than the central leaders.
+  if(arch)end.addScaledVector(u,reach*(.134-.141*f))
   const knee=start.clone().lerp(end,r(.19,.32)).addScaledVector(v,r(-.074,.091)*w)
   knee.y+=r(-.004,.024)*h
   const fork=knee.clone().lerp(end,r(.3,.54)).addScaledVector(v,r(-.09,.11)*w)
   fork.y+=h*r(-.024,.019)
   const elbow=fork.clone().lerp(end,.53).addScaledVector(u,r(-.04,.08)*w)
+  if(arch){
+   knee.y+=h*.023*(1-f)
+   fork.y+=h*.047*(1-f)
+   elbow.y+=h*.031*(1-f)
+  }
   const thick=girth*(lateral?.29:.64-.39*f)
   limb([[start,thick],[knee,thick*.81],[fork,thick*.65],[elbow,thick*.37],[end,.014]],7)
   leaders.push(knee)
@@ -88,7 +97,7 @@ export function honeyCrown(asset,{height:h,radius:w,density,flush}){
   for(let j=0;j<7;j++){
    const b=a+j*2.4,off=axis(b)
    const tip=j?end.clone().addScaledVector(off,size*r(.68,1.26)):end
-   const up=j?r(-.69,1.08):0
+   const up=j?r(-.69,1.08)-(arch?.21*(1-f):0):0
    const span=j?size*r(.45,.74):size
    if(j){
     tip.y+=size*.64*up

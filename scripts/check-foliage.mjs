@@ -67,9 +67,11 @@ const source=`
   check(upper.width<(key==='ginkgo'?.96:.92)*lower.width,id+' lost its taper')
   // Stop below the first fork. Compare successive slope vectors so a
   // sharp bend back towards the foot cannot cancel out an earlier lean.
-  const sections=[lower,mid,upper],fork=slice(.32)
+  // The oak's buttress roots still cross the 7.5% slice. Use that
+  // slice to check the taper, then measure lean above the buttresses.
+  const sections=key==='oak'?[mid,upper]:[lower,mid,upper],fork=slice(.32)
   if(key!=='cherry')sections.push(key==='ginkgo'?fork:slice(.24))
-  const limit={ginkgo:.09,birch:.12,maple:.15,cherry:.2}[key]
+  const limit={ginkgo:.09,birch:.12,maple:.15,cherry:.2,oak:.14,'black-pine':.21}[key]
   let previous
   for(let i=1;i<sections.length;i++){
    const step=sections[i].center.clone().sub(sections[i-1].center)
@@ -218,11 +220,21 @@ const source=`
   check(light.transmission.value.every(v=>v===0),'tree stayed hidden')
   return {trees:grove.length,species:species.length,stamps:anchor.count,woodTriangles:wood.length/9,litter:litter.count,fade}
  }
+ // Sample the painted volume in both horizontal axes, independently of
+ // the angle of a particular gallery shot. Compare only default recipes.
+ function checkHabits(forms){
+  const {oak,apple,honey,silver,birch,pine,juniper,redwood}=forms
+  const coastal=forms['black-pine'],highPine=forms['sun-pine'],fir=forms['mist-fir']
+  check(coastal.span>1.35*pine.span&&coastal.depth+.18<pine.depth,'lost open black pine crown')
+  check(juniper.span<.8*pine.span&&juniper.depth>.76,'juniper lost its low upright fans')
+  check(honey.span>oak.span&&apple.span>silver.span&&silver.span>birch.span,'broadleaf silhouettes converged')
+  check(fir.depth>redwood.depth+.12&&highPine.span>redwood.span,'highland crowns converged')
+ }
  window.inspectTrees=async()=>{
   checkBirchStand()
   const variants=assets.filter(a=>a.foliage)
   const parents=new Set(variants.map(a=>a.baseId))
-  const masks=new Map(),small=new Map()
+  const masks=new Map(),small=new Map(),habits={}
   let closest=0,pair,trailClosest=0,trailPair,tiles=0
   for(const a of variants){
    const original=a.baseId&&await createAsset(a.baseId)
@@ -230,19 +242,35 @@ const source=`
    const before=earlier&&mask(earlier.atlas)
    const first=earlier&&earlier.shape.array.slice()
    const current=await createAsset(a.id)
-   if(byId[a.baseId]?.kind==='tree'&&a.foliage!=='apple'){
-    const wood=checkBark(current.content,[a.foliage])
-    if(['birch','maple','cherry','ginkgo'].includes(a.foliage))await checkCrownWidth(current,wood,a.foliage)
+   const trunk=current.content.children.find(o=>o.userData.treePart==='wood')
+   if(original&&a.foliage!=='longleaf'){
+    const wood=trunk.geometry.attributes.position.array
     const old=original.content.children.find(o=>o.userData.treePart==='wood').geometry.attributes.position.array
     check(wood.length!==old.length||wood.some((v,i)=>v!==old[i]),a.id+' only recoloured the wood')
    }
+   if(byId[a.baseId]?.kind==='tree'&&a.foliage!=='apple'){
+    const wood=checkBark(current.content,[a.foliage])
+    if(['birch','maple','cherry','ginkgo','oak','black-pine'].includes(a.foliage))await checkCrownWidth(current,wood,a.foliage)
+   }
+   if(a.foliage==='apple'){
+    check(trunk.userData.fruit.length===current.recipe.params.fruit,'missing fruit spurs')
+    for(const fruit of [0,72]){
+     const sparse=await createAsset(a.id,{density:.45,fruit})
+     const wood=sparse.content.children.find(o=>o.userData.treePart==='wood')
+     check((wood.userData.fruit?.length??0)===fruit,'fruit count changed with sparse foliage')
+     sparse.dispose()
+    }
+   }
    const {crown,atlas,shape,anchor,leafNormal}=read(current)
+   const size=new Box3().setFromBufferAttribute(anchor).getSize(V())
+   const height=current.bounds.getSize(V()).y
+   habits[a.foliage]={span:(size.x+size.z)/(2*height),depth:size.y/height}
    if(['oak','maple','ginkgo','cherry','birch'].includes(a.foliage))
     check(anchor.count<earlier.anchor.count,a.id+' lost its grouped crown')
    if(byId[a.baseId]?.kind==='tree')check(!crown.material.defines.ROOTED_SPRAYS,a.id+' exposes edge-on cards')
+   if(['oak','juniper','apple','black-pine'].includes(a.foliage))checkMixedTree(current)
    if(['oak','juniper','apple'].includes(a.foliage)){
     check(earlier.crown.material.defines.ROOTED_SPRAYS,a.baseId+' lost its fixed sprays')
-    checkMixedTree(current)
    }
    const one=mask(atlas)
    check(atlas.userData.brushType==='foliage/'+a.foliage,a.id+' uses a fallback atlas')
@@ -292,6 +320,7 @@ const source=`
     original.dispose()
    }else current.dispose()
   }
+  checkHabits(habits)
   const forms=['tree','signature','highland','longleaf','honeyCrown']
   const missing=assets.filter(a=>forms.includes(a.kind)&&!a.foliage&&!parents.has(a.id)).map(a=>a.id)
   return {count:variants.length,tiles,closest,pair,trailClosest,trailPair,missing}

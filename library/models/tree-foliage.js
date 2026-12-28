@@ -67,14 +67,14 @@ function groupPigment(crown){
  }
 }
 
-// Assemble a private copy from the old branch scaffold. Never mutate a
+// Pass the species to the wood generator as well as the leaf pass. Never mutate a
 // cached instance, a material in a live scene or the parent recipe.
 export function withFoliage(forms){
  return (asset,params,content)=>{
   const base=byId[asset.baseId]
   // treeRow resolves the parent form and carries the species key into
   // the wood pass. Dedicated trees already have their own scaffolds.
-  forms[base.kind](base.kind==='tree'?asset:base,params,content)
+  forms[base.kind](base.kind==='tree'?asset:{...base,foliage:asset.foliage},params,content)
   const crown=content.children.find(o=>o.userData.treePart==='crown')
   const trunk=content.children.find(o=>o.userData.treePart==='wood')
   const {anchor,leafNormal,radial,ink,shape,direction}=crown.geometry.attributes

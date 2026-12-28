@@ -72,3 +72,36 @@
 [spruce]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/picea_abies.txt
 [blue]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/picea_pungens.txt
 [kwanzan]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/prunus_serrulata.txt
+
+## 栎树、果树、柏松与营地树形
+
+下表按 Gilman 和 Watson 的佛罗里达大学 IFAS 园林树木资料核对枝干与生境。末栏沿用[同一高度段的树冠](#同一高度段的树冠)中美国城市 TS3 的筛选方法，列出树高 3–7 米的株数、冠宽与树高之比的中位数。小样本只供核对轮廓。
+
+| 素材 ID | 参照与生境 | 枝干、冠形和造型取舍 | 城市样本 |
+| --- | --- | --- | --- |
+| `tree.oak-ink` 栎树 | 依圆裂叶参考[北美白栎 *Quercus alba*][white-oak]，喜湿润、排水好的酸性土，可耐半荫。 | 主干较直，干基外扩，粗枝连接牢固，老枝渐垂。冠形可圆可呈锥形，取开阔地大树的宽圆冠。 | 3 株，0.53 |
+| `tree.apple-ink` 苹果树 | 同属参照[多花海棠 *Malus floribunda*][crabapple]，向阳、湿润且排水好。 | 密枝宽圆，枝端随龄下垂。行道树可整成单干。[品种间分枝差异大][malus]，低干外展是果树造型选择，砧木和修剪方式待核。 | *Malus* sp. 150 株，1.11 |
+| `tree.juniper-ink` 圆柏 | [*Juniperus chinensis* ‘Torulosa’][torulosa] 喜阳、耐旱，半荫下冠更疏。 | 幼时窄锥，随龄展开。可多干，侧枝略扭而直上。只借枝条上扬的走向，扭度限于该品种。 | 该品种待查 |
+| `tree.black-pine-ink` 黑松 | [日本黑松][japanese-black-pine]，资料及 TS3 记作 *Pinus thunbergiana*，耐盐雾，能生于向阳干沙地。 | 干常沿缓弧上扬，侧枝横展，有时超过主梢，形成多干偏冠。疏冠可留长短不同的枝台，不能仅凭偏冠反推风向。 | 莫德斯托 4 株，1.07 |
+| `tree.pine-ink` 青松 | 营地视觉原型，暂借同属[北美乔松 *Pinus strobus*][eastern-white-pine]。幼树耐半日遮荫，成树喜阳、湿润而排水好的壤土。 | 幼树通常单轴锥冠，多根水平枝在同一高度轮生，下枝可保留。借用分层骨架，针束数和树种待核。 | 15 株，0.54 |
+| `tree.silver-birch-ink` 橙叶白桦 | 按素材 ID 参考[垂枝桦 *Betula pendula*][silver-birch]，宜向阳、土壤湿润。 | 栽培可留单主梢，细枝随龄下垂，冠疏且呈不规则卵形至锥形。资料记秋黄，橙色沿用营地配色。 | 4 株，0.79 |
+| `tree.honey-crown-ink` 蜜色阔冠树 | 视觉原型未定属，借[榔榆 *Ulmus parvifolia*][chinese-elm]的树形。榔榆耐旱，可在全日照或半荫生长。 | 榔榆易多干，长枝向外拱起、梢端稍垂，冠圆或呈花瓶形。只借拱枝承托宽冠的形态，亲缘和蜜色来源待核。 | 42 株，0.97 |
+
+同高段的垂枝桦在 Tallo 中有 16 株，冠宽与树高之比的中位数为 0.27。两组样本的地点和生长条件不同，不能据此把营地与林内的冠幅差固定为一个倍数。
+
+[white-oak]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/quercus_alba.txt
+[crabapple]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/malus_floribunda.txt
+[malus]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/malus_spp.txt
+[torulosa]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/juniperus_chininsis.txt
+[japanese-black-pine]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/inus_thunbergiana.txt
+[eastern-white-pine]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/pinus_strobus.txt
+[silver-birch]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/betula_pendula.txt
+[chinese-elm]: https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/ulmus_parvifolia.txt
+
+## 高地针叶树
+
+- `tree.redwood-ink` 巨杉按 *Sequoiadendron giganteum* 的名称和厚树皮原型处理。[Quammen 报道中的巨杉个体](https://github.com/adobe-webplatform/Demo-for-National-Geographic-Forest-Giant/blob/af346458b407d027ecce03efa59b63720b637fe6/browser/src/index.html#L286-L343)基部粗壮，树冠包含很粗的大枝，[林火后林下透光有利于幼树](https://github.com/adobe-webplatform/Demo-for-National-Geographic-Forest-Giant/blob/af346458b407d027ecce03efa59b63720b637fe6/browser/src/index.html#L226)。资料中的古树与默认 26 米的素材阶段相距很远，只取根张、通直主轴和粗侧枝，未照搬尺寸或枝数。沿用的羽状短枝为画面设计，不能据此鉴定为巨杉或海岸红杉。
+- `tree.sun-pine-ink` 金芽松以 *Pinus sylvestris* 欧洲赤松作参照。[Gilman 和 Watson，ST-477](https://github.com/njhaus/find-me-trees2/blob/2a7412b84c59bc5dd40701a1997a52370644879f/server/data/raw/pinus_sylvestris.txt#L11-L18)描述树皮橙色，耐干燥和开敞地，树冠疏透、不对称。Tallo 树高 7–12 米的 5164 株冠宽高比中位数 0.417，四分位 0.271–0.556。以错落轮枝、外侧集中芽簇和露干表现，浅金色芽沿用笔刷。
+- `tree.mist-fir-ink` 雾蓝冷杉以 *Abies concolor* 白冷杉为冠形参照。Tallo 树高 11–20 米的 16 株冠宽高比中位数 0.295，四分位 0.261–0.347。该组都来自 reference_id 62 的美国森林健康监测。保留单轴尖顶、低位枝层和细长锥形轮廓，微翘的枝梢与蓝绿色为画面取舍，尚无当地林分的光、水实测。
+
+金芽松和雾蓝冷杉是素材名，只借用参照种形态。Tallo 沿用森径所述筛选和冠径定义，树高段含两端。单株冠径不约束每个视角的笔触边缘。
