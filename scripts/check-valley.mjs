@@ -292,8 +292,17 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const geology=terrain.geology
  require(geology?.count===terrain.position.count,'Missing deposition field')
  let creases=0,benches=0,fans=0,highJoints=0
+ // Count the headwall at the reference view. The index tail contains stale cells.
+ const cliffVertex=i=>terrain.ridge.getX(i)>2&&terrain.ridge.getZ(i)===0&&terrain.ridge.getW(i)===0
+ let cliffTriangles=0,cliffVertices=0
+ const indices=ridge.geometry.index,ridgeCount=Math.min(indices.count,ridge.geometry.drawRange.count)
+ for(let i=0;i<ridgeCount;i+=3)if(cliffVertex(indices.getX(i)))cliffTriangles++
  const rockPoint=new T.Vector3(),rockAxis=new T.Vector3()
  for(let i=0;i<geology.count;i++){
+  if(cliffVertex(i)){
+   cliffVertices++
+   require(Math.abs(rockAxis.fromBufferAttribute(terrain.normal,i).lengthSq()-1)<.001,'Invalid cliff normal')
+  }
   rockPoint.fromBufferAttribute(terrain.position,i)
   if(rockPoint.y<6||rockPoint.x>0||rockPoint.z> -120||rockPoint.z< -470)continue
   rockAxis.fromBufferAttribute(terrain.normal,i)
@@ -313,6 +322,8 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  }
  // Lower ledges alone used to satisfy this test after the white
  // study was flattened to a single height and normal per sample.
+ require(cliffTriangles>0&&cliffTriangles<=5500,'Headwall triangle budget '+cliffTriangles)
+ require(cliffVertices<cliffTriangles*1.25,'Excessive normal splits '+cliffVertices)
  require(highJoints>50,'Lost independent normals on the western headwall '+highJoints)
  require(creases>12&&benches>15&&fans>15,'Lost joints or sediment zones '+[creases,benches,fans])
  // A continuous steep shoulder selects bare rock across the right bend.
@@ -820,7 +831,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,benches,fans},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
+ return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,cliffTriangles,cliffVertices,benches,fans},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`

@@ -524,18 +524,21 @@ function uplands(ground,stain){
     float fracture=paintStep(.113,.053,seam.g+.41*seam.x);
     float wall=smoothstep(-.13,.93,face);
     float chisel=brokenPlane(face+.049*seam.y+.028*scree.y);
-    float sun=daylight*smoothstep(-.074,.945,mix(face,chisel,.79));
+    // A distant bed should read as one lit mass, not a highlight per chip.
+    float cliff=smoothstep(2.25,2.6,band)*(1.-smoothstep(0.,.45,soilCover));
+    float sun=daylight*smoothstep(-.074,.945,mix(face,chisel,.79-.5*cliff));
     float skyLight=smoothstep(.39,.88,n.y);
     float beamPower=sun*(.64+.36*skyLight);
     float plane=paintStep(.52,.074,n.y+.083*seam.x);
-    vec3 rock=vec3(.231,.341,.452)+.089*(n.y-.48)+.056*(plane-.5);
+    vec3 rock=vec3(.231,.341,.452)+.089*(n.y-.48)+.056*(plane-.5)*(1.-.57*cliff);
     rock+=.068*seam.x+.051*seam.y+.042*tooth+.047*stipple.x;
+    rock+=cliff*(.055*seam.x+.032*seam.y+.024*tooth);
     rock+=.059*fracture*(.63+dry+.49*weather)-.056*joint;
     rock+=vec3(.067,.062,.045)*weather*(.83+seam.x);
     rock-=vec3(.062,.068,.071)*erosion*(.92+.45*scree.x);
     rock+=beamPower*(vec3(.216,.207,.15)+vec3(.148,.116,.066)*weather);
     float lip=paintStep(.592,.058,face+.071*seam.x+.042*drag);
-    rock+=vec3(.162,.135,.078)*lip*sun*skyLight;
+    rock+=vec3(.162,.135,.078)*lip*sun*skyLight*(1.-.55*cliff);
     // Drainage and shelter control soil retention. Fresh rockfall
     // interrupts the turf just below a cliff, even on level ground.
     float wet=smoothstep(.04,.54,incision)*(1.-smoothstep(.57,.94,incision));

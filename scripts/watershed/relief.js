@@ -1,3 +1,4 @@
+export {beds,easternBench,jointFaces} from './headwall.js'
 import {rockFoot} from './scarp.js'
 import {BufferGeometry,BufferAttribute} from 'three'
 import {SimplexNoise} from 'three/addons/math/SimplexNoise.js'

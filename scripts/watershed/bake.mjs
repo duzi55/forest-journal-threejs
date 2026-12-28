@@ -1,10 +1,11 @@
 // Project the full resolution study onto the distant terrain grid. No
 // colours, normals, lighting or erosion solver are shipped with this data.
+import {MeshoptSimplifier} from 'meshoptimizer/simplifier'
 import {build} from 'esbuild'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const {outputFiles}=await build({entryPoints:['scripts/watershed/relief.js'],bundle:true,write:false,format:'esm',platform:'node'})
-const {watershed,streams}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'))
+const {watershed,streams,beds,easternBench,jointFaces}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'))
 const {geometry,area,roof}=watershed()
 const w=geometry.userData.rowLength,p=geometry.attributes.position
 const x0=-246,z0=-135,step=3,rows=[]
@@ -27,8 +28,41 @@ for(let z=z0;z<=159;z+=step){
  }
  rows.push(row)
 }
+// Collapse the welded study before splitting normals for shading. Each
+// bed stays independent, so a collapse cannot bridge two overlapping lips.
+await MeshoptSimplifier.ready
+let source=0,reduced=0,worst=0
+const cliffs=[...beds,...easternBench].map(bed=>{
+ const vertices=new Map(),xyz=[],indices=[]
+ for(const {corners} of jointFaces(bed)){
+  const face=corners.map(q=>{
+   if(!vertices.has(q)){
+    vertices.set(q,xyz.length/3)
+    xyz.push(q.p.x,q.p.y,q.p.z)
+   }
+   return vertices.get(q)
+  })
+  for(let j=2;j<face.length;j++)indices.push(face[0],face[j-1],face[j])
+ }
+ const [lod,error]=MeshoptSimplifier.simplify(Uint32Array.from(indices),Float32Array.from(xyz),3,
+  96*3,.65,['ErrorAbsolute','RegularizeLight'])
+ source+=indices.length/3
+ reduced+=lod.length/3
+ worst=Math.max(worst,error)
+ const used=new Map(),points=[]
+ const faces=Array.from(lod,i=>{
+  if(!used.has(i)){
+   used.set(i,points.length/3)
+   for(let k=0;k<3;k++)points.push(+xyz[3*i+k].toFixed(3))
+  }
+  return used.get(i)
+ })
+ return [bed[1],points,faces]
+})
+assert.ok(reduced>0&&reduced<=5500,'Headwall triangle budget '+reduced)
+console.log('Headwall triangles',source,'->',reduced,'max simplifier error',worst)
 const file='src/scenes/stump-valley/western-pass.json'
-const data=JSON.stringify({x0,z0,step,streams,rows}).replaceAll('],[','],\n[')+'\n'
+const data=JSON.stringify({x0,z0,step,streams,rows,cliffs}).replaceAll('],[','],\n[')+'\n'
 if(process.argv.includes('--check'))assert.equal(readFileSync(file,'utf8'),data,'Run node scripts/watershed/bake.mjs')
 else writeFileSync(file,data)
 console.log(rows.length*rows[0].length,'western pass samples')

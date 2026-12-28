@@ -1,5 +1,5 @@
 import {BufferAttribute} from 'three'
-import {beds,jointFaces} from '../../src/scenes/stump-valley/headwall.js'
+import {beds,jointFaces} from './headwall.js'
 const shells=beds.map(bed=>jointFaces(bed))
 // Project each polygon onto the drainage raster. A sloping apron of talus
 // builds up around its submerged foot and tapers away from the contact.
