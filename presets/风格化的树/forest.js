@@ -1,5 +1,5 @@
 import {paletteRow} from '../../src/lighting/light.js'
-import {scene,resetSeed,branchOwner,V,TAU,cos,sin,sqrt,floor,exp,r,max,min,solids} from '../../src/materials/batches.js'
+import {resetSeed,branchOwner,V,TAU,cos,sin,sqrt,floor,exp,r,max,min,solids} from '../../src/materials/batches.js'
 import {wood,pome,apple,barks} from './trees.js'
 import {renderMarks,canopyAtlas} from '../../src/materials/brush.js'
 
@@ -76,14 +76,34 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
     const tangent=u.clone().addScaledVector(norm,.32).normalize()
     norm.y+=.32
     norm.normalize()
-    const scale=form.dab?r(.81,1.48):r(1.02,1.34)
-    const tone=form.dab?bias+form.pigment+.077*lat+r(-.05,.05):bias+.038*lat+r(-.017,.017)
-    stamp(p,norm,size*scale,tone,tangent,0)
+    if(form.dab){
+     // Pull one sector of each pad towards its core. The overlapping
+     // tufts leave staggered windows through to the parent bough.
+     const notch=max(0,(cos(phi+seed+.65*lat)-.87)/.13)
+     p.lerp(center,.41*notch)
+     // Short, broken strokes at the perimeter. Use a subset of the
+     // existing marks so extra edge detail costs no extra instances.
+     const fringe=j%7===0&&radius>.87&&notch===0
+     if(fringe)p.addScaledVector(norm,.44*size)
+     const scale=r(.81,1.48)*(fringe?.59:1-.17*notch)
+     // Trapped light falls off inside both the pad and the crown.
+     // Move down the species ramp rather than multiplying it by black.
+     const edge=min(1,Math.hypot(p.x-foot.x,p.z-foot.z)/W)
+     const recess=.14*max(0,1-radius*radius)+.093*(1-edge)**2
+     const tone=bias+form.pigment+.077*lat+r(-.05,.05)-recess
+     stamp(p,norm,size*scale,tone,tangent,0)
+    }else stamp(p,norm,size*r(1.02,1.34),bias+.038*lat+r(-.017,.017),tangent,0)
     continue
    }
    if(needle&&form){
     // Needles read as a layer, with the needles at the tips silhouetted.
-    norm.y+=.48
+    if(form.tiers){
+     // Round the local branch pads around a common conical envelope.
+     const mantle=V(p.x-foot.x,0,p.z-foot.z).normalize()
+     mantle.y=.31
+     norm.multiplyScalar(.66).addScaledVector(mantle,.84)
+     norm.y+=.17
+    }else norm.y+=.48
     stamp(p,norm.normalize(),size*r(.82,1.32),bias+.048*lat+r(-.023,.023),u,1)
     continue
    }
@@ -153,10 +173,16 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
    for(let j=0;j<branches;j++){
     const angle=j*TAU/branches+phase+i*2.39+r(-.22,.22)
     const u=V(cos(angle),0,sin(angle)),v=V(-u.z,0,u.x)
-    const joint=t+r(-.014,.014),w=length*r(.71,1.14)
+    const drift=sin(phase+1.73*i+2.13*j)
+    const joint=t+r(-.014,.014)+(form?.023*drift:0)
+    // Shorten one sector on some whorls, leaving a notch between tiers.
+    const notch=form&&i%3!==1&&j===(i*3+1)%branches
+    const w=length*r(.71,1.14)*(notch?.54:form?1+.11*drift:1)
     const start=form?onStem(line,foot.y+joint*H):trunk(joint,lean)
     const lift=form?.lift??(silver?-.081:blue?.035:larch?.134:-.014)
-    const mid=start.clone().addScaledVector(u,w*.57).add(V(0,-w*(form?.sag??.12),0))
+    const droop=form?form.sag+.053*(1+drift):.12
+    const mid=start.clone().addScaledVector(u,w*.57).add(V(0,-w*droop,0))
+    if(form)mid.addScaledVector(v,.103*w*drift)
     const tip=start.clone().addScaledVector(u,w).add(V(0,w*(lift+r(-.106,.146)),0))
     limb([[start,w*.032],[mid,w*.02],[tip,.004]],false,4)
     const massH=(larch?.145:silver?.156:.176)*W*(1-.63*f)
@@ -222,13 +248,34 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
  }
  // Block in each crown from the ends of its main branches. The small
  // volumes break the contour without adding a wooden spoke per brush mark.
- function head(center,width,height,tone,tilt=.08){
+ function head(center,width,height,tone,tilt=.08,branch=null){
   const w=W*width,h=H*height
   mass(center,w,h,w*.92,phase,tilt,tone)
   for(let k=0;k<4;k++){
    const a=phase+TAU*k/4+r(-.29,.29),size=r(.42,.65)
    const q=center.clone().add(V(w*.76*cos(a),h*r(-.36,.38),w*.73*sin(a)))
+   // The lowest birch sprays arch back over their bough. Keep the
+   // gap below them, breaking the round clump at a bare branch tip.
+   if(branch&&k<2){
+    q.lerp(center,.7).addScaledVector(branch,-w*(k?.46:.99))
+    q.y+=h*(k?1.05:.45)
+   }
    mass(q,w*size,h*size,w*size*.89,a,tilt,tone+r(-.026,.036))
+  }
+ }
+ // Short buttress roots descend into the actual slope. Keep the first
+ // ring buried in the stem and each last ring under the soil surface.
+ function rootFlare(line,radius,birch){
+  const start=onStem(line,foot.y+radius*1.95)
+  for(let i=0;i<4;i++){
+   const a=phase+TAU*i/4+.23*sin(i*3.7)
+   const run=radius*(3.18+.55*cos(phase+5*i))
+   const point=(t,h)=>{
+    const x=foot.x+run*t*cos(a),z=foot.z+run*t*sin(a)
+    return V(x,ground(x,z)+radius*h,z)
+   }
+   limb([[start,radius*.68],[point(.32,.53),radius*.58],
+    [point(.64,.065),radius*.31],[point(1,-.21),radius*.057]],birch,6)
   }
  }
  function broadCrown(form){
@@ -242,41 +289,54 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
   }
   lean.clampLength(0,.54)
   const radius=H*form.girth
-  const line=[-.041,.038,.135,.23,.334,.45,.58,.69,.8,.912].map(t=>{
-   const x=form.lean*W*(t+.4*sin(7*t)),z=W*.047*sin(6*t+phase)
-   return [foot.clone().add(V(x,H*t,z)).addScaledVector(lean,W*t*1.48),radius*(1.059-t)*(t<.03?1.47:1)]
+  // Let adjacent birches lean away from one another without displacing
+  // their roots. Bound the lean as a fraction of height, even for wide trees.
+  const heading=.42*sin(phase),c=cos(heading),s=sin(heading)
+  const drift=birch?.016*sin(phase*2)-.086*lean.z:0
+  const line=form.stem.map(([t,x,z,taper])=>{
+   const f=max(0,t)
+   const offset=V(x*c-z*s+drift*f,t,x*s+z*c).addScaledVector(lean,f*.165)
+   return [foot.clone().addScaledVector(offset,H),radius*taper]
   })
   limb(line,birch,10)
+  rootFlare(line,radius,birch)
   const count=form.arms,turn=birch||fan?phase:.42*sin(phase)
   for(let i=0;i<count;i++){
    // The birch starts with two opposing low branches. Higher limbs
    // spiral around the leader to fill the crown from every angle.
-   const bearing=birch&&i<2?.65*sin(phase)+(i+1)*Math.PI:turn+i*2.4
+   const bearing=birch&&i<2?.22*sin(phase)-.27+(i+1)*Math.PI:turn+i*2.4
    const f=i/count,a=bearing+r(-.27,.27),u=V(cos(a),0,sin(a)),v=V(-u.z,0,u.x)
-   const level=form.base+f*form.range+r(-.032,.032)
+   const level=form.base+f*form.range+r(-.025,.025)
    const joint=level-form.rise*(1-.48*f)
    const start=onStem(line,foot.y+H*joint)
    const reach=fan?.44+.25*sin(3.9*f):birch?.8-.59*f*f:.91-.37*f
-   const length=W*reach*r(.83,1.08)
+   const length=W*reach*r(.83,1.08)*(birch&&i<2?1.1:1)
    const end=onStem(line,foot.y+H*level).addScaledVector(u,length)
    const mid=start.clone().lerp(end,form.knee).addScaledVector(v,form.turn*W*sin(phase+i))
-   mid.y+=H*form.bend
-   const elbow=mid.clone().lerp(end,.57).addScaledVector(v,-.053*W)
-   elbow.y+=H*(cherry?.026:birch?-.004:-.013)
-   const w=radius*(birch?.43:fan?.38:.65)*(1-.62*f)
-   limb([[start,w],[mid,w*.73],[elbow,w*.38],[end,w*.12]],birch,6)
+   const curl=sin(phase+2.7*i)
+   mid.y+=H*(form.bend+.024*curl)
+   const elbow=mid.clone().lerp(end,.56).addScaledVector(v,-.043*W)
+   elbow.y+=H*(cherry?.016:birch?-.008:-.022)
+   // Ease the branch out along the trunk before turning it towards
+   // the crown. The thick collar starts inside the parent stem.
+   const collar=start.clone().lerp(mid,.32)
+   collar.y+=H*form.rise*.086
+   const w=radius*(birch?.42:fan?.41:.55)*(1-.68*f)
+   limb([[start,w*1.19],[collar,w*.86],[mid,w*.57],[elbow,w*.27],[end,w*.058]],birch,7)
    // Low forks break away from a connected upper crown. The small
    // inside pad grows from the elbow, keeping the bole visible below.
-   const width=form.width*(birch?.61+.5*sin(3.9*f):1-.19*f)
-   const depth=form.depth*(1-.22*f),tone=r(-.057,.048)
-   head(end,width,depth,tone,form.tilt)
-   if(!birch||i>=4){
+   const breadth=birch?.73+.48*sin(3.75*f):1-.19*f
+   const width=form.width*breadth*(1+.087*curl)
+   const depth=form.depth*(1-.22*f)*(1-.12*curl),tone=r(-.057,.048)
+   const padWidth=width*(birch&&i<3?.92:1)
+   head(end,padWidth,depth,tone,form.tilt,birch&&i<2?u:null)
+   if(!birch||i>=3){
     const bud=mid.clone().lerp(elbow,.78).addScaledVector(v,W*width*.32)
     bud.y+=H*depth*.38
     mass(bud,W*width*.67,H*depth*.78,W*width*.57,a,.21,tone+.027)
    }
   }
-  head(line.at(-1)[0],form.width*(fan||birch?.76:1.09),form.depth,.055,form.tilt)
+  head(line.at(-1)[0],form.width*(fan?.76:birch?.97:1.09),form.depth,.055,form.tilt)
  }
  // A mature oak has a few weight-bearing limbs. Their ends carry whole
  // lobes of the crown, so there is no spoke or twig for each leaf.
@@ -456,13 +516,16 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
   id=branch.id;branchOwner(id);limb(branch.path,false,4)
  }
  branchOwner(null)
- solids(true,fruit.length?apple:null)
- if(rooted){
-  const trunk=scene.children.at(-1)
-  trunk.material.defines.RIGID_BOLE=1
-  if(modelOnly)trunk.userData.preserveStructure=true
+ const woodBatch=solids(true,fruit.length?apple:null)
+ if(atlas&&!modelOnly){
+  woodBatch.material.defines.WOODLAND_BARK=1
+  woodBatch.material.uniforms.treeFoot={value:grove.map(([,x,z])=>ground(x,z))}
  }
- if(fruit.length)scene.children.at(-1).userData.fruit=fruit
+ if(rooted){
+  woodBatch.material.defines.RIGID_BOLE=1
+  if(modelOnly)woodBatch.userData.preserveStructure=true
+ }
+ if(fruit.length)woodBatch.userData.fruit=fruit
  // Keep only local pigment, normals and crown offsets. The shader samples
  // the current light-space depth of this tree and all its neighbours.
  const offsets=[],ink=[],directions=[],shape=[],normals=[]

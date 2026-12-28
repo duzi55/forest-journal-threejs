@@ -43,9 +43,21 @@ export const shadowGLSL=`
  float leafLight(vec3 p,float radius){
   if(shadowScale==0.)return .6;
   vec3 q=(sunView*vec4(p,1.)).xyz*.5+.5;
+  #ifdef WOODLAND_AIR
+   // Silhouettes in the forest are cut from the actual leaf atlas.
+   // Average the same penumbra over eight rays to soften small sun steps.
+   vec2 ray=vec2(radius,0.);
+   float lit=0.;
+   for(int i=0;i<8;i++){
+    lit+=exp(-3.2*lightDepth(q,ray));
+    ray=mat2(.707107,.707107,-.707107,.707107)*ray;
+   }
+   return lit*.125;
+  #else
   vec2 d=vec2(radius,0.);
   vec4 z=vec4(lightDepth(q,d),lightDepth(q,-d),lightDepth(q,d.yx),lightDepth(q,-d.yx));
   return dot(exp(-z*3.2),vec4(.20))+.20*exp(-lightDepth(q,vec2(0.))*3.2);
+  #endif
  }
  #ifdef FADE_FINE_SHADOWS
   #include <packing>
@@ -63,7 +75,14 @@ export const shadowGLSL=`
   vec3 q=(sunView*vec4(p,1.)).xyz*.5+.5;
   // A field spanning hundreds of metres projects centimetres per texel.
   // Interpolate depth comparisons rather than depths across a silhouette.
-  if(shadowScale<.01){
+  #if defined(WOODLAND_GROUND) || defined(WOODLAND_BARK)
+   // Interpolate neighbouring comparisons as the fine leaf shadows
+   // cross the receiver. A raw five-tap mask steps by 20% per texel.
+   const bool filterShadow=true;
+  #else
+   bool filterShadow=shadowScale<.01;
+  #endif
+  if(filterShadow){
    vec2 grid=vec2(textureSize(crownMap,0));
    vec2 f=fract(q.xy*grid-.5);
    vec3 wx=vec3(1.-f.x,1.,f.x),wy=vec3(1.-f.y,1.,f.y);
@@ -172,6 +191,13 @@ export const lightGLSL=`
   #endif
   vec3 paint=wash(c,sun,leaf);
   paint*=1.-vec3(.32,.265,.16)*shade*(.35+.65*sky.x);
+  #ifdef WOODLAND_GROUND
+   paint*=mix(vec3(1.),mix(vec3(1.07,1.046,1.013),vec3(.81,.87,.978),shade),sky.x);
+  #endif
+  #ifdef WOODLAND_BARK
+   float fleck=smoothstep(.31,.82,facing)*(1.-shade);
+   paint*=mix(vec3(1.),mix(vec3(.91,.95,1.),vec3(1.29,1.19,1.04),fleck),sky.x);
+  #endif
   #ifdef MOUNTAIN_MIST
    if(leaf<.5)paint*=mix(vec3(.84,.92,1.),vec3(1.24,1.17,1.03),sun*sky.x);
   #endif

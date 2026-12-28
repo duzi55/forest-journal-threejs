@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import {options} from './options.mjs'
 
 const source=`
- import {Group} from 'three'
+ import {Box3,Group} from 'three'
  import {assets,byId} from './library/catalog.js'
  import {createAsset,disposeObject} from './library/create.js'
  import {leafBrush} from './library/models/leaf-brushes.js'
@@ -46,6 +46,55 @@ const source=`
   }
   check(seen.size===keys.length,'missing trunk or branches')
   return position.array
+ }
+ // Sample horizontal sections of the actual wood, independently of the
+ // number and spacing of the bark rings. Above the first fork the same
+ // measurement includes the spreading limbs.
+ function checkStem(asset,wood,key){
+  const {id,params:{height}}=asset.recipe
+  function slice(t){
+   const y=t*height,box=new Box3(),a=V(),b=V()
+   for(let i=0;i<wood.length;i+=9)for(let e=0;e<3;e++){
+    a.fromArray(wood,i+3*e)
+    b.fromArray(wood,i+3*((e+1)%3))
+    if((a.y>y)!==(b.y>y))box.expandByPoint(a.lerp(b,(y-a.y)/(b.y-a.y)))
+   }
+   check(!box.isEmpty(),id+' missing lower stem')
+   return {center:box.getCenter(V()),width:box.getSize(V()).length()}
+  }
+  const base=slice(.004),lower=slice(.075),mid=slice(.12),upper=slice(.19)
+  check(base.width>1.6*lower.width,id+' lost its root flare')
+  check(upper.width<(key==='ginkgo'?.96:.92)*lower.width,id+' lost its taper')
+  // Stop below the first fork. Compare successive slope vectors so a
+  // sharp bend back towards the foot cannot cancel out an earlier lean.
+  const sections=[lower,mid,upper],fork=slice(.32)
+  if(key!=='cherry')sections.push(key==='ginkgo'?fork:slice(.24))
+  const limit={ginkgo:.09,birch:.12,maple:.15,cherry:.2}[key]
+  let previous
+  for(let i=1;i<sections.length;i++){
+   const step=sections[i].center.clone().sub(sections[i-1].center)
+   const slope=V(step.x/step.y,0,step.z/step.y)
+   check(slope.length()<limit,id+' excessive lower stem lean')
+   if(previous)check(slope.distanceTo(previous)<.1,id+' abrupt change of stem direction')
+   previous=slope
+  }
+  if(key==='maple')check(lower.width>.08*height&&fork.width<1.2*lower.width,id+' lost stout trunk')
+  if(key==='cherry')check(fork.width>1.2*lower.width,id+' lost low fork')
+  if(key==='birch')check(lower.width<.067*height,id+' lost slender leader')
+  if(key==='ginkgo')check(fork.width<lower.width,id+' lost high fork')
+  return sections.map(section=>section.center)
+ }
+ // A wider solitary crown extends its boughs without pulling the lower
+ // trunk sideways. Stand competition is tested separately below.
+ async function checkCrownWidth(asset,wood,key){
+  const {id,params}=asset.recipe
+  const centers=checkStem(asset,wood,key)
+  const wide=await createAsset(id,{...params,radius:params.radius*1.35})
+  try{
+   check(wide.recipe.params.radius>params.radius,id+' did not widen')
+   const next=checkStem(wide,checkBark(wide.content,[key]),key)
+   check(centers.every((p,i)=>p.distanceTo(next[i])<1e-5),id+' crown width bent its stem')
+  }finally{wide.dispose()}
  }
  // Put the seeded specimen second. The maple has no deferred geometry,
  // so late passes such as juniper shoots use the same seed as in isolation.
@@ -124,6 +173,12 @@ const source=`
   const {crown,atlas,anchor,shape,leafNormal}=read({content:scene})
   const species=crown.userData.species
   const [cols,rows]=atlas.userData.grid
+  const depth=crown.customDepthMaterial
+  check(depth?.uniforms.brush?.value===atlas,'canopy shadow lost the woodland atlas')
+  const grid=depth.uniforms.grid?.value
+  check(grid?.x===cols&&grid.y===rows,'canopy shadow uses a different tile grid')
+  check(parts.some(o=>o.userData.treePart==='wood'&&o.material.defines.WOODLAND_BARK),'missing bark receiver')
+  check(scene.children.some(o=>o.material?.defines?.WOODLAND_GROUND),'missing ground receiver')
   const tiles=grove.map(()=>new Set())
   check(grove.length===light.transmission.value.length,'wolf and grove indices differ')
   check(species.length===new Set(planting.map(p=>p.id)).size,'shared leaf family')
@@ -177,6 +232,7 @@ const source=`
    const current=await createAsset(a.id)
    if(byId[a.baseId]?.kind==='tree'&&a.foliage!=='apple'){
     const wood=checkBark(current.content,[a.foliage])
+    if(['birch','maple','cherry','ginkgo'].includes(a.foliage))await checkCrownWidth(current,wood,a.foliage)
     const old=original.content.children.find(o=>o.userData.treePart==='wood').geometry.attributes.position.array
     check(wood.length!==old.length||wood.some((v,i)=>v!==old[i]),a.id+' only recoloured the wood')
    }

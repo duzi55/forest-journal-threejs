@@ -6,12 +6,42 @@
 // crown radius. Pigment sets the base tone before lighting the cluster.
 const broad={density:1.68,inset:.16,scatter:.82,pigment:.043}
 const conifer={density:.66,inset:.115,scatter:.87}
+// [height, lateral offset, depth, radius / basal radius]. The bole
+// grows upwards. Its small departures from vertical are in units of
+// tree height: widening a crown must not bend the trunk. The maple
+// changes leader once above the first fork, the ginkgo retains its axis.
+const mapleStem=[
+ [-.04,0,0,1.83],[.01,0,0,1.6],[.052,.002,.001,1.18],
+ [.117,.005,.002,1.02],[.19,.009,.003,.88],[.255,.015,.004,.82],
+ [.335,.024,.007,.71],[.403,.027,.013,.63],[.486,.022,.018,.52],
+ [.58,.019,.023,.42],[.666,.024,.03,.32],[.77,.029,.036,.21],[.928,.037,.04,.06]
+]
+const ginkgoStem=[
+ [-.04,0,0,1.74],[.01,0,0,1.38],[.047,-.0005,0,1.08],
+ [.12,-.001,.001,.99],[.19,-.002,.002,.94],[.285,-.003,.003,.85],
+ [.38,-.004,.004,.77],[.473,-.004,.005,.68],[.55,-.003,.005,.59],
+ [.64,-.001,.004,.49],[.748,.001,.003,.36],[.84,.002,.001,.21],[.96,.002,0,.055]
+]
+// Birch trunks lean slightly into available space. The lower fork of
+// the cherry spreads early and the larger limb continues that lean.
+const birchStem=[
+ [-.041,0,0,1.76],[.006,0,0,1.62],[.043,.001,.001,1.17],
+ [.108,.003,.002,1.04],[.177,.006,.003,.93],[.25,.009,.005,.78],
+ [.336,.011,.006,.69],[.432,.01,.005,.59],[.54,.008,.001,.49],
+ [.64,.009,-.003,.397],[.73,.012,-.005,.31],[.825,.014,-.004,.22],[.928,.016,-.002,.12]
+]
+const cherryStem=[
+ [-.04,0,0,1.92],[.009,-.001,0,1.64],[.042,-.004,-.001,1.25],
+ [.096,-.011,-.003,1.11],[.153,-.018,-.005,.97],[.207,-.023,-.006,.87],
+ [.278,-.031,-.004,.72],[.36,-.042,.001,.57],[.44,-.055,.007,.47],
+ [.53,-.074,.013,.36],[.63,-.081,.023,.26],[.75,-.08,.03,.16],[.928,-.078,.037,.05]
+]
 export const growth={
- maple:{...broad,arms:8,dab:.174,girth:.033,rough:.05,lean:.18,base:.52,range:.39,rise:.237,knee:.46,bend:.024,turn:.18,width:.44,depth:.112,tilt:.06},
- ginkgo:{...broad,arms:10,dab:.17,girth:.026,rough:.071,lean:-.033,base:.456,range:.45,rise:.175,knee:.29,bend:.037,turn:.05,width:.372,depth:.133,tilt:.65},
- birch:{...broad,arms:10,dab:.232,pigment:.15,girth:.018,rough:.06,lean:.116,base:.428,range:.521,rise:.154,knee:.51,bend:.012,turn:.092,width:.472,depth:.091,tilt:.14},
+ maple:{...broad,arms:8,dab:.174,girth:.033,rough:.05,stem:mapleStem,base:.52,range:.39,rise:.237,knee:.46,bend:.024,turn:.18,width:.44,depth:.112,tilt:.06},
+ ginkgo:{...broad,arms:10,dab:.17,girth:.026,rough:.071,stem:ginkgoStem,base:.456,range:.45,rise:.125,knee:.29,bend:.037,turn:.05,width:.372,depth:.133,tilt:.65},
+ birch:{...broad,arms:10,dab:.232,pigment:.15,girth:.018,rough:.06,stem:birchStem,base:.428,range:.521,rise:.154,knee:.51,bend:.012,turn:.092,width:.472,depth:.091,tilt:.14},
  oak:{density:.51,inset:.16,scatter:.82,girth:.059,rough:.089},
- cherry:{...broad,arms:7,dab:.169,girth:.029,rough:.034,lean:.085,base:.554,range:.348,rise:.292,knee:.5,bend:-.018,turn:.09,width:.535,depth:.134,tilt:.14},
+ cherry:{...broad,arms:7,dab:.169,girth:.029,rough:.034,stem:cherryStem,base:.554,range:.348,rise:.35,knee:.5,bend:-.018,turn:.09,width:.535,depth:.134,tilt:.14},
  fir:{...conifer,tiers:7,girth:.022,rough:.044,sag:.044,lift:-.038},
  spruce:{...conifer,tiers:8,girth:.021,rough:.076,sag:.215,lift:-.135},
  'blue-spruce':{...conifer,tiers:8,girth:.024,rough:.069,sag:.041,lift:.102},

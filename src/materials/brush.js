@@ -184,9 +184,22 @@ export function renderMarks(offsets,ink,directions,shape,brush,foliage=false,lay
      float radius=shape.x*length(modelMatrix[0].xyz)*.19;
      float lit=leafLight(world,radius);
      float level=ink.y+lit*${layered?'.36':'.375'}+.108*facingLight+side*${layered?'.228':'.197'};
+     #ifdef WOODLAND_AIR
+      // The outer tuft can catch the sun or transmit it from behind.
+      // Evaluate the response on each real 3D normal, not on card UVs.
+      vec3 eye=isOrthographic?vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z):normalize(cameraPosition-world);
+      float grazing=1.-abs(dot(axis,eye));
+      float edge=smoothstep(.38,1.04,length(radial));
+      float transmit=max(0.,-dot(eye,beam))*(.6+.4*grazing);
+      float amber=lit*edge*(.09*max(0.,facingLight)*grazing+.13*transmit);
+      level+=amber;
+     #endif
      float band=level*9.;
      float paint=(floor(band)+smoothstep(.13,.87,fract(band)))*.11;
      col=dye(ink.x,paint+ink.z);
+     #ifdef WOODLAND_AIR
+      col+=amber*vec3(.42,.24,.034);
+     #endif
      #ifdef LEAF_CLUSTER
       vec3 tangent=normalize(cross(abs(axis.y)>.98?vec3(1.,0.,0.):vec3(0.,1.,0.),axis));
       slopeLight=vec2(dot(beam,tangent),dot(beam,cross(axis,tangent)));
@@ -281,7 +294,12 @@ export function renderMarks(offsets,ink,directions,shape,brush,foliage=false,lay
     mat2 twist=mat2(cos(a),sin(a),-sin(a),cos(a));
     if(direction.w<0.){
      vec2 xz=twist*vec2(local.x,-local.y);
-     p+=modelViewMatrix*vec4(xz.x,dot(xz,direction.xz),xz.y,0.);
+     vec3 surface=vec3(xz.x,dot(xz,direction.xz),xz.y);
+     p+=modelViewMatrix*vec4(surface,0.);
+     #ifdef WOODLAND_GROUND
+      // Sample the sun at the point on the slope, not once per dab.
+      world=(modelMatrix*vec4(place+surface,1.)).xyz;
+     #endif
     }else{
      local.x*=mix(1.,.65+.35*length(d),direction.w);
      p.xy+=twist*local;

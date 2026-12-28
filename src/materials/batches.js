@@ -96,6 +96,10 @@ export function solids(branches=false,fruitRamp=null){
    ${branches?occlusionVertex+dyeGLSL+'uniform vec3 beam;':''}
    attribute vec3 color;
    attribute float flex;
+   #ifdef WOODLAND_BARK
+    uniform float treeFoot[32];
+    varying vec2 barkLight;
+   #endif
    varying vec3 ink;varying float stone;varying vec3 world;
    #ifdef FRUIT_ROW
     varying vec3 peel;
@@ -107,6 +111,9 @@ export function solids(branches=false,fruitRamp=null){
     ${branches?'hideTree=transmission[int(flex)];p+=treeBend(p);vec3 axis=normalize((vec4(normalMatrix*normal,0.)*viewMatrix).xyz);ink=dye(color.r,color.g+color.b*dot(axis,beam));':`if(flex>0.){
      p+=bladeBend(p,flex);
     }`}
+    #ifdef WOODLAND_BARK
+     barkLight=vec2(world.y-treeFoot[int(flex)],dot(axis,beam));
+    #endif
     #ifdef FRUIT_ROW
      peel=abs(color.r-float(FRUIT_ROW))<.5?axis:vec3(0.);
     #endif
@@ -123,12 +130,23 @@ export function solids(branches=false,fruitRamp=null){
     }`:''}
 
    varying vec3 ink;varying float stone;varying vec3 world;
+   #ifdef WOODLAND_BARK
+    varying vec2 barkLight;
+   #endif
    #ifdef FRUIT_ROW
     varying vec3 peel;
    #endif
    void main(){
     ${branches?'revealWolf();':''}
-    gl_FragColor=vec4(illuminate(ink,world,0.,.68),1.);
+    #ifdef WOODLAND_BARK
+     // Diffuse meadow bounce fades above the roots. The crown depth
+     // sampled in illuminate controls the sunlight on the upper bark.
+     float bounce=(1.-smoothstep(.09,1.36,barkLight.x))*sky.x;
+     vec3 barkInk=ink+vec3(.023,.026,.009)*bounce;
+     gl_FragColor=vec4(illuminate(barkInk,world,0.,barkLight.y),1.);
+    #else
+     gl_FragColor=vec4(illuminate(ink,world,0.,.68),1.);
+    #endif
     #include <colorspace_fragment>
     ${branches?`
     #ifdef FRUIT_ROW
@@ -194,6 +212,7 @@ export function solids(branches=false,fruitRamp=null){
  mesh.userData.fixed=true;scene.add(mesh)
  draftIds.length=0
  axes.length=pos.length=colors.length=flex.length=0
+ return mesh
 }
 // Two-sided rigid props share one world-space solar response. The same
 // geometry is available to the sun's depth pass in previews and scenes.
