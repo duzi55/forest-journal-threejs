@@ -174,8 +174,13 @@ async function inspect({T,rivenStump,light,setHour,setSunDirection,treeShadows,d
      check(bottom<.05&&top>.1,'Floating or buried log '+[seed,detail,x,bottom,top])
     }
    }
+   const relief=part.material.uniforms.paintAtlas?.value
    if(variant==='hero'){
     const [solid,strokes]=object.children
+    check(relief?.source===material.uniforms.paintAtlas.value.source&&relief!==material.uniforms.paintAtlas.value,
+     'Stroke relief should be cached across trees with independent lifetimes')
+    check(relief.source===strokes.material.uniforms.paintAtlas.value.source&&relief.generateMipmaps&&
+     relief.wrapS===T.RepeatWrapping&&relief.wrapT===T.RepeatWrapping,'Unfiltered or mismatched fibre strokes')
     const brushes=strokes.geometry,attrs=brushes.attributes
     check(brushes.isInstancedBufferGeometry&&brushes.instanceCount>0&&!strokes.userData.solidOccluder,'Dry brush batch')
     check(solid.material.uniforms.ink.value.source===strokes.material.uniforms.ink.value.source,'Different pigment for tips')
@@ -203,13 +208,16 @@ async function inspect({T,rivenStump,light,setHour,setSunDirection,treeShadows,d
      const ref=geometry.attributes.position.array
      check(ref.length===p.array.length&&p.array.every((v,i)=>v===ref[i]),'Unstable seed')
     }
-   }
+   }else check(!relief,'Distant wood should not load hero strokes')
    const map=part.material.uniforms.ink.value,shared=material.uniforms.ink.value
    check(map!==shared&&map.source===shared.source,'Independent lifetime and shared ink')
    disposeObject(object);report.cases++
   }
  }
+ let freed=0
+ for(const part of root.children)part.material.uniforms.paintAtlas.value.addEventListener('dispose',()=>freed++)
  shadows.attach(null);disposeObject(root)
+ check(freed===2,'Unreleased stroke atlas on solid wood or brush tips')
  const samples=[]
  for(let i=0;i<20;i++){
   const object=rivenStump({variant:['hero','snag','log'][i%3],seed:214+i,detail:.51})

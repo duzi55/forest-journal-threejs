@@ -43,6 +43,57 @@ export function brushes(){
  source=new T.CanvasTexture(paper)
  return source.clone()
 }
+// A dry stroke leaves both pigment (R) and a change in fibre slope
+// across / along the grain (GB). No light direction enters this sheet.
+// Replay clusters that cross an edge with the same seed on both sides.
+let sheet
+export function rivenStrokes(){
+ if(sheet)return sheet.clone()
+ const paper=document.createElement('canvas'),size=1024
+ paper.width=paper.height=size
+ const c=paper.getContext('2d'),pick=random(2863)
+ c.fillStyle='rgb(128,128,128)'
+ c.fillRect(0,0,size,size)
+ const ink=(p,s,t)=>'rgb('+[p,s,t].map(x=>Math.round(128+127*x)).join(',')+')'
+ function cluster(seed){
+  const r=random(seed),stroke=dryStroke(c,0,0,1,3,r)
+  c.rotate(Math.PI*.5+r(-.21,.21))
+  const len=r(82,215),w=r(.124,.32)*len,hand=r()<.5?1:-1
+  const pigment=r(-.62,.52),slope=r(-.81,.81),tilt=r(-.54,.54)
+  stroke(0,0,len,w,0,ink(pigment,slope,tilt),.84)
+  stroke(.19*len,hand*w*.42,.68*len,.31*w,r(-.24,.24),ink(.47*pigment,-slope,tilt),.91)
+  // Backstroke at the short end of the load. Keep open wood between groups.
+  for(let j=0;j<3;j++){
+   stroke(r(-.54,-.18)*len,hand*r(-.67,.23)*w,r(.11,.38)*len,r(.09,.38)*w,
+    hand*r(.03,.57),ink(pigment+r(-.29,.21),slope*.68,r(-.89,.89)),r(.66,1))
+  }
+  if(r()>.28)return
+  // Recessed check with two turned lips and a tapering split.
+  c.translate(.12*len,-.32*hand*w)
+  c.scale(len*r(.36,.92),hand*r(3.4,8.3))
+  const facet=(tint,points)=>{
+   c.fillStyle=tint
+   c.beginPath()
+   for(const [x,y] of points)c.lineTo(x,y)
+   c.closePath();c.fill()
+  }
+  facet(ink(-.47,.98*hand,.28),[[-.68,.1],[-.3,-1.1],[-.22,-.9],[.37,.14],[-.11,.17]])
+  facet(ink(.54,-.83*hand,-.17),[[-.43,.13],[-.08,.22],[.52,-.69],[.11,.48],[-.18,1.21]])
+  facet(ink(-.98,.31*hand,.14),[[-.61,-.09],[-.25,-.54],[-.08,.01],[.48,-.56],[-.14,.64],[-.31,.16]])
+  facet(ink(-.79,.81*hand,.19),[[-.23,.32],[-.15,.44],[.04,1.47]])
+ }
+ for(let i=0;i<117;i++){
+  const x=pick(0,size),y=pick(0,size)
+  for(const u of [x,x<size/2?x+size:x-size])for(const v of [y,y<size/2?y+size:y-size]){
+   if(u< -192||u>size+192||v< -288||v>size+288)continue
+   c.save();c.translate(u,v);cluster(i*173+5821);c.restore()
+  }
+ }
+ sheet=new T.CanvasTexture(paper)
+ sheet.wrapS=sheet.wrapT=T.RepeatWrapping
+ sheet.anisotropy=4
+ return sheet.clone()
+}
 // Staggered centres in the physical volume of the tree. Each tip is
 // evaluated in the fibre frame at the point of contact. Absolute size
 // never depends on the number or spacing of rings in the bark.
@@ -121,18 +172,18 @@ export function edgeStrokes(geometry,seed,quality){
    s.crossVectors(face,d)
    if(s.lengthSq()<.0001)continue
    s.normalize()
-   const scatter=h<2.63&&face.y>-.12&&r()<.29
-   const length=min(.163+1.22*sqrt(area),h<4.6?r(.411,1.21):r(.655,1.724))
-   const roll=scatter?r(-1.51,1.51):r(-.42,.42)
+   const scatter=h<1.46&&face.y>.36&&r()<.17
+   const length=min(.137+1.08*sqrt(area),h<4.6?r(.28,.78):r(.655,1.42))
+   const roll=scatter?r(-.91,.91):r(-.28,.28)
    d.crossVectors(s,face).applyAxisAngle(face,roll)
    s.crossVectors(face,d)
    const tilt=r(-.148,.182)
-   const width=length*(scatter?r(.43,.82):r(.271,.581))
-   f.copy(d).addScaledVector(face,r(-.067,.069)).multiplyScalar(length)
+   const width=length*(scatter?r(.27,.49):r(.145,.375))
+   f.copy(d).addScaledVector(face,r(-.036,.036)).multiplyScalar(length)
    s.addScaledVector(face,tilt).normalize().multiplyScalar(width)
    const above=wood.getX(i)*(1-u-v)+wood.getX(j)*u+wood.getX(k)*v
    if(above<.09+.5*(abs(f.y)+abs(s.y)))continue
-   o.addScaledVector(face,r(.003,.014)*length)
+   o.addScaledVector(face,r(.002,.008)*length)
    centres.push(o.x,o.y,o.z)
    along.push(f.x,f.y,f.z)
    across.push(s.x,s.y,s.z)
