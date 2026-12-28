@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {drainage,escarpment,outcrops} from './strata.js'
 import {scene} from '../../materials/batches.js'
 import {light,washGLSL} from '../../lighting/light.js'
 import {valleyLight} from '../../materials/valley.js'
@@ -152,17 +153,17 @@ const shoulders=[
  ],
  [
   [-.7303,.1346],[-.514,.126],[-.477,.105],[-.433,.111],[-.4,.117],
-  [-.381,.121],[-.344,.112],[-.317,.109],[-.302,.102],[-.279,.103],
-  [-.261,.111],[-.226,.105],[-.205,.101],[-.191,.099],[-.16,.093],
+  [-.381,.121],[-.354,.116],[-.344,.117],[-.333,.11],[-.318,.108],[-.31,.103],[-.279,.103],
+  [-.261,.111],[-.245,.11],[-.238,.106],[-.224,.107],[-.205,.101],[-.191,.099],[-.16,.093],
   [-.151,.091],[-.146,.085],[-.118,.079],[-.09,.061],[-.071,.062],
   [-.034,.047],[.009,.026],[.0996,.0251],[.1571,.0172],[.2719,-.0013],[.3498,.0089],[.3805,.0189],
   [.4196,.0275],[.4368,.0433],[.4505,.0439],[.476,.0537],[.5043,.0546],[.5287,.0723],
   [.5483,.0698],[.5671,.0747],[.583,.074],[.6048,.0816],[.6153,.081],[.7482,.1052]
  ],
  [
-  [-.7335,.1349],[-.547,.141],[-.486,.147],[-.445,.139],[-.41,.135],
-  [-.388,.145],[-.351,.147],[-.334,.141],[-.305,.139],[-.27,.137],
-  [-.245,.122],[-.224,.114],[-.178,.105],[-.138,.087],[-.102,.083],
+  [-.7335,.1349],[-.547,.141],[-.486,.147],[-.445,.139],[-.424,.138],[-.411,.14],[-.41,.135],
+  [-.389,.14],[-.359,.147],[-.349,.144],[-.336,.149],[-.323,.147],[-.31,.138],[-.292,.137],[-.27,.137],
+  [-.245,.122],[-.231,.121],[-.224,.114],[-.201,.112],[-.194,.106],[-.178,.105],[-.138,.087],[-.102,.083],
   [-.083,.076],[-.075,.069],[-.033,.062],[.013,.048],[.06,.029],[.1232,.0133],[.2343,.0159],[.2948,-.0022],[.3577,.0301],
   [.4064,.0457],[.4483,.0562],[.4666,.0713],[.4959,.072],[.5244,.0842],[.5361,.0961],
   [.5602,.098],[.5671,.1121],[.6014,.1159],[.6127,.1236],[.7503,.1481]
@@ -186,13 +187,13 @@ function ridgeForm(a,k){
  const foothill=k===0?.002*cos(31*a)+.0016*sin(21*a+1.13):0
  const opening=smooth(a,-.73,-.54)*(1-smooth(a,.01,.16))
  const hollow=k>2?-.031*(1-smooth(a,-.17,.28))*(1-opening):0
- const peak=slope(a,k)
+ const peak=slope(a,k)-(.007+.004*(k===2))*drainage(a,k,1)
  // The long step of a broken ridge survives the aerial wash. Fine
  // chips decrease in amplitude on successive mountain chains.
  const notch=(.0052*Math.abs(sin(53*a+2*k))-.0035*Math.abs(cos(112*a-k))+
   .0025*sin(24*a-1.7*k))*(k===0?.4:k>2?.68:1)
  const bluff=smooth(a,-.68,-.48)*(1-smooth(a,-.061,.12))
- const chips=1-.42*bluff
+ const chips=1-.47*bluff
  const height=10+radius*(peak+(lip+notch)*chips+foothill+hollow)
  // The scree at the toe averages the narrow cracks in the summit.
  // Keep the cuts sharp at the skyline without dragging them down the wall.
@@ -212,7 +213,7 @@ function strata(u,fault){
 // The ridges run into the meadow in oblique spurs, each defined by
 // stations along its crest [z,x,elevation,left run,right run]. Let their
 // sides sink into the actual triangle surface, outside the flight bounds.
-function foothills(points,bands,ids,heightAt){
+function foothills(points,bands,ids,heightAt,rockwork){
  function spur(stations,phase){
   const across=57
   let row=0
@@ -222,29 +223,48 @@ function foothills(points,bands,ids,heightAt){
    for(let j=i===1?0:1;j<=count;j++,row++){
     const t=j/count
     const [z,center,crest,left,right]=a.map((value,k)=>lerp(value,b[k],t))
-    const meander=1.12*sin(.239*z+phase)+.68*cos(.443*z-phase)+.21*sin(1.31*z)
+    const meander=.36*sin(.239*z+phase)+.24*cos(.443*z-phase)
+    const shelf=.206+.12*sin(.176*z+phase)
+    const split=.61+.084*cos(.096*z+phase)
+    const fault=.32+.159*cos(.115*z-phase)
     for(let s=0;s<across;s++){
-     const u=2*s/(across-1)-1,dist=Math.abs(u)
-     const x=center+meander+u*(u<0?left:right)
+     // Place samples on both sides of each bevel, even where a
+     // rock bench narrows down to a few metres.
+     const jx=s-(across-1)/2,d=Math.abs(jx)
+     const q=d<6?d*shelf/6:d<9?shelf+.037*(d-6)/3:
+      d<17?lerp(shelf+.037,split,(d-9)/8):d<20?split+.063*(d-17)/3:lerp(split+.063,1,(d-20)/8)
+     const x=center+meander+q*(jx<0?-left:right)
      const ratio=Math.min(1,164/-z,96/Math.abs(x))
      const edge=heightAt(T.MathUtils.clamp(x*ratio,-96,96),Math.max(-164,z*ratio))
      const r=Math.hypot(x,z),rim=r*ratio,summit=ridgeForm(Math.atan2(x,-z),0)
      const outer=T.MathUtils.clamp((r-rim)/(summit.radius-rim),0,1)
      const join=lerp(edge,summit.base,outer)
-     const ground=lerp(edge,-9,smooth(-z,164,217))-.64-9*smooth(r-rim,0,25)*smooth(dist,.73,1)
-     // A long backslope, a broken turf lip and two short outcrops.
-     // Vary the runs along the crest so the scarps die into the soil.
-     const d=dist+.027*sin(.18*x+.23*z)*dist*(1-dist)*4
-     const shoulder=.14+.055*cos(.142*z+phase)+.062*sin(.087*z-phase)
-     const bench=.57+.076*cos(.17*z+phase)+.083*sin(.058*z)
-     const run=.073+.043*sin(.134*z+phase)
-     const fall=(a,b)=>T.MathUtils.clamp((d-a)/(b-a),0,1)
-     const ledge=.26+.15*sin(.113*z+phase)
-     const cut=.13*fall(0,shoulder)+ledge*fall(shoulder,shoulder+run)+
-      .12*fall(shoulder+run,bench)+.17*fall(bench,bench+.089)+(.58-ledge)*fall(bench+.089,1)
-     const taper=1-lerp(.68*d+.32*d*d,cut,smooth(z,-229,-182))
-     const chip=.18*sin(.41*x+.11*z)+.16*cos(.22*x-.73*z)+.14*sin(.61*x+.17*z)+.09*cos(1.08*x+.83*z)
+     const ground=lerp(edge,-9,smooth(-z,164,217))-.64-9*smooth(r-rim,0,25)*smooth(q,.73,1)
+     const ramp=(a,b)=>T.MathUtils.clamp((d-a)/(b-a),0,1)
+     const exposure=.2+.8*smooth(Math.abs(z+157+phase),1.7,14)
+     const bevel=(jx>0?fault:.49-fault*.76)*exposure
+     const lip=.055*ramp(0,6)+bevel*ramp(6,9)+.09*ramp(9,17)
+     const crumble=.042+.143*smooth(Math.abs(z+149-1.6*phase),1,12)
+     const fall=lip+crumble*ramp(17,20)+(.855-crumble-bevel)*ramp(20,28)
+     const along=z+.32*(x-center)+phase
+     const notch=Math.max(0,1-Math.abs(along+175)/7,1-Math.abs(along+140)/5.7,1-Math.abs(along+158)/3.7)
+     const groove=notch*(.082+.11*ramp(1,9))*(1-ramp(16,28))
+     const taper=1-lerp(q,fall+groove,smooth(z,-236,-198))
+     const chip=.13*sin(.41*x+.11*z)+.094*cos(.22*x-.73*z)
      const y=lerp(ground,crest+chip,taper)
+     const talus=exposure*ramp(7,10)*(1-ramp(10,15))+
+      crumble*4*ramp(18,21)*(1-ramp(21,26))
+     // The prevailing wind comes from the west. Measure the upwind
+     // horizon over the same cross-section, before adding this vertex.
+     let shelter=0
+     for(let offset=3;offset<=s&&offset<=18;offset+=3){
+      const j=points.length-3*offset
+      const run=x-points[j]
+      if(run>18)break
+      shelter=Math.max(shelter,(points[j+1]-y)/run)
+     }
+     const lipSoil=1-ramp(4,7)+.68*ramp(9,13)*(1-ramp(15,17))
+     rockwork.push(notch,talus,.53*lipSoil+.47*smooth(shelter,.11,.59))
      const p=points.length/3
      points.push(x,y,z)
      const raised=smooth(y-join,.18,3.25+outer*3.8)
@@ -255,8 +275,8 @@ function foothills(points,bands,ids,heightAt){
   }
  }
  spur([[-254,-157,-12,57,63],[-229,-139,14,53,64],[-204,-112,14.7,49,53],[-196,-105,13.02,47,52],
-  [-186,-91,13.27,43,48],[-179,-84,13.64,42,49],[-172,-82,12.64,36,42],
-  [-166,-78,11.28,29,38],[-162,-74,12.17,29,34],[-154,-68,10.78,31,32],[-145,-63,8.84,31,37],
+  [-186,-91,13.27,43,48],[-181,-86,14.74,42,49],[-178,-84,14.23,40,48],[-175,-83,12.98,40,45],[-172,-82,12.24,36,42],
+  [-166,-78,11.28,29,38],[-162,-74,12.17,29,34],[-155,-69,11.64,31,32],[-153,-67,9.98,31,34],[-145,-63,9.43,31,37],
   [-140,-56,8.27,27,31],[-133,-50,6.72,27,24],[-124,-43,4.85,19,17],[-120,-39,2.81,14,18],[-116,-34,-2,13,19]],2.6)
  spur([[-234,-89,-12,42,72],[-207,-76,8.86,41,56],[-193,-62,9.24,34,45],
   [-187,-55,9.02,26,35],[-179,-51,8.72,24,29],[-171,-43,6.01,23,34],
@@ -277,6 +297,7 @@ function uplands({mesh,heightAt},stain){
  for(let j=0;j<h;j++)rim.push(j*(w+1)+w)
  for(let i=w;i>0;i--)rim.push(h*(w+1)+i)
  for(let j=h;j>0;j--)rim.push(j*(w+1))
+ const rockwork=new Array(rim.length*3).fill(0)
  const columns=[]
  for(const [slot,at] of rim.entries()){
   const x=p.getX(at),z=p.getZ(at),y=p.getY(at)
@@ -311,7 +332,7 @@ function uplands({mesh,heightAt},stain){
  // Walk outward through the near plateau, the two western escarpments
  // and the cooler walls on the opposite side of the valley.
  const rows=[.018,.042,.083,.128,.192,.267,.361,.472,.587,.705,.782,.835,.873,.898,.928,.969,1]
- for(let k=1;k<=4;k++)for(const t of [.083,.153,.243,.326,.422,.518,.579,.671,.749,.792,.85,.892,.928,.957,.976,1])rows.push(k+t)
+ for(let k=1;k<=4;k++)for(const t of [.083,.153,.243,.326,.422,.518,.579,.671,.739,.749,.781,.792,.806,.85,.884,.892,.913,.928,.94,.957,.976,.985,1])rows.push(k+t)
  rows.push(5.28)
  for(const [index,{x,y,z,slot}] of samples.entries()){
   const next=samples[index+1]?.slot??n
@@ -348,26 +369,18 @@ function uplands({mesh,heightAt},stain){
    const rock=(.19*wrinkle+fold*(.12+.69*sin(u*Math.PI)))*(.13+.87*crest)
    let height=lerp(ramp,cliff,wall)+roll*smooth(reach,0,15)*(1-smooth(ring,.5,1))+
     length*rock*smooth(ring,0,1.7)*Math.min(1,(1-u)*17.4,u*17.4)
-   // Overlapping spurs descend into the western pass at different angles.
-   // Keep both ends coincident with the adjoining ring.
+   let cut=0,talus=0,soil=0
    if(level>=1&&level<=4){
-    const west=smooth(a,-.71,-.48)*(1-smooth(a,.015,.135))
-    const gully=a+.099*(1-u)*(level===3?-1:1)
-    // Break the long slope into oblique rock ribs. A ravine has a
-    // narrow floor and a long sloping side, with no periodic step in height.
-    const rib=38*gully+level+.51*sin(17*gully)
-    const spur=.6*cos(rib)+.29*sin(71*gully)-.68*Math.abs(sin(1.51*rib))+.2
-    const bed=strata(u,fault)-u
-    const slope=lerp(lower,upper,u)-(hollow+.009*r*level)*sin(Math.PI*u)
-    const relief=(upper-bottom)*.23*bed
-    // Some spurs level off early, others carry the scarp to the top.
-    // This changes the actual slope on both sides of a sunlit shelf.
-    const bench=smooth(.55*cos(34*a+level)+.41*sin(81*a-level)+.19*cos(119*a),-.29,.58)
-    const shelf=bench*smooth(u,.879,.976)*(level===2?1:.38)
-    const ribFace=slope+relief+(spur*length*1.71+.36*wrinkle)*sin(Math.PI*u)
-    const flank=lerp(ribFace,upper-(1-u)*r*.074,shelf*.94)
-    height=lerp(height,flank,west*(level===1?.79:.91))
+    cut=drainage(a,level,u)
+    const face=escarpment(u,lower,upper,bottom,fault,cut)
+    const sculpt=smooth(Math.abs(a),.64,1.04)
+    height=lerp(face,height,.27+.73*sculpt)
+    const foot=smooth(u,.552,.712)*(1-smooth(u,.712,.784))
+    const fan=smooth(u,.77,.806)*(1-smooth(u,.806,.88))
+    talus=(foot+fan)*(.31+.69*cut)
+    soil=.84*smooth(u,.792,.83)*(1-smooth(u,.86,.895))+.64*smooth(u,.962,1)
    }
+   rockwork.push(cut,talus,soil)
    if(!level){
     // The exposed foot of the escarpment dips under an eroded turf lip.
     const width=1.-smooth(Math.abs(a),.57,1.04)
@@ -381,10 +394,12 @@ function uplands({mesh,heightAt},stain){
    if(i>0)ids.push(base+i-1,beyond+i-1,base+i,beyond+i-1,beyond+i,base+i)
   }
  }
- foothills(points,bands,ids,heightAt)
+ foothills(points,bands,ids,heightAt,rockwork)
+ outcrops(points,bands,ids,rockwork)
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
  g.setAttribute('ridge',new T.Float32BufferAttribute(bands,4))
+ g.setAttribute('geology',new T.Float32BufferAttribute(rockwork,3))
  g.setIndex(ids)
  g.computeVertexNormals()
  // Long thin triangles meet the contour at uneven angles. Estimate
@@ -398,7 +413,7 @@ function uplands({mesh,heightAt},stain){
   do{
    j+=dir
    v.fromBufferAttribute(pos,address(j,i))
-  }while(v.distanceToSquared(pivot)<25&&Math.abs(j-k)<14)
+  }while(v.distanceToSquared(pivot)<12&&Math.abs(j-k)<14)
   return address(j,i)
  }
  for(let k=0;k<samples.length;k++){
@@ -421,10 +436,11 @@ function uplands({mesh,heightAt},stain){
    sod:mesh.material.uniforms.brush,strokeScale:mesh.material.uniforms.strokeScale},
   vertexShader:`
    attribute vec4 ridge;
-   varying vec3 world,normalAt;
+   attribute vec3 geology;
+   varying vec3 world,normalAt,depositAt;
    varying float band,pigment,soilCover,apron;
    void main(){
-    world=position;normalAt=normal;band=ridge.x;pigment=ridge.y;soilCover=ridge.z;apron=ridge.w;
+    depositAt=geology;world=position;normalAt=normal;band=ridge.x;pigment=ridge.y;soilCover=ridge.z;apron=ridge.w;
     gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
    }`,
   fragmentShader:`
@@ -435,7 +451,7 @@ function uplands({mesh,heightAt},stain){
    uniform sampler2D brush,sod;
    uniform float strokeScale;
    ${daleGLSL}
-   varying vec3 world,normalAt;
+   varying vec3 world,normalAt,depositAt;
    varying float band,pigment,soilCover,apron;
    void main(){
     vec3 n=normalize(normalAt);
@@ -446,14 +462,11 @@ function uplands({mesh,heightAt},stain){
     // follow the change in grade where the stone comes through.
     vec2 p=world.xz;
     vec2 angle=normalize(p);
-    // Sample fixed projections independently. Blending UVs by a changing
-    // slope stretched vertical marks into stripes over the shoulders.
+    // Blend samples from stable projections, never their UVs.
     vec3 w=rockWeight(n);
     vec2 block=rockMark(brush,world,w,vec2(.0064,.008))-.47;
     vec2 split=rockMark(brush,world,w,vec2(.015,.017))-.47;
     float drag=block.x,dry=block.y,tooth=split.x;
-    float fold=dab(.019*p+.23*tooth);
-    float edge=clamp(.86*fold+.77*dry+.65*drag+.41*tooth,.0,1.);
     vec2 flatMark=texture2D(brush,p*.067).rg-.47;
     float earth=flatMark.y;
     vec2 stipple=rockMark(brush,world,w,vec2(.047,.055))-.47;
@@ -469,48 +482,59 @@ function uplands({mesh,heightAt},stain){
      turf=mix(turf,load,contact);
      facing=mix(face,brokenPlane(face+.071*chip),.48*contact);
     }
-    vec3 grass=valleyAir(meadowLight(turf,facing,opening(world),0.),world);
-    // Follow the inclined rock bedding in world space. Weathered faces
-    // share a broad orientation, broken locally by the mesh and pigment.
-    vec2 plates=rockMark(brush,world.zxy,w.zxy,vec2(.011,.024))-.46;
-    vec2 stem=rockMark(sod,world,w,vec2(.012,.031))-.48;
-    // The boundaries are independent of the sun. Slabs break through
-    // shallow turf along the bedding, rubble collects beneath the lip.
-    float bed=world.y-.083*p.x+.034*p.y+1.68*dry+.74*tooth;
-    float ledge=sin(.57*bed+2.8*fold);
-    float deposit=.22*ledge+.37*dry+.28*plates.g+.29*drag+.16*stem.y;
-    float ridge=smoothstep(1.38,2.63,band);
-    float grade=n.y+deposit*.56-.088*ridge;
-    float turfMask=paintStep(.869,.048,grade+.047*stipple.y);
-    float rubble=(1.-turfMask)*paintStep(.725,.07,grade+.095*stipple.x);
-    float fragments=paintStep(.128,.048,.64*stipple.x+.31*stem.x+.18*tooth);
-    float pasture=turfMask*(1.-smoothstep(2.73,3.96,band));
-    // Load the flat of a brush with one family of tones per plane.
-    // A broken edge shifts its normal slightly, never the sun direction.
-    vec3 plane=normalize(n+vec3(.31*plates.x,.18*dry,.32*plates.y));
-    float alignment=dot(plane,beam);
-    float wall=smoothstep(-.14,.91,alignment);
-    float lightCut=paintStep(.53,.11,alignment+.19*drag);
-    float sun=(.57*wall+.43*lightCut)*opening(world);
-    float skyLight=smoothstep(.33,.95,n.y);
-    float beamPower=sun*(.61+.39*skyLight);
-    float exposed=smoothstep(.16,.84,fold+.36*drag+.43*plates.y);
-    float cleft=.72*edge+.28*paintStep(.03,.06,tooth+.5*drag);
-    vec3 rock=mix(vec3(.157,.25,.362),vec3(.369,.466,.561),cleft);
-    rock+=.102*tooth+.087*plates.x+.074*dry;
-    rock+=beamPower*(vec3(.191,.173,.116)+vec3(.208,.16,.103)*exposed);
-    // Reserve warm stone accents for exposed upper slabs.
-    float lip=paintStep(.54,.081,face+.22*dry+.16*plates.x);
-    rock+=vec3(.264,.206,.109)*lip*sun*ridge*(.44+.56*exposed);
-    vec3 debris=mix(vec3(.263,.337,.385),vec3(.515,.57,.576),fragments);
-    debris+=beamPower*vec3(.191,.163,.115)+.116*drag;
-    rock=mix(rock,debris,rubble*.79);
-    vec3 moss=mix(vec3(.201,.319,.291),vec3(.371,.458,.32),edge);
-    moss+=.14*stem.x+.102*tooth+.084*stem.y;
-    moss+=sun*mix(vec3(.274,.263,.107),vec3(.451,.383,.168),exposed);
+    float daylight=opening(world);
+    vec3 grass=valleyAir(meadowLight(turf,facing,daylight,0.),world);
+    // Three independent samples. The rock beds dip across the range.
+    // Long marks follow the bedding. Chutes cut down through the beds.
+    float incision=depositAt.x;
+    float fan=depositAt.y;
+    float shelf=depositAt.z;
+    float nearSlope=1.-smoothstep(.82,2.15,band);
+    float bed=world.y-.126*p.x+.064*p.y;
+    vec2 scale=vec2(.0055,.021)*mix(1.,2.3,nearSlope);
+    vec2 seam=texture2D(brush,vec2(p.x,bed)*scale).rg*w.z+
+     texture2D(brush,vec2(p.y,bed)*scale).rg*w.x+block*w.y-.47*(1.-w.y);
+    vec2 scree=rockMark(brush,world,w,vec2(.017,.005))-.47;
+    vec2 stems=rockMark(sod,world,w,vec2(.021,.038))-.48;
+    // Thin weathering along contacts, leaving large quiet interior planes.
+    float stratum=bed+.84*seam.y+.49*dry;
+    float seamA=paintStep(31.,.58,stratum)-paintStep(36.,1.23,stratum);
+    float seamB=paintStep(52.,.55,stratum)-paintStep(55.,.49,stratum);
+    float erosion=smoothstep(.16,.79,incision+.14*scree.x);
+    float weather=seamA*.62+seamB*.89;
+    float joint=paintStep(.115,.038,scree.y+.32*dry)*(1.-smoothstep(.52,.92,n.y));
+    float fracture=paintStep(.113,.053,seam.g+.41*seam.x);
+    float wall=smoothstep(-.13,.93,face);
+    float chisel=brokenPlane(face+.049*seam.y+.028*scree.y);
+    float sun=daylight*smoothstep(-.074,.945,mix(face,chisel,.79));
+    float skyLight=smoothstep(.39,.88,n.y);
+    float beamPower=sun*(.64+.36*skyLight);
+    vec3 rock=vec3(.231,.341,.452)+.092*(n.y-.48);
+    rock+=.068*seam.x+.051*seam.y+.042*tooth+.047*stipple.x;
+    rock+=.059*fracture*(.63+dry+.49*weather)-.056*joint;
+    rock+=vec3(.067,.062,.045)*weather*(.83+seam.x);
+    rock-=vec3(.062,.068,.071)*erosion*(.92+.45*scree.x);
+    rock+=beamPower*(vec3(.216,.207,.15)+vec3(.148,.116,.066)*weather);
+    float lip=paintStep(.592,.058,face+.071*seam.x+.042*drag);
+    rock+=vec3(.162,.135,.078)*lip*sun*skyLight;
+    // Drainage and shelter control soil retention. Fresh rockfall
+    // interrupts the turf just below a cliff, even on level ground.
+    float wet=smoothstep(.04,.54,incision)*(1.-smoothstep(.57,.94,incision));
+    float lee=smoothstep(-.38,.52,.91*n.x+.41*n.z);
+    float depth=.16+.39*nearSlope+.58*shelf+.27*wet+.14*lee-.37*fan-.21*erosion;
+    float binding=smoothstep(.56,.93,n.y);
+    float pasture=paintStep(.609,.126,depth*binding+.21*stems.x+.17*seam.g+.18*dry);
+    float fragments=paintStep(.109,.074,.72*stipple.x+.28*scree.x);
+    float rubble=paintStep(.49,.123,fan+.21*stipple.x+.17*scree.y);
+    vec3 talus=vec3(.298,.387,.422)+.147*fragments+.08*scree.x;
+    talus+=beamPower*vec3(.22,.188,.105);
+    rock=mix(rock,talus,.85*rubble);
+    vec3 moss=vec3(.251,.366,.277)+.163*stems.x+.103*tooth+.127*stems.y+.07*fracture;
+    moss+=vec3(.05,.039,.016)*shelf-vec3(.05,.034,.003)*wet;
+    float blades=paintStep(.095,.055,stems.g+.44*seam.x+.29*tooth+.44*stipple.x);
+    moss+=sun*vec3(.39,.34,.128)+vec3(.086,.071,.03)*(blades-.31);
+    moss-=vec3(.055,.04,.015)*erosion;
     vec3 mineral=mix(rock,moss,pasture);
-    mineral+=vec3(.128,.103,.058)*sun*pasture*ridge;
-    mineral+=.075*stipple.x+.091*stem.y*apron;
     // Valleys hold the cool wash. The same crest can catch light from
     // either direction without turning into a continuous pale outline.
     float opposed=smoothstep(-.22,.43,-dot(angle,beam.xz));
@@ -519,7 +543,7 @@ function uplands({mesh,heightAt},stain){
     float haze=.328+.58*smoothstep(246.,887.,dist)+.055*opposed+.107*low;
     vec3 shade=mix(vec3(.462,.597,.681),vec3(.719,.806,.91),smoothstep(1.83,4.94,band));
     shade=mix(shade,vec3(.669,.769,.921),.48*opposed);
-    float air=.322+.19*smoothstep(110.,256.,dist)+.116*opposed;
+    float air=.276+.19*smoothstep(110.,256.,dist)+.116*opposed;
     haze=mix(haze,air,apron);
     vec3 stone=mix(mineral,shade,clamp(haze,.1,.91));
     if(apron>0.){

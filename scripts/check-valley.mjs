@@ -235,6 +235,29 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  require(Math.max(...gaps)<30,'Double silhouette across the west face '+gaps)
  const normalY=[283,296,311].map(y=>trace(ridge,206,y).normal.y)
  require(normalY[0]>.75&&normalY[1]<.7&&normalY[2]>.8,'Lost shoulder, scarp or foot '+normalY)
+ // A continuous normal across every joint turns the outcrops round
+ // again. Test the two sides of exposed joints, excluding buried ends.
+ const rockFaces=new Map(),terrain=ridge.geometry.attributes
+ const geology=terrain.geology
+ require(geology?.count===terrain.position.count,'Missing deposition field')
+ let creases=0,benches=0,fans=0
+ const rockPoint=new T.Vector3(),rockAxis=new T.Vector3()
+ for(let i=0;i<geology.count;i++){
+  rockPoint.fromBufferAttribute(terrain.position,i)
+  if(rockPoint.y<6||rockPoint.x>0||rockPoint.z> -120||rockPoint.z< -470)continue
+  rockAxis.fromBufferAttribute(terrain.normal,i)
+  const key=rockPoint.toArray().join(',')
+  const other=rockFaces.get(key)
+  if(other&&rockAxis.dot(other)<.82)creases++
+  else if(!other)rockFaces.set(key,rockAxis.clone())
+  // At equal gentle slopes, a turf bench and a debris fan carry
+  // different cover. Relighting must leave both in place.
+  if(rockAxis.y>.83&&rockAxis.y<.98){
+   if(geology.getY(i)>.55)fans++
+   if(geology.getZ(i)>.52&&geology.getY(i)<.2)benches++
+  }
+ }
+ require(creases>12&&benches>15&&fans>15,'Lost joints or sediment zones '+[creases,benches,fans])
  // A continuous steep shoulder selects bare rock across the right bend.
  // Keep some exposed cuts, with gentler ground between them.
  let verge=0
@@ -583,7 +606,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {buildMs,terrain:{ranges,gaps,normalY,verge},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,cycle}
+ return {buildMs,terrain:{ranges,gaps,normalY,verge,creases,benches,fans},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`
