@@ -7,6 +7,8 @@ import {options} from '../options.mjs'
 const path=process.argv[2]||'dist-offline/watershed.html'
 const {outputFiles,metafile}=await build({...options,metafile:true,entryPoints:['scripts/massif-study.js'],
  plugins:[{name:'isolated-watershed',setup(b){
+  b.onResolve({filter:/massif-study\/exposure\.js$/},args=>
+   args.importer.endsWith('massif-study.js')?{path:resolve('scripts/watershed/exposure.js')}:undefined)
   b.onResolve({filter:/massif-study\/(pass|main-ridge)\.js$/},()=>({path:resolve('scripts/watershed/relief.js')}))
  }}]})
 if(Object.keys(metafile.inputs).some(p=>/massif-study\/(pass|main-ridge)\.js$/.test(p)))throw Error('Unexpected terrain input')

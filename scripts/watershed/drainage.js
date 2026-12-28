@@ -1,6 +1,6 @@
 // The grid is triangulated along NE–SW. Areas are in m², and only the
 // perimeter has receiver -1. Locked beds already descend to the perimeter.
-export function erode(heights, width, stride, hardness, fixed) {
+export function erode(heights, width, stride, hardness, fixed, margin) {
   const count = heights.length
   const edges = [-width, width, -1, 1, 1 - width, width - 1]
   // Distribute contributing area over all downslope neighbours on the
@@ -41,6 +41,7 @@ export function erode(heights, width, stride, hardness, fixed) {
   }
 
   function route() {
+    for(let i=0;i<count;i++) heights[i]=Math.max(heights[i],margin[i])
     seen.fill(0)
     receiver.fill(-1)
     area.fill(stride * stride)
