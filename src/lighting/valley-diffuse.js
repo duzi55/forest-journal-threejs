@@ -36,8 +36,10 @@ export const valleyDiffuseGLSL=`
    float hemi=1.+dot(lower,vec3(.2126,.7152,.0722));
    vec3 response=mix(.5*horizon,radiance,skyView)*(2./hemi);
    float dispersion=1.-.5*rough*rough/(rough*rough+.33);
-   float direct=skyLight*(1.-covered)*max(0.,facing)*dispersion;
-   vec3 lit=albedo*(response*sunAmbient*(1.-.18*covered)+direct*sunKey);
+   float key=max(0.,facing);
+   // A rough cut catches warm grazing light mainly along exposed ridges.
+   float direct=skyLight*(1.-covered)*key*dispersion*(1.+.44*smoothstep(.22,.82,key));
+   vec3 lit=albedo*(response*sunAmbient*(1.-.31*covered)+direct*sunKey);
    vec3 excess=max(vec3(0.),lit-.891);
    lit-=excess*excess/(excess+.128);
    return wash(lit,direct,0.);

@@ -72,6 +72,12 @@ function daleMaterial(seed,plot,strokeScale,bands){
     float face=dot(up,beam);
     float facing=mix(face,brokenPlane(face+.071*chip),.48);
     vec3 lit=meadowLight(pigment,facing,samplePlot?1.:opening(point),occlusion);
+    #ifdef SUN_FILTER
+     // Under the close grass the soil sees less of the sky. As the
+     // tufts merge, their own wash takes over from this contact layer.
+     float shelter=field.z*(1.-fade)*smoothstep(.06,.7,bank);
+     lit*=1.-.28*shelter;
+    #endif
     if(samplePlot&&bank<.045)discard;
     gl_FragColor=vec4(samplePlot?lit:valleyAir(lit,point),1.);
    }`

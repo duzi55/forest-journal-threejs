@@ -395,6 +395,14 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  wind.value=0
  const cleared=capture()
  require(difference(frames[0],cleared,0,0,1,1)<.025,'Cloud return changed the landscape')
+ const stands=scene.getObjectByName('远坡草带')
+ require(stands?.material.uniforms.sunFilterMap===sun.sunFilterMap&&stands.geometry.drawRange.count>0,'Missing sunlit meadow stands')
+ for(const key of ['ink','meadowRange','angleScale'])require(
+  stands.material.uniforms[key]===tufts.material.uniforms[key],'Detached far meadow '+key)
+ stands.visible=false
+ const meadowDelta=difference(cleared,capture(),.434,.515,.781,.58)
+ stands.visible=true
+ require(meadowDelta>.2,'Grass stands invisible below the roots '+meadowDelta)
  wind.value=.3
  low.cloud.root.visible=false
  const full=map()
@@ -436,6 +444,41 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data)
   return data
  }
+ // Isolate the mist from the high sky. A moving cloud above a
+ // stationary valley must not be able to satisfy both checks.
+ const fog=scene.getObjectByName('谷腰薄雾')
+ const fogEye=camera.clone(),originalMask=fog.layers.mask
+ fog.layers.set(29)
+ fogEye.layers.set(29)
+ function mistOnly(t){
+  sky.update(t,camera,0)
+  renderer.clear()
+  renderer.render(scene,fogEye)
+  const data=new Uint8Array(width*height*4)
+  gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data)
+  return data
+ }
+ // At 448 px, track the left bank across a short interval before
+ // individual wisps dissipate. A stationary pulsating mask fails here.
+ const startFog=mistOnly(0),advected=mistOnly(6),movedFog=mistOnly(18)
+ let fogShift=0,bestError=Infinity
+ for(let dx=-9;dx<=9;dx++){
+  let error=0
+  for(let row=52;row<94;row++)for(let col=76;col<206;col++){
+   const i=4*((height-1-row)*width+col)+1
+   error+=Math.abs(startFog[i]-advected[i+4*dx])
+  }
+  if(error<bestError){bestError=error;fogShift=dx}
+ }
+ require(fogShift>=1&&fogShift<9,'No downwind mist motion '+fogShift)
+ const mistDelta=difference(startFog,movedFog,.19,.24,.44,.36)
+ require(mistDelta>2,'Static mountain mist '+mistDelta)
+ wind.value=0
+ require(difference(movedFog,mistOnly(42),0,0,1,1)<.01,'Mist drifted in still air')
+ sky.update(18,camera,0)
+ wind.value=.3
+ require(difference(startFog,mistOnly(0),0,0,1,1)<.01,'Mist failed to return')
+ fog.layers.mask=originalMask
  const stillSky=skyOnly(0),laterSky=skyOnly(30),farDrift=map()
  const shift=mass.position.distanceTo(origin)
  const skyDelta=difference(stillSky,laterSky,.31,.02,.90,.26)
@@ -507,7 +550,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   verifyLight()
  }
  require(blends>0,'No intermediate timber level sampled')
- const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
+ const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,fogShift,mistDelta,meadowDelta,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
  shadow.dispose()
  clearScene(scene)
  clearScene(model.sky.scene)

@@ -21,7 +21,7 @@ export const valleyLight=`
  vec3 valleyAir(vec3 c,vec3 p){
   vec3 mist=mix(vec3(.102,.164,.23),mix(vec3(.63,.733,.811),vec3(.937,.713,.526),sky.y),sky.x);
   float depth=distance(p,cameraPosition);
-  float dust=.166*smoothstep(18.,72.,depth);
+  float dust=.205*smoothstep(15.,62.,depth);
   vec3 veil=mix(mist,vec3(.851,.843,.632),sky.x*(1.-smoothstep(37.,64.,depth))*.49);
   return mix(c,veil,dust+.695*smoothstep(46.,174.,depth));
  }
@@ -47,7 +47,7 @@ export const valleyLight=`
    // A cool diffuse sky survives occlusion. Only direct light carries
    // the warmth of the sun. Both terms use the scene's shared colours.
    vec3 ambient=pigment*sunAmbient*mix(vec3(.63,.741,.835),vec3(1.),1.-shade*(.64+.36*open));
-   vec3 energy=1.027*mix(vec3(.585,.731,.92),sunKey,sky.x);
+   vec3 energy=.898*mix(vec3(.585,.731,.92),sunKey,sky.x);
    vec3 lit=ambient+vec3(.011,.018,.028)+direct*(pigment*energy+vec3(.047,.04,.029));
    // Roll off only high exposures. When the sun is overhead,
    // preserve the brush detail at the tips instead of clipping to white.
