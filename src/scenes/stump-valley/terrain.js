@@ -60,8 +60,7 @@ export function buildGround(){
  return ground
 }
 // Map both banks before planting the rock shelves and the grass below them.
-export function buildBanks(ground){
- const cells=visibleIndices()
+export function buildBanks(ground,cells=visibleIndices()){
  const water=new T.Group(),grass=new T.Group()
  water.name='银蓝山溪'
  grass.name='风痕草甸'
@@ -78,6 +77,17 @@ export function buildBanks(ground){
  cells.add(upper,26,.16)
  return {cells,water,grass,creek,chart:rockSurfaces(scene)}
 }
+export function swathSite(surface,bed){
+ function occupied(x,z,y,h,w,lean){
+  if(x< -9||x>19||z< -35||z> -8)return false
+  const check=(dx,dz,limit)=>(surface(x+dx,z+dz)?.y??-Infinity)>limit
+  return check(0,0,y+.016)||check(lean*h*.53,.069,y+.052)||check(0,w*.18,y+.059)
+ }
+ const groundCover=bed?(x,z)=>cover(x,z)*bed.cover(x,z):cover
+ return {bounds:[-62,-119,69,28],tone:turf,occupied,
+   cover:groundCover,
+   stature:bed?(x,z)=>stature(x,z)*bed.stature(x,z):stature}
+}
 export function buildTerrain(ground=buildGround(),bed,banks=buildBanks(ground)){
  const {cells,water,grass,creek,chart:{surface}}=banks
  // Capture soil pigment at the toe before generating terrain levels.
@@ -89,17 +99,10 @@ export function buildTerrain(ground=buildGround(),bed,banks=buildBanks(ground)){
   if(hit&&hit.y>y) pigments.setX(i,pigments.getX(i)-.24)
  }
  const slope=slopeLevels(ground.mesh)
- function occupied(x,z,y,h,w,lean){
-  if(x< -9||x>19||z< -35||z> -8)return false
-  const check=(dx,dz,limit)=>(surface(x+dx,z+dz)?.y??-Infinity)>limit
-  return check(0,0,y+.016)||check(lean*h*.53,.069,y+.052)||check(0,w*.18,y+.059)
- }
- const groundCover=bed?(x,z)=>cover(x,z)*bed.cover(x,z):cover
+ const site=swathSite(surface,bed)
  const wind=capture(grass,()=>windSwath(ground,grass.userData.recipe.params,
-  {bounds:[-62,-119,69,28],tone:turf,occupied,
-   cover:groundCover,
-   stature:bed?(x,z)=>stature(x,z)*bed.stature(x,z):stature}))
- capture(grass,()=>meadowStands(ground,cells,wind.ink,groundCover))
+  site))
+ capture(grass,()=>meadowStands(ground,cells,wind.ink,site.cover))
  return {ground,water,grass,creek,update(seconds,camera){
   slope(camera)
   if(grass.visible)wind(camera)

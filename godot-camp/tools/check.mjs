@@ -21,6 +21,10 @@ run(process.execPath,['godot-camp/tools/catalog.mjs',...(rebuild?[]:['--check'])
 if(rebuild){
  run(process.execPath,['godot-camp/tools/export.mjs'],600000)
  native('tools/bake.gd')
+ run(process.execPath,['godot-camp/tools/export-valley.mjs'],600000)
+ native('tools/bake_valley.gd')
+ run(process.execPath,['godot-camp/tools/export-front.mjs'],600000)
+ native('tools/bake_front.gd')
 }
 const result=await build({stdin:{resolveDir:root,contents:`
  export {showerAt,rainAt} from './src/environment/weather.js'
@@ -52,5 +56,9 @@ writeFileSync(root+'godot-camp/.godot/reference.json',JSON.stringify({weather,ye
 for(const [test,marker] of [
  ['tests/parity.gd','playback samples match Three.js'],
  ['tools/verify.gd','PASS: 115 s'],
+ ['tests/valley.gd','PASS: valley route'],
+ ['tests/valley_parity.gd','PASS: valley parity'],
+ ['tests/valley_grass.gd','PASS: valley grass'],
+ ['tests/valley_stone.gd','valley_stone: OK'],
  ['tests/scene_switch.gd','stable node counts']
 ])assert.ok(native(test).includes(marker),test+' did not reach its final assertion')

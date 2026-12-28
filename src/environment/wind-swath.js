@@ -44,7 +44,7 @@ function swathMesh(level){
  g.setIndex(ids)
  return g
 }
-function fillTiles(ground,params,{bounds,tone,cover,plot,stature,occupied}){
+export function fillTiles(ground,params,{bounds,tone,cover,plot,stature,occupied}){
  const [x0,z0,x1,z1]=bounds
  const tiles=[],shadow=[]
  const {heightAt}=ground

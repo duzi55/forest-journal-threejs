@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/stump-valley/valley.tscn" id="1_valley"]
+
+[node name="StumpValley" instance=ExtResource("1_valley")]
+blender_stump = true

@@ -11,7 +11,7 @@
 - **在线体验**：[打开场景集](https://duzi55.github.io/mygames/) · [浏览素材库](https://duzi55.github.io/mygames/#assets/tree)
 - **核心文档**：[架构与演进规划](ARCHITECTURE.md) · [光源与素材接入](LIGHTING.md) · [性能预算与实测](PERFORMANCE.md) · [视觉参考](REFERENCES.md) · [开发协作约定](AGENTS.md)
 
-**Godot 4**　[运行三个原生场景](godot-camp/README.md) · [场景与功能清单](godot-camp/DEVELOPMENT.md) · [迁移路线与验收计划](docs/godot-migration.md)。Three.js 网页和素材库继续独立运行。
+**Godot 4**　[运行四个原生场景](godot-camp/README.md) · [场景与功能清单](godot-camp/DEVELOPMENT.md) · [迁移路线与验收计划](docs/godot-migration.md)。新增巨木溪谷固定路线试点；默认仍进入溪畔营地，Three.js 网页和素材库独立运行，不切换入口。
 
 ## 源码导航
 

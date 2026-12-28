@@ -93,6 +93,9 @@ func update_year(value:float):
 func hearth(_t: float, _wet: float) -> float:
 	return 0.0
 
+func rain_shader() -> Shader:
+	return preload("res://shaders/rain.gdshader")
+
 func setup_local_effects():
 	pass
 
@@ -131,9 +134,10 @@ func _ready():
 		litter.material_override=mat_litter
 		add_child(litter)
 		paints.append(mat_litter)
-	sky.attach(self,$Landscape/Cloud,cloud_origin,paints)
+	if has_node("Landscape/Cloud"):
+		sky.attach(self,$Landscape/Cloud,cloud_origin,paints)
 	setup_local_effects()
-	rain=particles("rain",3750,preload("res://shaders/rain.gdshader"))
+	rain=particles("rain",3750,rain_shader())
 	for m in paints:
 		m.set_shader_parameter("has_canopy",cover_map!=null)
 		m.set_shader_parameter("cover_map",cover_map)

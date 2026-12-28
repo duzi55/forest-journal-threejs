@@ -29,10 +29,15 @@ func profile():
 		"scene_first_draw_ms":(Time.get_ticks_usec()-start)/1000.,
 		"cases":{}
 	}
-	for test in ["orbit","shower","season"]:
+	var cases: Array[String] = ["orbit","shower","season"]
+	if world.has_method("set_progress"):
+		cases.append("walk")
+	for test in cases:
 		world.set_year(2.)
 		world.seek(0. if test=="orbit" else 43.)
 		world.yaw=0.
+		if test=="walk":
+			world.set_progress(0.)
 		world.frame()
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -46,6 +51,8 @@ func profile():
 				world.frame()
 			elif test=="shower":
 				world.seek(38.+10.*u)
+			elif test=="walk":
+				world.set_progress(1.-absf(2.*u-1.))
 			else:
 				world.set_year(2.+u)
 			await RenderingServer.frame_post_draw

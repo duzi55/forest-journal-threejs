@@ -4,7 +4,8 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const read=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8'))
 const source=read('../../library/manifest.json')
-const scenePaths={camp:'res://camp.tscn',trees:'res://scenes/trees/trees.tscn',meadow:'res://scenes/meadow/meadow.tscn'}
+const scenePaths={camp:'res://camp.tscn',trees:'res://scenes/trees/trees.tscn',meadow:'res://scenes/meadow/meadow.tscn',
+ 'stump-valley':'res://scenes/stump-valley/valley.tscn'}
 const assets=Object.fromEntries(source.assets.map(({id,name,category,kind,source,defaults,version,guide})=>
  [id,{name,category,kind,source:source??null,defaults,version,intro:guide.intro}]))
 const scenes=Object.fromEntries(source.scenes.map(({id,name,refs,note})=>

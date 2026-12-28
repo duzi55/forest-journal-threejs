@@ -93,7 +93,7 @@ function scuddingClouds(world){
 // A tile of blunt gouache marks. Reuse the same broken edges from the
 // sky wash down to the gullies, independent of the walkable ground paint.
 // The channels carry pigment and brush pressure, never baked lighting.
-function mountainBrush(){
+export function mountainBrush(){
  const size=512
  let seed=5379
  const rand=(a,b)=>a+(b-a)*((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -358,7 +358,7 @@ function slopeField(g){
  g.setAttribute('slopeAxis',broad)
 }
 
-function uplands(ground,stain){
+export function uplands(ground,stain,slices=visibleIndices()){
  const {mesh,heightAt}=ground
  const land=mesh.geometry,{widthSegments:w,heightSegments:h}=land.parameters
  const {position:p,pigments,normal}=land.attributes,rim=[],points=[],bands=[],ids=[]
@@ -694,7 +694,6 @@ function uplands(ground,stain){
  const outer=new T.Mesh(g,material)
  outer.name='苍岭与高坡'
  scene.add(outer)
- const slices=visibleIndices()
  ground.pasture=pastureMap(g)
  slices.add(outer,47)
  return slices

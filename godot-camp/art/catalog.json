@@ -25,7 +25,7 @@
         "plant.sorrel"
       ],
       "note": "从松荫下走到溪边岩台，涉过银蓝浅滩，在风草和层云间仰望巨大的断木。",
-      "path": null
+      "path": "res://scenes/stump-valley/valley.tscn"
     },
     "golden-field": {
       "name": "金穗原野",

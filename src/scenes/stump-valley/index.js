@@ -32,9 +32,9 @@ export const view={
  flight:{frame:lens,minHeight:.23,maxHeight:53,blocked:(x,z,y)=>floors.blocked?.(x,z,y)},
  shadowSpan:160,shadowFrame:{center:[0,6,-50],resolution:2048}
 }
-const y=z=>floorY(trail(z),z)
 const support=Array.from({length:31},(_,i)=>.5+.5*Math.cos((i-15)*Math.PI/16))
-export function eyeY(z){
+export function eyeY(z,height=floorY){
+ const y=v=>height(trail(v),v)
  let eye=1.62
  for(let i=0;i<support.length;i++)eye+=support[i]*y(z+(i-15)*.058)/16
  return lerp(10,eye,s(abs(z),0,1.75))
@@ -65,7 +65,7 @@ export function startCamera(eye){
 }
 // The ledge is tilted. Place the two people against its actual planes,
 // independently of the smoothed floor used to guide a walking camera.
-function lookout(stone,trunk){
+export function lookout(stone,trunk){
  const pair=travellers()
  const ray=new T.Raycaster(new T.Vector3(0,10,0),new T.Vector3(0,-1,0))
  pair.position.set(-5.88,0,-27.42)
