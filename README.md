@@ -75,6 +75,14 @@ npm run test:levels   # 检查全部三维素材的形状、光照和绘制量
   ```
 - 测试脚本可通过 `CHROME_BIN` 指定本地 Chrome/Chromium 路径，未安装时可执行 `npx playwright install chromium`。
 
+## 推送与回归测试
+
+日常改动在本地按范围验证。场景或素材改动先运行 `npm run build` 并核对生成的清单和缩略图，再执行对应的专项测试。例如改动溪谷岩石可运行 `npm run test:valley`，并用 `npm run test:levels -- nature.slate-ledge nature.valley-brook` 检查素材分级。纯文档改动可只核对内容、链接和 `git diff --check`。
+
+经确认推送到 `feat/`、`fix/`、`chore/` 或 `ready/` 分支后，[自动合并](.github/workflows/integrate.yml)检查推送身份、分支版本、合并冲突和工作流改动。通过后合入 main，跳过云端安装依赖、构建和浏览器回归。若主线与任务分支各有新提交，Git 可以合并互不冲突的修改，但无法发现运行时不兼容。改动共享接口时先同步最新主线并在本地联合验证。`.github/` 改动须单独审查，`draft/` 不触发自动合并。合并后的 Pages 发布仍会独立构建站点。
+
+重大架构调整在本地运行 `npm run build` 和 `npm test`。需要云端复验时，在 GitHub Actions 选择 [MyGames full regression](.github/workflows/full-regression.yml) → Run workflow → 目标分支。它对所选版本执行原有的依赖安装、构建、产物差异检查和浏览器回归，只读且不合并或发布。需要先看云端结果的改动可先推到 `draft/`，按[项目约定](AGENTS.md#多对话交接)取得推送确认。
+
 ## 巨木溪谷与术语图解
 
 本地站点的 `scenes/stump-valley.html` 进入[巨木溪谷](docs/valley-study.md)。岩台上一站一坐的两道静态人影标示尺度。默认 09:00，支持自动漫步和自由视角。用 `npm run test:valley` 分开验证太阳转向和低云移动时的投影、巨木及倒木的受光。地貌按[地形制作与验收](docs/valley-terrain.md)检查。只有任务完成且用户明确要求对照页时，才使用[云影](docs/valley-study.md#光照与云)或地形的离线工具。

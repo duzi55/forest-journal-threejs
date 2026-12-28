@@ -12,8 +12,8 @@
 
 1. 开工运行 `npm run sync:status`，核对本地改动、未推送提交、远端 main 和待合并分支。读取 `git show origin/main:AGENTS.md` 确认最新约定。检查失败时说明状态未知，保留本地工作。
 2. 新任务从最新 origin/main 建独立分支，使用 `feat/`、`fix/`、`chore/` 或 `ready/` 加任务名。继续已有任务先核实归属和最新进度。旧分支缺少或落后于 origin/main 的 `.github/workflows/integrate.yml` 时，先合入最新主线或从主线新建 ready/ 分支整合旧任务，确保推送的提交包含当前工作流。工作区干净且仅落后时可快进。存在未交接的改动时先保护现场。不要在多台设备共用远端 work 分支。
-3. 每次推送上述前缀都代表允许自动合并。检查差异，只提交本任务的源码、必要资源及对应产物。按改动范围构建、验证通过且用户确认后，显式推送独立分支。用户明确要求仅远端备份时才推送到 `draft/`。纯问答不创建空提交。
-4. 推送后用 `git ls-remote origin refs/heads/<分支名>` 对照完整提交号，查看[云端检查](https://github.com/duzi55/mygames/actions/workflows/integrate.yml)。普通开发对话不得绕过测试直接推 main。运行结束后执行 `npm run sync:status`，以 `git merge-base --is-ancestor <本次提交号> origin/main` 的结果确认已合并。无需用户另行提醒。
+3. 每次推送上述前缀都代表允许自动合并。检查差异，只提交本任务的源码、必要资源及对应产物。按[推送与回归测试](README.md#推送与回归测试)在本地完成对应的构建、产物核对和专项测试，重大架构调整再跑全量回归。验证通过且用户确认后，显式推送独立分支。用户明确要求仅远端备份时才推送到 `draft/`。纯问答不创建空提交。
+4. 推送后用 `git ls-remote origin refs/heads/<分支名>` 对照完整提交号，查看[自动合并](https://github.com/duzi55/mygames/actions/workflows/integrate.yml)。日常推送只在云端检查合并条件，不重复构建和运行测试。需要时手动运行[全量回归](https://github.com/duzi55/mygames/actions/workflows/full-regression.yml)，该检查不负责合并。普通开发对话禁止直接推 main。运行结束后执行 `npm run sync:status`，以 `git merge-base --is-ancestor <本次提交号> origin/main` 的结果确认已合并。无需用户另行提醒。
 5. 若出现冲突或测试失败，保留两边工作，在原任务分支排查。先整合源码和资源，重新运行 `npm run build` 更新索引和 `dist/` 并验证通过，禁止强推。修改 `.github/` 需要单独审查。无法安全判断时说明阻碍。
 6. 交付时简报分支、短提交号、验证结果、是否推送、是否已入 main。若仍在排队或有未交接的改动，明确列出。网页部署另行确认。无需桌面弹窗、常驻同步或构建时联网。
 
