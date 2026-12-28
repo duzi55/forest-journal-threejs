@@ -1,0 +1,13 @@
+林间集·开始使用
+1. 先将整个 ZIP 完整解压。
+2. 在 Godot 4.7.2 项目管理器中导入 godot-camp/project.godot。
+3. 等待资源导入完成。
+4. 在编辑器中双击 res://gallery/gallery.tscn。
+5. 按 F6 运行当前场景。F5 仍是溪畔营地。
+6. 仅查看不需 Node、网络等外部依赖。
+
+资源导入完成后，也可以选择命令行运行。在 godot-camp 父目录执行：
+godot --path godot-camp res://gallery/gallery.tscn -- --asset=tree.silver-birch
+
+搜索“橙叶白桦”或 tree.silver-birch。选中可看参考缩略图（非当前模型渲染）。拖动旋转。滚轮缩放。
+展馆采用默认年龄与季节，非最终风格。材质、光照、阴影、云与季节仅为近似。nature.boulder 有意改用 Blender 编辑几何，保持裸露石面、不涂绿苔。重建需完整仓库（含 Node、Playwright Chromium）。
