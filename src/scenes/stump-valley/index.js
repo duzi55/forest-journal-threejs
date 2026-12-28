@@ -3,7 +3,8 @@ import {valleyOverhang} from '../../../library/scenes.js'
 import {air,scene} from '../../materials/batches.js'
 import {routeCamera} from '../../camera/walk.js'
 import {land,trail} from './land.js'
-import {buildTerrain} from './terrain.js'
+import {buildGround,buildBanks,buildTerrain} from './terrain.js'
+import {rootBed} from './root-bed.js'
 import {horizon} from './horizon.js'
 import {gradedMeshes} from '../../environment/graded-meshes.js'
 import {deadwood,crags,frameTrees} from './grove.js'
@@ -105,14 +106,17 @@ function lookout(stone){
  return pair
 }
 export function build(season,request){
- const {chart,...floor}=buildTerrain(crags)
- const {ground,stone}=floor
- const sky=horizon(ground)
+ const ground=buildGround()
  const wood=deadwood(ground.heightAt)
+ const bed=rootBed(ground,wood.hero)
+ const sky=horizon(ground)
+ const stone=crags(ground.heightAt)
+ const banks=buildBanks(ground)
  let sunlight
- const {trunk,ferns,stand}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m),chart)
+ const {trunk,ferns,stand}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m),banks.chart)
  const guests=lookout(stone)
  floors=footing(ground,[stone,wood.hero,...wood.logs,...wood.snags,trunk],guests)
+ const floor=buildTerrain(ground,bed.plant(floors.occupied),banks)
  const detail=gradedMeshes()
  for(const tree of [wood.hero,...wood.logs,...wood.snags])detail.add(tree.children[0])
  for(const person of guests.children)detail.add(person)

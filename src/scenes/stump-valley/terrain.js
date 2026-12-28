@@ -44,7 +44,7 @@ function stature(x,z){
  return .83+1.69*verge(x,z)+(.57+.868*clumps)*ribbon+.52*veil+
   .39*silhouette+.96*fringe*clumps+.259*clumps
 }
-export function buildTerrain(layStone){
+export function buildGround(){
  const base=recipe('nature.dale')
  const ground=daleSurface({bounds:extent,segments:sampling,floorY:land,tone:turf,margin:waterMargin,
   cover,seed:base.params.seed,strokeScale:base.params.strokeScale,
@@ -52,6 +52,10 @@ export function buildTerrain(layStone){
  ground.mesh.material.defines.STREAM_BANK=1
  ground.mesh.userData.recipe=base
  scene.add(ground.mesh)
+ return ground
+}
+// Map both banks before planting the rock shelves and the grass below them.
+export function buildBanks(ground){
  const cells=visibleIndices()
  const water=new T.Group(),grass=new T.Group()
  water.name='银蓝山溪'
@@ -64,9 +68,10 @@ export function buildTerrain(layStone){
   return valleyBrook({heightAt:ground.heightAt,brush:paint(),...water.userData.recipe.params})
  })
  cells.add(creek.water,7,.54)
- const stone=layStone?.(ground.heightAt)
- const chart=rockSurfaces(scene)
- const {surface}=chart
+ return {cells,water,grass,creek,chart:rockSurfaces(scene)}
+}
+export function buildTerrain(ground=buildGround(),bed,banks=buildBanks(ground)){
+ const {cells,water,grass,creek,chart:{surface}}=banks
  // Capture soil pigment at the toe before generating terrain levels.
  const {position,pigments}=ground.mesh.geometry.attributes
  for(let i=0;i<position.count;i++){
@@ -82,8 +87,10 @@ export function buildTerrain(layStone){
   return check(0,0,y+.016)||check(lean*h*.53,.069,y+.052)||check(0,w*.18,y+.059)
  }
  const wind=capture(grass,()=>windSwath(ground,grass.userData.recipe.params,
-  {bounds:[-62,-119,69,28],tone:turf,cover,stature,occupied}))
- return {ground,water,grass,creek,stone,chart,update(seconds,camera){
+  {bounds:[-62,-119,69,28],tone:turf,occupied,
+   cover:bed?(x,z)=>cover(x,z)*bed.cover(x,z):cover,
+   stature:bed?(x,z)=>stature(x,z)*bed.stature(x,z):stature}))
+ return {ground,water,grass,creek,update(seconds,camera){
   slope(camera)
   cells.update(camera)
   if(grass.visible)wind(camera)

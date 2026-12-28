@@ -37,10 +37,10 @@
 
 ![旧版圆石](../library/ui/examples/rock-before.webp)
 
-![新版削面岩台](../library/ui/examples/rock-after.webp)
+![早期削面岩台对照](../library/ui/examples/rock-after.webp)
 
 1. **先定剪影。** 前景参考图有一个延伸很长的斜顶，前缘折过几次，下面大块背光。把石头草图缩到巴掌大，顶面、断面和底面还能分别读出来。圆环逐层缩小容易让肩部处处一样圆。
-2. **从块体切平面。** [岩块生成器](../src/environment/valley-facets.js)用多个平面切掉不同大小的角，保留一条主要斜断面。只有少数边过渡成窄斜面。水中石头的底角也有磨损。干岩、湿石与水线使用相同的切面数据。水沫跟随各棱边和溪面相交的位置。
+2. **按地貌选择体块。** 见[岩石生成规范](valley-rocks.md#新岩石生成规范)。大板岩保留主要斜断面，下缘叠入倾角各异的短岩层。岸壁以主岩、岩肩和低阶构成。溪流磨圆的卵石单独生成，拱顶收底。两类石头都可接触水面，湿带和白沫按实际岩面与局部水位计算。
 3. **分开处理形体与明暗。** 倒角（bevel / chamfer）改变轮廓，法线决定现有轮廓内的受光。大折角断开法线，小角按整个多边形的面积和夹角混合。大面权重更高，三角剖分的对角线不参与决定权重。参考 Blender 的[倒角实现](https://github.com/blender/blender/blob/main/source/blender/bmesh/tools/bmesh_bevel.cc)及[加权法线修改器](https://github.com/blender/blender/blob/main/source/blender/modifiers/intern/MOD_weighted_normal.cc#L373-L445)。上面两张图同时调整了造型、法线与笔触。
 4. **分开画石与苔。** [溪谷岩面](../src/materials/slate.js)以局部坐标作三向投影，按切面法线混合矿物短笔。[苔床](../src/environment/valley-rocks.js)嵌入岩壳，边缘与石面共用轮廓，中央略隆起。地衣只占零星矿物斑点。[湿石](../src/environment/valley-brook.js)按溪流的局部水位控制水痕和草苔。水面笔触仍沿溪流。旧版材质实验可对照[只换材质之前](../library/ui/examples/moss-before.webp)与[之后](../library/ui/examples/moss-after.webp)可排除剪影变化。方向性可参考 [OpenCV 对结构张量方向与一致性的说明](https://github.com/opencv/opencv/blob/4.x/doc/tutorials/imgproc/anisotropic_image_segmentation/anisotropic_image_segmentation.markdown#L17-L35)。
 5. **让石块能走近。** 对树根沿岩顶安排露出的主根与成簇低草，用向下的射线找到实际岩面。岩台形状变化后，重新采样玩家眼高和碰撞。主路线经岩板低端下坡，避免在台阶边突然下沉。
@@ -79,7 +79,7 @@
 
 运行 `npm run test:valley` 检查岩块封闭性、入水边界、沿路眼高、草点往返一致性、五向光照和场景释放。构建后运行 `npm run test:glossary` 确认每个术语都有一张独立图解。录制和人眼对照另做。
 
-在仓库根目录运行 `node scripts/valley-study.mjs`，打开 `dist-offline/valley-study.html`。它与正式场景共用[地形组装](../src/scenes/stump-valley/terrain.js)。素模暂时关掉水石与草，再次点击恢复原来的图层。选择晨光旁的菜单切换五个光向。
+日常在正式场景检查地形，按[画面反馈约定](../AGENTS.md#画面反馈)只发一张实景图。只有任务完成且用户明确要求离线对照页时，才在仓库根目录运行 `node scripts/valley-study.mjs`，打开 `dist-offline/valley-study.html`。它与正式场景共用[地形组装](../src/scenes/stump-valley/terrain.js)。素模暂时关掉水石与草，再次点击恢复原来的图层。选择晨光旁的菜单切换五个光向。
 
 - [ ] 全景看远坡、低处看横断面、俯视看弯道宽度，松开相机后画面稳定。
 - [ ] 裸地先过形，再过色。用俯视和贴地斜视复查草岩交界的笔触尺度。
