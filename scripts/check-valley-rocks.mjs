@@ -3,12 +3,13 @@ import {build} from 'esbuild'
 import {options} from './options.mjs'
 
 const bundle=await build({...options,format:'esm',stdin:{resolveDir:process.cwd(),contents:`
+ export {valleyOverhang} from './library/scenes.js'
  export {slateBed} from './library/models/valley-slate.js'
  export {plantRockShelves,rockNiche} from './src/environment/rock-habitat.js'
  export {light,setSunDirection} from './src/lighting/light.js'
- export {Vector3,Raycaster,Group,Mesh,BoxGeometry} from 'three'
+ export {Vector3,Raycaster,Group,Mesh,BoxGeometry,PlaneGeometry,Float32BufferAttribute} from 'three'
 `}})
-const {slateBed,plantRockShelves,rockNiche,light,setSunDirection,Vector3,Raycaster,Group,Mesh,BoxGeometry}=
+const {valleyOverhang,slateBed,plantRockShelves,rockNiche,light,setSunDirection,Vector3,Raycaster,Group,Mesh,BoxGeometry,PlaneGeometry,Float32BufferAttribute}=
  await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
 const v=(...args)=>new Vector3(...args)
 const cuts=[
@@ -51,6 +52,16 @@ function check(g){
 }
 const stone=slateBed(cuts)
 check(stone.geometry)
+// Exercise crossings of the two taper planes beyond the fixed cliff seeds.
+for(let seed=0;seed<16;seed++){
+ const cut=cuts[seed%5].slice()
+ cut[7]=seed
+ const rock=slateBed([cut])
+ check(rock.geometry)
+ rock.geometry.dispose()
+ rock.material.uniforms.brush.value.dispose()
+ rock.material.dispose()
+}
 const ray=new Raycaster(v(0,18,0),v(0,-1,0))
 function floor(mesh,x,z){
  ray.ray.origin.set(x,18,z)
@@ -58,13 +69,41 @@ function floor(mesh,x,z){
 }
 for(const [x,z,y] of [[-5.88,-27.42,2.552],[-4.82,-27.44,2.536],[-4.49,-11.33,5.33]])
  assert(Math.abs(floor(stone,x,z)-y)<.002)
-for(const [x,z,y] of [[-8.72,-15.38,7.46],[-9.73,-13.79,7.91],[-9.44,-17.29,8.37]])
- assert(floor(stone,x,z)>=y-.035)
+for(const [dx,dz] of [[2.37,.76],[2.05,2.06],[2.05,-.99]]){
+ const {x,y,z,yaw}=valleyOverhang
+ const tip=v(dx,-.074,dz).applyAxisAngle(v(0,1,0),yaw).add(v(x,y,z))
+ const depth=floor(stone,tip.x,tip.z)-tip.y
+ assert(depth>.025&&depth<.3)
+}
 const niche=rockNiche(2,.89,.74,.82,.53)
 assert(niche.grass>.6&&niche.fern>.4&&niche.moss>.6)
 assert.equal(rockNiche(.2,1,.99,1,1).grass,0)
 assert.equal(rockNiche(2,.23,.99,1,1).grass,0)
 assert.equal(rockNiche(2,.91,.99,1,1,.02).grass,0)
+// An inclined, finely triangulated plane has no pockets, even where
+// a neighbouring triangle is much higher than the seed. Give it a wet
+// moss cap and let the water line intersect its middle.
+const slope=new PlaneGeometry(4,3,12,9).rotateX(-Math.PI/2)
+const pos=slope.attributes.position,bedding=[],tint=[]
+for(let i=0;i<pos.count;i++){
+ const x=pos.getX(i)
+ pos.setY(i,3+.69*x)
+ bedding.push(0,0,0,2)
+ tint.push(0,.69*x,.87,0)
+}
+slope.setAttribute('bedding',new Float32BufferAttribute(bedding,4))
+slope.setAttribute('tint',new Float32BufferAttribute(tint,4))
+const bank=new Mesh(slope)
+function onBank(){
+ const plants=[]
+ const plant=p=>plants.push(p)
+ plantRockShelves(bank,{rosette:plant,turf:plant,sorrel:plant},()=>0)
+ return plants
+}
+assert.equal(onBank().length,0)
+for(let i=0;i<pos.count;i++)slope.attributes.tint.setW(i,i%2?.5:1)
+const damp=onBank()
+assert(damp.length>0&&damp.every(p=>.69*p.x>=.18))
 const scene=new Group()
 const sample=slateBed([[0,2,0,2.7,1.7,2.3,.16,2694,.02,.14,.76]])
 const tree=new Mesh(new BoxGeometry(.6,3,.6))

@@ -48,7 +48,9 @@ function surfaces(root){
    // The brook has a gradient. Evaluate the splash line at the actual
    // foothold, even on a single facet that crosses the water.
    const water=wet?[a,b,c].map(i=>tint.getY(i)):null
-   const face={p,u,w,area,det:-n.y,up,cover,water,radius:bedding.getW(a),mat:load?.getY(a)>.5}
+   const mat=wet?tint.getW(a)>=.5:load.getY(a)>.5
+   const face={p,u,w,area,det:-n.y,up,cover,water,radius:bedding.getW(a),mat,
+    slopeX:-n.x/n.y,slopeZ:-n.z/n.y}
    faces.push(face)
    const x0=floor(min(p.x,q.x,r.x)),x1=floor(max(p.x,q.x,r.x))
    const z0=floor(min(p.z,q.z,r.z)),z1=floor(max(p.z,q.z,r.z))
@@ -99,12 +101,17 @@ function rootsOf(root){
    cells.get(key).push(p)
   }
  })
- return p=>{
+ return (p,nearest)=>{
   const base=floor(p.x/2)*65536+floor(p.z/2)
   let d=4
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
    const roots=cells.get(base+i*65536+j)
-   if(roots)for(const q of roots)d=min(d,p.distanceToSquared(q))
+   if(roots)for(const q of roots){
+    const dist=p.distanceToSquared(q)
+    if(dist>=d)continue
+    d=dist
+    nearest?.copy(q)
+   }
   }
   return 1-smoothstep(sqrt(d),.16,2)
  }
@@ -115,6 +122,7 @@ function rootsOf(root){
 // at a broken edge. It can span a joint, but not an unsupported gap.
 export function plantRockShelves(root,herbs,heightAt){
  const {faces,surface}=surfaces(root),nearRoot=rootsOf(root)
+ const nearest=v(),footprint=v()
  const beds=[]
  const count={turf:0,fern:0,herb:0}
  for(const f of faces){
@@ -127,7 +135,7 @@ export function plantRockShelves(root,herbs,heightAt){
   for(let i=0;i<tries;i++){
    const a=sqrt(rand()),b=rand()*a
    const q=p.clone().addScaledVector(u,a-b).addScaledVector(w,b)
-   const roots=nearRoot(q)
+   const roots=nearRoot(q,nearest)
    if(cover<.31&&roots<.16)continue
    const here=surface(q.x,q.z)
    if(here?.face!==f||here.clearance<.18)continue
@@ -138,13 +146,22 @@ export function plantRockShelves(root,herbs,heightAt){
    let shelter=f.mat?.62:0
    if(q.y-soil<.21)shelter=max(shelter,.34)
    const angle=rand()*Math.PI*2
-   for(let j=0;j<4;j++){
-    const t=angle+j*Math.PI*.5
-    const x=q.x+.31*cos(t),z=q.z+.31*sin(t)
-    const next=surface(x,z)
+   // Follow a retaining wall, a root, or the contour of the shelf.
+   // A fan diagonal on an inclined plane has zero residual rise.
+   let bank=roots>.49?Math.atan2(nearest.z-q.z,nearest.x-q.x)+Math.PI*.5:
+    Math.atan2(f.slopeX,-f.slopeZ)
+   for(let j=0;j<6;j++){
+    const t=angle+j*Math.PI/3
+    const dx=.31*cos(t),dz=.31*sin(t)
+    const next=surface(q.x+dx,q.z+dz)
     if(!next||next.face===f)continue
     const rise=next.y-q.y
-    if(rise>.068&&rise<.91)shelter=max(shelter,smoothstep(rise,.068,.35))
+    if(rise<=.068||rise>=.91)continue
+    const lip=smoothstep(rise-f.slopeX*dx-f.slopeZ*dz,.068,.35)
+    if(lip>shelter){
+     shelter=lip
+     bank=t+Math.PI*.5
+    }
    }
    const site=rockNiche(radius,up,cover,roots,shelter,here.clearance)
    if(carpet){
@@ -168,30 +185,36 @@ export function plantRockShelves(root,herbs,heightAt){
    // identical tufts across a plane.
    if(roots<.49&&shelter<.89)continue
    if(site.grass<.24||rand()>site.grass*(.031+.81*roots+.079*shelter))continue
-   const span=.22+.28*site.grass+.25*roots+.29*rand()
+   const span=.28+.33*site.grass+.32*roots+.29*rand()
    if(beds.some(b=>b.q.distanceToSquared(q)<(.65*(span+b.span))**2))continue
    beds.push({q,span})
-   const bank=Math.atan2(u.z,u.x)+.53*(rand()-.5)
-   const width=span*(.227+.22*rand())
-   const seedHeight=.086+.052*site.grass+.034*roots
-   const plants=Math.ceil(146*span*width+17*roots+8)
+   bank+=.53*(rand()-.5)
+   const width=span*(.18+.18*rand())
+   const seedHeight=.09+.052*site.grass+.045*roots
+   const plants=Math.ceil(201*span*width+21*roots+8)
    for(let k=0;k<plants;k++){
     const d=Math.sqrt(k/plants),a=k*2.4+angle+rand()*.32
     const along=span*d*cos(a),across=width*(d*sin(a)+.23*sin(d*cos(a)*4.6))
     const x=q.x+cos(bank)*along-sin(bank)*across
     const z=q.z+sin(bank)*along+cos(bank)*across
     const hit=surface(x,z)
-    if(!hit||hit.face.up<.58||hit.clearance<.18||Math.abs(hit.y-q.y)>.16+d*span*.66)continue
-    if(roots>.49&&nearRoot(new Vector3(x,hit.y,z))<.18)continue
+    if(!hit||hit.face.up<.61||hit.face.radius<.43||hit.clearance<.18)continue
+    const delta=hit.y-q.y-f.slopeX*(x-q.x)-f.slopeZ*(z-q.z)
+    if(Math.abs(delta)>.11+.09*d)continue
+    const localRoots=nearRoot(footprint.set(x,hit.y,z))
+    if(roots>.49&&localRoots<.18)continue
+    const ledge=hit.face
+    const local=rockNiche(ledge.radius,ledge.up,ledge.cover,localRoots,shelter,hit.clearance)
+    if(local.grass<.17)continue
     const foot=heightAt(x,z)
     if(foot==null||foot>hit.y-.007)continue
-    const value=.22+.091*rand()+.054*roots+.052*(1-d)
-    const h=seedHeight*(1.16-.47*d)*(.63+.77*rand())
+    const value=.26+.091*rand()+.065*localRoots+.073*(1-d)
+    const h=seedHeight*(1.29-.52*d)*(.63+.77*rand())*min(1,local.grass/.37)
     const point=new Vector3(x,hit.y-.011-.127*h,z)
-    if(k===0&&rand()<.58*site.fern){
+    if(k===0&&rand()<.58*local.fern){
      herbs.rosette(point,value+.06,h*1.68,true)
      count.fern++
-    }else if(k===2&&rand()<.53*site.moss){
+    }else if(k===2&&rand()<.53*local.moss){
      herbs.sorrel(point,value+.06,h*.91)
      count.herb++
     }else{
