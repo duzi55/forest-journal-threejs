@@ -1,6 +1,26 @@
 import {writeRock} from './valley-facets.js'
 import {rockNiche} from './rock-habitat.js'
-import {Vector2,Vector3,ShapeUtils} from 'three'
+import {Vector2,Vector3,ShapeUtils,Float32BufferAttribute} from 'three'
+
+// Faces have separate vertex colours and normals, but share their
+// corner objects. A second normal lets an individual stroke carry the
+// light across an edge. Never join the moss cap to the stone below.
+export function brushNormals(){
+ const shared=new Map(),corners=[]
+ return {
+  add(p,n,moss){
+   if(moss){corners.push(n);return}
+   if(!shared.has(p))shared.set(p,new Vector3())
+   corners.push(shared.get(p).add(n))
+  },
+  attribute(){
+   const data=new Float32BufferAttribute(corners.length*3,3)
+   for(const n of shared.values())n.normalize()
+   corners.forEach((n,i)=>data.setXYZ(i,n.x,n.y,n.z))
+   return data
+  }
+ }
+}
 
 // Measured in the bedding frame of the existing valley cuts. Each
 // landmark is [along, across, height]. The two sides of a rock can

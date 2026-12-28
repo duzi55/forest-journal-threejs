@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {facetedRock} from './valley-facets.js'
-import {writeValleyRock} from './valley-rocks.js'
+import {writeValleyRock,brushNormals} from './valley-rocks.js'
 import {scene} from '../materials/batches.js'
 import {tideInk} from '../materials/tide-ink.js'
 import {brookPaint,shalePaint} from './valley-brook-paint.js'
@@ -87,6 +87,7 @@ const example=[
 function cutStones({section,seed,heightAt,sample},root){
  // Keep this stream independent of the meadow and tree seeds.
  const rand=(a,b)=>a+(b-a)*((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+ const strokes=brushNormals()
  const material=shalePaint(seed,!!sample)
  const bedding=[],points=[],normals=[],tones=[],ids=[],stones=[]
  const vertex=(x,y,z,tone,lichen,moss)=>{
@@ -114,6 +115,7 @@ function cutStones({section,seed,heightAt,sample},root){
   const radius=Math.sqrt(w*d)
   writeValleyRock(faces,ids,(p,normal,ink,moss,crest,grain,local)=>{
    normals.push(normal.x,normal.y,normal.z)
+   strokes.add(p,normal,moss)
    bedding.push(local.x,local.y,local.z,radius)
    return vertex(p.x,p.y,p.z,tint+.101+.451*local.y,lichen*local.y,moss*(.5+.5*crest))
   },{seed:shape,cover:lichen,radius,clearance:p=>p.y-section(p.z).y})
@@ -150,6 +152,7 @@ function cutStones({section,seed,heightAt,sample},root){
  g.setAttribute('tint',new T.Float32BufferAttribute(tones,4))
  g.setIndex(ids)
  g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+ g.setAttribute('brushNormal',strokes.attribute())
  const shale=new T.Mesh(g,material)
  shale.userData.solidOccluder=true
  shale.name='水线 · 湿石与苔斑'

@@ -25,15 +25,20 @@ const cuts=[
 // Join by position across normal and pigment seams. An open edge or an
 // inverted triangle on either the rock or the raised moss leaves a balance.
 function check(g){
- const {position,normal,load}=g.attributes
+ const {position,normal,brushNormal,load}=g.attributes
  for(const attr of Object.values(g.attributes)){
   assert.equal(attr.count,position.count)
   assert(attr.array.every(Number.isFinite))
  }
- const vertices=new Map(),edges=new Map(),ids=[]
+ const vertices=new Map(),edges=new Map(),ids=[],strokes=new Map()
  for(let i=0;i<position.count;i++){
   assert(Math.abs(v().fromBufferAttribute(normal,i).length()-1)<1e-5)
   const key=v().fromBufferAttribute(position,i).toArray().join(',')
+  const stroke=v().fromBufferAttribute(brushNormal,i)
+  assert(Math.abs(stroke.length()-1)<1e-5)
+  if(load.getY(i)>.5)assert(stroke.equals(v().fromBufferAttribute(normal,i)),'Moss joined to rock')
+  else if(strokes.has(key))assert(stroke.equals(strokes.get(key)),'Split brush at '+key)
+  else strokes.set(key,stroke)
   if(!vertices.has(key))vertices.set(key,vertices.size)
   ids.push(vertices.get(key))
  }

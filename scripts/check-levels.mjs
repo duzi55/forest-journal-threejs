@@ -94,6 +94,18 @@ const source=`
    const model=await createThumbnail(id,level,params)
    if(model.level!==level||model.recipe.id!==id)throw Error('Incorrect level or asset')
    const {root}=model
+   if(id==='nature.slate-ledge'||id==='nature.valley-brook'){
+    let rocks=0
+    root.traverse(o=>{
+     const attrs=o.geometry?.attributes
+     if(!attrs?.bedding)return
+     rocks++
+     const brush=attrs.brushNormal
+     if(brush?.itemSize!==3||brush.count!==attrs.position.count||!brush.array.every(Number.isFinite))
+      throw Error('Lost rock brush normals on '+id+' at '+level)
+    })
+    if(!rocks)throw Error('No rock surfaces on '+id+' at '+level)
+   }
    if(id==='nature.slate-ledge'){
     // Three mineral channels share a raw RGBA texture. A is reserved.
     // The far material box-filters each channel once.

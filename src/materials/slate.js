@@ -1,11 +1,8 @@
 import * as T from 'three'
 import {light,lightGLSL} from '../lighting/light.js'
 import {fir} from './brush.js'
-import {air,palette} from './batches.js'
-
-// The unlit Creekside Camp stone and foliage swatches.
-const stone=palette('252d32 30373a 394343 4f554e 6e7060 8c8873 b2a388 cdb795 dfcba2')
-const swatch=c=>'vec3('+c.convertLinearToSRGB().toArray().map(x=>x.toFixed(6)).join(',')+')'
+import {air} from './batches.js'
+import {stone,paintStop} from './creek-palette.js'
 
 // Two independent scales of broken mineral planes. Wrap each stroke
 // across the boundary. No UV seams, elevation bands or mesh-edge masks.
@@ -36,16 +33,40 @@ function mineralPaper(){
     }
    }
   }
-  for(let ch=0;ch<2;ch++)for(let i=0;i<(ch?264:108);i++){
-   const x=r(0,size),y=r(0,size),a=r(-1.32,1.47)
-   const w=ch?r(4,18):r(13,49),h=w*r(.21,.73),tone=r(41,217)
-   flake(x,y,w,h,a,ch,tone)
-   for(let j=0;j<5;j++){
-    const u=r(-1,1)*w,v=r(-1,1)*h
-    flake(x+Math.cos(a)*u-Math.sin(a)*v,y+Math.cos(a)*v+Math.sin(a)*u,
-     w*r(.084,.65),h*r(.106,.53),a+r(-.28,.32),ch,tone+r(-25,25))
+  // Overlapping flat brushes. Pigment gathers at the heel, thins
+  // through the turn, then separates into a few uneven bristle tips.
+  // Keep this rasterizer independent of canvas for the offline assets.
+  function pull(x,y,w,h,a,ch,tone){
+   const c=Math.cos(a),s=Math.sin(a),bow=r(-.42,.42),slant=r(-.21,.21)
+   const bands=Array.from({length:12},()=>[r(-.09,.14),r(-.24,.09),r(-16,16)])
+   const dx=Math.ceil(1.26*w*Math.abs(c)+1.6*h*Math.abs(s))
+   const dy=Math.ceil(1.26*w*Math.abs(s)+1.6*h*Math.abs(c))
+   for(let j=-dy;j<=dy;j++)for(let i=-dx;i<=dx;i++){
+    const u=(c*i+s*j)/w
+    if(Math.abs(u)>1.24)continue
+    const t=1-u*u
+    const v=((-s*i+c*j)/h-bow*t)/(.75+.25*t-.13*u)
+    if(Math.abs(v)>=1)continue
+    const [start,end,grain]=bands[Math.floor((v+1)*6)]
+    if(u< -1+start+.32*v*v||u>1+end+slant*v-.29*v*v)continue
+    const k=(((y+j+size)%size)*size+(x+i+size)%size)*4+ch
+    const load=.78-.14*u-.24*Math.abs(v)**5
+    pixels[k]+=load*(Math.max(0,Math.min(255,tone+grain))-pixels[k])
    }
   }
+  for(let i=0;i<216;i++){
+   const x=Math.floor(r(0,size)),y=Math.floor(r(0,size))
+   const a=.25*Math.sin(.031*y)+.22*Math.cos(.044*x)+r(-.58,.58)
+   const w=r(15,56),h=w*r(.32,.64),tone=r(28,227)
+   pull(x,y,w,h,a,0,tone)
+   for(let j=0;j<4;j++){
+    const u=w*r(-.76,.94),v=h*r(-1.22,1.22)
+    pull(Math.round(x+u*Math.cos(a)-v*Math.sin(a)),Math.round(y+u*Math.sin(a)+v*Math.cos(a)),
+     w*r(.23,.74),h*r(.14,.48),a+r(-.22,.22),1,tone+r(-22,22))
+   }
+  }
+  // Keep the landmark streaks stable when the brush recipe changes.
+  seed=2515814082
   // The slate cleaves diagonally from a thin, exposed heel into a
   // broader broken toe. Values describe mineral inclusions, not light.
   // Work in bed coordinates so the missing bits stay under the same
@@ -105,10 +126,11 @@ export function slatePaint(wet=false){
   uniforms:{...light,air,brush:{value:brush}},
   defines:wet?{WET_STONE:1}:{},
   vertexShader:`
-   varying vec3 world,local,axis,rest;
+   varying vec3 world,local,axis,rest,sweep;
    varying vec4 material;
    varying vec2 bed;
    varying float pebble,growth;
+   attribute vec3 brushNormal;
    attribute vec4 bedding;
    #ifdef WET_STONE
     attribute vec4 tint;
@@ -120,10 +142,11 @@ export function slatePaint(wet=false){
     // Normalize mark size only on the small stones. Their local
     // coordinates travel with the mesh; the light still uses world.
     pebble=1.-smoothstep(.31,1.08,bedding.w);
-    local=position+.71*pebble*bedding.xyz;
+    local=position+.52*pebble*bedding.xyz;
     bed=.5+.5*bedding.xz;
     world=(modelMatrix*vec4(position,1.)).xyz;
-    rest=normal;
+    rest=mix(normal,brushNormal,.48);
+    sweep=(vec4(normalMatrix*brushNormal,0.)*viewMatrix).xyz;
     axis=normalize((vec4(normalMatrix*normal,0.)*viewMatrix).xyz);
     #ifdef WET_STONE
      growth=tint.z*smoothstep(.02,.18,tint.y);
@@ -136,45 +159,36 @@ export function slatePaint(wet=false){
    }`,
   fragmentShader:`
    ${lightGLSL}
-   varying vec3 world,local,axis,rest;
+   varying vec3 world,local,axis,rest,sweep;
    varying vec4 material;
    varying vec2 bed;
    varying float pebble,growth;
    uniform sampler2D brush;
-   // Oblique object-space projections retain their position as the
-   // viewer moves. A different rotation separates the two scales.
+   // Lay long strokes along the shelf, and lean into the fault
+   // on the returns. Blend paint, never the projection coordinates.
    vec2 stoneGrain(vec3 p,vec3 n){
-    vec3 u=normalize(vec3(.874,.29,-.39));
-    vec3 v=normalize(cross(u,vec3(.14,1.,.25)));
-    mat3 basis=mat3(u,v,cross(u,v));
-    p=p*basis;
-    n=abs(n*basis);
-    n*=n;
-    return n.x*texture2D(brush,p.yz+vec2(.06,.51)).rg+
-           n.y*texture2D(brush,p.zx+vec2(.27,.12)).rg+
-           n.z*texture2D(brush,p.xy).rg-.502;
+    vec3 weight=mix(n*n,vec3(1./3.),.19);
+    vec2 west=texture2D(brush,vec2(p.y+.33*p.z,p.z+.12*p.y)+vec2(.06,.51)).rg;
+    vec2 top=texture2D(brush,vec2(p.x+.21*p.z,p.z-.17*p.x)+vec2(.27,.12)).rg;
+    vec2 front=texture2D(brush,vec2(p.y-.28*p.x,p.x+.21*p.y)).rg;
+    return weight.x*west+weight.y*top+weight.z*front-.502;
    }
    void main(){
     vec3 face=normalize(cross(dFdx(world),dFdy(world)));
     vec3 baseNormal=normalize(axis);
     float moss=material.y;
-    vec3 n=normalize(mix(baseNormal,face,.062*(1.-moss)));
+    // Carry the hue of the underpainting into the shorter overlaid marks.
+    vec3 grain=normalize(rest);
+    vec2 block=stoneGrain(.163*local,grain);
+    vec2 tip=stoneGrain(.305*local.zxy+vec3(.12,.59,.026),grain.zxy);
+    float dab=block.r+.47*block.g+.35*tip.r;
+    float drag=block.g+.61*tip.r+.39*tip.g;
+    // The loaded part of the brush spans the turn between two planes.
+    // Drier passages show the cut underneath. Depth uses the true face.
+    float carry=(.09+.63*smoothstep(-.078,.102,drag+.47*dab))*(1.-moss);
+    vec3 n=normalize(mix(baseNormal,sweep,carry));
     float up=max(n.y,0.);
-    vec2 large=stoneGrain(local*.184,normalize(rest));
-    vec2 small=stoneGrain(.47*local.zxy+vec3(.12,.59,.026),normalize(rest.zxy));
-    float chip=.131*large.r+.106*large.g+.078*small.r+.061*small.g;
-    // A few broad scales stay legible in shade. Fine splinters collect
-    // at their broken ends instead of filling the stone uniformly.
-    float tooth=.84*small.g+.91*large.g-.56*small.r;
-    chip+=.071*smoothstep(.211,.281,tooth)-.086*smoothstep(.226,.293,-tooth);
-    vec2 stainField=stoneGrain(local*vec3(.273,.384,.221)+vec3(.34,.21,.56),normalize(rest));
-    float bloom=stainField.g+.62*stainField.r+.48*small.g;
-    float flakes=.094*smoothstep(.16,.205,bloom)-.103*smoothstep(.194,.252,-bloom);
-    #ifdef WET_STONE
-     chip+=flakes+.25*stainField.r+.081*stainField.g;
-    #else
-     chip+=.52*flakes;
-    #endif
+    float chip=.184*dab+.085*drag+.049*smoothstep(.18,.259,drag)-.031*smoothstep(.18,.249,-drag);
     #ifndef WET_STONE
      // Bare returns have no bedding coordinates. A constant UV has a
      // zero footprint and can produce NaNs in anisotropic filtering.
@@ -182,28 +196,28 @@ export function slatePaint(wet=false){
      vec2 du=dFdx(bed),dv=dFdy(bed);
      if(material.w>0.&&dot(du,du)+dot(dv,dv)>0.){
       float stain=textureGrad(brush,bed,du,dv).b-.502;
-      chip+=material.w*stain*(.453+.138*large.r);
+      chip+=material.w*stain*(.375+.092*block.r);
      }
     #endif
-    vec3 mineral=${swatch(stone(.459))}+vec3(-.017,-.009,.025);
-    float flecks=large.r-.59*small.r+.61*stainField.g;
-    float broken=.108*smoothstep(.117,.184,flecks)-.083*smoothstep(.164,.225,-flecks);
-    chip+=pebble*(broken+.088*large.r+.032*small.g);
-    mineral+=material.x+chip;
+    // Use the camp's stone swatches directly. Keep the few accents on
+    // small stones broad enough to survive the walk back to the ridge.
+    vec3 mineral=${paintStop(stone,.477)}+vec3(.003,-.003,.015);
+    mineral+=vec3(.066,.017,-.093)*block.r;
+    mineral+=material.x+chip*(1.+.22*pebble);
     #ifdef WET_STONE
      // Only the short contact at the moving waterline can change the
      // pigment. Never use a vertical ramp to model the lighting.
      mineral+=vec3(-.025,-.006,.006);
-     mineral*=mix(vec3(.57,.69,.78),vec3(1.),smoothstep(.002,.128,material.w+.07*small.g));
+     mineral*=mix(vec3(.57,.69,.78),vec3(1.),smoothstep(.002,.128,material.w+.07*tip.g));
     #endif
     if(moss>.5){
-      mineral=mix(${swatch(fir(.318))},${swatch(fir(.485))},.42+.4*material.z);
-      mineral+=vec3(.039,.006,-.073)+.114*large.g+.147*small.r+.121*small.g;
+      mineral=mix(${paintStop(fir,.318)},${paintStop(fir,.485)},.42+.4*material.z);
+      mineral+=vec3(.039,.006,-.073)+.116*block.g+.11*tip.r+.072*tip.g;
     }
     // Sparse crust on exposed stone. It follows the same mineral
     // flakes as the bed, with a dry fringe above the splash line.
     float crust=smoothstep(.35,.82,growth)*(1.-moss);
-    float fleck=.84*stainField.r-.62*large.g+.94*small.g;
+    float fleck=.84*tip.r-.62*block.g+.94*tip.g;
     float lichen=smoothstep(.31,.331,fleck)*crust;
     mineral+=vec3(.023,.032,-.073)*lichen;
     // Offset with the receiving plane rather than its smoothed normal.
@@ -224,7 +238,11 @@ export function slatePaint(wet=false){
     #endif
     float facing=max(0.,dot(n,beam));
     float direct=(1.-shade)*gap*facing;
-    float skyView=.494+.506*up;
+    // Gather the midtones into a shoulder and a broad top plane.
+    // The beam and the shadows still move continuously across both.
+    float turn=clamp(up+.30*dab+.23*drag,0.,1.);
+    float plane=.36*up+.34*smoothstep(.18,.47,turn)+.30*smoothstep(.61,.82,turn);
+    float skyView=.525+.475*plane;
     vec3 diffuse=skyColour*skyView*(1.-shade*.105);
     diffuse+=vec3(.018,.027,.036)*smoothstep(.25,.73,up);
     diffuse+=moss*vec3(.11,.062,-.086);
@@ -235,10 +253,7 @@ export function slatePaint(wet=false){
     float reflected=side*(1.-smoothstep(.026,.43,direct));
     float fill=reflected*(.63+.37*gap*max(0.,beam.y));
     diffuse+=vec3(.059,.064,.079)*fill;
-    float fracture=.71*small.r+.87*large.r-.71*stainField.r+.43*large.g;
-    float seam=.096*smoothstep(.112,.16,fracture)-.065*smoothstep(.17,.226,-fracture);
-    mineral+=reflected*(seam+.42*chip);
-    mineral+=.134*direct*chip;
+    mineral+=.12*reflected*chip;
     vec3 paint=mineral*(diffuse+key);
     paint+=direct*vec3(.046,.044,.027)+vec3(.014,.018,.03)*up*(1.-.72*moss);
     paint=wash(paint,direct,moss);

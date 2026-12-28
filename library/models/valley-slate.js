@@ -2,12 +2,13 @@ import * as T from 'three'
 import {crag} from '../../src/environment/crag.js'
 import {rockNiche} from '../../src/environment/rock-habitat.js'
 import {facetedRock} from '../../src/environment/valley-facets.js'
-import {outcrop,writeValleyRock} from '../../src/environment/valley-rocks.js'
+import {outcrop,writeValleyRock,brushNormals} from '../../src/environment/valley-rocks.js'
 import {slatePaint} from '../../src/materials/slate.js'
 
 // Preserve the valley's positions, seed stream, bearing, scale and lean.
 // Two landmark silhouettes supplement the original contact geometry.
 export function slateBed(cuts){
+ const brush=brushNormals()
  const pos=[],normals=[],tints=[],bed=[],retention=[],indices=[]
  for(const [x,y,z,w,h,d,bearing,seed,tilt=.04,lean=.13,cover=.7,pitch=.036+.046*Math.sin(seed*.44),kind] of cuts){
   const c=Math.cos(bearing),s=Math.sin(bearing)
@@ -21,6 +22,7 @@ export function slateBed(cuts){
    const id=pos.length/3
    pos.push(p.x,p.y,p.z)
    normals.push(n.x,n.y,n.z)
+   brush.add(p,n,moss)
    retention.push(cover)
    tints.push(tone+ink,moss,crest,grain?1:0)
    if(local)bed.push(local.x,local.y,local.z,radius)
@@ -36,6 +38,7 @@ export function slateBed(cuts){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+ g.setAttribute('brushNormal',brush.attribute())
  g.setAttribute('load',new T.Float32BufferAttribute(tints,4))
  g.setAttribute('retention',new T.Float32BufferAttribute(retention,1))
  g.setAttribute('bedding',new T.Float32BufferAttribute(bed,4))
