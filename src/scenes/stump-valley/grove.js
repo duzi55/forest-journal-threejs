@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {plantValley,valleySites} from './habitat.js'
+import {pineFooting} from './pine-roots.js'
 import {valleyPines,valleyThickets,valleyOverhang} from '../../../library/scenes.js'
 import {fieldVegetation} from '../../environment/vegetation.js'
 import canopies from './canopies.json'
@@ -150,8 +152,9 @@ function seams(heightAt,chart){
 }
 
 export function frameTrees(heightAt,request,bindMaterial,chart){
+ const {fitWood,surface}=pineFooting(heightAt,chart)
  const id='tree.black-pine-ink'
- const rows=valleyPines.map(([x,z,h,yaw])=>({id,x,z,scale:h/canopies[id].size[1],yaw}))
+ const rows=valleyPines.map(([x,z,h,yaw])=>({id,x,z,y:surface(x,z)-.016*h,scale:h/canopies[id].size[1],yaw}))
  rows.unshift(valleyOverhang)
  for(const [index,[x,z,hedgeLength,bushHeight,yaw]] of valleyThickets.entries()){
   rows.push({id:'plant.hedgerow',x,z,yaw,params:{hedgeLength,bushHeight,density:.91,seed:1417+index*751}})
@@ -163,25 +166,29 @@ export function frameTrees(heightAt,request,bindMaterial,chart){
    material.vertexShader=material.vertexShader.replace('ink=dye(color.r,color.g+',
     'ink=dye(color.r,.107+.923*color.g+')
   }
+  // A vertical projection creates transverse bars on the black pine's
+  // lateral roots. The three trees share their material at each level.
+  if(material.defines.RIDGED_BARK&&!material.userData.rootGrain){
+   material.userData.rootGrain=true
+   const grain='varying float stemGrain;\n'
+   material.vertexShader=grain+material.vertexShader.replace('void main(){',
+    'void main(){stemGrain=smoothstep(.06,.26,position.y);')
+   material.fragmentShader=grain+material.fragmentShader.replace('relief*(.58*cut','stemGrain*relief*(.58*cut')
+  }
   bindMaterial?.(material)
  }
- const stand=fieldVegetation(rows,heightAt,request,canopies,{impostors:true,rooted:true,bindMaterial:bind})
+ const stand=fieldVegetation(rows,heightAt,request,canopies,{impostors:true,rooted:true,bindMaterial:bind,fitWood})
  stand.root.name='松林与溪岸灌丛'
  scene.add(stand.root)
- resetSeed(1147)
- const herbs=understory(woodland,true,true)
- for(let i=0;i<348;i++){
-  const x=r(-15,8),z=r(-32,8)
-  if(abs(x-trail(z))<.99||waterMargin(x,z)<.42)continue
-  if(x>-.89&&z<0)continue
-  const y=heightAt(x,z)
-  if(i%3)herbs.turf(V(x,y,z),r(.27,.48),r(.143,.27))
-  else herbs.rosette(V(x,y,z),r(.21,.39),r(.13,.38),true)
+ const trunks=rows.slice(0,valleyPines.length+1).map((_,i)=>stand.trunk(i))
+ function plant(bed){
+  const herbs=understory(woodland,true,true)
+  const sites=plantValley(herbs,valleySites(heightAt,chart,bed))
+  const rock=capture(scene,()=>plantRockShelves(scene,herbs,heightAt,chart))
+  stand.root.userData.habitats={...sites,rock}
+  const shade=herbs.finish(27,{metresPerUnit:1,shrinkAtDistance:true,pixelsPerMetre:36})
+  const fringe=seams(heightAt,chart)
+  return eye=>{shade(eye);fringe(eye)}
  }
- // Use the persistent trunk and the actual supporting facets even when
- // the camera currently has a finer mesh or a distant panel in front.
- capture(scene,()=>plantRockShelves(scene,herbs,heightAt,chart))
- const shade=herbs.finish(27,{metresPerUnit:1,shrinkAtDistance:true,pixelsPerMetre:36})
- const fringe=seams(heightAt,chart)
- return {trunk:stand.trunk(0),stand,ferns(eye){shade(eye);fringe(eye)}}
+ return {trunks,stand,plant}
 }

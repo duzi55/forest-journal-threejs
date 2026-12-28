@@ -1642,6 +1642,7 @@
       },
       "thumbnailRevision": "ea1f1dd72695c395",
       "usedBy": [
+        "stump-valley",
         "golden-field",
         "giants",
         "forest"
@@ -5955,7 +5956,8 @@
         "tree.windswept-pine",
         "plant.hedgerow",
         "plant.fern",
-        "plant.tuft"
+        "plant.tuft",
+        "plant.sorrel"
       ],
       "note": "从松荫下走到溪边岩台，涉过银蓝浅滩，在风草和层云间仰望巨大的断木。",
       "page": "scenes/stump-valley.html",

@@ -180,8 +180,11 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   }
   return receivers
  }
- // Measure the three spreading tips on the actual planted shelf. Merely
- // sampling the terrain would miss a root hanging off the cliff by a metre.
+ // Check the loaded buffers, including the permanent collision proxies.
+ const habitats=plants.userData.habitats
+ for(const k of ['bank','shade','edge','root','fern','sorrel','turf'])require(habitats[k]>0,'Missing habitat '+k)
+ require(habitats.bank+habitats.shade+habitats.edge+habitats.root===habitats.fern+habitats.sorrel+habitats.turf,
+  'Understory counted twice')
  plants.updateWorldMatrix(true,true)
  slabs.updateWorldMatrix(true,false)
  const pine=[0,1,2].map(i=>plants.getObjectByName(valleyOverhang.id+' / '+i))
@@ -190,15 +193,38 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const nearBark=pine[2].children.find(o=>o.material.uniforms.paintAtlas)
  require(nearBark&&!nearBark.material.defines.RIDGED_BARK,'Generic bark obscures the root brush')
  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
- const rootDepths=[[2.37,.76],[2.05,2.06],[2.05,-.99]].map(([dx,dz])=>{
-  const {x,y,z,yaw}=valleyOverhang
-  const tip=new T.Vector3(dx,-.074,dz).applyAxisAngle(T.Object3D.DEFAULT_UP,yaw)
-  tip.add(new T.Vector3(x,y,z))
-  down.ray.origin.copy(tip).y+=10
-  const gap=down.intersectObject(slabs,false)[0]?.point.y-tip.y
-  require(gap>.025&&gap<.3,'Cliff pine root is detached or buried '+gap)
-  return +gap.toFixed(3)
- })
+ const fullSlope=new T.Mesh(soil.userData.draft,soil.material)
+ const rootDepths=[],axes=new Set(),probe=new T.Vector3()
+ function depth(p){
+  down.ray.origin.copy(p).y+=10
+  return down.intersectObjects([fullSlope,slabs],false)[0]?.point.y-p.y
+ }
+ for(const group of plants.children)for(const mesh of group.children){
+  const paths=mesh.userData.rootPaths
+  if(!paths)continue
+  axes.add(paths)
+  const pos=mesh.geometry.attributes.position
+  for(const path of paths){
+   const {seat:tip,r}=path.at(-1)
+   if(mesh.userData.treePart==='wood'){
+    const gap=depth(tip)
+    require(gap>.025&&gap<.3,'Root is detached or buried '+gap+' '+group.name)
+    rootDepths.push(+gap.toFixed(3))
+    for(const node of path.slice(2,-1)){
+     const mid=depth(node.seat)
+     require(mid>=-node.r&&mid<node.r+.26,'Root misses surface along slope '+mid+' '+group.name)
+    }
+   }
+   let closest=Infinity
+   for(let i=0;i<pos.count;i++){
+    probe.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld)
+    closest=Math.min(closest,probe.distanceTo(tip))
+   }
+   require(closest<r+.08,'Wood misses seated root '+closest+' '+group.name+' '+tip.toArray())
+  }
+ }
+ require(rootDepths.length===18&&axes.size===4&&nearBark.userData.rootPaths===pine[0].children.find(o=>o.userData.rootPaths).userData.rootPaths,
+  'Lost root plan across levels')
  // At the low readback resolution these small plants have already
  // faded out. Stream the real batches at the reference camera scale.
  function rockAnchors(z){
@@ -849,7 +875,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,ridgeTriangles,cliffTriangles,cliffVertices,benches,fans},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
+ return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,ridgeTriangles,cliffTriangles,cliffVertices,benches,fans},steps,minEye,maxRise,silhouettes,habitats,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`

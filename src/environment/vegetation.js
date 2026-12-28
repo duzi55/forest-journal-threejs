@@ -120,7 +120,7 @@ function onApproach(load,request){
  return {read,wait}
 }
 
-export function fieldVegetation(rows,ground,request,distant,{impostors=false,keepDetails=[],rooted=false,bindMaterial}={}){
+export function fieldVegetation(rows,ground,request,distant,{impostors=false,keepDetails=[],rooted=false,bindMaterial,fitWood}={}){
  const root=new T.Group(),shared=new Set(),brush=crownBrushes(shared)
  const placements=rows.map(row=>planPatch(row,ground,distant))
  const patches=rooted&&impostors?neighbouringHedges(placements):placements
@@ -250,11 +250,13 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false,kee
    bindMaterial?.(material)
    userData.fixed=false
   }
+  if(!low&&layer.wood&&fitWood)layer.releaseWood=fitWood(layer.wood,group,plan)
   root.add(group)
   p.layers[level]=layer
  }
  function release(p,level){
-  const {group}=p.layers[level]
+  const {group,releaseWood}=p.layers[level]
+  releaseWood?.()
   if(!p.low){
    const key=p.id+'/'+level,record=pool.get(key)
    group.removeFromParent()

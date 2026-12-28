@@ -218,3 +218,9 @@ ST 编号均指 Gilman 和 Watson 为佛罗里达大学 IFAS 撰写的树木资�
 - APSIM Next Generation 的 [AgPasture](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/AgPasture/PastureSpecies.cs#L3365-L3387) 区分组织周转与枯死组织脱落，[地表残体模型](https://github.com/APSIMInitiative/ApsimX/blob/cdc0e430b173c1421a071d729129294367ef3cf4/Models/Surface/SurfOrganicMatterType.cs#L25-L32)另记直立与平卧残体。本次借用这种区分。草叶先失绿变干，草层随后变薄，茎秆以根部为支点向侧面弯倒。枯草仍遮住部分土面。
 - 沿用《禾草季相依据》的陇东冬小麦和科尔沁北部温带草地参照。物候阶段、季节与衰老可分别调整。切季时从源季相向目标季相平滑插值，包含可见发育进度、叶色、穗色、草高、展幅和覆盖度。自动季相取当前年龄对应的原色。
 - 一年生小麦按未收割的自然衰枯表现。多年生草甸演示的是这一茬地上茎叶枯死，地下根茎是否存活、翌年是否返青未作判定。弯曲角度、颜色和过渡长短均为视觉推演，未模拟气象、产量或分解速率。
+
+## 巨木溪谷的松根和林下群落
+
+- `tree.black-pine-ink` 沿用日本黑松 *Pinus thunbergii*。关于向阳、排水良好的砂土或壤土，参考 [Thunderhead 栽培品种资料对 RHS 的转述](https://github.com/plantcards-app/Timber/blob/634d2da64f62e8b1eb78ab24892dcc21324c3a73/data/held-photos/2026-11-05/entry-0.json#L26)。[辐射松笔记](https://github.com/busterbenson/notes/blob/49e4d4f928eeac682caa9f778cefb4e069aeb8aa/archive/trees/trees/pinaceae.monterey-pine.yml#L232)只作同属侧根铺展的形态参考。未核实原始研究，不能据此推定黑松的根深、根幅或年龄。`tree.windswept-pine` 保留横枝崖松原型，种未定。
+- 根颈与主干相接，外侧逐渐收细并没入支撑面。参考 [ProcThreeTree 的地表选路](https://github.com/SamG-Coder/ProcThreeTree/blob/bbe13c79278018be4f96082447a7b3b89479cad7/src/root-growth.js#L109-L145)（bbe13c7，[MIT](https://github.com/SamG-Coder/ProcThreeTree/blob/bbe13c79278018be4f96082447a7b3b89479cad7/LICENSE)）。溪谷保留原画骨架的水平走向，按每株实际坡面与岩台调整高度，各级网格共用相同落点。未引入其代码。根尖中心藏入表面的深度取末端半径加 5 厘米，背坡高岩下再加至多 13 厘米是消除悬空的画面余量，不推断实体岩石可被穿透或地下根系的真实深度。
+- [蕨类园艺资料](https://github.com/toursodis/DS_proj/blob/da776fe85a25e07c4e9dcaf90029ea5a3c1525df/data/document_31966.txt#L2-L5)提供湿润、遮阴的生境参考。以 `plant.fern` 表现湿阴凹地，`plant.sorrel` 表现林下低矮地被，`plant.tuft` 留在较开阔的林缘和岸坡。均按生活型选材，未鉴定野生种。用树冠覆盖、溪岸高差、微地形和根间积土估计适生位置，避开常水位、通行带和木石占地。枯巨木根间有庇护，树冠遮阴另算。阈值和密度为构图参数，拖动光源只改变受光。

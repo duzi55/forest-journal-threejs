@@ -1,5 +1,4 @@
 import * as T from 'three'
-import {valleyOverhang} from '../../../library/scenes.js'
 import {air,scene} from '../../materials/batches.js'
 import {routeCamera} from '../../camera/walk.js'
 import {land,trail} from './land.js'
@@ -65,7 +64,7 @@ export function startCamera(eye){
 }
 // The ledge is tilted. Place the two people against its actual planes,
 // independently of the smoothed floor used to guide a walking camera.
-function lookout(stone){
+function lookout(stone,trunk){
  const pair=travellers()
  const ray=new T.Raycaster(new T.Vector3(0,10,0),new T.Vector3(0,-1,0))
  pair.position.set(-5.88,0,-27.42)
@@ -89,16 +88,13 @@ function lookout(stone){
  contact(0,.336,-.236,.086)
  contact(1,0,.015,.405)
  contact(1,.044,-.463,.234)
- const {x,y,z,yaw}=valleyOverhang
- function joint(u,h,v,r){
-  const p=new T.Vector3(u,h,v).applyAxisAngle(new T.Vector3(0,1,0),yaw)
-  rootLine.push(new T.Vector4(p.x+x,p.y+y,p.z+z,r))
- }
- for(const [u,v,b] of [[2.37,.76,.44],[2.05,2.06,.35],[2.05,-.99,.25]]){
-  joint(.55*u,.52,.49*v+.23,b*.54)
-  joint(.76*u,.24,.76*v,b*.48)
-  joint(.76*u,.24,.76*v,b*.48)
-  joint(u,-.074,v,.085)
+ // Follow the three exposed downhill roots on the east face.
+ const paths=trunk.userData.rootPaths.slice().sort((a,b)=>b.at(-1).seat.x-a.at(-1).seat.x)
+ for(const line of paths.slice(0,3)){
+  for(const i of [-3,-2,-2,-1]){
+   const {seat:p,r}=line.at(i)
+   rootLine.push(new T.Vector4(p.x,p.y,p.z,Math.max(.034,.72*r)))
+  }
  }
  stone.material.defines.ROCK_CONTACTS=1
  Object.assign(stone.material.uniforms,{sole:{value:sole},rootLine:{value:rootLine}})
@@ -113,10 +109,12 @@ export function build(season,request){
  const stone=crags(ground.heightAt)
  const banks=buildBanks(ground)
  let sunlight
- const {trunk,ferns,stand}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m),banks.chart)
- const guests=lookout(stone)
- floors=footing(ground,[stone,wood.hero,...wood.logs,...wood.snags,trunk],guests)
- const floor=buildTerrain(ground,bed.plant(floors.occupied),banks)
+ const {trunks,plant,stand}=frameTrees(ground.heightAt,request,m=>sunlight?.bindMaterial(m),banks.chart)
+ const guests=lookout(stone,trunks[0])
+ floors=footing(ground,[stone,wood.hero,...wood.logs,...wood.snags,...trunks],guests)
+ const soil=bed.plant(floors.occupied)
+ const ferns=plant(soil)
+ const floor=buildTerrain(ground,soil,banks)
  const detail=gradedMeshes()
  for(const tree of [wood.hero,...wood.logs,...wood.snags])detail.add(tree.children[0])
  for(const person of guests.children)detail.add(person)
