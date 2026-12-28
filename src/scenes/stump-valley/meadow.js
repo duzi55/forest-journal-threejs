@@ -62,6 +62,7 @@ export function meadowStands(ground,cells,ink,cover){
  geometry.setAttribute('slope',new T.Float32BufferAttribute(axes,2))
  geometry.setIndex(ids)
  const {meadowRange,angleScale}=ground.mesh.material.uniforms
+ const meadowEnd=148,uplandEnd=345
  const material=new T.ShaderMaterial({
   ...brushEdges,side:T.DoubleSide,defines:{FADE_FINE_SHADOWS:1},
   uniforms:{...light,ink,meadowRange,angleScale,seconds:clock,windPower:wind,gustPoint:gust,brushSamples:{value:0}},
@@ -85,7 +86,7 @@ export function meadowStands(ground,cells,ink,cover){
     float crest=step(0.,load.z);
     float distanceToEye=length(cameraPosition-position);
     float range=distanceToEye*angleScale;
-    float weight=smoothstep(meadowRange.z,meadowRange.y,range)*(1.-smoothstep(88.,148.,range));
+    float weight=smoothstep(meadowRange.z,meadowRange.y,range)*(1.-smoothstep(88.,${meadowEnd}.,range));
     // Broad strokes take over from short tufts. The last transition
     // leaves the matching deposit and brush marks on the hillside.
     if(upland>.5){
@@ -93,7 +94,7 @@ export function meadowStands(ground,cells,ink,cover){
      // flatten into the painted slope before a tall one beside it.
      float height=load.z/(crest-.18);
      float pixels=height*1002.4/max(range,1.);
-     weight=smoothstep(1.35,3.9,pixels)*(1.-smoothstep(210.,345.,range));
+     weight=smoothstep(1.35,3.9,pixels)*(1.-smoothstep(210.,${uplandEnd}.,range));
     }
     float sway=currentAt(position)*windPower;
     float h=load.z*(1.+.13*sway);
@@ -140,5 +141,11 @@ export function meadowStands(ground,cells,ink,cover){
  const mesh=new T.Mesh(geometry,material)
  mesh.name='远坡草带'
  scene.add(mesh)
- cells.add(mesh,10,1.5)
+ // Cull only once the final stroke in the padded cell has faded.
+ // The same optical scale drives the grass shader and cropped cameras.
+ const level=geometry.attributes.upland
+ cells.add(mesh,10,1.5,ids=>{
+  const range=ids.some(i=>level.getX(i))?uplandEnd:meadowEnd
+  return (eye,box)=>box.distanceToPoint(eye.position)*angleScale.value<range
+ })
 }

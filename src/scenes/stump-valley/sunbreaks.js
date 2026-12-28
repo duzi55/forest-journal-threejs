@@ -63,6 +63,6 @@ export function valleySun(scene,ground,banks){
   banks,beam:light.beam,center:[0,5,-55],span:252,size:384,
   // Warm direct sun, with a cooler diffuse sky under the moving banks.
   // Wood, water, grass and rock all receive the same illuminants.
-  key:[1.338,1.011,.786],ambient:[.527,.51,.485]
+  key:[1.276,1.018,.862],ambient:[.511,.524,.561]
  })
 }

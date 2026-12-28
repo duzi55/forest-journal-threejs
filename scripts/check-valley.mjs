@@ -193,7 +193,9 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const nearBark=pine[2].children.find(o=>o.material.uniforms.paintAtlas)
  require(nearBark&&!nearBark.material.defines.RIDGED_BARK,'Generic bark obscures the root brush')
  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
- const fullSlope=new T.Mesh(soil.userData.draft,soil.material)
+ const fullSlope=new T.Mesh(soil.userData.full,soil.material)
+ require(soil.userData.draft.index.count<soil.userData.full.index.count,
+  'Slope caster still uses the complete survey')
  const rootDepths=[],axes=new Set(),probe=new T.Vector3()
  function depth(p){
   down.ray.origin.copy(p).y+=10

@@ -102,8 +102,8 @@ export function buildTerrain(ground=buildGround(),bed,banks=buildBanks(ground)){
  capture(grass,()=>meadowStands(ground,cells,wind.ink,groundCover))
  return {ground,water,grass,creek,update(seconds,camera){
   slope(camera)
-  cells.update(camera)
   if(grass.visible)wind(camera)
+  cells.update(camera)
   if(water.visible)creek.update(seconds,camera)
  }}
 }

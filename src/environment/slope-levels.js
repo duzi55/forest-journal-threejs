@@ -5,16 +5,17 @@ import {light} from '../lighting/light.js'
 // A regular patch keeps its entire outside ring. Its interior knots
 // can move to the coarser grid even when a neighbour stays at full detail.
 // Both ends of each morph are vertices of the original painted surface.
-const side=12,pitch=side+1
-function layout(){
+const side=12
+function layout(side,steps){
+ const pitch=side+1
  const x=k=>k%pitch,z=k=>Math.floor(k/pitch)
- const levels=[[],[],[]]
- const map=[[],[]]
+ const levels=[[],...steps.map(()=>[])]
+ const map=steps.map(()=>[])
  for(let j=0;j<=side;j++)for(let i=0;i<=side;i++){
   const k=i+j*pitch
   const edge=!i||!j||i===side||j===side
   let u=i,v=j
-  for(const [l,step] of [2,4].entries()){
+  for(const [l,step] of steps.entries()){
    const round=n=>Math.max(step,Math.min(side-step,Math.round(n/step)*step))
    if(!edge){u=round(u);v=round(v)}
    map[l].push(u+v*pitch)
@@ -45,15 +46,14 @@ function layout(){
   }
   return checks
  })
- return {levels,map,tests}
+ return {side,pitch,levels,map,tests,indices:new Int32Array(pitch*pitch)}
 }
-const pattern=layout()
+const broad=layout(side,[2,4]),small=layout(side/2,[2])
 
 export function slopeLevels(mesh){
  const g=mesh.geometry,{widthSegments:nx,heightSegments:nz}=g.parameters
  const {position,normal,pigments}=g.attributes,columns=nx+1
  const patches=[],vertex=new T.Vector3(),morph={value:new T.Vector4()}
- const ends=pattern.levels
  const pivot=new T.Float32BufferAttribute(position.count*3,3)
  g.setAttribute('slopePivot',pivot)
  const offsets=['A','B'].map(suffix=>['slopeMove','slopeAxis','slopeInkDelta'].map(key=>{
@@ -62,11 +62,13 @@ export function slopeLevels(mesh){
   return delta
  }))
  const fields=[position,normal,pigments]
- const indices=new Int32Array(pitch*pitch)
- for(let z=0;z<nz;z+=side)for(let x=0;x<nx;x+=side){
+ const shadow=new g.index.array.constructor(g.index.count)
+ let used=0
+ function patch(x,z,pattern){
+  const {side,pitch,indices,levels:ends}=pattern
   const w=Math.min(side,nx-x),h=Math.min(side,nz-z)
   const box=new T.Box3(),levels=[]
-  let depth=w===side&&h===side?2:0
+  let depth=w===side&&h===side?pattern.tests.length:0
   let wet=false,dry=false
   for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
    const k=(z+j)*columns+x+i
@@ -78,17 +80,27 @@ export function slopeLevels(mesh){
       (!i&&j>1&&Math.abs(position.getZ(k)-2*position.getZ(k-columns)+position.getZ(k-2*columns))>.00003)))depth=0
   }
   if(wet&&dry)depth=0
-  const center=box.getCenter(new T.Vector3())
   const y=i=>position.getY(indices[i])
+  let shadowLevel=0
   for(let l=0;l<depth;l++){
+   let worst=0
    const tolerance=l?.105:.043
    for(const {k,a,b,c,u,v} of pattern.tests[l]){
-    if(Math.abs(y(k)-((1-u-v)*y(a)+u*y(b)+v*y(c)))>tolerance){
+    worst=Math.max(worst,Math.abs(y(k)-((1-u-v)*y(a)+u*y(b)+v*y(c))))
+    if(worst>tolerance){
      depth=l
      break
     }
    }
+   if(worst<.018)shadowLevel=l+1
   }
+  // A small scarp or change of grid pitch should not pin a whole
+  // hillside at full resolution. Both layouts keep every rim vertex.
+  if(!depth&&pattern===broad){
+   for(let j=0;j<h;j+=small.side)for(let i=0;i<w;i+=small.side)patch(x+i,z+j,small)
+   return
+  }
+  const center=box.getCenter(new T.Vector3())
   if(w===side&&h===side){
    for(let l=0;l<=depth;l++)levels.push(Uint32Array.from(ends[l],i=>indices[i]))
   }else{
@@ -113,12 +125,21 @@ export function slopeLevels(mesh){
     from=to
    }
   }
+  const caster=levels[shadowLevel]
+  shadow.set(caster,used)
+  used+=caster.length
   patches.push({center,box,levels})
  }
- // Collision and shadows always use the complete, unmorphed surface.
+ for(let z=0;z<nz;z+=side)for(let x=0;x<nx;x+=side)patch(x,z,broad)
+ // Keep the full survey for contact probes. Shadows have a separate,
+ // camera-independent index with at most 18 mm error at grid samples.
+ const full=new T.BufferGeometry()
+ full.setAttribute('position',position)
+ full.setIndex(g.index)
+ mesh.userData.full=full
  const draft=new T.BufferGeometry()
  draft.setAttribute('position',position)
- draft.setIndex(g.index)
+ draft.setIndex(new T.BufferAttribute(shadow.slice(0,used),1))
  mesh.userData.draft=draft
  const index=new T.BufferAttribute(g.index.array.slice(),1).setUsage(T.DynamicDrawUsage)
  g.setIndex(index)

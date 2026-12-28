@@ -6,7 +6,7 @@ import * as T from 'three'
 // geometry used to cast a shadow from outside the camera frustum.
 export function visibleIndices(){
  const groups=[],frustum=new T.Frustum(),projection=new T.Matrix4()
- function add(mesh,cell,pad=0){
+ function add(mesh,cell,pad=0,cellRange){
   const g=mesh.geometry,{position}=g.attributes,src=g.index
   const levels=mesh.userData.lod??[Math.min(g.drawRange.count,src.count)]
   const parts=new Map(),point=new T.Vector3()
@@ -32,6 +32,7 @@ export function visibleIndices(){
   }
   const cells=[...parts.values()]
   for(const c of cells){
+   if(cellRange)c.range=cellRange(c.indices)
    c.box.expandByScalar(pad)
    const data=src.array.constructor.from(c.indices)
    let end=0
@@ -51,7 +52,7 @@ export function visibleIndices(){
    const level=mesh.userData.detail??0
    let changed=level!==group.level
    for(const c of cells){
-    const hit=frustum.intersectsBox(c.box)
+    const hit=frustum.intersectsBox(c.box)&&(!c.range||c.range(eye,c.box))
     if(c.hit!==hit)changed=true
     c.hit=hit
    }
