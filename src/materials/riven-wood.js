@@ -62,9 +62,11 @@ export function rivenWood(variant,site,tips=false){
    }
    // Pull an opaque brush along the measured length of a board. The
    // slanted tip, dry edge and short return all use the same pigment.
-   float pull(vec2 p,float tilt,float size){
+   float pull(vec2 p,float tilt,float size,float weight){
     vec2 path=vec2(p.x+p.y*tilt,p.y)/vec2(1.,2.71)/size;
     vec2 a=fwidth(path);
+    float detail=max(a.x,a.y);
+    if(detail>=.31||weight<=0.)return 0.;
     vec3 key=variation(vec3(floor(path),17.));
     vec2 q=fract(path)-.5;
     q-=(key.yz-.5)*.214;
@@ -72,15 +74,14 @@ export function rivenWood(variant,site,tips=false){
     q*=vec2(1.34+1.46*key.y,1.+.31*key.z);
     vec2 cell=vec2(floor(4.*key.z),floor(3.*key.x)+1.);
     vec2 coord=(cell+clamp(q.yx+.5,.009,.991))*.25;
-    float detail=max(a.x,a.y);
     float level=log2(max(.001,detail*float(textureSize(ink,0).x)*.31));
     float tip=textureLod(ink,coord,level).a;
     float mask=smoothstep(.326,.642,tip)*(1.-smoothstep(.425,.493,max(abs(q.x),abs(q.y))));
-    return (key.x-.5)*2.*mask*(1.-smoothstep(.134,.31,detail));
+    return weight*(key.x-.5)*2.*mask*(1.-smoothstep(.134,.31,detail));
    }
    // A tapered, angular cut. Leave a clean stretch of wood between
    // adjacent marks. Shade only the short torn lip at the head.
-   vec2 axe(vec2 p){
+   vec2 axe(vec2 p,float aa){
     vec2 st=p*vec2(.549,.396);
     vec2 q=fract(st)-.5,cell=floor(st);
     float r=fleck(cell-9.46),k=fleck(cell+13.96);
@@ -90,7 +91,6 @@ export function rivenWood(variant,site,tips=false){
     float size=1.-smoothstep(-.29,.53,t);
     float w=(.011+.047*r)*size;
     float range=smoothstep(-.45,-.398,t-.019*off)*(1.-smoothstep(.41,.467,t));
-    float aa=min(.06,.24*length(fwidth(p)))+.002;
     float m=range*smoothstep(.386,.634,fleck(cell+.63));
     return m*vec2(1.-smoothstep(w-aa,w+aa,abs(off)),(1.-smoothstep(.008,.028+aa,abs(off+w+.013)))*size);
    }
@@ -141,13 +141,15 @@ export function rivenWood(variant,site,tips=false){
     // for each stroke, then leave its interior alone.
     vec4 big=bristles(.412*local,stem,side,back,1.44,.93,pixel*.412);
     float focus=(1.-smoothstep(22.,73.,range))*(1.-smoothstep(.067,.179,pixel));
-    float cut=pull(fibre,.033,1.69);
-    float chip=pull(fibre+vec2(2.1,3.74),-.19,.778);
-    float flick=pull(fibre+vec2(.5,-3.2),.44,.381);
+    float cut=pull(fibre,.033,1.69,1.);
+    float chip=pull(fibre+vec2(2.1,3.74),-.19,.778,1.);
+    // The short strokes disappear by 24 m. Evaluate derivatives in
+    // uniform control flow, then skip their atlas lookups and cuts.
+    float flick=pull(fibre+vec2(.5,-3.2),.44,.381,nearWood);
     float plane=dab(fibre*vec2(.243,.104)+.07*local.xz);
     float edgePaint=smoothstep(.418,.65,plane);
     vec3 peel=splitBark(fibre);
-    float mark=big.x*.831+cut*.789+chip*(.387+.413*edgePaint+.287*focus)+flick*nearWood*.646*edgePaint;
+    float mark=big.x*.831+cut*.789+chip*(.387+.413*edgePaint+.287*focus)+flick*.646*edgePaint;
     mark+=.76*peel.x;
     mark+=shaft*(.298*big.x+.337*cut+.371*chip+.28*peel.x);
     mark=clamp(mark,-1.23,1.36);
@@ -160,7 +162,8 @@ export function rivenWood(variant,site,tips=false){
     float heart=min(1.,max(0.,age.y)*1.3+exposed);
     vec3 albedo=vec3(.613,.626,.636)+vec3(.085,.028,-.032)*heart;
     float tooth=1.+(.114+.059*shaft)*mark+(.091+.051*shaft)*(plane-.5);
-    vec2 nick=axe(fibre);
+    float aa=min(.06,.24*length(fwidth(fibre)))+.002;
+    vec2 nick=nearWood>0.?axe(fibre,aa):vec2(0.);
     float closeUp=(1.-smoothstep(.031,.151,pixel))*(.29+.71*focus);
     tooth*=1.+nearWood*(.13*nick.y-.256*nick.x);
     tooth*=1.-closeUp*(.169*peel.y+.141*peel.z);
@@ -185,9 +188,16 @@ export function rivenWood(variant,site,tips=false){
     // A tapered stroke turns the wood surface across its grain. This
     // change in slope moves the highlight when the beam crosses the cut.
     vec3 crossGrain=cross(n,tangent);
-    float bevel=.261*peel.x+.16*cut+.21*chip+.19*nearWood*flick;
-    float paring=pull(fibre+vec2(1.37,3.29),.17,.617);
-    bevel+=nearWood*(.244*paring+.176*chip);
+    float bevel=.261*peel.x+.16*cut+.21*chip+.19*flick;
+    float paring=pull(fibre+vec2(1.37,3.29),.17,.617,nearWood);
+    // On a turned shoulder the end of a brush stroke exposes the
+    // next plane across the grain. The broad middle stays quiet.
+    float turn=smoothstep(.012,.17,1.-dot(basis,strand));
+    float shoulder=root*max(turn,exposed)*(1.-shaft);
+    bevel+=.244*paring+nearWood*.176*chip;
+    bevel+=shoulder*(.62*paring+.51*flick);
+    vec3 fold=tangent-dot(n,tangent)*n;
+    n=normalize(n+fold*(.37*paring-.48*flick)*shoulder);
     // Shade the split across its layers, independently of cap diagonals.
     float split=sin(3.7*fibre.x+.61*fibre.y)+.39*sin(8.5*fibre.x-1.78*fibre.y);
     vec3 cleft=normalize(n+(.62*(smoothstep(-.16,.16,split)-.5)+.21*chip)*tangent);
