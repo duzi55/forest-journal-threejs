@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8ede7">
+<title>青岚坡地 · 地形样例｜林间集</title>
+<style>
+:root{font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#173c37;--ink:#204f45;--faint:#5d746c;--paper:rgba(253,253,246,.94);--edge:clamp(15px,2.4vw,34px)}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;background:#e8ede7}
+button{border:none;cursor:pointer;appearance:none;background:transparent;color:inherit;font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:0 14px;min-width:41px;height:41px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){button:hover{background:#dbe6db}}
+button:focus-visible{outline:3px solid #cf9a48;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#fefff7}
+svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;flex-shrink:0}
+button svg+svg{display:none}
+button.stopped svg:first-child{display:none}
+button.stopped svg+svg{display:block}
+[hidden]{display:none!important}
+#drawing,#load{position:fixed;inset:0;height:100%;width:100%;outline:none}
+#drawing{display:block;cursor:grab;touch-action:none}
+#drawing:active{cursor:grabbing}
+#load{display:grid;place-items:center;background:#f4f4eb;z-index:10;text-align:center;padding:24px}
+#load p{font-family:serif;font-size:22px;letter-spacing:.12em}
+#load small{font:14px/2 system-ui,sans-serif;letter-spacing:.06em;color:var(--faint)}
+#load[role=alert] p{letter-spacing:0}
+header,footer{position:fixed;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+header{top:max(var(--edge),env(safe-area-inset-top))}
+footer{bottom:max(var(--edge),env(safe-area-inset-bottom))}
+.strip{padding:5px;gap:3px;display:flex;align-items:center;background:var(--paper);box-shadow:0 6px 25px #173e3920,0 1px 3px #052e2515;border-radius:17px;border:1px solid #ffffffa6;pointer-events:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:9px 16px 9px 12px;border-radius:18px;background:var(--paper);box-shadow:0 4px 18px #173e3916}
+.brand svg{width:44px;height:37px;stroke-width:1.5}
+h1{margin:0;font:700 25px/1.15 "Songti SC","Noto Serif CJK SC","STSong",serif;letter-spacing:.12em}
+.caption{display:block;margin-top:3px;color:#425c59;letter-spacing:.12em;font:500 12px/1.4 system-ui,sans-serif}
+.icon{padding:0}
+.sep{width:1px;height:22px;background:#ccd7cf;margin:0 5px}
+#sun{padding:0 9px}
+#sun svg:first-child{stroke:#a36618}
+#sun svg:last-child{display:block;width:12px}
+#sun[aria-expanded=true]{background:#e3e9de}
+#lamps{position:absolute;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(3,1fr);padding:10px;gap:6px;z-index:3}
+#lamps button{font-size:14px;min-width:78px;padding:0 8px}
+#lamps svg{width:18px;height:18px}
+#lamps .split{border-top:1px solid #ccd7ce;grid-column:1/-1;margin:2px 4px}
+#lamps .modes{display:grid;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:4px}
+#lamps button[data-pass][aria-pressed=true]{color:#79531c;background:#f5e4b8}
+#lamps{max-height:calc(100dvh - 105px);overflow-y:auto}
+.layers button:disabled{cursor:default;opacity:.54}
+.layers button:before{content:'';display:inline-block;width:13px;height:13px;border:1.5px solid #728b7c;flex-shrink:0;border-radius:4px}
+.layers button[aria-pressed=true]:before{border-color:transparent;width:11px;height:6px;border-radius:0;border-left-color:currentColor;border-bottom-color:currentColor;transform:translateY(-2px) rotate(-45deg);border-width:2px}
+.hint{position:fixed;left:50%;bottom:max(calc(var(--edge) + 6px),env(safe-area-inset-bottom));transform:translateX(-50%);background:#122a2559;padding:9px 15px;color:white;letter-spacing:.02em;border-radius:13px;font-size:13px;text-shadow:0 1px 3px #0004;white-space:nowrap;pointer-events:none}
+.touch{display:none}
+@media (pointer:coarse){.touch{display:inline}.mouse{display:none}}
+@media (max-width:1120px){.hint{bottom:max(calc(var(--edge) + 60px),env(safe-area-inset-bottom));font-size:12px;padding:6px 10px}}
+@media (max-width:735px),(max-height:490px){
+ :root{font-size:14px;--edge:12px}
+ .brand{gap:7px;padding:6px 11px;border-radius:14px}.brand svg{width:32px;height:27px}h1{font-size:20px}.caption{font-size:10px}
+ .strip{padding:4px;gap:2px;border-radius:14px}
+ button{font-size:14px;min-width:38px;height:38px;padding:0 10px;border-radius:10px;gap:5px}
+ svg{height:18px;width:18px}.sep{margin:0 2px}
+ #sun{padding:0 5px}#sun span,#sun svg:last-child{display:none}
+ #lamps button{font-size:13px;min-width:72px}
+ .views svg{display:none}
+ .hint{display:none}
+}
+@media (max-width:490px){
+ footer{gap:5px}
+ .brand svg{display:none}
+ .strip{gap:0}
+ .views button,.layers button{padding:0 9px;min-width:0}
+ .layers button:before{width:11px;height:11px}
+ .layers button[aria-pressed=true]:before{width:9px;height:5px}
+}
+@media (max-width:365px){
+ :root{--edge:8px}
+ .brand{padding:6px}
+ .brand h1{font-size:18px}
+ .caption{letter-spacing:.02em}
+ .strip{padding:3px}
+ .icon,#sun{min-width:35px}
+ .views button,.layers button{padding:0 7px;font-size:13px}
+}
+@media (max-width:433px){
+ .layers button:before,.layers button[aria-pressed=true]:before{display:none}
+ .layers button,.views button{padding:0 clamp(5px,calc(7vw - 18px),9px)}
+}
+@media (max-width:344px){.layers button,.views button{padding:0 5px}}
+@media (max-width:310px){.brand{display:none}header{justify-content:flex-end}footer{align-items:flex-start;flex-direction:column}}
+@media (max-height:490px){.caption{display:none}}
+</style>
+</head>
+<body>
+<canvas id="drawing" aria-label="青岚坡地三维样例，拖动环看，滚轮或双指缩放，双击复位" tabindex="0"></canvas>
+<div id="controls">
+<header>
+<div class="brand">
+<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M2 28C12 24 14 7 19 7C24 7 27 20 36 23M22 18Q31 3 35 12T46 26M5 31Q20 17 31 25T46 30M11 35Q20 28 29 32T42 34"/><circle cx="31" cy="5" r="2.6" fill="#b57f31" stroke="none"/></svg>
+<div><h1>青岚坡地</h1><span class="caption">林间集 · 地形样例</span></div>
+</div>
+<div class="strip tools" role="group" aria-label="画面设置">
+<button type="button" id="sun" title="选择光向" aria-controls="lamps" aria-expanded="false" aria-label="选择光向，当前为晨光">
+<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M19 5L17.5 6.5M5 19L6.5 17.5"/></svg>
+<span id="angle">晨光</span><svg viewBox="0 0 16 16"><path d="M3 6L8 11L13 6"/></svg>
+</button>
+<span class="sep"></span>
+<button type="button" id="pause" class="icon" title="暂停动效" aria-label="暂停动效"><svg viewBox="0 0 24 24"><path stroke-width="3" d="M8 5V19M16 5V19"/></svg><svg viewBox="0 0 24 24"><path d="M6 4L19 12L6 20Z"/></svg></button>
+<button type="button" id="reset" class="icon" title="复位机位" aria-label="复位机位"><svg viewBox="0 0 24 24"><path d="M4 5V10H9M4 10A8 8 0 1 1 5 17"/></svg></button>
+<button type="button" id="save" class="icon" title="保存无界面截图" aria-label="保存无界面截图"><svg viewBox="0 0 24 24"><path d="M3 7H7L9 4H15L17 7H21V20H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button type="button" id="hide" class="icon" title="隐藏界面，轻点画面恢复" aria-label="隐藏界面，轻点画面恢复"><svg viewBox="0 0 24 24"><path d="M2 8V3H7M17 3H22V8M22 16V21H17M7 21H2V16"/></svg></button>
+</div>
+<div class="strip" id="lamps" role="group" aria-label="光向" hidden>
+<button data-light="dawn" aria-pressed="true">晨光</button>
+<button data-light="left" aria-pressed="false">左光</button>
+<button data-light="right" aria-pressed="false">右光</button>
+<button data-light="front" aria-pressed="false">前光</button>
+<button data-light="back" aria-pressed="false">背光</button>
+<button data-light="top" aria-pressed="false">顶光</button>
+<span class="split" aria-hidden="true"></span>
+<div class="modes" role="group" aria-label="分解光照">
+<button data-pass="cloud" aria-pressed="true" title="阳光穿过云隙">云隙光</button>
+<button data-pass="clear" aria-pressed="false" title="去掉云影，保留原有光向和投影">无遮挡日光</button>
+<button data-pass="sky" aria-pressed="false" title="压掉直射光，观察草地的环境光">漫射光</button>
+<button data-pass="turf" aria-pressed="false" title="只看地表和草丛的固有色，溪流仍受光">草地固有色</button>
+</div>
+</div>
+</header>
+<footer>
+<div class="strip views" role="group" aria-label="机位">
+<button data-view="main" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 5H21V19H3ZM3 15L9 9L15 15L18 12L21 15"/></svg>全景</button>
+<button data-view="bank" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8Q5 5 9 8T16 8T22 8M2 13Q5 10 9 13T16 13T22 13M2 18Q5 15 9 18T16 18T22 18"/></svg>近岸</button>
+<button data-view="meadow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 20Q6 13 2 9Q7 10 10 15Q9 9 14 3Q13 9 14 15Q17 10 22 9Q18 14 18 20ZM4 20H20"/></svg>草坡</button>
+<button data-view="above" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3L22 9L12 15L2 9ZM2 14L12 20L22 14"/></svg>俯视</button>
+</div>
+<div class="strip layers" role="group" aria-label="地形上的图层">
+<button id="shape" aria-pressed="false" title="单色地形，暂时隐藏水石和风草">素模</button>
+<button id="water" aria-pressed="true" title="切换溪水与溪石">水石</button>
+<button id="grass" aria-pressed="false" title="切换岸边风草">风草</button>
+</div>
+</footer>
+<div class="hint"><span class="mouse">拖动环看　·　滚轮缩放　·　双击复位</span><span class="touch">单指环看　·　双指缩放</span></div>
+</div>
+<div id="load" role="status"><p>青岚坡地<br><small>正在绘制溪谷</small></p></div>
+<script>/*valley*/</script>
+</body>
+</html>

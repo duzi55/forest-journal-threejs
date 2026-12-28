@@ -1,4 +1,5 @@
 import {brushEdges,coverageGLSL,strokeFadeGLSL} from '../materials/coverage.js'
+import {focalPixels} from '../core/projected-size.js'
 import {light} from '../lighting/light.js'
 import * as T from 'three'
 import {scene,texture,air,depthTint,sin,cos,TAU,floor,sat,r} from '../materials/batches.js'
@@ -110,7 +111,7 @@ function impressions(terrain){
 // Stream only the occupied cells of a walking field. The CPU test uses
 // the exact range of the vertex fade. Bounds for the frustum also include
 // the bent tips. Each batch has a constant size and a stable planting order.
-function streamPatches(patches,shapes,mat,range,cell){
+function streamPatches(patches,shapes,mat,range,cell,pixelsPerMetre){
  const layout=[['anchor','roots',3],['dims','dims',4],['facing','orients',4],['shade','shadows',3],['light','lights',3]]
  const stride=layout.reduce((n,entry)=>n+entry[2],0)
  const sets=[[],[]]
@@ -153,13 +154,15 @@ function streamPatches(patches,shapes,mat,range,cell){
  const frustum=new T.Frustum(),projection=new T.Matrix4(),previous=new T.Matrix4()
  return eye=>{
   projection.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse)
-  if(projection.equals(previous))return
+  const reach=pixelsPerMetre?Math.min(range,focalPixels(eye,light.canvasHeight.value)/pixelsPerMetre):range
+  if(projection.equals(previous)&&reach===mat.uniforms.range.value)return
+  mat.uniforms.range.value=reach
   previous.copy(projection)
   frustum.setFromProjectionMatrix(projection)
   for(const {mesh,cells,buffer} of batches){
    let changed=false
    for(const c of cells){
-    const hit=c.roots.distanceToPoint(eye.position)<range&&frustum.intersectsBox(c.box)
+    const hit=c.roots.distanceToPoint(eye.position)<reach&&frustum.intersectsBox(c.box)
     if(hit!==c.hit)changed=true
     c.hit=hit
    }
@@ -244,6 +247,9 @@ export function understory(grass,relight=false,stream=false,cell=stream?2.25:4.5
   // A route edit regenerates positions only. Keep the painted canvas on
   // that brush, with independently disposable GPU textures per batch.
   const terrainScale=terrain?.metresPerUnit||0
+  // Pale tufts over dark rock reveal the interleaved screen pattern.
+  // Let a streamed stand shrink toward its roots like a static planting.
+  const thin=stream&&!terrain?.shrinkAtDistance
   const atlas=terrain?.atlas?new T.CanvasTexture(terrain.atlas):impressions(terrain)
   if(terrain)terrain.atlas=atlas.image
   // World-space, arched strips with cupped side edges. They keep their
@@ -289,8 +295,8 @@ export function understory(grass,relight=false,stream=false,cell=stream?2.25:4.5
      #endif
      weight=1.;
      if(range>0.){
-      float fade=1.-smoothstep(${stream?'.49':'.63'}*range,range,distance(anchor,cameraPosition));
-      ${stream?'weight=fade;':'p=mix(anchor,p,fade);'}
+      float fade=1.-smoothstep(${thin?'.49':'.63'}*range,range,distance(anchor,cameraPosition));
+      ${thin?'weight=fade;':'p=mix(anchor,p,fade);'}
      }
      rise=t;
      tex=(vec2(mod(facing.w,4.),3.-floor(.25*facing.w))+vec2(.018+.964*uv.x,.018+.964*t))*.25;
@@ -341,7 +347,7 @@ export function understory(grass,relight=false,stream=false,cell=stream?2.25:4.5
   // Compact stationary plantings on walls also use the low stroke
   // mesh. Their roots remain resident, with no distance cut at all.
   const shapes=[new T.PlaneGeometry(1,1,1,stream?2:4),new T.PlaneGeometry(1,1,2,streamed?4:stream?2:5)]
-  if(streamed)return streamPatches(patches,shapes,mat,range,cell)
+  if(streamed)return streamPatches(patches,shapes,mat,range,cell,terrain?.pixelsPerMetre)
   for(const {broad,roots,dims,orients,shadows,lights} of patches.values()){
    const shape=shapes[Number(broad)],g=new T.InstancedBufferGeometry()
    g.index=shape.index;g.setAttribute('position',shape.attributes.position)

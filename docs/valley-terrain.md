@@ -1,0 +1,90 @@
+# 林间集 · 地形制作与验收
+
+**先看地形有没有结构，再看笔触和光照。** 「橡皮泥」描述整体观感。造成它的因素可以分开修。连续圆坡属于造型问题，岩壁梳齿常来自纹理采样，光下露出三角面要查法线。三者的排查入口不同。
+
+**高度场**（heightfield）按平面位置记录单个高度。[平滑笔刷](https://github.com/TokisanGames/Terrain3D/blob/main/src/terrain_3d_editor.cpp#L286-L291)让相邻高度往平均值靠拢。过度平滑（over-smoothing）和反复使用相同半径的软圆笔刷，都可能抹掉坡肩，留下相近的圆弧。单看一张图无法证明创作者用了哪种工具。初版溪谷用程序生成高度，多个平滑变化叠在一起也出现了类似的观感。高度场仍可用于宽坡，岩檐和挑出的岩板需要独立体积。见 [Godot HeightMapShape3D 的适用范围](https://github.com/godotengine/godot-docs/blob/master/classes/class_heightmapshape3d.rst#L22-L26)。
+
+## 地形怎么做
+
+1. **画轮廓。** 锁定参考机位。画出山脊、坡肩、长缓坡、坡脚、谷底和留白，再从侧面画横截面。用长短不同、彼此穿插的面组织高差。宽缓草坡可以保持安静，靠近溪岸或露岩才加局部转折。
+2. **定成因。** 在弯道上选几处横断面。冲刷岸退让并露出岩脚，堆积岸留下浅滩。上下游换边，渡口降低，台面在出水处有缺口。水位、根点、相机和石块共用实际网格取高。需要悬挑、负坡或洞穴时加结构岩体，单值高度场表达不了同一位置的两个高度。
+3. **先验素模。** 固定相机和光向，关闭水、散石、草和树。保留撑起轮廓的岩体。用单色侧光看全景、近岸或坡脚、俯视，再反向走一遍。若只剩等大的圆包、两岸等宽卷边或整坡只有一条亮暗渐变，回到剖面和轮廓。均匀加噪、撒碎石和全坡硬切同样会重复。
+4. **再画裸地。** 先摆大块固有色。草坡、湿土、岩层各有方向，在坡折处用局部断笔穿插。以坡度、湿度、侵蚀和笔触蒙版决定材质占比。区分世界海拔与材质内部的相对高度。Unity 的 [TerrainLitPasses](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl) 中 `HeightBasedSplatModify` 用的是后者。受光方向随太阳变化。
+5. **最后植被。** 草色默认承接脚下色块，长短和朝向成簇，保留裸地。近景加细叶，远景保留成片的形。镜头接近时保持根点与实际生长参数，轮廓连续过渡，横移看密度和轮廓。避免用近景草遮挡失败的地面。
+
+## 岩壁条纹如何定位
+
+把机位、分辨率、光向、时钟和风固定。每次只改一项，记录结果。以下左侧岩壁的对照使用《巨木溪谷》初版主机位，1440 × 810，09:00，截取左上角为 (0, 265) 的 430 × 422 区域。
+
+| 看到的现象 | 验证办法与本例证据 | 修法 |
+| --- | --- | --- |
+| 转角出现梳齿、密线，斜看更明显 | 关投影、显示固有色、仅留一块岩石，三种情况下细线都在。只调取样顺序，原来那排细纹消失。属于**着色器产生的纹理混叠**（shader-induced aliasing / texture aliasing）。出现重复干涉图样时也称摩尔纹（moiré）。 | 三向投影分别取样，按法线混合结果。对颜色贴图生成 mipmap，斜看配合各向异性过滤。纯公式噪声需独立限频，按像素足迹衰减过细层。苔藓边界用屏幕导数拓宽过窄的阈值。 |
+| 笔痕被拉成长条，镜头不动时也明显 | 单独看固有色。把规则小方格投上去，观察其比例。陡壁沿单一平面投影会发生**纹理拉伸**（texture stretching）。 | 展开专用 UV，或在顶面和侧面分别投影。单纯提高贴图分辨率无法修正投影方向。 |
+| 一块岩面内有无意的三角分界 | 用单色显示法线与主光的点积。原岩石把 75% 的面法线混入受光，能看出网格对角线。这种现象常称**分面感**（faceting）。 | 小折角共享平滑法线，大折角保留硬边。用 [Three.js 的 toCreasedNormals](https://github.com/mrdoob/three.js/blob/dev/examples/jsm/utils/BufferGeometryUtils.js#L1396) 或手绘法线组。检查背光面和近距离。 |
+| 静止、放大也像头发梳到一边 | 先看原始笔触图，再关闭苔色、换方格，最后对准岩面看。若方格比例合理，笔尖仍朝同一侧，检查**纹理方向性**（texture directionality）。斜视下方格投影变窄本身符合透视。 | 岩石用不同角度的短笔。苔斑单独取样。固定原模型对照前后，再检查新模型。各向异性过滤能改善斜视缩小的采样，不能改变图案的主方向。 |
+| 细暗纹随光向移动，关闭投影后消失 | 观察单独的阴影项。深度比较误判会产生**阴影痤疮**（shadow acne / erroneous self-shadowing）。本例中关闭投影后梳齿仍在。 | 收紧阴影相机范围，按世界尺度和斜率调整深度、法线偏移与过滤。过量偏移会使影子离地。见 [Microsoft 图例与原理](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/common-techniques-to-improve-shadow-depth-maps#shadow-acne-and-erroneous-self-shadowing) 与 [Godot 调参示例](https://docs.godotengine.org/en/stable/tutorials/3d/lights_and_shadows.html#tweaking-shadow-bias)。 |
+| 两张几乎共面的表面随镜头争相出现 | 分别隐藏其中一层。若仅在两层同时出现时发生，查**深度冲突**（Z-fighting）。 | 清理重面和共面，给贴花明确的深度关系，合理设置近远裁剪面。见 [Godot 3D 渲染限制](https://docs.godotengine.org/en/stable/tutorials/3d/3d_rendering_limitations.html)。 |
+
+### 这次转角为什么会出条纹
+
+旧岩面先算两套投影坐标，再按法线插值坐标，最后取一次噪声。即使相邻像素的世界位置几乎没变，斜率变化也可能让坐标在两个相距很远的位置间快速跳动。一个像素跨过多个笔触，明暗和苔藓就会变成密线。修正时先分别采样每个方向，最后只混合样本。采样改对以后，再处理剩下的高频细节。
+
+- **术语与适用范围**　[Godot Viewport](https://github.com/godotengine/godot-docs/blob/master/classes/class_viewport.rst#L1617) 明确列出两类混叠和 MSAA 的局限。[Microsoft 纹理过滤](https://learn.microsoft.com/en-us/windows/win32/direct3d9/texture-filtering) 解释一个像素覆盖多个纹素时的失真。
+- **投影实现**　[Unity Shader Graph 的 Triplanar 节点](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.shadergraph/Documentation~/Triplanar-Node.md) 与 [Three.js](https://github.com/mrdoob/three.js/blob/dev/src/nodes/utils/TriplanarTextures.js) 都按三个平面各取一次样，再加权。社区实现可读 [Keijiro 的 StandardTriplanar](https://github.com/keijiro/StandardTriplanar/blob/master/Assets/Triplanar/Shaders/StandardTriplanar.shader#L73-L79)。
+- **抗混叠**　[WebGL2 Fundamentals 中文教程](https://github.com/gfxfundamentals/webgl2-fundamentals/blob/master/webgl/lessons/zh_cn/webgl-3d-textures.md#L225-L264) 有移动中的缩小过滤对比。[Khronos fwidth](https://registry.khronos.org/OpenGL-Refpages/es3.0/html/fwidth.xhtml) 和 [glsl-aastep](https://github.com/glslify/glsl-aastep) 演示如何按像素估算阈值过渡宽度。边缘抗锯齿不能取代纹理预过滤。
+
+### 岩台如何保住斜顶和钝角
+
+![旧版圆石](../library/ui/examples/rock-before.webp)
+
+![新版削面岩台](../library/ui/examples/rock-after.webp)
+
+1. **先定剪影。** 前景参考图有一个延伸很长的斜顶，前缘折过几次，下面大块背光。把石头草图缩到巴掌大，顶面、断面和底面还能分别读出来。圆环逐层缩小容易让肩部处处一样圆。
+2. **从块体切平面。** [岩块生成器](../src/environment/valley-facets.js)用多个平面切掉不同大小的角，保留一条主要斜断面。只有少数边过渡成窄斜面。水中石头的底角也有磨损。干岩、湿石与水线使用相同的切面数据。水沫跟随各棱边和溪面相交的位置。
+3. **分开处理形体与明暗。** 倒角（bevel / chamfer）改变轮廓，法线决定现有轮廓内的受光。大折角断开法线，小角按整个多边形的面积和夹角混合。大面权重更高，三角剖分的对角线不参与决定权重。参考 Blender 的[倒角实现](https://github.com/blender/blender/blob/main/source/blender/bmesh/tools/bmesh_bevel.cc)及[加权法线修改器](https://github.com/blender/blender/blob/main/source/blender/modifiers/intern/MOD_weighted_normal.cc#L373-L445)。上面两张图同时调整了造型、法线与笔触。
+4. **分开画石与苔。** [石面](../library/models/slate.js)的笔触以局部坐标作三向投影。投影朝向主要看真实切面，明暗可适量沿倒角平滑。[矿物笔触](../src/materials/gouache.js)有长短和方向变化。苔色用三维单通道体纹理在大、中、小三个尺度叠出斑块，按朝上程度、岩面位置和短笔收边。[湿石](../src/environment/valley-brook-paint.js)单独使用矿物笔触，保留水纹顺流。对照[只换材质之前](../library/ui/examples/moss-before.webp)与[之后](../library/ui/examples/moss-after.webp)可排除剪影变化。方向性可参考 [OpenCV 对结构张量方向与一致性的说明](https://github.com/opencv/opencv/blob/4.x/doc/tutorials/imgproc/anisotropic_image_segmentation/anisotropic_image_segmentation.markdown#L17-L35)。
+5. **让石块能走近。** 对树根沿岩顶安排露出的主根与成簇低草，用向下的射线找到实际岩面。岩台形状变化后，重新采样玩家眼高和碰撞。主路线经岩板低端下坡，避免在台阶边突然下沉。
+
+### 右岸三个标记分别怎样查
+
+![右岸处理前](../library/ui/examples/bank-before.webp) ![右岸处理后](../library/ui/examples/bank-after.webp)
+
+| 位置与术语 | 同机位检查 | 处理与公开参考 |
+| --- | --- | --- |
+| 1　上方倒木，网格与地形相交 | 断端已经进入坡面，木色和草色齐刷刷地断在交线上。 | 用木头离地高度控制近土色，再用短草打断交线。也可参考社区的 [Mesh Blend](https://github.com/realdegrees/meshblend#mesh-blend)。 |
+| 2　左下岩岸，纹理拉伸与方向性 | 隐藏草后横带仍在，关闭岩层笔触才消失。 | 侧壁单独采样，避免过扁的笔触。参考 [Terrain3D 的陡坡投影处理](https://github.com/TokisanGames/Terrain3D/blob/main/doc/api/class_terrain3dmaterial.rst#L577-L584)。 |
+| 3　中下绿色块，地形图层混合 | 陡坡不再长草，底下的草皮权重仍高，关草后绿块还留在原处。 | 地表与草丛共用坡度和岸距条件，按笔触和露岩打破交界。可对照 [Unity 的高度混合](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl#L245-L266)。 |
+
+### 风草怎样退到远处
+
+![旧版草尖](../library/ui/examples/grass-before.webp) ![新版草坡](../library/ui/examples/grass-after.webp)
+
+- [风痕草甸](../src/environment/wind-swath.js)把临近的根点组织成疏密不一的小簇，簇内的倾向、色调与高度相关。[草丛笔触](../src/materials/sward.js)用 16 张形状各异的图案叠在弯曲的双层草面上。亮叶只在部分位置伸出，阴面保留较大的橄榄绿色块。
+- 中距离先降低叶尖细节和明暗反差，再收高度。保持草簇铺开的宽度，让其渐渐融入同色地表。默认 44° 镜头下，一般草簇从约 15 米开始收细节，到约 36 米保留整片色调，约 40 米融进坡面。高草和不同视场角会修正距离。相机裁切不改变过渡。详见 [Godot 的可见距离与淡出](https://github.com/godotengine/godot-docs/blob/master/tutorials/3d/visibility_ranges.rst#L117)和 [GodotGrass 的环境取色](https://github.com/2Retr0/GodotGrass#environmental-factors)。
+- 检查同一片坡的远、中、近和回程，地表上的高光不能粘着镜头。固定 09:00、风和种子，切换五个光向，观察相同位置的草尖、阴影和底色。天空中的云有自己的体积明暗。用[同一批三维云](../LIGHTING.md#太阳穿过云层)计算主光透过率。固定刻度移开云层，再锁定云转太阳，确认亮部随实际遮挡变化。
+
+## 成熟项目里可以借鉴的做法
+
+以下时间按 GDC 公开演讲的[社区机器转写](https://github.com/dklassic/GDC-transcript)定位，可能相差几秒。右栏是本项目的设计选择。各游戏没有公开要求使用同一套制作规范。
+
+| 开发团队公开分享 | 分享内容 | 在溪谷怎么用 |
+| --- | --- | --- |
+| [《孤岛惊魂 5》· 18 分 07 秒](https://www.youtube.com/watch?v=JBp8zvLVsgg&t=1087s) | 用坡度筛选崖面，重建拉长的网格，分层并调厚度和倾角，再打断过于规整的层线。 | 手工安排高差、坡脚与背坡长度。集中河岸采样，远处保留大片安静缓坡，关键岩台有独立体积。 |
+| [《看火人》· 20 分 58 秒](https://www.youtube.com/watch?v=SdxQ3HlhTE8&t=1258s) | 看强光下岩块的棱角和剪影，少量可旋转模块组合出不同形态。 | 左壁、旅人岩台与远处露岩各有轮廓。先验多角度大形，再给受光面补笔触。 |
+| [《原神》· 20 分 51 秒](https://www.youtube.com/watch?v=-JFyAdI_rO8&t=1251s) | 用地表染色扩展色彩，草默认对应地色，支持美术调色。 | 草与裸地共用色带和区域色场，近处分簇、留缺口。 |
+| [《对马岛之魂》· 5 分 54 秒](https://www.youtube.com/watch?v=Ibe1JBF5i5Y&t=354s) | 描述整齐草坪的问题，用共同簇点影响草叶参数和方向。 | 相邻草叶有共同倾向和色差，植被成片组织，避免整坡等密。 |
+| [《地平线 零之曙光》· 20 分 06 秒](https://www.youtube.com/watch?v=wavnKZNSYqU&t=1206s) | 在植被着地时考虑底下的高程，处理穿插和悬空。 | 使用碰撞和地面绘制共用的三角形插值，草根按局部坡度偏移。 |
+
+## 可重复的检查
+
+运行 `npm run test:valley` 检查岩块封闭性、入水边界、沿路眼高、草点往返一致性、五向光照和场景释放。构建后运行 `npm run test:glossary` 确认每个术语都有一张独立图解。录制和人眼对照另做。
+
+在仓库根目录运行 `node scripts/valley-study.mjs`，打开 `dist-offline/valley-study.html`。它与正式场景共用[地形组装](../src/scenes/stump-valley/terrain.js)。素模暂时关掉水石与草，再次点击恢复原来的图层。选择晨光旁的菜单切换五个光向。
+
+- [ ] 全景看远坡、低处看横断面、俯视看弯道宽度，松开相机后画面稳定。
+- [ ] 裸地先过形，再过色。用俯视和贴地斜视复查草岩交界的笔触尺度。
+- [ ] 岩壁拿主视、掠射角、贴近、远离各一张，切换左右、前后、顶光，另留一次连续横移。移动时不应出现密纹爬动、闪点或跳动的暗缝。
+- [ ] 恢复水和植被，核对坡脚、岸边、空台、渡口与树根。用同一路线回看密度和角色眼高。换光不能改变形体或草根位置。
+- [ ] 诊断图、自动检查和设备信息分别记录。自动数值检查无法替代人眼对静帧和移动画面的验收。
+
+实现入口见[河岸与坡肩](../src/scenes/stump-valley/land.js)、[裸地](../src/environment/dale.js)、[岩体](../library/models/slate.js)、[投影与笔触](../src/materials/gouache.js)及[风痕草甸](../src/environment/wind-swath.js)。

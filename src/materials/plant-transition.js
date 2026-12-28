@@ -1,4 +1,16 @@
+import {MathUtils} from 'three'
 import {brushEdges} from './coverage.js'
+
+// Keep dense strokes over the contact patch while adjacent layers trade
+// coverage. A double alpha blend would darken the common silhouette.
+export const arrival=t=>MathUtils.smoothstep(t,0,.63)
+export const departure=t=>1-MathUtils.smoothstep(t,.39,1)
+
+// On a continuous surface, two partially covered tiers can both lose
+// the same MSAA sample. Finish covering the new solid before retiring
+// the old one. Keep the softer overlap for sparse leaves and flowers.
+export const solidArrival=t=>MathUtils.smoothstep(t,0,.5)
+export const solidDeparture=t=>solidArrival(1-t)
 
 // Compose the same coverage calculation with both live shaders and the
 // catalogue's precompiled material records. Keep all vertices at full size,

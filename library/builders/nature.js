@@ -5,6 +5,9 @@ import {recipe,byId} from '../catalog.js'
 import {coast} from '../../src/environment/coast.js'
 import {fernRock} from '../../src/environment/fern-rock.js'
 import {water} from '../../src/environment/water.js'
+import {brookSample} from '../../src/environment/valley-brook.js'
+import {daleSample} from '../../src/environment/dale.js'
+import {slate} from '../models/slate.js'
 import {paintedTerrain} from '../../src/environment/terrain.js'
 import {paintedTrail} from '../../src/environment/painted-trail.js'
 import {stoneGroup} from '../models/stone.js'
@@ -37,8 +40,9 @@ export function buildCoast(options,site){
 
 export const builders={
  riven:(a,p,content)=>{content.add(rivenStump({variant:a.form,seed:p.seed}))},
+ slate:(a,p,content)=>{content.add(slate(p.seed))},
  coast:(a,p,content)=>coast(content,p,{preview:true}).update,
- terrain:(a,p,content)=>{content.add(hillside(p).mesh)},
+ terrain:(a,p,content)=>{content.add((a.id==='nature.dale'?daleSample(p):hillside(p)).mesh)},
  trail:(a,p,content)=>{
   const hill=hillside()
   const curve=Array.from({length:42},(_,i)=>{
@@ -51,6 +55,7 @@ export const builders={
  },
  rock:(a,p)=>a.id==='nature.fern-rock'?fernRock(p):stoneGroup(a),
  water:(a,p)=>{
+  if(a.id==='nature.valley-brook')return brookSample(p)
   const flow=water(paint(),[])
   return t=>flow(t*p.speed)
  }

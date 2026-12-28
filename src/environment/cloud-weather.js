@@ -26,12 +26,12 @@ export function cloudEvent(seed,seconds){
 export function cloudWeather(body,params,form,root=body){
  const {seed,cloudCover,cloudShade,opticalDepth}=params
  const {zones,shear,cover,shadeStrength,thickness}=body.material.uniforms
- const pace={cumulus:1,swept:1,stratus:1.37,fair:.91,fractus:.52,cirrus:1.24}[form]
+ const pace={cumulus:1,swept:1,valley:1.42,stratus:1.37,fair:.91,fractus:.52,cirrus:1.24}[form]
  const events=Array.from(zones.value,(_,i)=>({
   period:pace*(9+cloudRandom(seed,i)*14),
   key:seed+7927*(i+1)
  }))
- const shearScale={cumulus:.055,swept:.07,stratus:.115,fair:.088,fractus:.35,cirrus:.29}[form]
+ const shearScale={cumulus:.055,swept:.07,valley:.046,stratus:.115,fair:.088,fractus:.35,cirrus:.29}[form]
  const delta=new T.Vector3(),inverse=new T.Matrix3()
  let last=0,phase=0
  // The gallery follows a bank. A scene may additionally provide a world

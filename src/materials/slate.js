@@ -176,8 +176,14 @@ export function slatePaint(wet=false){
      chip+=.52*flakes;
     #endif
     #ifndef WET_STONE
-     float stain=texture2D(brush,bed).b-.502;
-     chip+=material.w*stain*(.453+.138*large.r);
+     // Bare returns have no bedding coordinates. A constant UV has a
+     // zero footprint and can produce NaNs in anisotropic filtering.
+     // Derivatives must be evaluated before the varying branch.
+     vec2 du=dFdx(bed),dv=dFdy(bed);
+     if(material.w>0.&&dot(du,du)+dot(dv,dv)>0.){
+      float stain=textureGrad(brush,bed,du,dv).b-.502;
+      chip+=material.w*stain*(.453+.138*large.r);
+     }
     #endif
     vec3 mineral=${swatch(stone(.459))}+vec3(-.017,-.009,.025);
     float flecks=large.r-.59*small.r+.61*stainField.g;
@@ -211,7 +217,8 @@ export function slatePaint(wet=false){
     vec3 skyColour=vec3(.419,.502,.645);
     float gap=1.;
     #ifdef SUN_FILTER
-     gap=sunThrough(world,beam);
+     // sunU and sunV already include the current beam direction.
+     gap=sunThrough(world);
      sunColour=sunKey;
      skyColour=sunAmbient*vec3(.669,.946,1.372);
     #endif

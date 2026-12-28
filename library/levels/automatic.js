@@ -1,17 +1,12 @@
 import * as T from 'three'
 import {treeShadows} from '../../src/lighting/shadows.js'
 import {byId,hasImpostor,recipe} from '../catalog.js'
+import {detailLevel,specimenBands as bands} from '../../src/core/projected-size.js'
 import {createThumbnail} from '../create.js'
 
 // Apparent span in preview pixels, from the coarse end to the fine end
 // of each overlap. The orthographic inspector changes scale, not distance.
-const bands=[[182,304],[90,148],[42,72]]
 const tiers=['near','middle','far','impostor']
-function detail(pixels,last){
- let value=0
- for(let i=0;i<last;i++)value+=1-T.MathUtils.smoothstep(pixels,...bands[i])
- return value
-}
 
 // Only two neighbours can contribute to a frame. Warm the next one just
 // outside its band and keep it on reversals until a different one is needed.
@@ -62,7 +57,7 @@ export async function automatic(id,options,{start='near',paths,prepare,wake=()=>
  }
  function step(pixels,dt=1/60){
   if(disposed)return
-  const target=detail(pixels,last)
+  const target=detailLevel(pixels,bands,0,last)
   const direction=Math.sign(target-position)
   // Retry only after the user leaves the failed level's preload range.
   if(blocked!==undefined&&(blocked>position?pixels>=bands[blocked-1][1]*1.10:pixels<=bands[blocked][0]*.92))blocked=undefined

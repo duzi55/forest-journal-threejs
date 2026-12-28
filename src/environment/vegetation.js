@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {blendPlant} from '../materials/plant-transition.js'
+import {focalPixels,boundedSpan} from '../core/projected-size.js'
+import {blendPlant,arrival,departure,solidArrival,solidDeparture} from '../materials/plant-transition.js'
 import {capture} from '../materials/batches.js'
 import {light} from '../lighting/light.js'
 import {wind} from './wind.js'
@@ -119,7 +120,7 @@ function onApproach(load,request){
  return {read,wait}
 }
 
-export function fieldVegetation(rows,ground,request,distant,{impostors=false,keepDetails=[],rooted=false}={}){
+export function fieldVegetation(rows,ground,request,distant,{impostors=false,keepDetails=[],rooted=false,bindMaterial}={}){
  const root=new T.Group(),shared=new Set(),brush=crownBrushes(shared)
  const placements=rows.map(row=>planPatch(row,ground,distant))
  const patches=rooted&&impostors?neighbouringHedges(placements):placements
@@ -138,7 +139,16 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false,kee
   // Start handing off below the atlas resolution. Even small shrubs
   // have a sizeable overlap at eye level on a narrow mobile display.
   const tree=[[71,149,71],[218,359,22]],hedge=[[22,48,44],[83,153,14]]
-  for(const p of patches)p.bands=p.low?hedge:tree
+  for(const p of patches){
+   p.bands=p.low?hedge:tree
+   // A 12 m cliff pine fills twice the view of an orchard tree. Let
+   // its projected size drive the transition. Scale both safety caps
+   // together so the two handoffs cannot overlap on a telephoto lens.
+   if(!p.low&&p.plan.data.brushType?.startsWith('foliage/')){
+    const ratio=clamp(p.plan.h/6.2,1,2)
+    p.bands=tree.map(([lo,hi,range])=>[lo,hi,range*ratio])
+   }
+  }
  }
  const details=onApproach(()=>import('../../library/builders/tree.js').then(m=>m.builders),request)
  const cards=new Map()
@@ -183,6 +193,7 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false,kee
    // last, parallax-corrected view has to stay registered to the planting.
    if(rooted)asset.content.material.defines.RIGID_BOLE=1
    if(impostors)blendPlant(asset.content.material,true)
+   bindMaterial?.(asset.content.material)
    root.add(asset.root)
    p.card=asset
    return
@@ -218,18 +229,25 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false,kee
    material.uniforms.air={value:.00165}
    if(rooted)material.defines.RIGID_BOLE=1
    if(mesh===layer.crown){
-    if(rooted){
+    // Lock wind to the root without turning the pine's flat ink
+    // marks into the orchard's three-dimensional branch sprays.
+    if(rooted&&(low||plan.data.rooted)){
      material.defines.ROOTED_SPRAYS=1
      material.side=T.DoubleSide
     }
     material.defines.GRADED_SPRAYS=1
     material.uniforms.sprayScale={value:1}
     mesh.onBeforeRender=scaleSprays
-   }else material.defines.RIDGED_BARK=1
+   }else if(!material.uniforms.paintAtlas){
+    // Painted limbs have branch-local, lengthwise strokes already.
+    // A second world projection leaves transverse rungs on exposed roots.
+    material.defines.RIDGED_BARK=1
+   }
    if(impostors){
     blendPlant(material)
     mesh.onBeforeRender=blendLayer
    }
+   bindMaterial?.(material)
    userData.fixed=false
   }
   root.add(group)
@@ -257,7 +275,7 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false,kee
   camera.updateWorldMatrix(true,false)
   eye.setFromMatrixPosition(camera.matrixWorld)
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-  const focal=.5*clamp(light.canvasHeight.value,740,1040)*camera.projectionMatrix.elements[5]
+  const focal=focalPixels(camera,light.canvasHeight.value)
   queue.length=0
   for(const p of patches){
    const {layers,plan,targets,bands}=p
@@ -275,7 +293,7 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false,kee
    const anticipate=impostors&&(p.visible||nearest<16)
    for(let i=0;i<2;i++){
     const [start,end,limit]=bands[i]
-    const size=camera.isPerspectiveCamera?Math.min(pixels,start*limit/nearest):pixels
+    const size=boundedSpan(pixels,camera.isPerspectiveCamera?nearest:0,start,limit)
     targets[i]=fixed===null?smoothstep(size,start,end):Number(fixed===i+1)
     const needed=mode?targets[i]>0:size>start*(impostors?.68:.84)
     if((p.visible||anticipate)&&needed&&!layers[i+1]){
@@ -395,8 +413,8 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false,kee
    const fine=weights[1],mid=layers[1]?weights[0]:fine
    // Keep the old silhouette covered until the incoming sprays overlap.
    // Avoid both a hard swap and a screen-space grid of dithered holes.
-   const incoming=t=>smoothstep(t,0,.63)
-   const outgoing=t=>1-smoothstep(t,.39,1)
+   const bole=rooted&&!p.low&&p.plan.data.brushType?.startsWith('foliage/')
+   const incoming=bole?solidArrival:arrival,outgoing=bole?solidDeparture:departure
    const distant=outgoing(Math.max(mid,fine))
    // After a cut into a yet-unloaded grove, use the resident 3D
    // proxy until its branches arrive. The atlas is only useful again
@@ -430,5 +448,8 @@ export function fieldVegetation(rows,ground,request,distant,{impostors=false,kee
   }
   return pending
  }
- return {root,update,still,prepare}
+ // A scene can use the permanent trunk for collision even when its
+ // visible crown is currently a panel or the tree is behind the camera.
+ const trunk=index=>patches[index].layers[0].wood
+ return {root,update,still,prepare,trunk}
 }

@@ -88,19 +88,24 @@ add('plant.golden-ears','金穗长草甸','Golden Ears','地被','grassland',{ea
 add('plant.golden-awns','金芒野草','Golden Wild Grass','地被','grassland',{grassHeight:.29,sowing:1,seed:407,wind:.25},{source:'src/environment/golden-awns.js'})
 add('plant.wind-grass','风草地','Windswept Grass','地被','grassland',{density:1,bladeHeight:.115,tone:.5,seed:961,wind:.3},{source:'src/environment/grassland.js'})
 add('plant.meadow-wash','连绵草甸','Painted Meadow','地被','grassland',{fusion:.85,density:1,bladeHeight:.115,tone:.58,seed:961,wind:.3},{source:'src/environment/grassland.js'})
+add('plant.wind-swath','风痕草甸','Meadow Strokes','地被','grassland',{grassHeight:.41,sowing:1,fusion:.85,tone:.56,seed:3751,wind:.3},{source:'src/environment/wind-swath.js'})
+add('plant.valley-grass','溪谷风草','Wind-combed Sward','地被','grassland',{grassHeight:.28,sowing:1,tone:.6,seed:1873,wind:.3},{source:'src/environment/valley-grass.js'})
 add('animal.wolf','白狼','White Wolf','林地动物','wolf',{tail:1,ears:1,pace:1})
 add('nature.painted-trail','手绘土径','Painted Footpath','地形刷','trail',{pathStyle:0,trailWidth:1.2,leftGrass:63,rightGrass:84,seed:712,wind:.25},{source:'src/environment/painted-trail.js'})
 add('nature.painted-ground','手绘地表','Painted Ground','地形刷','terrain',{groundStyle:1,plotSize:72,strokeScale:1,ochre:43,shortGrass:58,seed:712,wind:0},{source:'src/environment/terrain.js'})
 add('nature.fern-rock','蕨苔岩','Fern & Moss Rock','山石','rock',{cover:.63,seed:232,wind:.3},{source:'src/environment/fern-rock.js'})
 add('nature.boulder','覆苔岩','Mossy Boulder','山石','rock',{width:1,tall:1,seed:92})
 add('nature.shale','溪边碎石','River Stones','山石','rock',{width:1,tall:1,seed:687})
+add('nature.coast','潮汐海岸','Tidal Shore','水体','coast',{swell:1,speed:1,seed:7321},{source:'src/environment/coast.js'})
+add('nature.brook','浅溪','Brook','水体','water',{width:1,speed:1})
+add('nature.valley-brook','银蓝山溪','Silver Brook','水体','water',{speed:1,seed:764},{source:'src/environment/valley-brook.js'})
+add('nature.dale','青岚坡地','Gouache Hillside','地形刷','terrain',{strokeScale:1,tone:.56,seed:5191},{source:'src/environment/dale.js'})
+add('nature.slate-ledge','青黛岩台','Slate Ledge','山石','slate',{width:1,tall:1,depth:1,seed:817},{source:'library/models/slate.js'})
 for(const [key,name,en,form,seed] of [
  ['riven-stump','裂冠巨木','Riven Heartwood','hero',4711],
  ['snag','枯木残桩','Weathered Snag','snag',278],
  ['windfall','风折倒木','Windfall','log',432]
 ])add('nature.'+key,name,en,'枯木','riven',{width:1,tall:1,seed},{form,source:'library/models/riven-stump.js'})
-add('nature.coast','潮汐海岸','Tidal Shore','水体','coast',{swell:1,speed:1,seed:7321},{source:'src/environment/coast.js'})
-add('nature.brook','浅溪','Brook','水体','water',{width:1,speed:1})
 add('camp.tent','暖光帐篷','Canvas Tent','营地装备','tent',{width:1,tall:1,lightPower:1,seed:278})
 add('camp.fire','篝火','Campfire','营地装备','fire',{flame:1,pace:1,seed:462})
 for(const [id,name,en,file] of [
@@ -111,13 +116,14 @@ add('sky.cloud','流云','Drifting Cloud','云雾','cloud',{width:1,tall:1,seed:
 for(const [form,name,en,seed,cloudSpan,cloudShade] of [
  ['cumulus','晴日积云','Sunlit Cumulus',4729,3.6,.75],
  ['swept','阔笔积云','Broad Stroke Cumulus',1307,4.8,.95],
+ ['valley','山谷光云','Sunbreak',7257,12,.95],
  ['stratus','天际层云','Horizon Stratus',578,7.2,.7],
  ['fair','素白浮云','Fair Weather Cloud',2108,1.8,0],
  ['fractus','随风碎云','Drifting Fractus',6132,3.2,.35],
  ['cirrus','羽状卷云','Feather Cirrus',1827,6.4,.2]
 ])add('sky.'+form,name,en,'云雾','cloudBank',
  {cloudSpan,tall:1,depth:1,billow:1,cloudShade,opticalDepth:1,cloudCover:1,seed,wind:.3},
- {form,source:'src/environment/cloud-bank.js'})
+ {form,source:form==='valley'?'src/environment/valley-clouds.js':'src/environment/cloud-bank.js'})
 add('tree.longleaf','高干羽叶树','High Canopy', '阔叶树','longleaf',
  {canopy:11,radius:2.4,density:1,green:0,seed:4141,wind:.3},{source:'presets/风格化的树/longleaf.js'})
 

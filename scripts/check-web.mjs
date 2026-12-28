@@ -47,6 +47,7 @@ try{
  assert.equal(await page.locator('nav [aria-current]').getAttribute('href'),'#scenes')
  const cards=await page.locator('#entries .hit').evaluateAll(links=>links.map(a=>a.hash.split('/')[1]))
  assert(cards.includes('golden-field')&&!cards.includes('grove'))
+ assert(cards.includes('stump-valley')&&existsSync('dist/scenes/stump-valley.html'))
  for(const id of ['hedgerow','coast']){
   assert(!cards.includes(id))
   assert(!existsSync('dist/scenes/'+id+'.html'))

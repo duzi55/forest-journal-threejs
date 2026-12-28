@@ -1,11 +1,11 @@
 import {dryBrush} from '../materials/fringe.js'
 import {V,C,sin,cos,pow,sqrt,abs,exp,min,max,TAU,r,choose,sat,palette,tri,retain,sun,stem,heightAt,mineral} from '../materials/batches.js'
 import {renderMarks,pigment,fir} from '../materials/brush.js'
-let isolated=false
-const moss=palette('203335 2d4738 42603a 56723d 738843 93a44f b5b764 d2c774 ebd686')
+import {moss,stone,meadowGreen} from '../materials/creek-palette.js'
+export {meadowGreen}
 const jade=palette('193832 254737 365c3b 4c7142 64834c 88a355 9cb557 b4bd5a d3d977')
 const soil=palette('403422 655133 816837 947842 b89854 d4b570')
-const stone=palette('252d32 30373a 394343 4f554e 6e7060 8c8873 b2a388 cdb795 dfcba2')
+let isolated=false
 const leaf=palette('8b2f18 b9471a dc6818 e98524 f7b435')
 
 // A shallow channel meanders down a continuous slope. Its terminal strokes run onto bare paper.
@@ -50,7 +50,6 @@ function light(x,z){
  const t=.118*sin(1.76*x+sin(z*2.1))+.066*cos(2.54*z-.99*x)+.037*sin(5.23*x+4.1*z)
  return .636-shade+t-.016*x-.23*exp(-2.8*abs(bank(x,z)))
 }
-export const meadowGreen=l=>fir(l).lerp(moss(l),.49)
 function grassColor(x,z,l){
  const soilMix=campClearing(x,z)
  return meadowGreen(l).lerp(soil(.53+.23*l),sat(soilMix*1.9))

@@ -61,7 +61,17 @@ function packField(tex,limit){
  return {field:channels===2?[w,h,tex.format]:[w,h],url:encode(deflateSync(field)),wrapS,wrapT,flipY,colorSpace,magFilter,minFilter,generateMipmaps,anisotropy}
 }
 
+// Lichen noise is sampled continuously through the surface. A canvas
+// loses the depth coordinate, and converting to RGBA changes the channel.
+function packVolume(tex){
+ const {data,width,height,depth}=tex.image
+ const {wrapS,wrapT,wrapR,format,magFilter,minFilter,generateMipmaps}=tex
+ if(!(data instanceof Uint8Array)||format!==T.RedFormat||tex.type!==T.UnsignedByteType||data.length!==width*height*depth)
+  throw Error('缩略体纹理需要 R8')
+ return {volume:[width,height,depth],url:encode(deflateSync(data)),format,wrapS,wrapT,wrapR,magFilter,minFilter,generateMipmaps}
+}
 function packTexture(tex,limit){
+ if(tex.isData3DTexture)return packVolume(tex)
  if(tex.isDataTexture)return packField(tex,limit)
  const img=tex.image
  const c=document.createElement('canvas')

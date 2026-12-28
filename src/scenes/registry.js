@@ -7,4 +7,5 @@ import * as meadow from './meadow/index.js'
 import * as shrine from './shrine/index.js'
 import * as giants from './giants/index.js'
 import * as golden from './golden-field/index.js'
-export const plans={'golden-field':golden,giants,trees,forest,camp,meadow,shrine}
+import * as valley from './stump-valley/index.js'
+export const plans={'stump-valley':valley,'golden-field':golden,giants,trees,forest,camp,meadow,shrine}

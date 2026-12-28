@@ -13,7 +13,7 @@ const source=`
  import * as T from 'three'
  import {createAsset,createThumbnail} from './library/create.js'
  import {assets,byId,hasImpostor} from './library/catalog.js'
- import {light,setHour,setSunDirection,paletteRow} from './src/lighting/light.js'
+ import {light,setHour,setSunDirection,paletteRow,paletteSource,dyeGLSL} from './src/lighting/light.js'
  import {palette} from './src/materials/batches.js'
  import {compileLevels} from './library/levels/compile.js'
  import {bakeImpostor} from './library/levels/impostors/bake.js'
@@ -87,13 +87,36 @@ const source=`
   const result=[]
   const a=byId[id],params='wind' in a.defaults?{wind:0}:{}
   const border=a.kind==='honeyCrown'||a.kind==='borderPlant'
-  let reference,fromAbove,bounds
+  let reference,fromAbove,bounds,minerals
   const levels=['near','middle','far']
   if(hasImpostor(a))levels.push('impostor')
   for(const level of levels){
    const model=await createThumbnail(id,level,params)
    if(model.level!==level||model.recipe.id!==id)throw Error('Incorrect level or asset')
    const {root}=model
+   if(id==='nature.slate-ledge'){
+    // Three mineral channels share a raw RGBA texture. A is reserved.
+    // The far material box-filters each channel once.
+    let texture
+    root.traverse(o=>{texture??=o.material?.uniforms?.brush?.value})
+    if(!texture?.isDataTexture||texture.format!==T.RGBAFormat||texture.wrapS!==T.RepeatWrapping||
+       texture.wrapT!==T.RepeatWrapping||texture.anisotropy<4||
+       !texture.generateMipmaps||texture.minFilter!==T.LinearMipmapLinearFilter)
+     throw Error('Lost mineral field or filtering at '+level)
+    const {width,height,data}=texture.image
+    const stride=level==='far'?2:1
+    if(width!==512/stride||width!==height||data.length!==4*width*height)throw Error('Invalid mineral field')
+    if(!minerals){
+     minerals=data.slice()
+     for(let c=0;c<3;c++)if(!data.some((v,i)=>i%4===c&&v!==data[c]))throw Error('Empty mineral channel '+c)
+    }
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)for(let c=0;c<4;c++){
+     const i=(y*512+x)*4*stride+c
+     const expected=stride===1?minerals[i]:
+      Math.round((minerals[i]+minerals[i+4]+minerals[i+2048]+minerals[i+2052])/4)
+     if(data[(y*width+x)*4+c]!==expected)throw Error('Changed mineral pattern at '+level)
+    }
+   }
    setHour(9)
    scene.add(root);lamps.attach(root)
    const pivot=model.bounds.getCenter(new T.Vector3())
@@ -272,6 +295,36 @@ const source=`
     createThumbnail('music.steps','far'),createThumbnail('tree.pine','middle',{missing:1})])
   return {independent,shared,matching,retained,released,rejected:bad.every(r=>r.status==='rejected')}
  }
+ window.paletteGrowth=()=>{
+  // Keep a material alive across a full texture reallocation and test
+  // both the GPU lookup and the row used by the asset compiler.
+  const ramp=()=>new T.Color(1,0,0),first=paletteRow(ramp)
+  const tex=light.swatches.value,rows=tex.image.height
+  const stage=new T.Scene(),eye=new T.Camera()
+  const mat=new T.ShaderMaterial({
+   uniforms:{swatches:light.swatches,row:{value:first}},
+   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
+   fragmentShader:dyeGLSL+'uniform float row;void main(){gl_FragColor=vec4(dye(row,.5),1.);}'
+  })
+  const screen=new T.Mesh(new T.PlaneGeometry(2,2),mat)
+  stage.add(screen)
+  function pixel(row){
+   mat.uniforms.row.value=row
+   renderer.render(stage,eye)
+   const bytes=new Uint8Array(4)
+   gl.readPixels(3,3,1,1,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
+   if(gl.getError())throw Error('Swatch upload failed')
+   return bytes.join(',')
+  }
+  const before=pixel(first),bound=renderer.info.memory.textures
+  let last=first
+  for(let i=0;i<rows&&tex.image.height===rows;i++)last=paletteRow(()=>new T.Color(0,1,0))
+  if(tex.image.height<=rows||last<rows||paletteRow(ramp)!==first||paletteSource(first)!==ramp||
+    before!=='255,0,0,255'||pixel(first)!==before||pixel(last)!=='0,255,0,255'||
+    renderer.info.memory.textures!==bound)throw Error('Resized swatches changed colour, row identity or texture count')
+  screen.geometry.dispose();mat.dispose()
+  return [rows,tex.image.height]
+ }
  window.cycles=async()=>{
   // Reuse one renderer while alternating procedural, instanced, textured
   // and point-lit assets. No per-instance geometry or texture may remain.
@@ -356,6 +409,7 @@ try{
   }
  }
  assert.deepEqual(await page.evaluate(()=>window.custom()),{independent:true,matching:true,shared:true,retained:true,released:1,rejected:true})
+ console.log('Palette capacity before and after growth',await page.evaluate(()=>window.paletteGrowth()))
  if(!requested.length)console.log('After 20 level changes',await page.evaluate(()=>window.cycles()))
  assert.deepEqual(errors,[])
  console.log('Prepared and new assets passed')

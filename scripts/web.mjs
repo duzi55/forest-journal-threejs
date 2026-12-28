@@ -127,7 +127,7 @@ export async function buildWeb(){
  const sceneOwners={
   'src/environment/coast.js':['coast','golden-field'],
   'src/environment/grain-stands.js':['golden-field'],'src/materials/grain-stand.js':['golden-field'],
-  'src/environment/wheat-field.js':['golden-field'],'src/environment/vegetation.js':['hedgerow','golden-field'],
+  'src/environment/wheat-field.js':['golden-field'],'src/environment/vegetation.js':['hedgerow','golden-field','stump-valley'],
   'src/environment/painted-trail.js':['golden-field'],'src/environment/cloud-bank.js':['golden-field'],
   'library/models/hamlet/settlement.js':['golden-field'],
   'src/scenes/giants/index.js':['giants'],'presets/风格化的树/highland.js':['giants'],

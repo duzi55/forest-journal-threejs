@@ -1,9 +1,10 @@
+import {sunFilterGLSL} from './sun-filter.js'
 import {localUniforms,localGLSL} from './local-lights.js'
 import * as T from 'three'
 
 // Material colours are stable. Only the lookup coordinate changes with the sun.
-const ramps=new Map(),data=new Uint8Array(256*32*4)
-const swatches=new T.DataTexture(data,256,32)
+const ramps=new Map(),initialRows=32
+const swatches=new T.DataTexture(new Uint8Array(256*initialRows*4),256,initialRows)
 swatches.colorSpace=T.SRGBColorSpace
 swatches.magFilter=swatches.minFilter=T.LinearFilter
 // The asset compiler asks for the unlit ramp, never the current sun colour.
@@ -11,7 +12,17 @@ export function paletteSource(row){return Array.from(ramps.keys())[row]}
 export function paletteRow(ramp){
  if(ramps.has(ramp))return ramps.get(ramp)
  const row=ramps.size
- if(row>=32)throw Error('请扩大树木色板')
+ if(row===swatches.image.height){
+  // A long catalogue session can accumulate more ramps than any scene.
+  // Preserve row numbers and the shared texture reference. Free its old
+  // immutable WebGL storage before uploading the larger image.
+  const {width,height,data}=swatches.image
+  const next=new Uint8Array(data.length*2)
+  next.set(data)
+  swatches.dispose()
+  swatches.image={width,height:height*2,data:next}
+ }
+ const {data}=swatches.image
  ramps.set(ramp,row)
  for(let i=0;i<256;i++){
   const c=ramp(i/255).convertLinearToSRGB()
@@ -36,7 +47,18 @@ export const shadowGLSL=`
   vec4 z=vec4(lightDepth(q,d),lightDepth(q,-d),lightDepth(q,d.yx),lightDepth(q,-d.yx));
   return dot(exp(-z*3.2),vec4(.20))+.20*exp(-lightDepth(q,vec2(0.))*3.2);
  }
- float shadowAt(vec3 p){
+ #ifdef FADE_FINE_SHADOWS
+  #include <packing>
+  uniform sampler2D solidDepthMap;
+ #endif
+ // The neighbouring shadow samples lie on a slope. In an orthographic
+ // light camera, recover d(depth)/d(u,v) in metres from its world normal.
+ vec2 receiverSlope(vec3 normal){
+  if(shadowScale<=0.)return vec2(0.);
+  vec3 a=(sunView*vec4(normal,0.)).xyz;
+  return a.xy/(2.*shadowScale*max(.065,-.5*a.z*shadowDepth));
+ }
+ float shadowAt(vec3 p,float fade,vec2 slope){
   if(shadowScale==0.)return 0.;
   vec3 q=(sunView*vec4(p,1.)).xyz*.5+.5;
   // A field spanning hundreds of metres projects centimetres per texel.
@@ -48,21 +70,38 @@ export const shadowGLSL=`
    float filtered=0.;
    for(int y=0;y<3;y++)for(int x=0;x<3;x++){
     vec2 tap=(vec2(x-1,y-1)-f)/(grid*shadowScale);
-    filtered+=wx[x]*wy[y]*smoothstep(.032,.37,lightDepth(q,tap));
+    // Only compensate taps facing uphill toward the sun. A correction
+    // in the other direction would introduce false occlusion at corners.
+    vec3 receiver=q;
+    receiver.z+=clamp(dot(slope,tap),-1.6,0.)/shadowDepth;
+    float coverage=smoothstep(.032,.37,lightDepth(receiver,tap));
+    #ifdef FADE_FINE_SHADOWS
+     // Fade towards the occlusion behind the grass, tap by tap. A
+     // binary grass flag would erase solid shadows at grazing angles.
+     if(fade>0.&&coverage>0.){
+      ivec2 ij=ivec2((q.xy+tap*shadowScale)*grid);
+      float z=unpackRGBAToDepth(texelFetch(solidDepthMap,ij,0));
+      float solid=smoothstep(.032,.37,shadowDepth*(receiver.z-z)-.018);
+      coverage=mix(coverage,min(coverage,solid),fade);
+     }
+    #endif
+    filtered+=wx[x]*wy[y]*coverage;
    }
    return filtered*.25;
   }
   vec2 d=vec2(.12,.045);
   vec4 z=vec4(lightDepth(q,d),lightDepth(q,-d),lightDepth(q,vec2(-d.y,d.x)),lightDepth(q,vec2(d.y,-d.x)));
   return dot(smoothstep(vec4(.015),vec4(.4),z),vec4(.2))+.2*smoothstep(.015,.4,lightDepth(q,vec2(0.)));
- }`
+ }
+ float shadowAt(vec3 p,float fade){return shadowAt(p,fade,vec2(0.));}
+ float shadowAt(vec3 p){return shadowAt(p,0.,vec2(0.));}`
 export const dyeGLSL=`
  uniform sampler2D swatches;
  vec3 dye(float row,float t){
-  return texture2D(swatches,vec2(clamp(t,0.,1.),(row+.5)/32.)).rgb;
+  return texture2D(swatches,vec2(clamp(t,0.,1.),(row+.5)/float(textureSize(swatches,0).y))).rgb;
  }`
 export const light={
- shadowDepth:{value:80},
+ shadowDepth:{value:80},solidDepthMap:{value:null},
  ...localUniforms,canvasHeight:{value:900},
  enabledForest:{value:0},crownMap:{value:null},sunView:{value:new T.Matrix4()},shadowScale:{value:0},swatches:{value:swatches},beam:{value:new T.Vector3(-.85,.68,.25)},
  sky:{value:new T.Vector3(1,0,0)},pelt:{value:new T.Vector4(0,0,0,0)},
@@ -91,6 +130,7 @@ setHour(9)
 // Cloud dabs tint their pigment once per vertex. Keep the day/night
 // treatment independent of the fragment-only surface derivatives.
 export const washGLSL=`
+ ${sunFilterGLSL}
  // Work in display pigments. Keep colour families distinguishable at dusk.
  vec3 wash(vec3 ink,float sun,float leaf){
   float l=dot(ink,vec3(.287,.59,.123));
@@ -125,6 +165,11 @@ export const lightGLSL=`
   float shade=leaf>.5?0.:shadowAt(p);
   float sun=clamp((.93-.72*shade)*(.84+.2*facing),.05,1.);
   if(leaf>.5)sun=clamp(.55+.43*facing-.20*shade,.04,1.);
+  #ifdef SUN_FILTER
+   float gap=sunThrough(p);
+   sun*=gap;
+   c*=mix(vec3(.695,.766,.87),mix(vec3(1.),sunKey,.27),gap);
+  #endif
   vec3 paint=wash(c,sun,leaf);
   paint*=1.-vec3(.32,.265,.16)*shade*(.35+.65*sky.x);
   #ifdef MOUNTAIN_MIST

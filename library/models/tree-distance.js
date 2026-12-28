@@ -21,7 +21,7 @@ export function treePlan(row,ground,data){
  const {id,x,z,scale=1,yaw=0}=row
  if(!data)throw Error('缺少树种的远景数据 '+id)
  const [bx,by,bz]=data.wood[0][0],h=data.size[1]*scale
- const origin=V(x,ground(x,z)-h*.016,z)
+ const origin=V(x,row.y??(ground(x,z)-h*.016),z)
  const pivot=V(bx,by,bz).multiplyScalar(scale).applyAxisAngle(T.Object3D.DEFAULT_UP,yaw)
  const position=origin.clone().sub(pivot)
  const sphere=new T.Sphere(position.clone().setY(position.y+.5*h),.56*Math.hypot(...data.size)*scale)

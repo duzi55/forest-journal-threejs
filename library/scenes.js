@@ -165,7 +165,32 @@ export const hillHedges=[
  [-22.53,20.73,-.69,1.22,4.86],[-24.97,20.79,.17,.67,3.15]
 ]
 
+// Clumps overlap in depth and leave the pool behind the lookout open.
+// Records are independent of both the camera and the detail policy.
+export const valleyPines=[
+ [-11.83,-7.32,14,-.71],[-4.3,3.25,16.4,.63],[-13.5,5,13.7,1.67]
+]
+export const valleyThickets=[
+ // Centre x/z, length, mature height, orientation. Break the outline
+ // with low growth beside taller bushes instead of one continuous strip.
+ [-6.21,-21.21,2.76,.99,-.24],[-7.51,-22.61,2.34,1.21,.29],
+ [-6.4,-17,3.04,1.17,.41],[-5.82,-14.53,2.91,1.14,.89],
+ [-7.25,-24.19,1.97,.75,-.32],[-7.1,-11,3.48,1.14,.25],
+ [-8.8,3.1,4.61,1.15,1.12],[-12.5,-36,2.44,.72,-.42],
+ [5.08,-39.31,4.62,1.24,-.29],[4.31,-38.65,2.94,.83,.67],
+ [6.82,-39.12,2.01,.84,.56],[8.51,-38.32,1.98,.49,-.55],
+ [14.72,-38.47,3.23,.72,.71],[16.85,-39.54,4.22,1.26,-.67],[12.8,-39.22,2.54,.73,.03],
+ [-6.25,-45.12,1.7,.51,.53],[-9.52,-49,4.27,.86,-.33],[-6.26,-50,2.67,.86,.39],[-4.81,-48,1.95,.49,.07],
+ [-31.06,-81.8,5.47,2.72,.16],[-32,-78,3.54,1.14,-.47],[25.91,-57,5.14,.95,.77],
+ [27,-8,3.91,1.05,.65],[8.73,8.1,4.32,1.34,-.6],[-35,-18,5.23,1.21,.14]
+]
+// Rooted in the fissure of the outcrop, above the soil height field.
+export const valleyOverhang={id:'tree.windswept-pine',x:-11.574,y:8.239,z:-16.132,yaw:-.192}
 export const scenes=[
+ {id:'stump-valley',name:'巨木溪谷',en:'Valley of Fallen Giants',silent:true,startupTrees:true,
+  refs:['nature.riven-stump','nature.snag','nature.windfall','nature.valley-brook','nature.slate-ledge',
+   'nature.dale','plant.wind-swath','sky.valley','tree.black-pine-ink',valleyOverhang.id,'plant.hedgerow','plant.fern','plant.tuft'],
+  note:'从松荫下走到溪边岩台，涉过银蓝浅滩，在风草和层云间仰望巨大的断木。'},
  {id:'golden-field',name:'金穗原野',en:'Golden Fields',silent:true,startupTrees:true,
   refs:['tree.oak','tree.juniper','tree.apple','plant.hedgerow','nature.painted-ground','nature.painted-trail',
    'plant.golden-ears','plant.golden-awns','plant.meadow-wash','plant.aster','plant.sorrel','plant.tuft','plant.rosette','nature.coast','sky.cumulus','sky.stratus','sky.fractus',
