@@ -9,7 +9,7 @@ import {waterMargin,turf} from './land.js'
 // In the middle distance a few stands read as a single brush mark.
 // Follow the bank and reuse the near painting, including its mip chain.
 export function meadowStands(ground,cells,ink,cover){
- const {heightAt}=ground,points=[],paint=[],axes=[],ids=[]
+ const {heightAt}=ground,points=[],paint=[],axes=[],ids=[],tiers=[]
  let state=23681
  const r=(lo,hi)=>lo+(hi-lo)*((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
  const {sin,cos}=Math
@@ -19,12 +19,20 @@ export function meadowStands(ground,cells,ink,cover){
   const dx=(heightAt(x+.42,z)-heightAt(x-.42,z))/.84
   const dz=(heightAt(x,z+.42)-heightAt(x,z-.42))/.84
   if(y==null||Math.hypot(dx,dz)>.58)return
-  const tile=Math.floor(r(0,16)),start=points.length/3
+  const line=[]
   for(let j=-1;j<=1;j++){
    const u=x+w*j*cos(a),v=z+w*j*sin(a)
-   const foot=heightAt(u,v)
+   line.push([u,heightAt(u,v)??y,v])
+  }
+  write(line,dx,dz,h,tone,0)
+ }
+ function write(line,dx,dz,h,tone,tier=1){
+  const tile=Math.floor(r(0,16)),start=points.length/3
+  for(let j=-1;j<=1;j++){
+   const at=line[j+1]
    for(let k=0;k<2;k++){
-    points.push(u,foot??y,v)
+    points.push(...at)
+    tiers.push(tier)
     axes.push(-dx,-dz)
     paint.push((tile%4+.5+j*.46)/4,(Math.floor(tile/4)+.05+.9*k)/4,h*(k-.18),tone)
    }
@@ -45,7 +53,10 @@ export function meadowStands(ground,cells,ink,cover){
     r(.44,1.14),height*r(.68,1.21),tone+r(-.081,.12))
   }
  }
+ ground.pasture?.(heightAt,write)
+ delete ground.pasture
  const geometry=new T.BufferGeometry()
+ geometry.setAttribute('upland',new T.Uint8BufferAttribute(tiers,1))
  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
  geometry.setAttribute('load',new T.Float32BufferAttribute(paint,4))
  geometry.setAttribute('slope',new T.Float32BufferAttribute(axes,2))
@@ -60,6 +71,7 @@ export function meadowStands(ground,cells,ink,cover){
    uniform vec3 beam,sky;
    ${washGLSL}
    ${valleyLight}
+   attribute float upland;
    attribute vec4 load;
    attribute vec2 slope;
    uniform float angleScale;
@@ -67,10 +79,14 @@ export function meadowStands(ground,cells,ink,cover){
     uniform bool rawTurf;
    #endif
    varying vec4 mark;
+   varying float coarse;
    varying vec3 pigment;
    void main(){
     float range=length(cameraPosition-position)*angleScale;
     float weight=smoothstep(meadowRange.z,meadowRange.y,range)*(1.-smoothstep(88.,148.,range));
+    // Broad strokes take over from short tufts. The last transition
+    // leaves the matching deposit and brush marks on the hillside.
+    if(upland>.5)weight=1.-smoothstep(210.,345.,range);
     float sway=currentAt(position)*windPower;
     float h=load.z*(1.+.13*sway);
     vec3 at=position+vec3(h*(.49+.36*sway),h,.21*h)*weight;
@@ -80,9 +96,19 @@ export function meadowStands(ground,cells,ink,cover){
     float crest=step(0.,load.z);
     vec3 c=meadowInk(load.w+mix(-.07,.12,crest))*mix(.75,1.17,crest);
     pigment=valleyAir(meadowLight(c,dot(n,beam),opening(at),shade),at);
+    if(upland>.5){
+     // Dense tufts shade one another. Use the slope illumination
+     // and reduce tip contrast as the atlas becomes subpixel.
+     float reach=smoothstep(119.,302.,length(cameraPosition-position));
+     vec3 body=meadowInk(load.w+.054*crest)*mix(.79,1.01,crest);
+     vec3 lit=meadowLight(body,dot(n,beam),opening(at),shade);
+     vec3 haze=mix(vec3(.083,.137,.19),vec3(.478,.605,.684),sky.x);
+     pigment=mix(valleyAir(lit,at),mix(lit,haze,.65),.19+.73*reach);
+    }
     #ifdef INSPECT_TURF
      if(rawTurf)pigment=c;
     #endif
+    coarse=upland;
     mark=vec4(load.xy,weight,crest);
     gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
    }`,
@@ -90,14 +116,15 @@ export function meadowStands(ground,cells,ink,cover){
    ${coverageGLSL}
    uniform sampler2D ink;
    varying vec4 mark;
+   varying float coarse;
    varying vec3 pigment;
    void main(){
-    vec4 tuft=texture2D(ink,mark.xy,1.31);
+    vec4 tuft=texture2D(ink,mark.xy,1.31+.32*coarse);
     float edge=abs(fract(mark.x*4.)-.5);
     float mask=tuft.a*(1.-smoothstep(.26,.46,edge))*smoothstep(.07,.32,mark.w);
     float opacity=brushCoverage(mask*mark.z,.38);
     float dab=tuft.r/max(.19,tuft.a);
-    gl_FragColor=vec4(pigment*(.87+.29*dab),opacity);
+    gl_FragColor=vec4(pigment*mix(.87+.29*dab,.91+.11*dab,coarse),opacity);
    }`
  })
  const mesh=new T.Mesh(geometry,material)

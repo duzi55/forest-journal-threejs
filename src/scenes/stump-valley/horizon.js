@@ -1,3 +1,7 @@
+import {headwall} from './headwall.js'
+import {project} from './course.js'
+import {pastureMap} from './pasture.js'
+import {incise} from './gullies.js'
 import * as T from 'three'
 import {passCut,westernPass} from './western-pass.js'
 import {drainage,escarpment,outcrops} from './strata.js'
@@ -250,7 +254,12 @@ function foothills(points,bands,ids,heightAt,rockwork){
      const groove=notch*(.082+.11*ramp(1,9))*(1-ramp(16,28))
      const taper=1-lerp(q,fall+groove,smooth(z,-236,-198))
      const chip=.13*sin(.41*x+.11*z)+.094*cos(.22*x-.73*z)
-     const y=lerp(ground,crest+chip,taper)
+     // A cap of resistant rock breaks into ledges along the strike.
+     // The cuts die at the sides of each spur, never crossing the rim.
+     const strike=x-.34*z+.36*chip
+     const bed=smooth(strike,-33,-29)*(1-smooth(strike,4,11))
+     const slip=bed*(.78*smooth(along,-162,-160)-.98*smooth(along,-149,-147))
+     const y=lerp(ground,crest+chip+slip,taper)
      const talus=exposure*ramp(7,10)*(1-ramp(10,15))+
       crumble*4*ramp(18,21)*(1-ramp(21,26))
      // The prevailing wind comes from the west. Measure the upwind
@@ -289,7 +298,8 @@ function foothills(points,bands,ids,heightAt,rockwork){
   [-118,50,1.13,13,15]],9)
 }
 
-function uplands({mesh,heightAt},stain){
+function uplands(ground,stain){
+ const {mesh,heightAt}=ground
  const land=mesh.geometry,{widthSegments:w,heightSegments:h}=land.parameters
  const {position:p,pigments,normal}=land.attributes,rim=[],points=[],bands=[],ids=[]
  for(let i=0;i<w;i++)rim.push(i)
@@ -396,9 +406,12 @@ function uplands({mesh,heightAt},stain){
    if(i>0)ids.push(base+i-1,beyond+i-1,base+i,beyond+i-1,beyond+i,base+i)
   }
  }
+ const ringEnd=points.length/3
  foothills(points,bands,ids,heightAt,rockwork)
  outcrops(points,bands,ids,rockwork)
  westernPass(points,bands,ids,rockwork)
+ incise(points,bands,ids,rockwork,n,ringEnd)
+ const restoreJoints=headwall(project,points,bands,ids,rockwork)
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
  g.setAttribute('ridge',new T.Float32BufferAttribute(bands,4))
@@ -433,6 +446,7 @@ function uplands({mesh,heightAt},stain){
    if(v.lengthSq()>.5)axis.setXYZ(idx,v.x,v.y,v.z)
   }
  }
+ restoreJoints(axis)
  for(const [i,j] of rim.entries())g.attributes.normal.copyAt(i,normal,j)
  const material=new T.ShaderMaterial({
   uniforms:{sky:light.sky,beam:light.beam,brush:stain,
@@ -477,7 +491,7 @@ function uplands({mesh,heightAt},stain){
     vec3 turf=meadowInk(field);
     float facing=face;
     // Carry the dale's pasture and vertical slate marks over the join.
-    // Neither the stream bed nor its shoreline reaches the outer rim.
+    // The upper bank crosses the rim at the western floodplain.
     if(band<.41||apron>0.){
      float contact=max(apron,1.-smoothstep(.039,.41,band));
      float bank,chip;
@@ -504,7 +518,8 @@ function uplands({mesh,heightAt},stain){
     float seamA=paintStep(31.,.58,stratum)-paintStep(36.,1.23,stratum);
     float seamB=paintStep(52.,.55,stratum)-paintStep(55.,.49,stratum);
     float erosion=smoothstep(.16,.79,incision+.14*scree.x);
-    float weather=seamA*.62+seamB*.89;
+    float seamC=paintStep(73.,.57,stratum)-paintStep(78.,1.22,stratum);
+    float weather=seamA*.62+seamB*.89+seamC;
     float joint=paintStep(.115,.038,scree.y+.32*dry)*(1.-smoothstep(.52,.92,n.y));
     float fracture=paintStep(.113,.053,seam.g+.41*seam.x);
     float wall=smoothstep(-.13,.93,face);
@@ -512,7 +527,8 @@ function uplands({mesh,heightAt},stain){
     float sun=daylight*smoothstep(-.074,.945,mix(face,chisel,.79));
     float skyLight=smoothstep(.39,.88,n.y);
     float beamPower=sun*(.64+.36*skyLight);
-    vec3 rock=vec3(.231,.341,.452)+.092*(n.y-.48);
+    float plane=paintStep(.52,.074,n.y+.083*seam.x);
+    vec3 rock=vec3(.231,.341,.452)+.089*(n.y-.48)+.056*(plane-.5);
     rock+=.068*seam.x+.051*seam.y+.042*tooth+.047*stipple.x;
     rock+=.059*fracture*(.63+dry+.49*weather)-.056*joint;
     rock+=vec3(.067,.062,.045)*weather*(.83+seam.x);
@@ -537,13 +553,24 @@ function uplands({mesh,heightAt},stain){
     float blades=paintStep(.095,.055,stems.g+.44*seam.x+.29*tooth+.44*stipple.x);
     moss+=sun*vec3(.39,.34,.128)+vec3(.086,.071,.03)*(blades-.31);
     moss-=vec3(.055,.04,.015)*erosion;
+    // Long strokes follow the bedding, broken across the fall line.
+    // Preserve a mass of grass after the last individual tufts fade.
+    float fieldEdge=paintStep(.035,.075,stems.x+.48*dry+.37*seam.g);
+    float drift=paintStep(.107,.048,stipple.x+.74*stems.g+.51*block.x);
+    float loam=clamp(.35+.23*fieldEdge+.14*drift-.19*fan-.15*incision,.08,.87);
+    vec3 fieldLit=meadowLight(meadowInk(loam),facing,daylight,0.);
+    vec3 fieldLight=valleyAir(fieldLit,world);
+    float bankCover=binding*(1.-rubble)*(1.-erosion)*smoothstep(82.,162.,dist);
+    grass=mix(grass,fieldLight,.71*bankCover);
     vec3 mineral=mix(rock,moss,pasture);
+    float grassland=binding*nearSlope*(1.-erosion)*(1.-rubble);
+    mineral=mix(mineral,fieldLit,.62*grassland);
     // Valleys hold the cool wash. The same crest can catch light from
     // either direction without turning into a continuous pale outline.
     float opposed=smoothstep(-.22,.43,-dot(angle,beam.xz));
     float altitude=smoothstep(6.,41.,world.y);
     float low=(1.-altitude)*smoothstep(188.,351.,dist);
-    float haze=.328+.58*smoothstep(246.,887.,dist)+.055*opposed+.107*low;
+    float haze=.27+.58*smoothstep(246.,887.,dist)+.055*opposed+.107*low;
     vec3 shade=mix(vec3(.462,.597,.681),vec3(.719,.806,.91),smoothstep(1.83,4.94,band));
     shade=mix(shade,vec3(.669,.769,.921),.48*opposed);
     float air=.276+.19*smoothstep(110.,256.,dist)+.116*opposed;
@@ -562,6 +589,7 @@ function uplands({mesh,heightAt},stain){
  outer.name='苍岭与高坡'
  scene.add(outer)
  const slices=visibleIndices()
+ ground.pasture=pastureMap(g)
  slices.add(outer,47)
  return slices
 }

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bankAt} from '../../environment/valley-brook.js'
+import {bankAt} from './course.js'
 import {streamReach} from './land.js'
 
 // Project the triangles of solid wood and rock, not their AABBs. An AABB

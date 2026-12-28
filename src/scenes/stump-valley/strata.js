@@ -106,6 +106,12 @@ export function outcrops(points,bands,ids,rockwork){
    }
   }
  }
+ // Narrow exposures at the foot of the eastern divide. Leave the
+ // drainage fork open between the two descending ribs.
+ bed(2.36,7,12,[
+  [-53,13,-349,6],[-43,15,-341,8],[-40,16,-342,6],
+  [-28,14,-350,8],[-20,12,-355,7],[-12,10,-366,6]
+ ])
  bed(1.92,-4,10,[
   [-148,23,-329,14],[-133,24,-307,10],[-131,24,-306,14],[-126,24,-308,11],
   [-122,23,-306,13],[-116,19,-310,11],[-106,16,-326,7]

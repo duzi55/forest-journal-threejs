@@ -1,12 +1,12 @@
 import {MathUtils} from 'three'
-import {bankAt} from '../../environment/valley-brook.js'
+import {bankAt} from './course.js'
 
 const {smoothstep:s,lerp,clamp}=MathUtils
 const {abs,sin,cos,hypot,max,min,floor}=Math
 export const extent=[-96,-164,96,48]
 export const platform=[-5.93,2.55,-27.32]
 export const bole=[18.90,2.21,-82]
-export const streamReach=z=>s(z,-64,-60.4)*(1-s(z,26,32))
+export const streamReach=z=>1-s(z,26,32)
 
 // A broken edge rather than a periodic ripple. Never use the noise alone
 // for relief. The position, length and section of each shelf are drawn below.
@@ -156,13 +156,20 @@ export function waterMargin(x,z){
 const leftBank=[[-64,.34],[-53,.72],[-47,.23],[-43,.34],[-41,.29],[-39,.33],[-37,.15],[-33,.04],[-31,.19],[-29,1],[-26.2,.84],[-24.8,.27],[-22,.23],[-18,.91],[-11,.18],[1,.22],[18,.97],[32,.56]]
 const rightBank=[[-64,.78],[-51,.25],[-47,.96],[-45,.74],[-44,.29],[-41,.09],[-39,.68],[-36,.82],[-34,.09],[-32,.15],[-30,.47],[-27,.15],[-25.88,.38],[-25.51,.41],[-25.13,.18],[-24.72,.25],[-24.32,.43],[-23.9,.19],[-22.8,.36],[-22,.11],[-20.5,.19],[-16,.48],[-10,.94],[1,.68],[9,.13],[26,.52],[32,.21]]
 export function land(x,z){
- const y=grassY(x,z),f=streamReach(z)
+ let y=grassY(x,z)
+ const f=streamReach(z)
  if(!f)return y
  const {x:cx,half,y:level,slope}=bankAt(z)
  // Match the rise perpendicular to a bend. Cross-stream slices alone
  // make a gentle bank look like a cliff where the stream turns quickly.
  const raw=bankEdge(x,z,cx,half)
  const edge=raw>0?raw/hypot(1,.741*slope):raw
+ // Regrade the old hanging basin across its full floodplain, well
+ // beyond the incised bank. Water stays below the adjoining meadow.
+ if(z< -64){
+  const terrace=level+.48+.036*max(0,edge)+.27*tooth(.12*x,.15*z)
+  y=lerp(y,max(y,terrace),s(-z,64,86)*(1-s(edge,7,26)))
+ }
  if(edge>6.4)return y
  const a=tooth(.87*x+.38*z,1.48*z),b=tooth(2*x-.6*z,3.9*z)
  const ford=1-s(abs(z+33),1.01,3.06)

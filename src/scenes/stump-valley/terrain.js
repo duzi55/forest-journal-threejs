@@ -1,3 +1,4 @@
+import {headwaters} from './headwaters.js'
 import * as T from 'three'
 import {scene,capture,resetSeed} from '../../materials/batches.js'
 import {paint} from '../../materials/brush.js'
@@ -34,8 +35,8 @@ function cover(x,z){
 // Dense sections at the two bends. Keep long, gently tilted planes in
 // the distance and spend the saved vertices on the cut and gravel bar.
 const sampling=[
- [[-23,61],[-15,17],[16,194],[38,61],[96,55]],
- [[-77,78],[-54,64],[-15,247],[15,74],[48,34]]
+ [[-43,43],[-23,32],[-15,17],[16,194],[38,61],[96,55]],
+ [[-77,102],[-54,64],[-15,247],[15,74],[48,34]]
 ]
 // Taller stands trace the moist bench above the short, eroded bank.
 function stature(x,z){
@@ -72,6 +73,9 @@ export function buildBanks(ground){
   return valleyBrook({heightAt:ground.heightAt,brush:paint(),...water.userData.recipe.params})
  })
  cells.add(creek.water,7,.54)
+ const upper=headwaters(creek.water,ground)
+ water.add(upper)
+ cells.add(upper,26,.16)
  return {cells,water,grass,creek,chart:rockSurfaces(scene)}
 }
 export function buildTerrain(ground=buildGround(),bed,banks=buildBanks(ground)){

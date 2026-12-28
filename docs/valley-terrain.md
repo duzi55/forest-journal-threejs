@@ -20,7 +20,9 @@
 - **冲沟和崩积物**。沟头收窄，沟口展开，两侧长度可以不同。碎石主要落在陡坎下和沟口。岩层笔触沿层面走，冲刷痕迹沿沟向下，细笔只在局部打断边缘。
 - **土层和草地**。坡度限制土层能否留住，沟边湿度、岩台宽度、上风侧遮挡和新落石共同影响覆盖范围。找两个坡度相近的位置，检查岩台与碎石坡能否呈现不同的地表。
 
-巨木溪谷的西侧山口取自[分水岭白模](../scripts/watershed/relief.js)。调整山脊、岩层或水系后，先运行 `node scripts/watershed/check.mjs`，确认四处源沟向下汇入两个出口。再运行 `node scripts/watershed/bake.mjs`，以三米间距采样岩顶、地表和汇水面积。用 `node scripts/watershed/bake.mjs --check` 检查结果是否同步。运行时[西侧山口](../src/scenes/stump-valley/western-pass.js)复用远山材质和场景光照。白模水系只控制远山的地形与沉积，前景溪水沿独立河道流动。
+巨木溪谷的西侧山口取自[分水岭白模](../scripts/watershed/relief.js)。调整山脊、岩层或水系后，先运行 `node scripts/watershed/check.mjs`，确认四处源沟向下汇入两个出口。再运行 `node scripts/watershed/bake.mjs`，以三米间距采样岩体下面的地表和汇水面积。白模和主场景共用[断崖生成器](../src/scenes/stump-valley/headwall.js)。保留岩檐下方的面和断口两侧独立的法线。若把岩顶并入高度场再整体平滑，岩檐会变成圆坡。用 `node scripts/watershed/bake.mjs --check` 检查结果是否同步。运行时[西侧山口](../src/scenes/stump-valley/western-pass.js)复用远山材质和场景光照。[河道](../src/scenes/stump-valley/course.js)沿用白模的源沟、汇口和纵断面，与山体共用高程变换。山脚扇面压缩到谷内，两股水在西侧坡脚汇合。低地沿断木西侧的鞍部走，顺谷底转入原溪流。站点间只平滑平面弯道，水位沿下游递减。水面纹理沿累计弧长推进，汇口和旧溪接缝共用相位及光照。
+
+[源沟切坡](../src/scenes/stump-valley/gullies.js)只加密紧邻水道的三角形。谷底可以抬升形成冲积地，叠在上面的岩台只向下切。近处的岸线、水面、行走高度和植被读取同一断面。运行 `npm run test:valley` 从上方按实际三角面检查源沟连通、下游落差、中心水深、谷底两岸与前景接口。调整山体后重新检查，防止新增坡肩截断水流。
 
 其余山坡在[岩层剖面](../src/scenes/stump-valley/strata.js)中定义沟槽和岩台。[远山材质](../src/scenes/stump-valley/horizon.js)读取顶点的沟槽深度、崩积物和积土权重。近坡沿横断面向西检查最多 18 米的遮挡。湿度和土层是画面所需的近似值，未模拟实际水流或长期侵蚀。
 

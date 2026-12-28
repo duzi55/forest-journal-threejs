@@ -8,7 +8,7 @@ import {valleyPlugins} from './valley-plugins.mjs'
 import {options} from './options.mjs'
 
 async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,clock,wind,
- miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land},bench){
+ miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land,checkHeadwaters},bench){
  function require(ok,msg){if(!ok)throw Error(msg)}
  // A cut has one shared boundary. Every edge has a neighbour and every
  // triangle winds outward, including the bevels of water-worn stones.
@@ -131,6 +131,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   require(total>0,'No grass in visible range')
   return counts.join('/')+'@'+hash
  }
+ const headwaters=checkHeadwaters(T,scene,model,require)
  const path=[0,-10,-19,-25,-29,-33,-38,-46,plan.endZ]
  const outward=path.map(sample)
  const reverse=path.slice().reverse().map(sample).reverse()
@@ -290,7 +291,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const rockFaces=new Map(),terrain=ridge.geometry.attributes
  const geology=terrain.geology
  require(geology?.count===terrain.position.count,'Missing deposition field')
- let creases=0,benches=0,fans=0
+ let creases=0,benches=0,fans=0,highJoints=0
  const rockPoint=new T.Vector3(),rockAxis=new T.Vector3()
  for(let i=0;i<geology.count;i++){
   rockPoint.fromBufferAttribute(terrain.position,i)
@@ -298,7 +299,10 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   rockAxis.fromBufferAttribute(terrain.normal,i)
   const key=rockPoint.toArray().join(',')
   const other=rockFaces.get(key)
-  if(other&&rockAxis.dot(other)<.82)creases++
+  if(other&&rockAxis.dot(other)<.82){
+   creases++
+   if(rockPoint.y>44&&rockPoint.z< -370&&rockPoint.x< -94)highJoints++
+  }
   else if(!other)rockFaces.set(key,rockAxis.clone())
   // At equal gentle slopes, a turf bench and a debris fan carry
   // different cover. Relighting must leave both in place.
@@ -307,6 +311,9 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
    if(geology.getZ(i)>.52&&geology.getY(i)<.2)benches++
   }
  }
+ // Lower ledges alone used to satisfy this test after the white
+ // study was flattened to a single height and normal per sample.
+ require(highJoints>50,'Lost independent normals on the western headwall '+highJoints)
  require(creases>12&&benches>15&&fans>15,'Lost joints or sediment zones '+[creases,benches,fans])
  // A continuous steep shoulder selects bare rock across the right bend.
  // Keep some exposed cuts, with gentler ground between them.
@@ -509,8 +516,16 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  for(const key of ['ink','meadowRange','angleScale'])require(
   stands.material.uniforms[key]===tufts.material.uniforms[key],'Detached far meadow '+key)
  stands.visible=false
- const meadowDelta=difference(cleared,capture(),.434,.515,.781,.58)
+ const bareSlopes=capture()
+ const meadowDelta=difference(cleared,bareSlopes,.434,.515,.781,.58)
+ const hillsideDelta=difference(cleared,bareSlopes,.092,.338,.252,.391)
+ require(hillsideDelta>.02,'Grass missing on visible western shelves '+hillsideDelta)
  stands.visible=true
+ const upland=stands.geometry.attributes.upland
+ const roots=stands.geometry.attributes.position
+ let highTufts=0
+ for(let i=0;i<upland.count;i+=6)if(upland.getX(i)&&roots.getZ(i)< -164&&roots.getX(i)<0)highTufts++
+ require(highTufts>250,'Missing western mountain grass '+highTufts)
  require(meadowDelta>.2,'Grass stands invisible below the roots '+meadowDelta)
  wind.value=.3
  low.cloud.root.visible=false
@@ -798,18 +813,19 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   }
   setSunDirection(null)
  }
- const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,fogShift,mistDelta,meadowDelta,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
+ const clouds={side,leaks,dimmed,shift,handoffs,skyDelta,fogShift,mistDelta,meadowDelta,hillsideDelta,highTufts,farDrift,overlapLight,first,cpu,drift,distant,cloudCalls,medianMs:+timings.sort((a,b)=>a-b)[5].toFixed(2)}
  shadow.dispose()
  clearScene(scene)
  clearScene(model.sky.scene)
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {runs,heave,rootBounce,buildMs,terrain:{ranges,gaps,normalY,verge,creases,benches,fans},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
+ return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,benches,fans},steps,minEye,maxRise,silhouettes,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`
  import * as T from 'three'
+ import {checkHeadwaters} from './scripts/check-headwaters.js'
  import * as plan from './src/scenes/stump-valley/index.js'
  import {land} from './src/scenes/stump-valley/land.js'
  import {valleyProbes} from './scripts/valley-probes.js'
@@ -822,7 +838,7 @@ const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolv
  import {wind,clock} from './src/environment/wind.js'
  import {facetedRock,riverPebble,writeRock} from './src/environment/valley-facets.js'
  window.runValley=bench=> (${inspect})({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHour,setSunDirection,
-  clock,wind,miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land},bench)
+  clock,wind,miniature,treeShadows,clearScene,facetedRock,riverPebble,writeRock,valleyOverhang,land,checkHeadwaters},bench)
 `}})
 const browser=await chromium.launch({
  executablePath:process.env.CHROME_BIN||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
