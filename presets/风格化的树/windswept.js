@@ -19,9 +19,33 @@ export function windswept(asset,{stature,spread,girth,density}){
  const strokes=pineBark(bark)
  const pads=[],forks=[]
  const point=([x,y,z])=>V(x*w,y*h,z*w)
- const limb=(nodes,facets=6)=>{
+ // Keep the actual fork rings. Between them, follow the incoming and
+ // outgoing directions, limiting the tangent at a sudden change of length.
+ // Only sample a bend when its sagitta is visible at the branch's scale.
+ function bough(nodes,facets=6){
+  const knots=nodes.map(([x,y,z])=>V(x,y,z))
+  const tangent=knots.map((p,i)=>{
+   const prev=knots[i-1],next=knots[i+1]
+   if(!prev)return next.clone().sub(p)
+   if(!next)return p.clone().sub(prev)
+   const a=p.clone().sub(prev),b=next.clone().sub(p)
+   const length=2*a.length()*b.length()/(a.length()+b.length())
+   return a.normalize().add(b.normalize()).multiplyScalar(.5*length)
+  })
+  const line=[nodes[0]]
+  for(let i=1;i<nodes.length;i++){
+   const a=nodes[i-1],b=nodes[i],bend=tangent[i-1].clone().sub(tangent[i]).multiplyScalar(.125)
+   if(bend.length()>Math.max(.004,.043*a[3])){
+    const mid=knots[i-1].clone().lerp(knots[i],.5).add(bend)
+    line.push([...mid,.46*a[3]+.54*b[3]])
+   }
+   line.push(b)
+  }
+  limb(line,facets,.056)
+ }
+ const limb=(nodes,facets=6,rough=.092)=>{
   for(let i=1;i<nodes.length;i++)forks.push(new T.Line3(point(nodes[i-1]),point(nodes[i])))
-  strokes.limb(nodes.map(p=>[...point(p),p[3]*k]),facets,.092)
+  strokes.limb(nodes.map(p=>[...point(p),p[3]*k]),facets,rough)
  }
  branchOwner(0)
  // Two leaders separate low down. Interrupt the taper with elbows and
@@ -31,33 +55,39 @@ export function windswept(asset,{stature,spread,girth,density}){
   [1.87,6.92,-.12,.37],[1.97,7.62,-.32,.344],[1.79,8.27,-.37,.31],
   [2.06,9.18,-.29,.238],[2.81,9.92,-.37,.202],[3.07,10.49,-.42,.153],
   [3.96,11.28,-.64,.103],[4.62,11.46,-.51,.071],[5.58,11.87,-.27,.015]],12)
- limb([[.06,2.45,0,.55],[.93,2.96,-.21,.43],[1.41,3.26,-.26,.378],
-  [1.89,3.57,-.12,.328],[2.19,3.87,-.08,.288],[2.4,4.39,-.09,.261],
-  [2.6,4.84,-.16,.199],[2.82,5.18,-.12,.179],[3.1,5.49,-.15,.167],
-  [3.55,5.86,-.35,.146],[4.3,6.29,-.59,.113],[5.36,6.7,-.58,.078],
-  [6.56,6.93,-.46,.014]],10)
- // The old side bough loses height in two steps. The upper fork
- // carries the live leader, the lower one has shed its needles.
- limb([[2.4,4.39,-.09,.151],[2.69,4.52,-.11,.119],[3.1,4.44,-.13,.104],
-  [3.53,4.24,-.12,.091],[3.87,4.25,-.14,.087],[4.41,4.03,-.12,.07],
-  [4.86,4.11,-.09,.052],[5.31,4.06,.02,.038],[5.94,4.27,.03,.027],[6.67,4.35,.02,.007]],7)
- limb([[3.53,4.24,-.12,.065],[3.65,4.11,-.14,.047],[3.78,4.04,-.18,.039],[3.99,4.01,-.19,.036],
-  [4.04,3.83,-.21,.032],[4.12,3.63,-.18,.031],[4.31,3.54,-.13,.019],[4.53,3.52,-.1,.017],[4.69,3.43,-.1,.01],[4.89,3.44,-.06,.003]],5)
- limb([[4.12,3.63,-.18,.026],[4.13,3.54,-.15,.019],[4.06,3.47,-.14,.016],[4.18,3.32,-.16,.01],[4.22,3.18,-.1,.003]],5)
- limb([[4.53,3.52,-.1,.018],[4.64,3.57,-.08,.012],[4.7,3.66,-.07,.004]],4)
- limb([[3.1,4.44,-.13,.04],[3.2,4.59,-.21,.026],[3.37,4.61,-.25,.018],[3.48,4.7,-.25,.008],[3.57,4.7,-.25,.003]],5)
+ bough([[.06,2.45,0,.55],[.83,2.73,-.17,.475],[1.44,3.09,-.27,.393],
+  [1.95,3.48,-.18,.353],[2.38,3.74,-.06,.295],[2.77,4.21,-.06,.252],
+  [3.08,4.78,-.09,.205],[3.31,5.17,-.13,.194],[3.61,5.46,-.21,.162],
+  [4.11,5.88,-.38,.149],[4.63,6.25,-.59,.111],[5.52,6.69,-.58,.078],
+  [6.61,6.98,-.46,.014]],10)
+ // The branch collar rises into the fork, narrows across the sweep,
+ // then thickens locally where the bare, downward shoot breaks away.
+ bough([[2.84,4.34,-.06,.158],[3.09,4.45,-.13,.126],[3.38,4.46,-.19,.108],
+  [3.75,4.37,-.22,.088],[4.07,4.23,-.19,.092],[4.27,4.2,-.14,.069],
+  [4.73,4.07,-.09,.056],[5.27,4.02,.01,.047],[5.89,4.13,.14,.035],
+  [6.66,4.31,.12,.025],[7.48,4.32,.03,.006]],7)
+ bough([[4.07,4.23,-.19,.061],[4.19,4.09,-.14,.047],[4.4,3.97,-.12,.039],
+  [4.51,3.87,-.1,.032],[4.68,3.61,-.12,.027],[4.79,3.53,-.16,.023],
+  [5.04,3.51,-.18,.016],[5.21,3.4,-.18,.009],[5.46,3.38,-.16,.003]],5)
+ bough([[4.68,3.61,-.12,.022],[4.69,3.48,-.1,.015],[4.81,3.33,-.08,.012],
+  [4.86,3.21,-.08,.008],[4.95,3.16,-.06,.003]],5)
+ bough([[5.04,3.51,-.18,.013],[5.18,3.57,-.15,.01],[5.23,3.66,-.12,.003]],4)
+ bough([[3.38,4.46,-.19,.033],[3.55,4.56,-.25,.019],[3.72,4.58,-.27,.012],
+  [3.88,4.65,-.24,.004]],5)
  limb([[1.94,7.47,-.22,.248],[3.12,7.03,.34,.205],[3.97,6.98,.85,.16],
   [4.82,6.58,.94,.139],[5.81,6.27,.79,.101],[6.69,6.34,.71,.073],
   [7.53,6.24,.45,.041],[8.82,6.39,.67,.007]],8)
- limb([[1.77,3.51,-.21,.102],[2.12,3.43,-.24,.074],[2.39,3.17,-.31,.06],
-  [2.66,3.1,-.27,.043],[3.01,2.79,-.19,.034],[3.44,2.78,-.18,.024],[3.81,2.89,-.15,.005]],6)
- limb([[2.39,3.17,-.31,.041],[2.37,2.96,-.24,.023],[2.56,2.78,-.17,.014],[2.79,2.73,-.13,.004]],5)
- limb([[3.01,2.79,-.19,.021],[3.16,2.65,-.12,.014],[3.34,2.63,-.09,.005]],4)
- limb([[2.82,5.18,-.12,.078],[3.19,5.22,-.03,.051],[3.53,5.03,-.11,.034],
-  [3.87,5.07,-.16,.023],[4.18,4.93,-.09,.006]],5)
- limb([[3.53,5.03,-.11,.021],[3.61,4.9,-.14,.013],[3.81,4.84,-.2,.004]],4)
- limb([[4.41,4.03,-.12,.042],[4.88,4.31,-.17,.035],[5.12,4.31,-.16,.023],
-  [5.39,4.54,-.18,.02],[5.85,4.6,-.16,.005]],5)
+ bough([[1.95,3.48,-.18,.097],[2.36,3.44,-.27,.063],[2.62,3.31,-.3,.053],
+  [2.93,3.18,-.26,.041],[3.25,2.94,-.17,.038],[3.52,2.82,-.1,.029],
+  [3.99,2.76,-.15,.022],[4.61,2.69,-.13,.005]],6)
+ bough([[2.62,3.31,-.3,.042],[2.73,3.13,-.29,.028],[2.91,3.03,-.23,.019],
+  [3.02,2.89,-.19,.01],[3.19,2.82,-.1,.004]],5)
+ bough([[3.52,2.82,-.1,.022],[3.75,2.61,-.13,.013],[3.94,2.58,-.09,.004]],4)
+ bough([[3.31,5.17,-.13,.078],[3.55,5.21,-.03,.051],[3.92,5.07,-.11,.034],
+  [4.27,5.04,-.16,.023],[4.53,4.92,-.09,.006]],5)
+ bough([[3.92,5.07,-.11,.021],[4.08,4.92,-.14,.013],[4.29,4.87,-.2,.004]],4)
+ bough([[5.27,4.02,.01,.04],[5.57,4.23,-.1,.032],[5.96,4.28,-.13,.026],
+  [6.29,4.45,-.16,.016],[6.8,4.48,-.16,.005]],5)
  // Buttresses begin inside the lower bole. Follow a different seam on
  // each side, flattening the run as the shoulder reaches the ground.
  const roots=[
@@ -90,16 +120,18 @@ export function windswept(asset,{stature,spread,girth,density}){
     if(d<dist){parent=limb;t=u;dist=d}
    }
    if(dist>.0001){
-    // The shoot departs upstream of its pad, turns at a knuckle and
-    // flattens into the needles. Avoid a row of straight hanging rods.
-    const span=sqrt(dist)
-    const u=Math.max(.02,t-.69*span/parent.distance())
+    // A lateral shoot leaves the parent at a shallow angle. Limit the
+    // droop by the horizontal run so upright shoots never double back.
+    const run=sqrt(dist)
+    const u=Math.max(.02,t-.69*run/parent.distance())
     const root=parent.at(u,V())
-    const bend=root.clone().lerp(p,.52)
-    bend.y-=Math.min(.19*h,.36*span)
-    bend.z+=.12*span*sin(7*p.x)
-    const end=bend.clone().lerp(p,.45)
-    end.x+=.12*span;end.y-=.086*span
+    const sag=Math.min(.12*h,.18*Math.hypot(root.x-p.x,root.z-p.z))
+    const bend=root.clone().lerp(p,.37)
+    const end=root.clone().lerp(p,.72)
+    bend.y-=sag
+    bend.z+=.09*run*sin(7*p.x)
+    end.y-=.68*sag
+    end.x-=.055*run
     strokes.limb([[...root,k*.049],[...bend,k*.033],[...end,k*.024],[...p,k*.008]],5,.057)
    }
   }
@@ -108,14 +140,14 @@ export function windswept(asset,{stature,spread,girth,density}){
  // The long arm has an open fork under the top tier. Leave the spaces
  // below it for light and the distant ridge.
  for(const [p,a,s,d,t] of [
-  [[2.69,3.14,-.26],-.21,.23,.17],[[3.43,2.79,-.18],.18,.49,.19],
-  [[3.83,2.89,-.17],-.22,.38,.19],[[3.85,5.11,-.16],.27,.19,.14],
-  [[4.34,4.09,-.13],-.31,.36,.24],[[4.76,4.09,-.09],.21,.42,.24],
-  [[5.41,4.49,-.18],-.14,.47,.33],[[5.92,4.58,-.13],.2,.63,.31],
-  [[5.56,4.1,.02],-.26,.63,.28],[[6.44,4.27,.03],.18,.47,.23],
-  [[3.57,5.84,-.36],-.4,.78,.36],[[4.76,6.03,-.75],.13,1.19,.48],
-  [[5.22,5.8,.07],-.16,.77,.42],[[6.18,6.1,.4],-.13,.86,.41],
-  [[6.94,5.9,.41],.04,.52,.31],[[8.32,6.48,.39],-.22,1.22,.34],
+  [[2.96,3.21,-.26],-.21,.27,.17],[[3.64,2.84,-.13],.18,.63,.28],
+  [[4.41,2.7,-.17],-.22,.51,.21],[[4.29,5.12,-.16],.27,.33,.19],
+  [[4.73,4.13,-.13],-.31,.36,.21],[[5.23,4.16,-.09],.21,.51,.31],
+  [[5.91,4.5,-.18],-.14,.76,.48],[[6.65,4.39,-.13],.2,.72,.36],
+  [[6.2,4.08,.02],-.26,.68,.37],[[7.24,4.27,.03],.18,.54,.22],
+  [[4.03,5.85,-.36],-.4,.78,.36],[[4.76,6.03,-.75],.13,1.19,.48],
+  [[5.21,5.49,.07],-.16,.94,.46],[[6.18,5.88,.4],-.13,.97,.51],
+  [[6.94,5.8,.41],.04,.71,.31],[[8.32,6.48,.39],-.22,1.22,.34],
   [[9.07,6.55,.58],.07,.65,.21],[[6.39,7,-.41],-.07,1.17,.38],
   [[5.41,11.86,-.17],-.21,1.83,.58]
  ])shelf(p,a,s,d,t,true)
@@ -127,7 +159,7 @@ export function windswept(asset,{stature,spread,girth,density}){
   [[.79,5.44,.31],[1.55,5.94,-2.19],1.24,.144],
   [[1.26,6.39,.25],[-.8,6.12,2.53],1.68,.161],
   [[1.84,6.91,-.12],[.47,6.31,-2.44],1.85,.173],
-  [[3.8,6.01,-.44],[4.3,6.19,-2.11],1.34,.104],
+  [[4.11,5.88,-.38],[4.3,6.19,-2.11],1.34,.104],
   [[1.96,7.57,-.32],[4.23,7.62,2.78],1.47,.193],
   [[1.8,8.29,-.37],[-.05,8.47,-2.11],1.55,.153],
   [[2,9.13,-.32],[4.27,8.57,-3.22],1.62,.152],
@@ -141,12 +173,13 @@ export function windswept(asset,{stature,spread,girth,density}){
   q.addScaledVector(side,r(-.33,.29))
   const elbow=p.clone().lerp(q,.43).addScaledVector(side,r(-.43,.44))
   elbow.y-=r(.06,.46)
-  const joint=elbow.clone().lerp(q,.59).addScaledVector(side,r(-.31,.31))
-  joint.y-=r(.07,.31)
+  const joint=elbow.clone().lerp(q,.51).addScaledVector(side,r(-.17,.17))
+  joint.y-=r(.05,.16)
   const off=joint.clone().addScaledVector(side,r(.67,1.09)*size)
   off.y+=r(-.31,.44)
   limb([[...p,thick],[...elbow,thick*.72],[...joint,thick*.39],[...q,.008]],7)
-  limb([[...elbow,thick*.46],[...joint.clone().lerp(off,.57),thick*.27],[...off,.008]],5)
+  const fork=elbow.clone().lerp(off,.54).lerp(joint,.17)
+  limb([[...elbow,thick*.46],[...fork,thick*.27],[...off,.008]],5)
   shelf(q.toArray(),u,size,.35*size,r(-.04,.041))
   shelf(off.toArray(),u+.87,size*.68,.22*size,r(-.064,.022))
  }
@@ -162,8 +195,8 @@ export function windswept(asset,{stature,spread,girth,density}){
    const u=i?cos(2.4*i)*sqrt(i/count):0,v=i?sin(2.4*i)*sqrt(i/count):0
    const tip=p.clone().addScaledVector(along,radius*u*.83).addScaledVector(across,radius*v*.64)
    tip.y+=depth*(.16-.61*abs(u)+r(-.39,.44))
-   const knee=p.clone().lerp(tip,.58).addScaledVector(along,r(-.14,.13)*radius)
-   knee.y-=depth*.38
+   const knee=p.clone().lerp(tip,.54).addScaledVector(across,r(-.067,.081)*radius)
+   knee.y-=Math.min(depth*.16,p.distanceTo(tip)*.12)
    if(i)strokes.limb([[...p,k*.021],[...knee,k*.013],[...tip,k*.003]],4,.055)
    shoots.push({tip,angle:a+r(-.48,.48),span:radius*r(.394,.58),
     depth:depth*r(.52,.87),tone:tone+r(-.028,.025)})

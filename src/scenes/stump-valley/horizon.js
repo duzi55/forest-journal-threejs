@@ -315,6 +315,45 @@ function foothills(points,bands,ids,heightAt,rockwork){
   [-118,50,1.13,13,15]],9)
 }
 
+// Gather exposed surface area across both the survey and the outcrops.
+// Rock seams stay sharp in the mesh. At a distance the dominant slope
+// carries the daylight across many seams, even between separate meshes.
+function slopeField(g){
+ const {position,normal,ridge}=g.attributes
+ const field=new Map(),broad=new T.Int8BufferAttribute(position.count*3,3,true)
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
+ const grid=(x,y,z)=>x+128*y+16384*z
+ const index=g.index.array
+ for(let i=0;i<index.length;i+=3){
+  const j=index[i]
+  if(ridge.getX(j)<1.2||ridge.getX(j)>4.1)continue
+  a.fromBufferAttribute(position,j)
+  b.fromBufferAttribute(position,index[i+1])
+  c.fromBufferAttribute(position,index[i+2])
+  const id=grid(Math.round((a.x+b.x+c.x)/96),Math.round((a.y+b.y+c.y)/54),Math.round((a.z+b.z+c.z)/96))
+  b.sub(a).cross(c.sub(a))
+  if(b.y<-.3*b.length())continue
+  if(!field.has(id))field.set(id,new T.Vector3())
+  field.get(id).add(b)
+ }
+ for(const axis of field.values())axis.normalize()
+ for(let i=0;i<position.count;i++){
+  a.fromBufferAttribute(normal,i)
+  if(ridge.getX(i)>=1.4&&ridge.getX(i)<4){
+   const x=position.getX(i)/32,y=position.getY(i)/18,z=position.getZ(i)/32
+   const u=Math.floor(x),v=Math.floor(y),w=Math.floor(z)
+   b.set(0,0,0)
+   for(let ix=u;ix<=u+1;ix++)for(let iy=v;iy<=v+1;iy++)for(let iz=w;iz<=w+1;iz++){
+    const n=field.get(grid(ix,iy,iz))
+    if(n)b.addScaledVector(n,(1-Math.abs(x-ix))*(1-Math.abs(y-iy))*(1-Math.abs(z-iz)))
+   }
+   if(b.lengthSq()>.01)a.copy(b).normalize()
+  }
+  broad.setXYZ(i,a.x,a.y,a.z)
+ }
+ g.setAttribute('slopeAxis',broad)
+}
+
 function uplands(ground,stain){
  const {mesh,heightAt}=ground
  const land=mesh.geometry,{widthSegments:w,heightSegments:h}=land.parameters
@@ -469,16 +508,17 @@ function uplands(ground,stain){
  }
  restoreJoints(axis)
  for(const [i,j] of rim.entries())g.attributes.normal.copyAt(i,normal,j)
+ slopeField(g)
  const material=new T.ShaderMaterial({
   uniforms:{sky:light.sky,beam:light.beam,brush:stain,
    sod:mesh.material.uniforms.brush,strokeScale:mesh.material.uniforms.strokeScale},
   vertexShader:`
    attribute vec4 ridge;
-   attribute vec3 geology;
-   varying vec3 world,normalAt,depositAt;
+   attribute vec3 geology,slopeAxis;
+   varying vec3 world,normalAt,depositAt,slopeAt;
    varying float band,pigment,soilCover,apron;
    void main(){
-    depositAt=geology;world=position;normalAt=normal;band=ridge.x;pigment=ridge.y;soilCover=ridge.z;apron=ridge.w;
+    depositAt=geology;slopeAt=slopeAxis;world=position;normalAt=normal;band=ridge.x;pigment=ridge.y;soilCover=ridge.z;apron=ridge.w;
     gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
    }`,
   fragmentShader:`
@@ -489,7 +529,7 @@ function uplands(ground,stain){
    uniform sampler2D brush,sod;
    uniform float strokeScale;
    ${daleGLSL}
-   varying vec3 world,normalAt,depositAt;
+   varying vec3 world,normalAt,depositAt,slopeAt;
    varying float band,pigment,soilCover,apron;
    void main(){
     vec3 n=normalize(normalAt);
@@ -513,14 +553,26 @@ function uplands(ground,stain){
     shade=mix(shade,vec3(.669,.769,.921),.48*opposed);
     float daylight=opening(world);
     float wall=smoothstep(-.13,.93,face);
-    // The two outer ranges only need a broad stroke and the shared
-    // direct light, cloud shadow and atmospheric perspective.
-    float distant=smoothstep(3.32,3.64,band);
+    // Paint the distant chain in long sloping beds. Only a small part
+    // of the direct light follows the local facet. Match the screen
+    // scale of the art by dropping the near turf and rubble samples.
+    float distant=smoothstep(1.53,2.24,band)*smoothstep(165.,298.,dist);
     vec3 massif=vec3(0.);
     if(distant>0.){
-     float broad=daylight*smoothstep(-.074,.945,face+.067*block.x);
-     massif=vec3(.231,.341,.452)+.11*(n.y-.48)+dot(block,vec2(.107,.068));
-     massif+=vec3(.256,.231,.165)*broad*(.64+.36*smoothstep(.39,.88,n.y));
+     vec3 slope=normalize(slopeAt);
+     float aspect=dot(slope,beam);
+     float rockFace=mix(aspect,face,.19);
+     float strike=world.y+.29*p.x-.16*p.y;
+     vec2 scarp=texture2D(brush,vec2(.0046*(p.x+.43*p.y),.009*strike)).rg-.47;
+     float streak=.108*scarp.x+.073*scarp.y+.079*block.y;
+     float direct=daylight*smoothstep(.04,.86,rockFace+streak);
+     float ledge=smoothstep(.53,.86,n.y+streak);
+     float crest=smoothstep(.21,.55,slope.y+.22*scarp.x);
+     float sod=ledge*smoothstep(.26,.78,depositAt.z+.23*crest+.16*scarp.x);
+     massif=vec3(.214,.326,.443)+streak+.038*(slope.y-.45);
+     massif+=vec3(.018,.038,-.021)*sod-.042*depositAt.x;
+     massif+=direct*(vec3(.139,.143,.118)+vec3(.094,.081,.044)*ledge*crest);
+     haze+=distant*(.071+.045*low);
      if(distant>=1.){
       gl_FragColor=vec4(wash(mix(massif,shade,clamp(haze,.1,.91)),wall,0.),1.);
       return;
@@ -610,18 +662,6 @@ function uplands(ground,stain){
     vec3 mineral=mix(rock,moss,pasture);
     float grassland=binding*nearSlope*(1.-erosion)*(1.-rubble);
     mineral=mix(mineral,fieldLit,.62*grassland);
-    // At range, group a whole dip slope into one cool value. Break the
-    // sunlit edge along the bedding while keeping the scarp underneath.
-    float divide=smoothstep(2.04,2.61,band);
-    float stepLight=smoothstep(.25,.77,face+.32*seam.x+.21*block.y);
-    vec3 shale=vec3(.251,.369,.446)+.12*seam.x+.078*block.y+.054*scree.y;
-    // Rock faces catch broken touches along the fall line. Reuse the
-    // existing marks and let the valley air mute planes near the toe.
-    float glint=paintStep(.14,.064,scree.x+.38*dry-.16*erosion);
-    shale+=daylight*glint*stepLight*vec3(.101,.091,.059);
-    shale+=.048*weather-.056*erosion+.038*(plane-.5);
-    shale+=daylight*vec3(.142,.126,.088)*stepLight*(.58+.42*skyLight);
-    mineral=mix(mineral,shale,.84*divide*(1.-pasture*.71));
     mineral=mix(mineral,massif,distant);
     float air=.276+.19*smoothstep(110.,256.,dist)+.116*opposed;
     haze=mix(haze,air,apron);
@@ -675,8 +715,8 @@ function passMist(stain){
   [-0.4453,246,22.77,28.72,3.19,.32,35],
   [-0.412,279,24.53,30.35,6.07,.42,48],
   [-0.3476,294,22.94,18.49,4.69,.52,28],
-  [-0.3241,301,24.6,27.5,17.8,.82,100],
-  [-0.2973,313,25.78,24.67,11.67,.6,47],
+  [-0.3241,301,25.6,32.5,21.8,.94,100],
+  [-0.2973,313,27.78,27.67,17.67,.87,47],
   [-0.2717,312,20.9,34.4,8.14,.46,57],
   [-.344,254,19.2,41,8.4,.45,70],[-.228,281,19.83,38,6.5,.56,68],
   [-0.2401,332,25.4,18.89,8.28,.53,39],
@@ -707,7 +747,7 @@ function passMist(stain){
   [3.39,335,28,97,13,.58,39],
   // A narrow tongue slips behind the near spur and swells at the
   // tributary. The two elevations leave the exposed rock nose clear.
-  [-.504,380,41,36,6.2,.58,40],[-.458,388,39.8,31,12.9,.74,68],
+  [-.504,380,38,36,6.2,.48,40],[-.458,388,38.8,31,12.9,.61,68],
   [-.422,382,36.7,42,7.3,.52,42]
  ])roll(...bank)
  const g=new T.BufferGeometry()

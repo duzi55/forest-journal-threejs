@@ -206,7 +206,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   }
   return gap
  }
- for(const tip of [new T.Vector3(4.89,3.44,-.06),new T.Vector3(4.22,3.18,-.1)]){
+ for(const tip of [new T.Vector3(5.46,3.38,-.16),new T.Vector3(4.95,3.16,-.06)]){
   require(nearest(nearBark.geometry.attributes.position,tip)<.025,'Lost dry pine fork')
   require(nearest(needles.geometry.attributes.anchor,tip,needles.geometry.attributes.shape)>.03,'Dry pine fork covered by a needle cluster')
  }
@@ -351,7 +351,8 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const rockFaces=new Map(),terrain=ridge.geometry.attributes
  const geology=terrain.geology
  require(geology?.count===terrain.position.count,'Missing deposition field')
- let creases=0,benches=0,fans=0,highJoints=0
+ let creases=0,benches=0,fans=0,highJoints=0,sharedSlopes=0
+ const broadAxis=new T.Vector3(),oppositeAxis=new T.Vector3()
  // Count the headwall at the reference view. The index tail contains stale cells.
  const ridgeTriangles=ridge.geometry.index.count/3
  require(ridgeTriangles<=235000,'Horizon triangle budget '+ridgeTriangles)
@@ -370,11 +371,16 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
   rockAxis.fromBufferAttribute(terrain.normal,i)
   const key=rockPoint.toArray().join(',')
   const other=rockFaces.get(key)
-  if(other&&rockAxis.dot(other)<.82){
+  if(other&&rockAxis.dot(other.axis)<.82){
    creases++
-   if(rockPoint.y>44&&rockPoint.z< -370&&rockPoint.x< -94)highJoints++
+   if(rockPoint.y>44&&rockPoint.z< -370&&rockPoint.x< -94){
+    highJoints++
+    // A split in the stone should not restart the broad daylight gradient.
+    broadAxis.fromBufferAttribute(terrain.slopeAxis,i)
+    if(broadAxis.dot(oppositeAxis.fromBufferAttribute(terrain.slopeAxis,other.index))>.98)sharedSlopes++
+   }
   }
-  else if(!other)rockFaces.set(key,rockAxis.clone())
+  else if(!other)rockFaces.set(key,{axis:rockAxis.clone(),index:i})
   // At equal gentle slopes, a turf bench and a debris fan carry
   // different cover. Relighting must leave both in place.
   if(rockAxis.y>.83&&rockAxis.y<.98){
@@ -387,6 +393,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  require(cliffTriangles>0&&cliffTriangles<=5500,'Headwall triangle budget '+cliffTriangles)
  require(cliffVertices<cliffTriangles*1.25,'Excessive normal splits '+cliffVertices)
  require(highJoints>50,'Lost independent normals on the western headwall '+highJoints)
+ require(sharedSlopes>.95*highJoints,'Disconnected distant slope lighting '+sharedSlopes+'/'+highJoints)
  require(creases>12&&benches>15&&fans>15,'Lost joints or sediment zones '+[creases,benches,fans])
  // A continuous steep shoulder selects bare rock across the right bend.
  // Keep some exposed cuts, with gentler ground between them.
@@ -906,7 +913,7 @@ async function inspect({T,scene,plan,valleyProbes,resetSeed,light,setNorth,setHo
  const memory={...renderer.info.memory}
  renderer.dispose()
  require(memory.geometries===0&&memory.textures<=1,'Resources left after unloading '+JSON.stringify(memory))
- return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,ridgeTriangles,cliffTriangles,cliffVertices,benches,fans},steps,minEye,maxRise,silhouettes,habitats,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
+ return {runs,heave,rootBounce,buildMs,terrain:{headwaters,ranges,gaps,normalY,verge,creases,highJoints,sharedSlopes,ridgeTriangles,cliffTriangles,cliffVertices,benches,fans},steps,minEye,maxRise,silhouettes,habitats,rootDepths,shelfRoots,blends,farShadow,nearShadow,change,passes,memory,clouds,receivers,specks,logDrift,woodSunResponse,logCloudResponse,cycle}
 }
 
 const bundle=await build({...options,plugins:await valleyPlugins(),stdin:{resolveDir:process.cwd(),contents:`
