@@ -3,6 +3,7 @@ config_version=5
 [application]
 config/name="林间集"
 run/main_scene="res://camp.tscn"
+run/main_scene.web="res://gallery/gallery.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
