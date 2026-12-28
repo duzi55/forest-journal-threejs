@@ -1,7 +1,7 @@
 ---
-description: Scoped DeepSeek implementation worker for the Astra-DS scratch repository. No shell, external directory, MCP or network tools; main Astra agent runs the tests.
+description: Scoped implementation worker for the Astra-DS scratch repository. No shell, external directory, MCP or network tools; main Astra agent runs the tests.
 mode: primary
-model: opencode-go/deepseek-v4.1-flash
+model: opencode/deepseek-v4.1-flash-free
 steps: 24
 permissions:
   - action: "*"
