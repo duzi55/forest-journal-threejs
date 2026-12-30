@@ -1987,7 +1987,7 @@
    <div id="params">${paramsHtml || '<p class="params-empty">\u6B64\u7D20\u6750\u6CA1\u6709\u53EF\u8C03\u53C2\u6570\u3002</p>'}</div>
    ${credit}${collection}
    <div class="actions"><button type="button" id="config" class="primary">${icon("copy", 16)}\u590D\u5236\u53C2\u6570\u5F15\u7528</button><button type="button" id="download" title="\u4E0B\u8F7D JSON \u914D\u65B9">${icon("download", 17)}\u4E0B\u8F7D\u914D\u65B9</button>${toggles}</div>
-   <a class="original-link" href="https://duzi55.github.io/mygames/#asset/${encodeURIComponent(asset.id)}" target="_blank" rel="noopener" title="\u6253\u5F00 Three.js \u539F\u7248\u53C2\u6570\u9875">${icon("external", 15)}Three.js \u539F\u7248</a>`;
+   <a class="original-link" href="https://duzi55.github.io/forest-journal-threejs/#asset/${encodeURIComponent(asset.id)}" target="_blank" rel="noopener" title="\u6253\u5F00 Three.js \u539F\u7248\u53C2\u6570\u9875">${icon("external", 15)}Three.js \u539F\u7248</a>`;
     }
     function mountGuide(asset) {
       const guideRoot = infoEl?.querySelector(".asset-guide");

@@ -6,7 +6,7 @@ import {chromium} from 'playwright'
 import {mkdirSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 
-const baseUrl=process.argv[2]||'http://127.0.0.1:4197/mygames/godot/'
+const baseUrl=process.argv[2]||'http://127.0.0.1:4197/forest-journal-threejs/godot/'
 const outDir=resolve(process.env.OUT_DIR||process.cwd())
 const envIds=(process.env.IDS||'').split(',').map(value=>value.trim()).filter(Boolean)
 const ids=envIds.length?[...new Set(envIds)]:['house.farm','tree.silver-birch']

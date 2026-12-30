@@ -1,4 +1,4 @@
-# 林间集 · 程序化风格化自然素材库与实时三维场景集
+# 林间集 · Three.js 程序化风格化自然素材库与实时三维场景集
 
 ![溪畔营地](library/thumbs/camp.webp)
 
@@ -8,10 +8,18 @@
 
 日常[画面反馈](AGENTS.md#画面反馈)直接发一张当前版本的实际渲染图。任务全部完成前不另做 HTML 对照页，完成后按用户明确要求制作。
 
-- **在线体验**：[打开场景集](https://duzi55.github.io/mygames/) · [浏览素材库](https://duzi55.github.io/mygames/#assets/tree)
+- **在线体验**：[打开场景集](https://duzi55.github.io/forest-journal-threejs/) · [浏览素材库](https://duzi55.github.io/forest-journal-threejs/#assets/tree)
 - **核心文档**：[架构与演进规划](ARCHITECTURE.md) · [光源与素材接入](LIGHTING.md) · [性能预算与实测](PERFORMANCE.md) · [视觉参考](REFERENCES.md) · [开发协作约定](AGENTS.md)
 
 **Godot 4**　[运行四个原生场景](godot-camp/README.md) · [场景与功能清单](godot-camp/DEVELOPMENT.md) · [迁移路线与验收计划](docs/godot-migration.md)。新增巨木溪谷固定路线试点；默认仍进入溪畔营地，Three.js 网页和素材库独立运行，不切换入口。
+
+## 项目定位与双仓库协同
+
+本仓库原名 `mygames`，现为 [`forest-journal-threejs`](https://github.com/duzi55/forest-journal-threejs)，**继续独立维护**。它既是可自由漫游的 WebGL 实时场景与素材库，也是手绘笔触、程序化生态、光照、水体、天气、LOD 与录制工具的研发平台。这里保留并持续迭代完整网页体验。
+
+正式 Godot 开放世界项目位于独立仓库 [forest-journal](https://github.com/duzi55/forest-journal)。两仓库各有自己的主线、工作区和发布流程。以稳定素材 ID、配方、明确版本、同机位实时画面及许可记录交接成果，不自动覆盖另一仓库。本文中的 `godot-camp/` 与 `godot-web/` 是本仓库保留的迁移试点与历史可运行对照，不代表独立 Godot 项目的最新状态。
+
+本次分支整合保留既有全部场景、生成器、素材、历史记录和分支；[Godot 历史迁移交接](docs/godot-handoff.md) 已收录。日常仍按 [多对话协作](AGENTS.md#多对话交接) 推进，按需同步。
 
 ## 源码导航
 
@@ -21,20 +29,20 @@
 
 [分类生成器](library/builders) 和 [共享模型](library/models) 同时服务素材预览与场景。新增场景、素材和离线入口请按[目录约定](ARCHITECTURE.md)执行。
 
-巨木溪谷使用[枯木素材](docs/riven-stump.md)、[岩石生成规范与八组实例](docs/valley-rocks.md#新岩石生成规范)与[分树种笔触](presets/风格化的树/README.md)。素材库搜索「[溪谷岩石](https://duzi55.github.io/mygames/#assets/all/溪谷岩石)」可查看青黛岩台和银蓝山溪。用 `npm run test:valley` 检查主场景的接地、步行路线、分级、五向光、动态云影和资源释放。
+巨木溪谷使用[枯木素材](docs/riven-stump.md)、[岩石生成规范与八组实例](docs/valley-rocks.md#新岩石生成规范)与[分树种笔触](presets/风格化的树/README.md)。素材库搜索「[溪谷岩石](https://duzi55.github.io/forest-journal-threejs/#assets/all/溪谷岩石)」可查看青黛岩台和银蓝山溪。用 `npm run test:valley` 检查主场景的接地、步行路线、分级、五向光、动态云影和资源释放。
 
 ## 场景一览
 
 | 场景 | 亮点 | 在线直达 |
 | --- | --- | --- |
-| **巨木溪谷** (`stump-valley`) | 经过松荫下的岩台和银蓝溪流，在风痕草甸间仰望裂冠巨木 | [进入场景](https://duzi55.github.io/mygames/scenes/stump-valley.html) · [场景源码](src/scenes/stump-valley/index.js) · [画面](library/thumbs/stump-valley.webp) · [地形与岩石制作](docs/valley-terrain.md) |
-| **金穗原野** (`golden-field`) | 穿过长穗麦田和草沟，走向海湾与红瓦山城。默认自由视角，保留自动漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/golden-field.html) · [场景源码](src/scenes/golden-field/index.js) · [实拍](library/thumbs/golden-field.webp) |
-| **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/mygames/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
-| **四季山门** (`shrine`) | 春花/夏荫/秋枫/冬雪实时平滑换季、唐破风山门与夜间暖灯 | [进入场景](https://duzi55.github.io/mygames/scenes/shrine.html) |
-| **溪畔营地** (`camp`) | 风格化溪流、暖光帐篷、跳动篝火、灯串与连绵草甸 | [进入场景](https://duzi55.github.io/mygames/scenes/camp.html) |
-| **秋日森径** (`forest`) | 11 种树的林间四季、随风落叶与贴坡表根、白狼跟随漫步 | [进入场景](https://duzi55.github.io/mygames/scenes/forest.html) |
-| **风格化的树** (`trees`) | 橙叶白桦与青松双树形态、枝层与风动观察 | [进入场景](https://duzi55.github.io/mygames/scenes/trees.html) |
-| **溪石与草** (`meadow`) | 削面苔岩、河道笔触与动态水流高光 | [进入场景](https://duzi55.github.io/mygames/scenes/meadow.html) |
+| **巨木溪谷** (`stump-valley`) | 经过松荫下的岩台和银蓝溪流，在风痕草甸间仰望裂冠巨木 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/stump-valley.html) · [场景源码](src/scenes/stump-valley/index.js) · [画面](library/thumbs/stump-valley.webp) · [地形与岩石制作](docs/valley-terrain.md) |
+| **金穗原野** (`golden-field`) | 穿过长穗麦田和草沟，走向海湾与红瓦山城。默认自由视角，保留自动漫步 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/golden-field.html) · [场景源码](src/scenes/golden-field/index.js) · [实拍](library/thumbs/golden-field.webp) |
+| **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
+| **四季山门** (`shrine`) | 春花/夏荫/秋枫/冬雪实时平滑换季、唐破风山门与夜间暖灯 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/shrine.html) |
+| **溪畔营地** (`camp`) | 风格化溪流、暖光帐篷、跳动篝火、灯串与连绵草甸 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/camp.html) |
+| **秋日森径** (`forest`) | 11 种树的林间四季、随风落叶与贴坡表根、白狼跟随漫步 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/forest.html) |
+| **风格化的树** (`trees`) | 橙叶白桦与青松双树形态、枝层与风动观察 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/trees.html) |
+| **溪石与草** (`meadow`) | 削面苔岩、河道笔触与动态水流高光 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/meadow.html) |
 
 | ![四季山门](library/thumbs/shrine.webp) | ![巨木森径](docs/giants/landscape.jpg) | ![秋日森径](library/thumbs/forest.webp) |
 | :---: | :---: | :---: |
@@ -52,6 +60,13 @@
 ## 快速开始
 
 需要 Node.js 22 或更高版本：
+
+```sh
+git clone https://github.com/duzi55/forest-journal-threejs.git
+cd forest-journal-threejs
+```
+
+已有检出只在检查未提交修改后更新 origin 为新仓库地址。
 
 ```sh
 npm ci
@@ -111,7 +126,7 @@ npm run test:glossary -- --standalone dist-offline/glossary.html
 
 [素材导览](library/guides/index.js)按素材 ID 维护。新增素材时同步填写简介和适用阶段，生物还要注明原型依据。树木的叶形版本通过 `baseId` 复用同一种树的生态说明。构建时检查完整性，将 `guide.intro`、适用的 `guide.reference`、`guide.title` 和按顺序排列的 `guide.stages` 写入[索引](library/manifest.json)，每个阶段为一对名称和说明。网页在打开详情时才加载导览。
 
-搜索 [林缘植物](https://duzi55.github.io/mygames/#assets/all/林缘植物) 可一起查看下列六件素材。名称描述照片里的形态，图号对应原始拍摄顺序。单件详情列出辨认线索和生境观察。它们没有默认种植位置。
+搜索 [林缘植物](https://duzi55.github.io/forest-journal-threejs/#assets/all/林缘植物) 可一起查看下列六件素材。名称描述照片里的形态，图号对应原始拍摄顺序。单件详情列出辨认线索和生境观察。它们没有默认种植位置。
 
 | 图号 | 素材库分类 | 素材 | 引用 ID |
 | --- | --- | --- | --- |

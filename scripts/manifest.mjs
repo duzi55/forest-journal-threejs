@@ -76,7 +76,7 @@ export async function writeManifest(){
  const output={
   schemaVersion:1,
   entry:'index.html',
-  pages:'https://duzi55.github.io/mygames/',
+  pages:'https://duzi55.github.io/forest-journal-threejs/',
   guide:'AGENTS.md',
   architecture:'ARCHITECTURE.md',
   factory:'library/create.js',

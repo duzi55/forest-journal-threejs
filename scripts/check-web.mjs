@@ -4,7 +4,7 @@ import {openTestScene} from './test-scenes.mjs'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
-const base='https://duzi55.github.io/mygames/'
+const base='https://duzi55.github.io/forest-journal-threejs/'
 const counter='https://countapi.mileshilliard.com/api/v1/'
 const hits=[],reads=[]
 const browser=await chromium.launch({

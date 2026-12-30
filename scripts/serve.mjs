@@ -26,7 +26,7 @@ const port=Number(process.env.PORT||4173)
 const host=process.env.HOST||'127.0.0.1'
 createServer((req,res)=>{
  const clean=decodeURIComponent((req.url||'/').split('?')[0])
- const rel=clean.replace(/^\/mygames(?=\/|$)/,'').replace(/^\/+/,'')||'index.html'
+ const rel=clean.replace(/^\/(?:forest-journal-threejs|mygames)(?=\/|$)/,'').replace(/^\/+/,'')||'index.html'
  const target=resolve(root,rel)
  if(!target.startsWith(root+'/')&&target!==root){res.writeHead(403);res.end('Forbidden');return}
  const file=existsSync(target)&&statSync(target).isDirectory()?join(target,'index.html'):target
@@ -59,5 +59,5 @@ createServer((req,res)=>{
  })
  res.end(data)
 }).listen(port,host,()=>{
- console.log(`林间集本地预览: http://${host}:${port}/  (Pages 子路径模拟: http://${host}:${port}/mygames/)`)
+ console.log(`林间集本地预览: http://${host}:${port}/  (Pages 子路径模拟: http://${host}:${port}/forest-journal-threejs/)`)
 })

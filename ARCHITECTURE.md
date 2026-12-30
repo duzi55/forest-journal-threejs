@@ -2,6 +2,10 @@
 
 主线保存源码、素材、缩略图和机器可读索引。默认构建向 `dist/` 写入分包网页，需要单文件时再导出到 `dist-offline/`。两种输出共用同一套素材、交互、光照和场景实现。构建产物由 Git 忽略。
 
+## 双仓库边界
+
+Three.js 版本在本仓库独立维护，保留线上体验、素材生成、笔触实验与演示能力；正式 Godot 开放世界在 [forest-journal](https://github.com/duzi55/forest-journal)。两端按素材 ID、版本和明确的可复现配方交接，不需要共用同一个 Git 工作区，也不自动覆盖对方主线。
+
 ## Godot 原生工程
 
 [原生工程](godot-camp/README.md)保留独立入口，共享素材 ID 和生成器。网页构建不需要安装 Godot。资源的来源、写入流程、场景职责、跨端回归和性能测量见[原生开发手册](godot-camp/DEVELOPMENT.md)。共享世界逻辑放在 godot-camp/world，场景特例放在各自的 scenes 子目录，禁止从共用代码依赖具体场景脚本。

@@ -1,5 +1,7 @@
 # 林间集 · Godot 4
 
+> 此目录是 Three.js 仓库中的原生迁移试点与美术对照；正式游戏的最新开发在独立 [forest-journal](https://github.com/duzi55/forest-journal)。本仓库的 Three.js 场景集、素材库与工具继续维护。
+
 用 Godot 4.7.2（Compatibility）导入本目录的 `project.godot`，按 F5 运行。项目已包含原生网格和笔刷，游玩时无需浏览器、网络或 Node。默认是营地原有的金秋，天气自动从晴天开始。
 
 左上角可切换溪畔营地、风格化的树、溪石与草和巨木溪谷。前三个场景保持不变，均从原版生成器提取；巨木溪谷是固定路线试点。切场会重置天气、季节、视角和声音。默认仍进入溪畔营地，Three.js 网页入口不变。见[开发手册与功能清单](DEVELOPMENT.md)。
@@ -21,9 +23,9 @@
 
 ## 原版依据和范围
 
-最初的营地试点基于 [mygames d8b5e9b](https://github.com/duzi55/mygames/tree/d8b5e9b33e03afb4e7bba052ef80cc41bb58d335)。原版 `src/scenes/camp/index.js` 调用 `trees(false)`。保留这组树的枝位、35,594 枚叶簇笔触和橙叶白桦的秋色。树冠用朝向主光的深度图取样，林下和帐篷接收方向光投影。地表、溪流、火、帆布和光点在 Godot 里渲染。两端的抗锯齿、布面笔触和光晕仍有差异。
+最初的营地试点基于 [mygames d8b5e9b](https://github.com/duzi55/forest-journal-threejs/tree/d8b5e9b33e03afb4e7bba052ef80cc41bb58d335)。原版 `src/scenes/camp/index.js` 调用 `trees(false)`。保留这组树的枝位、35,594 枚叶簇笔触和橙叶白桦的秋色。树冠用朝向主光的深度图取样，林下和帐篷接收方向光投影。地表、溪流、火、帆布和光点在 Godot 里渲染。两端的抗锯齿、布面笔触和光晕仍有差异。
 
-季相来自本仓库 `src/scenes/forest/{year,crown-year,forest-floor}.js` 与 `library/growth/phenology.js`。沿用枝位排序、落叶波次、落点计算、常绿判断和四段时长。春夏桦叶由嫩绿展至成熟，秋冬按原枝位分批脱落。抽样表现飘落与积叶，松针保持常绿，地面老针用褐色。草本冬季降低并转褐。生态资料见[原仓库记录](https://github.com/duzi55/mygames/blob/d8b5e9b33e03afb4e7bba052ef80cc41bb58d335/docs/plant-ecology.md)及[松桦混交林研究](https://doi.org/10.1016/j.foreco.2025.122827)。桦叶橙色是营地美术选择。
+季相来自本仓库 `src/scenes/forest/{year,crown-year,forest-floor}.js` 与 `library/growth/phenology.js`。沿用枝位排序、落叶波次、落点计算、常绿判断和四段时长。春夏桦叶由嫩绿展至成熟，秋冬按原枝位分批脱落。抽样表现飘落与积叶，松针保持常绿，地面老针用褐色。草本冬季降低并转褐。生态资料见[原仓库记录](https://github.com/duzi55/forest-journal-threejs/blob/d8b5e9b33e03afb4e7bba052ef80cc41bb58d335/docs/plant-ecology.md)及[松桦混交林研究](https://doi.org/10.1016/j.foreco.2025.122827)。桦叶橙色是营地美术选择。
 
 `art/exposure.res` 存放地面高度、冠顶高度、覆盖和帐顶高度。另按枝位和展叶面积生成 32 帧覆盖图，运行时插值。雨丝、檐下干区、林下滴水、石面湿色与溪面涟漪读取同一组信息。时间、截留比例、干燥速度和落叶采样量均为演示参数。树龄固定，当前未模拟长期水文、植株死亡、风折或积雪。云量控制整体天光，未求每团云的地表投影。
 

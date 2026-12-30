@@ -2,7 +2,7 @@
 // traffic to the production counters. No cookies, user identifiers or polling.
 const endpoint='https://countapi.mileshilliard.com/api/v1/'
 const prefix='duzi55-mygames-v1-'
-export const live=location.origin==='https://duzi55.github.io'&&location.pathname.startsWith('/mygames/')
+export const live=location.origin==='https://duzi55.github.io'&&location.pathname.startsWith('/forest-journal-threejs/')
 const values=new Map(),requested=new Set()
 
 function display(el){

@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/duzi55/mygames.git"
+    "url": "git+https://github.com/duzi55/forest-journal-threejs.git"
   },
   "keywords": [
     "threejs",
@@ -41,9 +41,9 @@
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/duzi55/mygames/issues"
+    "url": "https://github.com/duzi55/forest-journal-threejs/issues"
   },
-  "homepage": "https://duzi55.github.io/mygames/",
+  "homepage": "https://duzi55.github.io/forest-journal-threejs/",
   "dependencies": {
     "fflate": "^0.8.2",
     "mediabunny": "^1.66.8",

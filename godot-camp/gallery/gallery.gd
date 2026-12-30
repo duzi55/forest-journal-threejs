@@ -989,7 +989,7 @@ func toggle_auto_rotate() -> void:
 func _open_original_params() -> void:
 	if current_id.is_empty():
 		return
-	var _err := OS.shell_open("https://duzi55.github.io/mygames/#asset/" + current_id)
+	var _err := OS.shell_open("https://duzi55.github.io/forest-journal-threejs/#asset/" + current_id)
 
 
 func zoom_view(factor: float) -> void:

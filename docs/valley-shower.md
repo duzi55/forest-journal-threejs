@@ -19,7 +19,7 @@
 
 ## 物候与扰动
 
-远程旧分支 `ready/autumn-stump-valley` 早于当前树木物候实现。以主线 [74c476c](https://github.com/duzi55/mygames/commit/74c476c) 的[生长与四季](../library/growth/trees.js)、[落叶](../library/growth/leaf-fall.js)和[生态约定](asset-growth.md)为准。黑松与横枝崖松保留常绿针叶，落叶松有落针期。溪谷依据实际种植位置与同一批常绿松的冠层记录计算截雨，远近模型切换不改变截雨量。阵雨只改变短时受光、湿润与松针簇受风姿态。树龄、季相、休眠、死亡和残体保持原样。
+远程旧分支 `ready/autumn-stump-valley` 早于当前树木物候实现。以主线 [74c476c](https://github.com/duzi55/forest-journal-threejs/commit/74c476c) 的[生长与四季](../library/growth/trees.js)、[落叶](../library/growth/leaf-fall.js)和[生态约定](asset-growth.md)为准。黑松与横枝崖松保留常绿针叶，落叶松有落针期。溪谷依据实际种植位置与同一批常绿松的冠层记录计算截雨，远近模型切换不改变截雨量。阵雨只改变短时受光、湿润与松针簇受风姿态。树龄、季相、休眠、死亡和残体保持原样。
 
 林下穿透雨和冠层滴水的区分参考 [HESS 24 (2020)](https://hess.copernicus.org/articles/24/4675/2020/)。该研究的欧洲赤松林与溪谷原型不同。遮蔽系数、滴水延时和排干时间均为画面参数，未套用物种实测量。
 

@@ -579,7 +579,7 @@ export function initGodotInspector(root=document.getElementById('godot-gallery')
    <div id="params">${paramsHtml||'<p class="params-empty">此素材没有可调参数。</p>'}</div>
    ${credit}${collection}
    <div class="actions"><button type="button" id="config" class="primary">${icon('copy',16)}复制参数引用</button><button type="button" id="download" title="下载 JSON 配方">${icon('download',17)}下载配方</button>${toggles}</div>
-   <a class="original-link" href="https://duzi55.github.io/mygames/#asset/${encodeURIComponent(asset.id)}" target="_blank" rel="noopener" title="打开 Three.js 原版参数页">${icon('external',15)}Three.js 原版</a>`
+   <a class="original-link" href="https://duzi55.github.io/forest-journal-threejs/#asset/${encodeURIComponent(asset.id)}" target="_blank" rel="noopener" title="打开 Three.js 原版参数页">${icon('external',15)}Three.js 原版</a>`
  }
 
  function mountGuide(asset){
