@@ -1,6 +1,12 @@
 # 林间集 · Three.js 程序化风格化自然素材库与实时三维场景集
 
-![溪畔营地](library/thumbs/camp.webp)
+> 每一步都有风景，一个可以驻足的风格化世界。
+
+| 金穗原野 · 麦田与海湾 | 巨木森径 · 林光 | 巨木溪谷 · 古木金晖 |
+| :---: | :---: | :---: |
+| [![金穗原野实拍](docs/showcase/golden-field.jpg)](https://duzi55.github.io/forest-journal-threejs/scenes/golden-field.html) | [![巨木森径实拍](docs/showcase/giants.jpg)](https://duzi55.github.io/forest-journal-threejs/scenes/giants.html) | [![巨木溪谷实拍](docs/showcase/stump-valley.jpg)](https://duzi55.github.io/forest-journal-threejs/scenes/stump-valley.html) |
+
+*2026-12-28 Three.js 实时渲染精选，点击图片可进入对应场景。非概念图，非 Godot 渲染；历史实拍并非本次文档更新后重新录制。*
 
 基于 **Three.js + WebGL 2** 的程序化风格化自然素材库与实时三维场景集。无需外部贴图包或预烘焙光影，全部树木、草地、山石、水流、白狼与山门建筑均由程序化几何与自定义着色器实时绘制，支持 360° 手动拖光、昼夜切换、风场控制、四季变换与自由漫游。
 
@@ -11,7 +17,7 @@
 - **在线体验**：[打开场景集](https://duzi55.github.io/forest-journal-threejs/) · [浏览素材库](https://duzi55.github.io/forest-journal-threejs/#assets/tree)
 - **核心文档**：[架构与演进规划](ARCHITECTURE.md) · [光源与素材接入](LIGHTING.md) · [性能预算与实测](PERFORMANCE.md) · [视觉参考](REFERENCES.md) · [开发协作约定](AGENTS.md)
 
-**Godot 4**　[运行四个原生场景](godot-camp/README.md) · [场景与功能清单](godot-camp/DEVELOPMENT.md) · [迁移路线与验收计划](docs/godot-migration.md)。新增巨木溪谷固定路线试点；默认仍进入溪畔营地，Three.js 网页和素材库独立运行，不切换入口。
+**Godot 4 历史迁移试点**　[运行四个原生场景](godot-camp/README.md) · [场景与功能清单](godot-camp/DEVELOPMENT.md) · [迁移路线与验收计划](docs/godot-migration.md)。新增巨木溪谷固定路线试点；默认仍进入溪畔营地，Three.js 网页和素材库独立运行，不切换入口。
 
 ## 项目定位与双仓库协同
 
@@ -19,7 +25,7 @@
 
 正式 Godot 开放世界项目位于独立仓库 [forest-journal](https://github.com/duzi55/forest-journal)。两仓库各有自己的主线、工作区和发布流程。以稳定素材 ID、配方、明确版本、同机位实时画面及许可记录交接成果，不自动覆盖另一仓库。本文中的 `godot-camp/` 与 `godot-web/` 是本仓库保留的迁移试点与历史可运行对照，不代表独立 Godot 项目的最新状态。
 
-本次分支整合保留既有全部场景、生成器、素材、历史记录和分支；[Godot 历史迁移交接](docs/godot-handoff.md) 已收录。日常仍按 [多对话协作](AGENTS.md#多对话交接) 推进，按需同步。
+本次分支整合保留既有全部场景、生成器、素材和历史提交；12 个已合入主线的旧远端分支已清理，仅保留 main。[Godot 历史迁移交接](docs/godot-handoff.md) 已收录。日常仍按 [多对话协作](AGENTS.md#多对话交接) 推进，按需同步。
 
 ## 源码导航
 
@@ -44,9 +50,13 @@
 | **风格化的树** (`trees`) | 橙叶白桦与青松双树形态、枝层与风动观察 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/trees.html) |
 | **溪石与草** (`meadow`) | 削面苔岩、河道笔触与动态水流高光 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/meadow.html) |
 
-| ![四季山门](library/thumbs/shrine.webp) | ![巨木森径](docs/giants/landscape.jpg) | ![秋日森径](library/thumbs/forest.webp) |
-| :---: | :---: | :---: |
-| 四季山门 | 巨木森径（WebGL 实拍） | 秋日森径 |
+### 微缩景观与素材展示
+
+| 溪畔营地 · 暖光 | 四季山门 · 秋日 |
+| :---: | :---: |
+| [![溪畔营地实拍](docs/showcase/camp.jpg)](https://duzi55.github.io/forest-journal-threejs/scenes/camp.html) | [![四季山门实拍](docs/showcase/shrine.jpg)](https://duzi55.github.io/forest-journal-threejs/scenes/shrine.html) |
+
+同样为 Three.js 实时渲染，展示风格一致的素材组合、笔触与光照。
 
 ## 核心特性
 
