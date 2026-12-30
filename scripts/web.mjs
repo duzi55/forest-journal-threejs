@@ -3,7 +3,7 @@
 // with build-time dependency isolation checks.
 import {build,transform} from 'esbuild'
 import {createHash} from 'node:crypto'
-import {copyFileSync,cpSync,existsSync,mkdirSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs'
+import {copyFileSync,existsSync,mkdirSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {dirname,relative} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {options} from './options.mjs'
@@ -36,18 +36,6 @@ export async function buildWeb(){
  const manifest=await writeManifest()
  rmSync(dir,{recursive:true,force:true})
  mkdirSync(dir,{recursive:true})
-
- const godot=dir+'/godot'
- cpSync('godot-web',godot,{recursive:true})
- save('godot/index.html',read(godot+'/index.html')
-  .replace(/<title>.*?<\/title>/,()=>'<title>林间集 · Godot 素材集</title>'))
- mkdirSync(godot+'/models',{recursive:true})
- for(const file of readdirSync('godot-camp/gallery/data/assets').filter(x=>x.endsWith('.scn')))
-  cpSync('godot-camp/gallery/data/assets/'+file,godot+'/models/'+file)
- for(const file of ['index.html','index.js','index.wasm','index.pck','models/tree.silver-birch.scn','models/house.farm.scn']){
-  const path=godot+'/'+file
-  if(!existsSync(path)||!statSync(path).size)throw Error('Missing or empty '+path)
- }
 
  save('recorder.html',await recorderTemplate(manifest))
  const images={}

@@ -2,7 +2,7 @@
 
 ## 仓库定位
 
-本仓库 `duzi55/forest-journal-threejs`（原 `mygames`）持续维护 Three.js/WebGL 场景集、素材库、程序化生成与录制工具；独立 [Godot 正式项目](https://github.com/duzi55/forest-journal) 维护游戏运行时与开放世界。两端共享美术标准与素材配方，不自动同步、覆盖或跨仓库合并。当前仓库中的 Godot 试点作为可复现历史对照，不能视作独立项目的最新版本。先核对实际仓库名、origin、主线及未提交工作。
+本仓库 `duzi55/forest-journal-threejs`（原 `mygames`）持续独立维护 Three.js/WebGL 场景集、素材库、程序化生成与录制工具。保持纯 Three.js，不将独立游戏工程或其他引擎的运行时、导出包、构建依赖并入主线。先核对实际仓库名、origin、主线及未提交工作。
 
 ## 画面反馈
 
