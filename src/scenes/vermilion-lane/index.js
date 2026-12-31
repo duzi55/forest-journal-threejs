@@ -1,5 +1,4 @@
 import {litter} from './litter.js'
-import {watercolour} from './paper.js'
 import {MathUtils,Mesh} from 'three'
 import {scene,air} from '../../materials/batches.js'
 import {routeCamera} from '../../camera/walk.js'
@@ -66,5 +65,5 @@ export function build(){
   scene.add(root)
  }
  litter()
- return {finish:watercolour(),animate(){air.value=0}}
+ return {animate(){air.value=0}}
 }

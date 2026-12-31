@@ -39,7 +39,7 @@
 
 | 场景 | 亮点 | 在线直达 |
 | --- | --- | --- |
-| **枫影白巷** (`vermilion-lane`) | 枫叶探过白墙，沿弯曲石槽走向木门。入夜可看铁艺灯映在墙上的暖光 | [场景源码](src/scenes/vermilion-lane/index.js) · [画面](library/thumbs/vermilion-lane.webp) |
+| **枫影白巷** (`vermilion-lane`) | 枫叶探过白墙，沿弯曲石槽走向木门。入夜可看铁艺灯映在墙上的暖光 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/vermilion-lane.html) · [场景源码](src/scenes/vermilion-lane/index.js) · [画面](library/thumbs/vermilion-lane.webp) |
 | **巨木溪谷** (`stump-valley`) | 经过松荫下的岩台和银蓝溪流，在风痕草甸间仰望裂冠巨木 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/stump-valley.html) · [场景源码](src/scenes/stump-valley/index.js) · [画面](library/thumbs/stump-valley.webp) · [地形与岩石制作](docs/valley-terrain.md) |
 | **金穗原野** (`golden-field`) | 穿过长穗麦田和草沟，走向海湾与红瓦山城。默认自由视角，保留自动漫步 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/golden-field.html) · [场景源码](src/scenes/golden-field/index.js) · [实拍](library/thumbs/golden-field.webp) |
 | **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
@@ -224,6 +224,8 @@ renderer.render(scene, camera)
 在场景集选择「枫影白巷」，或打开 `#scene/vermilion-lane`。开场静止，竖屏贴近原画构图。拖动环顾，滚轮或 W / S 沿街前后移动，按 F 切换自由视角，H 隐藏界面。离线可运行 `npm run build:offline -- vermilion-lane`。
 
 [街巷布置](library/scenes.js)记录墙角、挂灯点和种植位置。素材库的 `tree.maple-ink` 增加了「庭院树形」，选择「倚墙曲干」或调用 `createAsset('tree.maple-ink',{courtyard:1,height:4.52,radius:2.22})`。林间树形仍是默认选项。树种参考及原画推演见[植物原型与生长生态](docs/plant-ecology.md#白墙巷口的红叶树)。
+
+庭院红枫沿用林间红枫的[秋叶色板](src/materials/tree-colours.js)、枫树皮和掌裂叶笔刷。石板上的落叶取同一色板的中暗色。墙面灰泥和路面笔触随模型定位，漫步和自由视角都直接绘制三维场景。
 
 「山城建筑」收录石灰白墙 `house.lime-wall`、栗色木门 `house.chestnut-door`、铁艺壁灯 `house.wall-lantern` 和弯渠石板路 `house.lane-paving`。单件预览居中，组装时将 `content.position` 归零，墙、门与灯共用朝局部 +Z 的安装面。默认铺地沿 Z 轴每 10 米衔接一次。
 

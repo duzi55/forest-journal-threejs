@@ -1,10 +1,9 @@
 // A pruned habit of the maple study. Internodes are in metres for a 4.52 m
 // tree. The accepting bough owns the fork position, even after resizing.
-import {V,r,TAU,palette,tri,woodTone} from '../../src/materials/batches.js'
-import {wood} from './trees.js'
+import {V,r,TAU,tri,woodTone} from '../../src/materials/batches.js'
+import {wood,barks} from './trees.js'
 
-export const vermilion=palette('111a16 172416 220d11 6a0607 b20b07 e81b03 fa3506 ff5810 ff771b ffa137 ffd287')
-const bark=palette('0d0c0e 1e1214 24181a 402924 705048 b18a71 d6bba7 ffe9d7')
+const bark=barks.maple
 // Narrow strips follow the same ring centres as the coarse bark. A separate
 // stream keeps the grain from changing the subsequent forks and leaf pairs.
 function fissures(rings,thickness){

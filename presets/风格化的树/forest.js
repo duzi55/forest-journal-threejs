@@ -1,4 +1,4 @@
-import {courtyardMaple,vermilion} from './courtyard.js'
+import {courtyardMaple} from './courtyard.js'
 import {paletteRow} from '../../src/lighting/light.js'
 import {resetSeed,branchOwner,V,TAU,cos,sin,sqrt,floor,exp,r,max,min,solids} from '../../src/materials/batches.js'
 import {wood,pome,apple,barks} from './trees.js'
@@ -563,10 +563,8 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
   const spec=grove[id][5]
   if(spec.ownSeed)resetSeed(spec.seed)
   foot=V(x,ground(x,z)-.014,z);phase=r(0,TAU);ramp=palettes[name]
-  if(spec.courtyard){
-   ramp=vermilion
-   courtyardMaple(foot,spec,stamp)
-  }else ({spire,column,umbrella,broad:deciduous})[spec.form]()
+  if(spec.courtyard)courtyardMaple(foot,spec,stamp)
+  else ({spire,column,umbrella,broad:deciduous})[spec.form]()
  }
  // Use a separate pass to leave the silhouettes and planting seed intact.
  for(const shoot of shoots){

@@ -1,9 +1,8 @@
-import {renderMarks} from '../../materials/brush.js'
+import {renderMarks,autumn} from '../../materials/brush.js'
 import {r,resetSeed,TAU,palette,V,tri,litSolids} from '../../materials/batches.js'
 import {leafBrush} from '../../../library/models/leaf-brushes.js'
 import {laneTree,laneWalls,entryTree} from '../../../library/scenes.js'
 
-const fallen=palette('412723 742119 ae2511 d9410a f0650d f89913 ffb439')
 const soil=palette('1a1619 473329 644734 84634c 806953')
 
 // Leaf litter from the preceding fall, gathered by the raised wall edges.
@@ -14,7 +13,7 @@ export function litter(){
  function leaf(a,b,h=.001){
   const size=r(.039,.119)
   offset.push(a,h,b)
-  tints.push(...fallen(r()**1.28))
+  tints.push(...autumn(.8*r()**1.28))
   angles.push(r(-.037,.037),0,r(-.054,.054),-1)
   shape.push(size,size*r(.76,1.06),r(0,TAU),Math.floor(r(0,16)))
  }

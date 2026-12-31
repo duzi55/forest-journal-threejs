@@ -9,13 +9,27 @@ import {testPlayer} from './test-scenes.mjs'
 import {renderSceneHTML} from './scene-template.mjs'
 
 const bundle=await build({...options,stdin:testPlayer(`
- import {setSunDirection} from '../lighting/light.js'
+ import {setSunDirection,paletteSource} from '../lighting/light.js'
+ import {palettes} from '../materials/tree-colours.js'
+ import {barks} from '../../presets/风格化的树/trees.js'
  import {lanePlan,laneTree} from '../../library/scenes.js'
- let first,original
+ // Shadow maps can be offscreen. The alley itself must draw directly to
+ // the canvas at every waypoint, with no fullscreen layer over it.
+ let first,original,screenDraws
+ const drawWorld=renderer.render.bind(renderer)
+ renderer.render=(world,eye)=>{
+  if(!renderer.getRenderTarget()&&mode==='vermilion-lane'){
+   if(world!==scene||eye!==(flight.active?flight.eye:shown))throw Error('Unexpected screen pass in the lane')
+   screenDraws++
+  }
+  return drawWorld(world,eye)
+ }
  function draw(){
   renderer.info.reset()
+  screenDraws=0
   const start=performance.now()
   drawScene(start)
+  if(screenDraws!==1)throw Error('Expected one direct scene render')
   const pixels=new Uint8Array(canvas.width*canvas.height*4)
   gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
   const ms=performance.now()-start
@@ -24,16 +38,16 @@ const bundle=await build({...options,stdin:testPlayer(`
    original=scene.children.slice()
    first=pixels
   }
-  let blank=0,red=0,changed=0
+  let blank=0,warm=0,changed=0
   for(let i=0;i<pixels.length;i+=4){
    const x=(i/4%canvas.width)/canvas.width,y=1-Math.floor(i/4/canvas.width)/canvas.height
    if(x<.31&&y<.286&&pixels[i+1]>232)blank++
-   if(y<.46&&pixels[i]>162&&pixels[i]>pixels[i+1]+78)red++
+   if(y<.46&&pixels[i]>162&&pixels[i]>pixels[i+2]+78)warm++
    if(Math.abs(first[i]-pixels[i])>5)changed++
   }
-  const area=canvas.width*canvas.height,v=new T.Vector3(laneTree.x,0,laneTree.z).project(shown)
+  const area=canvas.width*canvas.height,v=new T.Vector3(laneTree.x,0,laneTree.z).project(flight.active?flight.eye:shown)
   const {calls,triangles}=renderer.info.render
-  return {blank:blank/area,red:red/area,delta:changed/area,x:(1+v.x)/2,y:(1-v.y)/2,
+  return {blank:blank/area,warm:warm/area,delta:changed/area,x:(1+v.x)/2,y:(1-v.y)/2,
    stable:original.every(o=>scene.children.includes(o)),memory:{...renderer.info.memory},calls,triangles,ms}
  }
  renderer.info.autoReset=false
@@ -45,6 +59,15 @@ const bundle=await build({...options,stdin:testPlayer(`
    setSunDirection(dir?new T.Vector3(...dir):null)
    return draw()
   },
+  colours(){
+   const tree=scene.children.find(o=>o.userData.recipe?.params?.courtyard)
+   const parts=tree.children[0].children
+   for(const [part,key,ramp] of [['crown','ink',palettes.红枫],['wood','color',barks.maple]]){
+    const attr=parts.find(o=>o.userData.treePart===part).geometry.getAttribute(key)
+    for(let i=0;i<attr.count;i++)if(paletteSource(attr.getX(i))!==ramp)return false
+   }
+   return true
+  },
   route(){
    for(let i=0;i<=100;i++){
     const bar=$('distance')
@@ -54,14 +77,20 @@ const bundle=await build({...options,stdin:testPlayer(`
    }
    return lanePlan().every(({id})=>scene.children.some(c=>c.userData.recipe?.id===id))
   },
+  turn(){
+   setFlight(true)
+   const drag={pointerId:1,clientX:100,clientY:150}
+   flight.start(drag)
+   flight.drag({...drag,clientX:140,clientY:127})
+   flight.end(drag)
+   const turned=draw()
+   setFlight(false)
+   return turned
+  },
   release(){
-   const pass=optics.finish
-   let released=false
-   const dispose=pass.dispose
-   pass.dispose=()=>{released=true;dispose()}
    loadScene('trees')
    drawScene(performance.now())
-   return released&&!optics.finish&&light.lampCount.value===0
+   return light.lampCount.value===0
   },
   shot(){resize();draw();return canvas.toDataURL('image/png')}
  }
@@ -81,7 +110,8 @@ try{
  const frame=(dir,t)=>page.evaluate(([dir,t])=>window.lane.frame(dir,t),[dir,t])
  const start=await frame()
  console.log('Opening',start)
- assert(start.blank>.084&&start.red>.087,'lost the white space or the vermilion canopy')
+ assert(start.blank>.084&&start.warm>.087,'lost the white space or the autumn canopy')
+ assert(await page.evaluate(()=>window.lane.colours()),'expected the library maple colours')
  assert(Math.abs(start.x-.84)<.025&&Math.abs(start.y-.884)<.018,'root moved')
  assert(await page.evaluate(()=>window.lane.route()))
  const ms=[]
@@ -101,12 +131,15 @@ try{
  console.log('Sun with readback (ms)',ms,'walk [ms, calls, triangles]',walking,'return',end)
  assert.equal(end.delta,0)
  assert.deepEqual(end.memory,start.memory)
+ const turned=await page.evaluate(()=>window.lane.turn())
+ assert(turned.stable&&turned.delta>.025,'free camera did not turn')
+ assert.equal((await frame()).delta,0,'view changed on return from free camera')
  if(process.env.LANE_SHOT){
   await page.setViewportSize({width:876,height:1552})
   const data=await page.evaluate(()=>window.lane.shot())
   writeFileSync(process.env.LANE_SHOT,Buffer.from(data.split(',')[1],'base64'))
  }
- assert(await page.evaluate(()=>window.lane.release()),'paper pass or lanterns still active after exit')
+ assert(await page.evaluate(()=>window.lane.release()),'lanterns still active after exit')
  assert.deepEqual(errors,[])
- console.log('Lane composition, five-way lighting, walk, return and release passed')
+ console.log('Lane composition, lighting, direct rendering, walk, free camera and release passed')
 }finally{await browser.close()}

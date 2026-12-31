@@ -151,8 +151,6 @@ export function loadScene(value,plan=plans[value]){
  const built=plan.build(seasons.querySelector(':checked').value,request)
  const {brush}=built
  farSky=built.sky
- optics.finish?.dispose()
- optics.finish=built.finish
  animateScene=built.animate
  seasonPaint=built.seasonPaint
  document.body.classList.toggle('has-seasons',!!seasonPaint)
