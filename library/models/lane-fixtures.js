@@ -59,23 +59,24 @@ function fixturePaint(power,atlas){
 
 function door(m){
  const {block,box,rod,brick,r,pick,level,face}=m
- // A projecting stone tread, a thinner nosing and the stepped lintel.
- block(0,.051,.135,.984,.102,.27,0xc3b9ab,ROCK)
- brick(0,.126,.143,1.007,.049,.286,0xe5dbce,ROCK,.043)
+ // Seat the backs a few millimetres into the plaster at z=0. Leave
+ // the front profiles of the tread, nosing and lintel in place.
+ block(0,.051,.132,.984,.102,.276,0xc3b9ab,ROCK)
+ brick(0,.126,.14,1.007,.049,.292,0xe5dbce,ROCK,.043)
  for(const side of [-1,1]){
   box(side*.437,1.17,.052,.128,2.052,.106,0xe6e0dd,CHALK,.008)
-  block(side*.372,1.17,.039,.026,2.047,.079,0xc6bdba,ROCK)
+  block(side*.372,1.17,.036,.026,2.047,.085,0xc6bdba,ROCK)
   level(1,()=>box(side*.49,1.17,.108,.024,2.05,.017,0xe9e3dc,CHALK))
  }
- block(0,2.232,.054,1,.084,.108,0xf3f1ed,CHALK)
- block(0,2.286,.067,1.045,.031,.133,0xd7cfce,ROCK,1.025)
- brick(0,2.33,.075,1.082,.064,.15,0xfcfaf6,CHALK,.027)
- brick(0,2.376,.088,1.137,.044,.176,0x8d8283,ROCK,.048)
+ block(0,2.232,.051,1,.084,.114,0xf3f1ed,CHALK)
+ block(0,2.286,.064,1.045,.031,.139,0xd7cfce,ROCK,1.025)
+ brick(0,2.33,.072,1.082,.064,.156,0xfcfaf6,CHALK,.027)
+ brick(0,2.376,.085,1.137,.044,.182,0x8d8283,ROCK,.048)
  // Recessed staves are let into the two stiles and three horizontal rails.
- block(0,1.17,.007,.73,2.04,.014,0x281315,OAK)
+ block(0,1.17,.003,.73,2.046,.022,0x281315,OAK)
  for(const side of [-1,1])box(side*.324,1.17,.024,.071,2.038,.026,0x4b201c,OAK,.011)
  for(const [y,h] of [[.207,.11],[1.016,.104],[2.126,.118]]){
-  block(0,y,.025,.581,h,.025,y>2?0x31181a:0x481e1c,OAK)
+  block(0,y,.024,.575,h,.024,y>2?0x31181a:0x481e1c,OAK)
  }
  for(const [lo,hi] of [[.266,.96],[1.071,2.062]]){
   const unit=.57/5
@@ -83,18 +84,20 @@ function door(m){
    const x=(i-2)*unit,z=r(.024,.028)
    const color=tint(pick([0x63271d,0x632a23,0x582119,0x6a3021]),r(.89,1.08))
    block(x,(lo+hi)/2,z-.008,unit-.011,hi-lo,.016,color,OAK)
-   // Fine sapwood streaks are individual tapered strokes in the grain.
+   // Tapered strokes occupy separate tracks so they never overlap
+   // one another on the same depth plane.
    level(2,()=>{
     for(let k=0;k<9;k++){
-     const a=x+r(-.046,.046),b=r(lo+.019,hi-.048),dy=Math.min(hi-b,.017+r()**2*.29)
-     face([V(a,b,z+.0007),V(a+r(.002,.007),b+dy*.37,z+.0007),
-      V(a+r(-.004,.004),b+dy,z+.0007)],tint(color,r()<.64?.69:1.44),OAK)
+     const a=x+(k-4)*.01+r(-.0007,.0007),b=r(lo+.019,hi-.048),dy=Math.min(hi-b,.017+r()**2*.29)
+     face([V(a,b,z+.0014),V(a+r(.002,.005),b+dy*.37,z+.0014),
+      V(a+r(-.0025,.0025),b+dy,z+.0014)],tint(color,r()<.64?.69:1.44),OAK)
     }
    })
   }
   level(1,()=>{
-   for(const side of [-1,1])block(side*.278,(lo+hi)/2,.03,.013,hi-lo,.015,0x391617,OAK)
-   for(const y of [lo,hi])block(0,y,.03,.574,.015,.015,0x381319,OAK)
+   // Step the frame out from the rails and lap its corners.
+   for(const side of [-1,1])block(side*.278,(lo+hi)/2,.031,.013,hi-lo-.012,.018,0x391617,OAK)
+   for(const y of [lo,hi])block(0,y,.033,.574,.015,.021,0x381319,OAK)
   })
  }
  // Wrought iron backplate, round spindle, hanging pull and a warded keyhole.
@@ -103,15 +106,16 @@ function door(m){
  rod(V(x,1.142,.05),V(x,1.142,.079),.016,blue,.021,8,IRON)
  level(1,()=>{
   for(const y of [1.026,1.199])rod(V(x,y,.044),V(x,y,.054),.03,iron,.026,8,IRON)
-  for(let j=0;j<12;j++){
-   const p=t=>V(x+.024*Math.sin(TAU*t/12),1.11+.035*Math.cos(TAU*t/12),.081)
-   rod(p(j),p(j+1),.005,black,.005,5,IRON)
-  }
-  rod(V(x,1.047,.051),V(x,1.047,.054),.008,black,.008,7,IRON)
-  block(x,1.036,.053,.009,.014,.003,black,IRON)
+  const ring=Array.from({length:12},(_,j)=>Array.from({length:5},(_,k)=>{
+   const a=TAU*j/12,b=TAU*k/5,d=.005*Math.cos(b)
+   return V(x+(.024+d)*Math.sin(a),1.11+(.035+d)*Math.cos(a),.081+.005*Math.sin(b))
+  }))
+  ring.forEach((section,i)=>m.strip(section,ring[(i+1)%ring.length],black,IRON))
+  rod(V(x,1.047,.051),V(x,1.047,.058),.008,black,.008,7,IRON)
+  block(x,1.036,.054,.009,.014,.004,black,IRON)
  })
  level(2,()=>{
-  for(const y of [1.024,1.201])rod(V(x,y,.054),V(x,y,.061),.005,0x9e7247,.004,6,IRON)
+  for(const y of [1.024,1.201])rod(V(x,y,.052),V(x,y,.061),.005,0x9e7247,.004,6,IRON)
   for(const y of [.21,1.016,2.126])for(const side of [-1,1]){
    rod(V(side*.318,y,.035),V(side*.318,y,.041),.007,0x56352d,.004,6,IRON)
   }

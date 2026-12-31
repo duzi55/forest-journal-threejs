@@ -201,8 +201,7 @@ export const entryTree={id:'tree.maple-ink',x:2.563,z:2.948,params:{height:5.73,
 export const laneWalls=[
  [-3.26,1.52,-.066,-3.58,4.8],[-.066,-3.58,2.205,-6.7,3.19],
  [.635,-.697,5.5,2.76,3.03],[3.85,-4.75,.635,-.697,3.03],
- [-5.7,5.65,-3.26,1.52,4.8],[2.205,-6.7,6.05,-5.83,3.19],
- [1.68,5.84,-4.66,5.84,6.71]
+ [-5.7,5.65,-3.26,1.52,4.8],[2.205,-6.7,6.05,-5.83,3.19]
 ]
 export function lanePlan(){
  function mount(i,t,y,id,params){
@@ -243,10 +242,7 @@ export function jadePlan(){
 export const scenes=[
  {id:'jade-alley',name:'青瓦雨巷',en:'Rain in the Courtyard',silent:true,defaultSeason:'spring',
   refs:[...new Set([...jadePlan(),...lanePlan()].map(a=>a.id))],
-  note:'沿雨后石板穿过院门，走进枫影白巷。点「夏尽枫来」，随乐从盛夏走到秋天。'},
- {id:'vermilion-lane',name:'枫影白巷',en:'The Vermilion Lane',silent:true,defaultSeason:'autumn',
-  refs:[...new Set(lanePlan().map(a=>a.id))],
-  note:'沿着弯曲的石槽走到木门前，看红枫的枝影从白墙上移过。'},
+  note:'沿湿石路穿过院门，看枫树的枝影拂过白墙。点「夏尽枫来」，随乐从盛夏走到秋天。'},
  {id:'stump-valley',name:'巨木溪谷',en:'Valley of Fallen Giants',silent:true,startupTrees:true,
   refs:['nature.riven-stump','nature.snag','nature.windfall','nature.valley-brook','nature.slate-ledge',
    'nature.dale','plant.wind-swath','sky.valley','tree.black-pine-ink',valleyOverhang.id,'plant.hedgerow','plant.fern','plant.tuft','plant.sorrel'],

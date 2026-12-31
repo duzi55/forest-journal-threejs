@@ -4,7 +4,7 @@ import {housePaint,CHALK,CLAY,ROCK,OAK,IRON,GLASS,SLATE} from '../../../src/mate
 import {roller,V,tint,triad} from './mason.js'
 // An atlas of broad broken bristle and palette knife impressions. These
 // project a few millimetres beyond the joins, catching a new sun direction.
-function bristles(){
+export function bristleSheet(){
  const c=document.createElement('canvas')
  const size=192
  c.width=c.height=4*size
@@ -31,7 +31,10 @@ function bristles(){
   }
   g.restore()
  }
- const map=new T.CanvasTexture(c);map.anisotropy=2
+ return c
+}
+function bristles(){
+ const map=new T.CanvasTexture(bristleSheet());map.anisotropy=2
  return map
 }
 

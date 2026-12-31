@@ -21,7 +21,7 @@ const daylight=new Color(0xeaeae7),white=new Color(0xffffff),night=new Color(0x1
 const offset=17.08,rise=.49
 export const floorY=(x,z)=>z< -10.94?rise:z< -10.39?.38:z< -10?.19:0
 function blocked(x,z,y){
- if(z< -11.63)return whiteBlocked(x,z+offset,y-rise,true)
+ if(z< -11.63)return whiteBlocked(x,z+offset,y-rise)
  if(z< -10.65)return Math.abs(x)>.47||y>2.82
  return Math.abs(x)>1.16||z>8.49||
   (y<4.5&&Math.hypot(x-jadeTree.x,z-jadeTree.z)<.47)
@@ -65,16 +65,21 @@ export const pathCamera=(request,overview)=>routeCamera(request,overview,trail,f
 })
 
 const builders={alley:courtyardPiece,lane:(a,p,c)=>{c.add(limeWall(p))},foliage:withFoliage(treeForms)}
+// A continuous plaster reveal, built in the wall's local metres. No second
+// rectangle over the jambs, on either face of the gatehouse.
+const gateSpan=12.27
+const arch={...builders,lane:(a,p,c)=>{
+ c.add(limeWall(p,{half:.765*6/gateSpan,top:3.052*4.8/4.12}))
+}}
 export function build(initial='spring'){
  let open
  const pieces=jadePlan().flatMap(p=>{
   if(p.id!=='house.lime-wall')return p
   // Cut a real opening beneath the tiled lintel. The tall skyline sits
   // above the second courtyard rather than closing its walking route.
-  if(p.z===-11)return [
-   ...[-1,1].map(side=>({...p,x:side*3.45,span:5.37})),
-   {...p,y:3.052,height:p.height-3.052}
-  ]
+  if(p.z===-11)return {...p,span:gateSpan}
+  // Bury the end caps in the returns instead of leaving them flush.
+  if(p.yaw&&p.z===-1)return {...p,span:p.span+.12}
   if(p.z< -12){
    const base=p.slope?5.35:4.04
    return {...p,height:p.height-base,y:base}
@@ -84,7 +89,7 @@ export function build(initial='spring'){
  for(const {id,x,z,y=0,yaw=0,span,height,slope,params} of pieces){
   const copies=id==='house.tiled-eaves'?Math.max(1,Math.round(span/(z< -13?8:6))):1
   for(let i=0;i<copies;i++){
-   const {root,content}=assemble(id,params,builders)
+   const {root,content}=assemble(id,params,id==='house.lime-wall'&&z===-11?arch:builders)
    content.position.set(0,0,0)
    root.rotation.y=yaw
    root.position.set(x,y,z< -12?(z< -13?-11.13:-11.08):z)
@@ -132,7 +137,7 @@ export function build(initial='spring'){
  }
  lichen()
  const lane=new Group()
- const leaves=capture(lane,()=>whiteCourt(initial,true).seasonPaint.capture())
+ const leaves=capture(lane,()=>whiteCourt(initial).seasonPaint.capture())
  lane.position.set(0,rise,-offset)
  const seasonPaint=courtYear(initial,{wet:true,companion:leaves})
  scene.add(lane)

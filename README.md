@@ -41,8 +41,7 @@
 
 | 场景 | 亮点 | 在线直达 |
 | --- | --- | --- |
-| **青瓦雨巷** (`jade-alley`) | 沿雨后的青石路穿过乌木院门，走进枫影白巷。点「夏尽枫来」随乐漫步 24 秒 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/jade-alley.html) · [场景源码](src/scenes/jade-alley/index.js) · [画面](library/thumbs/jade-alley.webp) |
-| **枫影白巷** (`vermilion-lane`) | 枫叶探过白墙，沿弯曲石槽走向木门。入夜可看铁艺灯映在墙上的暖光 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/vermilion-lane.html) · [场景源码](src/scenes/vermilion-lane/index.js) · [画面](library/thumbs/vermilion-lane.webp) |
+| **青瓦雨巷** (`jade-alley`) | 沿雨后的青石路穿过乌木院门，看白墙上的枫影。点「夏尽枫来」随乐漫步 24 秒 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/jade-alley.html) · [场景源码](src/scenes/jade-alley/index.js) · [画面](library/thumbs/jade-alley.webp) |
 | **巨木溪谷** (`stump-valley`) | 经过松荫下的岩台和银蓝溪流，在风痕草甸间仰望裂冠巨木 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/stump-valley.html) · [场景源码](src/scenes/stump-valley/index.js) · [画面](library/thumbs/stump-valley.webp) · [地形与岩石制作](docs/valley-terrain.md) |
 | **金穗原野** (`golden-field`) | 穿过长穗麦田和草沟，走向海湾与红瓦山城。默认自由视角，保留自动漫步 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/golden-field.html) · [场景源码](src/scenes/golden-field/index.js) · [实拍](library/thumbs/golden-field.webp) |
 | **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
@@ -67,7 +66,7 @@
 - **110 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 7 首场景纯音乐。
 - **103 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。单件预览默认打开近景。点「自动」，滚轮或双指缩放会让相邻档平滑过渡。各档下方的绿线表示当前占比，也可以手动锁定一档检查笔触和受光。
 - **多角度远景贴图**覆盖 39 款树木素材和田埂灌丛。构建时从每件原素材采集笔触、法线和深度，场景实时计算光照与投影。在单件预览中点「贴图」。
-- **网页按需加载**图库、共享 3D 运行时、10 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
+- **网页按需加载**图库、共享 3D 运行时、9 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
 
 ## 快速开始
 
@@ -130,7 +129,7 @@ npm run test:glossary -- --standalone dist-offline/glossary.html
 - **四季山门**：右上角「春、夏、秋、冬」平滑切换季节（约 1.4 秒，保持机位与手动光向不变），支持「阶前仰望 / 回到全景」。
 - **秋日森径**默认停在秋色。点右上角「冬」看树冠分批落叶，点三角按钮循环四季，拖动滑条停在任意时刻。「沿径漫步」时也能换季。离线版用 `npm run build:offline -- forest` 生成 `dist-offline/scenes/forest.html`。
 - **巨木森径**：默认沿红杉林道漫步，滚轮、`W`/`S` 或底部进度条控制前后位置，按 `H` 进入纯净取景模式。
-- **纯净取景与配乐**　按 `H` 或点击取景框按钮隐藏界面，轻点画面、按 `H` 或 `Esc` 恢复。点左上角唱片可切歌、拖动进度或调节音量。青瓦雨巷和枫影白巷默认静音，共用选曲与音量。其他有配乐的场景各自记忆设置。
+- **纯净取景与配乐**　按 `H` 或点击取景框按钮隐藏界面，轻点画面、按 `H` 或 `Esc` 恢复。点左上角唱片可切歌、拖动进度或调节音量。青瓦雨巷默认静音，手动播放后穿过院门，音乐会继续播放。每个有配乐的场景各自记忆选曲与音量。
 
 ## 作为素材库复用
 
@@ -224,17 +223,15 @@ renderer.render(scene, camera)
 
 ### 青瓦雨巷与庭院四季
 
-[青瓦雨巷](src/scenes/jade-alley/index.js)从春天开场。按 `W` 前行，按 `S` 后退，也可以滚动滚轮或拖动底部的漫步进度条。走近台阶，乌木院门会向两侧打开。穿门后就是枫影白巷，沿弯曲的石槽可继续走向木门。手动漫步时可以随时换季，穿门会保留当前季节。
+[青瓦雨巷](src/scenes/jade-alley/index.js)从春天开场。按 `W` 前行，按 `S` 后退，也可以滚动滚轮或拖动底部的漫步进度条。走近台阶，乌木院门会向两侧打开。穿门后沿白墙边的弯渠继续走向木门，入夜能看见铁艺壁灯映在墙上的暖光。全程都在同一场景内，手动漫步时可以随时换季，来回穿门会保留当前季节。
 
 点「**夏尽枫来**」开始 24 秒的[随乐漫步](src/camera/passage-time.js)。镜头从夏日树荫下出发，越过门槛时枫叶渐红，最后停在白巷的树下。想单独听曲，可在素材库的「音乐 → 国风器乐」打开[《夏尽枫来》](library/music/passage.mp3)（`music.passage`）。古筝、箫、钢琴和大提琴合奏的这首曲子也可在场景播放器、录制器和实录工具中选用。
 
-两处都可以点右上角的季节，或用「播放四季」连续观察。拖动进度可回看同一枝梢萌芽、转色、落叶和越冬。树叶和投影共用展叶与离枝进度。落叶抽样自真实叶簇，飞落后在地面留存，次春消退。湿路的反光按石面法线、积水、视角与天光估算。墙与石路的笔触留在各自的表面。运行 `node scripts/check-courts.mjs` 检查季节、投影、漫步和录制恢复。
+点右上角切换季节，或用「播放四季」连续观察。拖动进度可回看同一枝梢萌芽、转色、落叶和越冬。树叶和投影共用展叶与离枝进度。落叶抽样自真实叶簇，飞落后在地面留存，次春消退。湿路的反光按石面法线、积水、视角与天光估算。墙与石路的笔触留在各自的表面。运行 `node scripts/check-courts.mjs` 检查季节、投影、漫步和录制恢复。
 
-在「红枫 · 掌裂叶」的「庭院树形」中选「疏枝探巷」，可单独查看[新树形](presets/风格化的树/alley-maple.js)。场景沿用石灰白墙，开启雨痕与苔色，另加黛瓦墙檐 `house.tiled-eaves`、乌木院门 `house.courtyard-gate` 和雨后青石路 `house.wet-alley`。离线运行 `npm run build:offline -- jade-alley vermilion-lane` 可一起导出两条巷子。
+在「红枫 · 掌裂叶」的「庭院树形」中选「疏枝探巷」，可单独查看[新树形](presets/风格化的树/alley-maple.js)。场景沿用石灰白墙，开启雨痕与苔色，另加黛瓦墙檐 `house.tiled-eaves`、乌木院门 `house.courtyard-gate` 和雨后青石路 `house.wet-alley`。运行 `npm run build:offline -- jade-alley` 可离线导出整条路线。
 
-### 枫影白巷
-
-在场景集选择「枫影白巷」，或打开 `#scene/vermilion-lane`，即可从白巷的秋景开始。开场静止，竖屏贴近原画构图。拖动环顾，滚轮或 `W` / `S` 沿街前后移动，按 `F` 切换自由视角，`H` 隐藏界面。点「回到雨巷」可回到[青瓦雨巷的起点](#青瓦雨巷与庭院四季)。离线可运行 `npm run build:offline -- vermilion-lane`。
+#### 门后的白巷
 
 [街巷布置](library/scenes.js)记录墙角、挂灯点和种植位置。素材库的 `tree.maple-ink` 增加了「庭院树形」，选择「倚墙曲干」或调用 `createAsset('tree.maple-ink',{courtyard:1,height:4.52,radius:2.22})`。林间树形仍是默认选项。树种参考及原画推演见[植物原型与生长生态](docs/plant-ecology.md#白墙巷口的红叶树)。
 

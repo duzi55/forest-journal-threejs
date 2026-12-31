@@ -28,19 +28,10 @@ export function passageControls({canvas,music,photo,prepare}){
   photo(true)
   tick()
  }
- function back(){
-  const mode=get('mode')
-  mode.value='jade-alley'
-  mode.dispatchEvent(new Event('change'))
- }
+ button.onclick=start
  function enter(mode){
   finish()
-  const returnTrip=mode==='vermilion-lane'
-  button.hidden=!returnTrip&&mode!=='jade-alley'
-  button.classList.toggle('back',returnTrip)
-  button.querySelector('span').textContent=returnTrip?'回到雨巷':'夏尽枫来'
-  button.title=returnTrip?'回到青瓦雨巷的起点':'随音乐从夏天走到秋天 · 24 秒 · 轻点画面退出'
-  button.onclick=returnTrip?back:start
+  button.hidden=mode!=='jade-alley'
  }
  // Take back the camera at its current position, without passing a tap
  // through to the regular start/pause action.

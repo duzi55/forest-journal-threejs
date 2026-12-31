@@ -4116,7 +4116,6 @@
       },
       "usedBy": [
         "jade-alley",
-        "vermilion-lane",
         "forest"
       ]
     },
@@ -5608,7 +5607,7 @@
         "middle": "library/thumbs/middle/house.hilltown.webp",
         "far": "library/thumbs/far/house.hilltown.webp"
       },
-      "thumbnailRevision": "0dfffb4e50ac66c0",
+      "thumbnailRevision": "487b9dc50697f22a",
       "usedBy": [
         "golden-field"
       ]
@@ -5653,7 +5652,7 @@
         "middle": "library/thumbs/middle/house.farm.webp",
         "far": "library/thumbs/far/house.farm.webp"
       },
-      "thumbnailRevision": "706a74ee888476a0",
+      "thumbnailRevision": "c43a56f378191fe8",
       "usedBy": [
         "golden-field"
       ]
@@ -5697,7 +5696,7 @@
         "middle": "library/thumbs/middle/house.barn.webp",
         "far": "library/thumbs/far/house.barn.webp"
       },
-      "thumbnailRevision": "a0618dafd22792d6",
+      "thumbnailRevision": "a46a138c439408a8",
       "usedBy": [
         "golden-field"
       ]
@@ -5741,7 +5740,7 @@
         "middle": "library/thumbs/middle/house.belfry.webp",
         "far": "library/thumbs/far/house.belfry.webp"
       },
-      "thumbnailRevision": "8de3ef0297a63cfd",
+      "thumbnailRevision": "e2d428bc34d08ca0",
       "usedBy": [
         "golden-field"
       ]
@@ -5785,7 +5784,7 @@
         "middle": "library/thumbs/middle/house.chapel.webp",
         "far": "library/thumbs/far/house.chapel.webp"
       },
-      "thumbnailRevision": "f0e63051055801a3",
+      "thumbnailRevision": "dd1d74a7e5644cb9",
       "usedBy": [
         "golden-field"
       ]
@@ -5829,7 +5828,7 @@
         "middle": "library/thumbs/middle/house.gate.webp",
         "far": "library/thumbs/far/house.gate.webp"
       },
-      "thumbnailRevision": "e26347eae6ede472",
+      "thumbnailRevision": "5cdaceec08290f76",
       "usedBy": [
         "golden-field"
       ]
@@ -5850,7 +5849,7 @@
       },
       "version": 1,
       "source": "library/models/lime-wall.js",
-      "description": "墙角倒了一道窄边，粉刷的墙脚露出零碎的灰褐底色。",
+      "description": "石灰浆竖向宽刷，间或用短笔横扫，墙脚露出灰褐底色。开启雨痕可见碎苔。",
       "guide": {
         "title": "粉刷过程",
         "intro": "石灰面反着天光，墙脚的斑驳处露出灰浆和旧石。",
@@ -5875,10 +5874,9 @@
         "middle": "library/thumbs/middle/house.lime-wall.webp",
         "far": "library/thumbs/far/house.lime-wall.webp"
       },
-      "thumbnailRevision": "835c2a15d0225fe1",
+      "thumbnailRevision": "5b27272110c240c9",
       "usedBy": [
-        "jade-alley",
-        "vermilion-lane"
+        "jade-alley"
       ]
     },
     {
@@ -5921,10 +5919,9 @@
         "middle": "library/thumbs/middle/house.chestnut-door.webp",
         "far": "library/thumbs/far/house.chestnut-door.webp"
       },
-      "thumbnailRevision": "0d4ac975cc8b6ae3",
+      "thumbnailRevision": "40e6e15bf0a055fe",
       "usedBy": [
-        "jade-alley",
-        "vermilion-lane"
+        "jade-alley"
       ]
     },
     {
@@ -5968,10 +5965,9 @@
         "middle": "library/thumbs/middle/house.wall-lantern.webp",
         "far": "library/thumbs/far/house.wall-lantern.webp"
       },
-      "thumbnailRevision": "98921d2ef0853188",
+      "thumbnailRevision": "605c961ec30d9229",
       "usedBy": [
-        "jade-alley",
-        "vermilion-lane"
+        "jade-alley"
       ]
     },
     {
@@ -6013,10 +6009,9 @@
         "middle": "library/thumbs/middle/house.lane-paving.webp",
         "far": "library/thumbs/far/house.lane-paving.webp"
       },
-      "thumbnailRevision": "daa1a8cf59c38e07",
+      "thumbnailRevision": "2819ce584a2be2cf",
       "usedBy": [
-        "jade-alley",
-        "vermilion-lane"
+        "jade-alley"
       ]
     },
     {
@@ -6059,7 +6054,7 @@
         "middle": "library/thumbs/middle/house.tiled-eaves.webp",
         "far": "library/thumbs/far/house.tiled-eaves.webp"
       },
-      "thumbnailRevision": "8741fb92fab1b571",
+      "thumbnailRevision": "4a13cb954729129b",
       "usedBy": [
         "jade-alley"
       ]
@@ -6103,7 +6098,7 @@
         "middle": "library/thumbs/middle/house.courtyard-gate.webp",
         "far": "library/thumbs/far/house.courtyard-gate.webp"
       },
-      "thumbnailRevision": "58e6f4abf32b97b0",
+      "thumbnailRevision": "e247949a15cd7ce9",
       "usedBy": [
         "jade-alley"
       ]
@@ -6146,7 +6141,7 @@
         "middle": "library/thumbs/middle/house.wet-alley.webp",
         "far": "library/thumbs/far/house.wet-alley.webp"
       },
-      "thumbnailRevision": "ca8b4ad9693a1bab",
+      "thumbnailRevision": "14c2ba87b3a67333",
       "usedBy": [
         "jade-alley"
       ]
@@ -6300,8 +6295,7 @@
       "author": "Sound",
       "seconds": 24,
       "scenes": [
-        "jade-alley",
-        "vermilion-lane"
+        "jade-alley"
       ],
       "description": "古筝、箫、钢琴与大提琴",
       "guide": {
@@ -6309,8 +6303,7 @@
       },
       "thumbnail": "library/thumbs/music.passage.webp",
       "usedBy": [
-        "jade-alley",
-        "vermilion-lane"
+        "jade-alley"
       ]
     }
   ],
@@ -6331,30 +6324,13 @@
         "house.chestnut-door",
         "house.lane-paving"
       ],
-      "note": "沿雨后石板穿过院门，走进枫影白巷。点「夏尽枫来」，随乐从盛夏走到秋天。",
+      "note": "沿湿石路穿过院门，看枫树的枝影拂过白墙。点「夏尽枫来」，随乐从盛夏走到秋天。",
       "credit": {
-        "status": "source-pending",
-        "detail": "青瓦、粉墙、湿石路和绿枫取自用户提供的参考图，原帖及作者待核实。门后的构图沿用枫影白巷，出处见该场景。",
-        "permission": "未核实"
-      },
-      "page": "scenes/jade-alley.html",
-      "thumbnail": "library/thumbs/jade-alley.webp"
-    },
-    {
-      "id": "vermilion-lane",
-      "name": "枫影白巷",
-      "en": "The Vermilion Lane",
-      "silent": true,
-      "defaultSeason": "autumn",
-      "refs": [
-        "house.lime-wall",
-        "house.wall-lantern",
-        "house.chestnut-door",
-        "house.lane-paving",
-        "tree.maple-ink"
-      ],
-      "note": "沿着弯曲的石槽走到木门前，看红枫的枝影从白墙上移过。",
-      "credit": {
+        "entrance": {
+          "status": "source-pending",
+          "detail": "院门前的青瓦、粉墙、湿石路和绿枫取自用户提供的参考图。原帖、标题及作者待核实。",
+          "permission": "未核实"
+        },
         "status": "post-verified",
         "title": "街角花树！",
         "publisher": "李小果hub",
@@ -6362,11 +6338,11 @@
         "url": "https://xhslink.com/o/27CjDpqoTbO",
         "noteId": "6b35ddf8000000000a03db4e",
         "verifiedOn": "2026-12-31",
-        "detail": "来自用户指定原帖的画面参考。已核对公开笔记发布者；原画创作者及授权范围尚待确认。",
+        "detail": "院门后的白巷与枫树参考下方原帖。已核实笔记发布者，原画创作者及授权范围待确认。",
         "permission": "未核实"
       },
-      "page": "scenes/vermilion-lane.html",
-      "thumbnail": "library/thumbs/vermilion-lane.webp"
+      "page": "scenes/jade-alley.html",
+      "thumbnail": "library/thumbs/jade-alley.webp"
     },
     {
       "id": "stump-valley",

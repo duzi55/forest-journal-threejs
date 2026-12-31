@@ -12,13 +12,27 @@ const bundle=await build({...options,stdin:testPlayer(`
  import {setSunDirection,paletteSource} from '../lighting/light.js'
  import {palettes} from '../materials/tree-colours.js'
  import {barks} from '../../presets/风格化的树/trees.js'
- import {lanePlan,laneTree} from '../../library/scenes.js'
+ import {lanePlan} from '../../library/scenes.js'
  // Shadow maps can be offscreen. The alley itself must draw directly to
  // the canvas at every waypoint, with no fullscreen layer over it.
+ const roots=[]
+ scene.traverse(o=>{if(o.userData.recipe)roots.push(o)})
+ const tree=roots.find(o=>o.userData.recipe.params.courtyard===1)
+ // Find the original white-lane framing in the continuous scene. Its
+ // distance is measured from the maple itself, independent of path length.
+ const foot=tree.getWorldPosition(new T.Vector3())
+ let a=0,b=1
+ for(let i=0;i<20;i++){
+  const t=(a+b)*.5
+  walk.seek(t)
+  if(walk.update(0).position.z>foot.z+5)a=t
+  else b=t
+ }
+ const entry=.5*(a+b)
  let first,original,screenDraws
  const drawWorld=renderer.render.bind(renderer)
  renderer.render=(world,eye)=>{
-  if(!renderer.getRenderTarget()&&mode==='vermilion-lane'){
+  if(!renderer.getRenderTarget()&&mode==='jade-alley'){
    if(world!==scene||eye!==(flight.active?flight.eye:shown))throw Error('Unexpected screen pass in the lane')
    screenDraws++
   }
@@ -45,7 +59,7 @@ const bundle=await build({...options,stdin:testPlayer(`
    if(y<.46&&pixels[i]>162&&pixels[i]>pixels[i+2]+78)warm++
    if(Math.abs(first[i]-pixels[i])>5)changed++
   }
-  const area=canvas.width*canvas.height,v=new T.Vector3(laneTree.x,0,laneTree.z).project(flight.active?flight.eye:shown)
+  const area=canvas.width*canvas.height,v=foot.clone().project(flight.active?flight.eye:shown)
   const {calls,triangles}=renderer.info.render
   return {blank:blank/area,warm:warm/area,delta:changed/area,x:(1+v.x)/2,y:(1-v.y)/2,
    stable:original.every(o=>scene.children.includes(o)),memory:{...renderer.info.memory},calls,triangles,ms}
@@ -54,13 +68,11 @@ const bundle=await build({...options,stdin:testPlayer(`
  wind.value=0
  window.lane={
   frame(dir,t=0){
-   const bar=$('distance')
-   bar.value=t*1000;bar.dispatchEvent(new Event('input'))
+   walk.seek(entry+(1-entry)*t)
    setSunDirection(dir?new T.Vector3(...dir):null)
    return draw()
   },
   colours(){
-   const tree=scene.children.find(o=>o.userData.recipe?.params?.courtyard)
    const parts=tree.children[0].children
    for(const [part,key,ramp] of [['crown','ink',palettes.红枫],['wood','color',barks.maple]]){
     const attr=parts.find(o=>o.userData.treePart===part).geometry.getAttribute(key)
@@ -75,7 +87,7 @@ const bundle=await build({...options,stdin:testPlayer(`
     const {x,y,z}=walk.update(0).position
     if(view.flight.blocked(x,z,y))throw Error('Blocked path at '+i)
    }
-   return lanePlan().every(({id})=>scene.children.some(c=>c.userData.recipe?.id===id))
+   return lanePlan().every(({id})=>roots.some(c=>c.userData.recipe?.id===id))
   },
   turn(){
    setFlight(true)
@@ -104,7 +116,7 @@ try{
  const page=await browser.newPage({viewport:{width:270,height:480},offline:true})
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',entry=>{if(entry.type()==='error')errors.push(entry.text().slice(0,800))})
- await page.setContent(renderSceneHTML({preset:'vermilion-lane'}))
+ await page.setContent(renderSceneHTML({preset:'jade-alley',season:'autumn'}))
  await page.evaluate(()=>{window.requestAnimationFrame=()=>1})
  await page.addScriptTag({content:bundle.outputFiles[0].text})
  const frame=(dir,t)=>page.evaluate(([dir,t])=>window.lane.frame(dir,t),[dir,t])

@@ -12,9 +12,12 @@ export function renderSceneCredit(root,credit){
  summary.textContent=creditLabel(credit)
  const content=document.createElement('div')
  content.className='credit-body'
- const p=document.createElement('p')
- p.textContent=credit.detail
- content.append(p)
+ for(const source of [credit.entrance,credit]){
+  if(!source)continue
+  const p=document.createElement('p')
+  p.textContent=source.detail
+  content.append(p)
+ }
  if(credit.account){
   const account=document.createElement('p')
   account.textContent='原图水印：小红书号 '+credit.account

@@ -47,8 +47,10 @@ function courses(block){
     const edge=(p,side)=>{
      const u=last?x:x+side*(a[0]-b[0])*.5*taper+r(-.013,.013)
      const v=p[1]
-     const wobble=Math.sin(u*2.11+v*.72)*.015+Math.sin(u*.7-v*.38)*.032
-     return [u,v===front||v===back?v:clamp(v+wobble,back,front)]
+     // Both rows must meet on the same line even though their transverse
+     // joints are staggered. Break up the mortar with paint, not overlaps.
+     const skew=(u-p[0])*.006*Math.sin(v*1.6)
+     return [u,v===front||v===back?v:v+skew]
     }
     const right=edge(a,1),rightBack=edge(b,-1)
     block([l,right,rightBack,m],false)
@@ -112,8 +114,10 @@ function buildPavement(){
    corners.forEach(([u,v],i)=>{
     const j=(i+1)%4,[U,V]=corners[j]
     const dx=U-u,dz=V-v,d=Math.hypot(dx,dz)||1
-    const inset=r(.003,.007)
-    const px=u+Math.sign(x-u)*inset,pz=v+Math.sign(z-v)*inset
+    // Move towards the tile centre so diagonal setts never overhang
+    // the next tile at the turn.
+    const inset=r(.029,.054)
+    const px=u+(x-u)*inset,pz=v+(z-v)*inset
     vertices.push(u,-.007,v,px,top,pz)
     const t=base+2*i,s=base+2*j
     indices.push(t,s,s+1,t,s+1,t+1)
@@ -215,4 +219,45 @@ export function lanePaving({seed=176}={}){
   group.add(buildPavement())
  })
  return group
+}
+
+// Clip the next course at the threshold, keeping the relief of the cut
+// stones. Flattening all the unused bevels onto this edge stacks vertical
+// faces in the doorway. UVs are derived from the unshifted local position.
+export function pavingExtension(source,endZ){
+ const {attributes:{position},index}=source.geometry
+ const limit=endZ-D,vertices=[],indices=[],points=new Map()
+ function vertex(i){
+  if(!points.has(i)){
+   points.set(i,vertices.length/3)
+   vertices.push(position.getX(i),position.getY(i),position.getZ(i))
+  }
+  return points.get(i)
+ }
+ const bed=new T.BufferGeometry()
+ for(let k=0;k<index.count;k+=3){
+  const polygon=[]
+  for(let j=0;j<3;j++){
+   const a=index.getX(k+j),b=index.getX(k+(j+1)%3)
+   const za=position.getZ(a),zb=position.getZ(b)
+   if(za<=limit)polygon.push(vertex(a))
+   if((za-limit)*(zb-limit)<0){
+    const t=(limit-za)/(zb-za)
+    polygon.push(vertices.length/3)
+    vertices.push(T.MathUtils.lerp(position.getX(a),position.getX(b),t),
+     T.MathUtils.lerp(position.getY(a),position.getY(b),t),limit)
+   }
+  }
+  for(let j=2;j<polygon.length;j++)indices.push(polygon[0],polygon[j-1],polygon[j])
+  if(k+3===source.userData.draft.index.count)bed.setIndex(indices.slice())
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ geometry.setIndex(indices)
+ bed.setAttribute('position',geometry.attributes.position)
+ const mesh=new T.Mesh(geometry,source.material)
+ mesh.userData={solidOccluder:true,draft:bed}
+ mesh.layers.mask=source.layers.mask
+ mesh.position.z=D
+ return mesh
 }

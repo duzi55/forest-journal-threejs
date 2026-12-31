@@ -5,6 +5,7 @@ import {visit,viewed,captions} from '../views.js'
 import {loadingScreen} from './loading.js'
 import {assets,byId,categories,fields,recipe,hasImpostor} from '../catalog.js'
 import {scenes,sceneById} from '../scenes.js'
+import {sceneAliases} from '../../src/ui/scene-options.js'
 import {creditLabel} from '../scene-credits.js'
 import {renderSceneCredit} from '../../src/ui/scene-credit.js'
 import {icon as I} from './icons.js'
@@ -20,8 +21,10 @@ const storage={
  set(key,val){try{localStorage.setItem('grove.v1.'+key,JSON.stringify(val));return true}catch{return false}}
 }
 const liked=new Set(storage.get('hearts',[]))
-// Consolidate favourites saved before the seasonal views were merged.
-if(liked.delete('shrine-green')){liked.add('shrine');storage.set('hearts',[...liked])}
+for(const [from,to] of sceneAliases)if(liked.delete(from)){
+ liked.add(to)
+ storage.set('hearts',[...liked])
+}
 let mode='scenes',cat='tree',group='',source='',layout=storage.get('view','grid'),sort='default',toastTimer,lastRoute='',cleanup
 const tabs={scenes:['场景集','scenes'],assets:['素材库','grid'],saved:['我的收藏','heart'],glossary:['术语解释','book']}
 const assetUrl=id=>'#asset/'+id,sceneUrl=id=>'#scene/'+id
@@ -180,7 +183,7 @@ function route(path,live){
  current=path||'#scenes'
  const [page,keyId,collection]=current.slice(1).split('/')
  const summerLink=keyId==='shrine-green'
- const slug=summerLink?'shrine':keyId
+ const slug=sceneAliases.get(keyId)??keyId
  closeDialogs()
  if(page==='recorder'){
   if(!lastRoute){lastRoute='#scenes';header();render()}

@@ -181,7 +181,7 @@ for(const [id,name,en,group,seed,source] of [
 ])add('house.'+id,name,en,group,'house',{width:1,tall:1,depth:1,...(id==='farm'?{roofHeight:1}:{}),seed},
  {source:'library/models/hamlet/'+source+'.js'})
 for(const [key,name,en,group,source,defaults,description] of [
- ['lime-wall','石灰白墙','Limewashed Wall','街巷','lime-wall',{tall:1,patina:0,seed:92},'墙角倒了一道窄边，粉刷的墙脚露出零碎的灰褐底色。'],
+ ['lime-wall','石灰白墙','Limewashed Wall','街巷','lime-wall',{tall:1,patina:0,seed:92},'石灰浆竖向宽刷，间或用短笔横扫，墙脚露出灰褐底色。开启雨痕可见碎苔。'],
  ['chestnut-door','栗色木门','Chestnut Door','街巷','lane-fixtures',{tall:1,seed:234},'栗色竖板嵌在石灰门套里，黑铁把手旁能看到细长的木纹。'],
  ['wall-lantern','铁艺壁灯','Wall Lantern','灯具','lane-fixtures',{tall:1,lightPower:1,seed:234},'六棱玻璃罩架在短臂上，入夜时灯光落在墙面和石板上。'],
  ['lane-paving','弯渠石板路','Limestone Lane','铺地','lane-paving',{seed:176},'石板错缝铺开，一行浅色小石顺着弯曲的水槽转过去。']
@@ -199,7 +199,7 @@ for(const [key,name,en,scenes,description,seconds=36,group='轻快纯音乐'] of
  ['wheat-steps','麦田小步','Wheatfield Steps',[],'长笛、尼龙弦吉他与轻快的拨弦'],
  ['shells','拾贝小曲','Seashell Tune',[],'马林巴、单簧管与明亮的钟琴'],
  ['pine-wind','松林晚风','Evening in the Pines',[],'钢琴、中音长笛与温暖的弦乐'],
- ['passage','夏尽枫来','Summer into Scarlet',['jade-alley','vermilion-lane'],'古筝、箫、钢琴与大提琴',24,'国风器乐']
+ ['passage','夏尽枫来','Summer into Scarlet',['jade-alley'],'古筝、箫、钢琴与大提琴',24,'国风器乐']
 ])add('music.'+key,name,en,group,'audio',{},
  {source:'library/music/'+key+'.mp3',author:'Sound',seconds,scenes,description})
 export const assets=all

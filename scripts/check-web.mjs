@@ -48,7 +48,8 @@ try{
  const cards=await page.locator('#entries .hit').evaluateAll(links=>links.map(a=>a.hash.split('/')[1]))
  assert(cards.includes('golden-field')&&!cards.includes('grove'))
  assert(cards.includes('stump-valley')&&existsSync('dist/scenes/stump-valley.html'))
- for(const id of ['hedgerow','coast']){
+ assert.equal(cards.filter(id=>id==='jade-alley').length,1)
+ for(const id of ['hedgerow','coast','vermilion-lane']){
   assert(!cards.includes(id))
   assert(!existsSync('dist/scenes/'+id+'.html'))
   assert(!existsSync('dist/library/thumbs/'+id+'.webp'))

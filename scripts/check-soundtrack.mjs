@@ -32,7 +32,7 @@ try{
  const tracks=JSON.parse(readFileSync('library/manifest.json','utf8')).assets.filter(a=>a.kind==='audio')
  const passage=tracks.find(song=>song.id==='music.passage')
  assert.equal(passage.seconds,24)
- assert.deepEqual(passage.usedBy,['jade-alley','vermilion-lane'])
+ assert.deepEqual(passage.usedBy,['jade-alley'])
  assert.equal(await p.locator('#entries .hit').count(),tracks.length)
  for(const track of tracks){
   await click('#entries [href="#asset/'+track.id+'"]')
@@ -42,7 +42,9 @@ try{
   assert.equal(await audio.evaluate(a=>a.currentSrc),base+track.source)
   if(track.id===passage.id){
    assert(Math.abs(await audio.evaluate(a=>a.duration)-passage.seconds)<.1)
-   assert.equal(await p.locator('#inspect .usage a').count(),2)
+   const link=p.locator('#inspect .usage a')
+   assert.equal(await link.count(),1)
+   assert.equal(await link.getAttribute('href'),'#scene/jade-alley')
   }
   await click('#inspect .close')
   await p.locator('#inspect').waitFor({state:'hidden'})
@@ -128,28 +130,26 @@ try{
  await hit('#playMusic')
  await waitForPlayback()
  assert.deepEqual(await playing(),[passage.id,true,.45])
- // A slow software-rendered switch can outlast this short looping track.
- // Leave headroom for the scene load while checking uninterrupted playback.
+ // Manual travel through the gate must leave the score and its playhead alone.
+ const walkTo=async value=>{
+  await f.locator('#distance').evaluate((bar,v)=>{
+   bar.value=v
+   bar.dispatchEvent(new Event('input'))
+  },value)
+  await f.locator('#distance[aria-valuetext="'+Math.round(value/10)+'%"]').waitFor({state:'attached'})
+  assert.equal(await f.locator('#mode').inputValue(),'jade-alley')
+ }
  await score.evaluate(frame=>{
   const a=frame.grovePlayer.audio
-  a.playbackRate=.25
   a.currentTime=4
   return new Promise(done=>a.addEventListener('seeked',()=>done(),{once:true}))
  })
- const switchLane=async id=>{
-  await f.locator('#mode').selectOption(id,{force:true})
-  await p.locator('#world .grove-loading').waitFor({state:'hidden'})
- }
- await switchLane('vermilion-lane')
+ await walkTo(800)
  assert.deepEqual(await playing(),[passage.id,true,.45])
  assert(await score.evaluate(frame=>frame.grovePlayer.audio.currentTime>=4))
  await hit('#playMusic')
- await score.evaluate(frame=>{frame.grovePlayer.audio.playbackRate=1})
  const stopped=await score.evaluate(frame=>frame.grovePlayer.audio.currentTime)
- assert.equal(await f.locator('#passage span').textContent(),'回到雨巷')
- await hit('#passage')
- await p.locator('#world .grove-loading').waitFor({state:'hidden'})
- assert.equal(await f.locator('#mode').inputValue(),'jade-alley')
+ await walkTo(0)
  assert.deepEqual(await playing(),[passage.id,false,.45])
  assert.equal(await score.evaluate(frame=>frame.grovePlayer.audio.currentTime),stopped)
 

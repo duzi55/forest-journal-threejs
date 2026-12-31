@@ -1,19 +1,19 @@
 import {litter} from './white-litter.js'
-import {MathUtils,Mesh} from 'three'
-import {scene,air} from '../materials/batches.js'
+import {MathUtils} from 'three'
+import {scene} from '../materials/batches.js'
 import {assemble} from '../core/assemble.js'
 import {lanePlan,laneWalls,laneTree,entryTree} from '../../library/scenes.js'
 import {treeForms} from '../../library/models/trees.js'
 import {withFoliage} from '../../library/models/tree-foliage.js'
 import {lanePiece} from '../../library/models/lane.js'
+import {pavingExtension} from '../../library/models/lane-paving.js'
 import {courtYear} from './court-year.js'
 
 const {smoothstep}=MathUtils
-export function whiteBlocked(x,z,y,joined=false){
- if(joined&&z>5.25&&Math.abs(x)>.47)return true
+export function whiteBlocked(x,z,y){
+ if(z>5.25&&Math.abs(x)>.47)return true
  if(y<2.96&&[laneTree,entryTree].some(p=>Math.hypot(x-p.x,z-p.z)<.345))return true
- return laneWalls.some(([a,b,u,v,h],i)=>{
-  if(joined&&i===6)return false
+ return laneWalls.some(([a,b,u,v,h])=>{
   if(y>h+.04)return false
   const dx=u-a,dz=v-b
   const t=MathUtils.clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1)
@@ -32,10 +32,8 @@ export function whiteFraming(cam,t){
 }
 export const whiteTrail=z=>-.336*smoothstep(-z,-4,.1)+.974*smoothstep(-z,.23,3.51)
 const builders={lane:lanePiece,foliage:withFoliage(treeForms)}
-export function whiteCourt(initial='autumn',joined=false){
+export function whiteCourt(initial){
  for(const {id,x,y=0,z,yaw=0,span,params} of lanePlan()){
-  // The back of the alley meets the gatehouse at its threshold.
-  if(joined&&id==='house.lime-wall'&&z===laneWalls[6][1])continue
   const {content,root}=assemble(id,params,builders)
   // The catalogue is centred for orbit inspection. Here use the original
   // foot, mounting plate or face as the model's attachment point.
@@ -44,25 +42,9 @@ export function whiteCourt(initial='autumn',joined=false){
   root.position.set(x,y,z)
   // Close the last seam after the gallery sliders round to 5% steps.
   if(span)root.scale.x=span/6
-  if(id==='house.lane-paving'){
-   const original=content.getObjectByProperty('isMesh',true)
-   const geo=joined?original.geometry.clone():original.geometry
-   if(joined){
-    const a=geo.attributes.position
-    for(let i=0;i<a.count;i++)a.setZ(i,Math.min(-4.16,a.getZ(i)))
-    geo.computeBoundingSphere()
-   }
-   const extension=new Mesh(geo,original.material)
-   extension.userData={...original.userData}
-   if(joined){
-    delete extension.userData.draft
-    delete extension.userData.solidOccluder
-   }
-   extension.position.z=10
-   root.add(extension)
-  }
+  // World z = -11.22. Run 29 mm under the sill and 10 mm under the wall.
+  if(id==='house.lane-paving')root.add(pavingExtension(content.getObjectByProperty('isMesh',true),5.86))
   scene.add(root)
  }
- const seasonPaint=courtYear(initial,{ground:litter()})
- return {seasonPaint,animate(){air.value=0}}
+ return {seasonPaint:courtYear(initial,{ground:litter()})}
 }

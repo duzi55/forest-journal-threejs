@@ -10,7 +10,7 @@ import {renderSceneHTML} from './scene-template.mjs'
 
 const bundle=await build({...options,stdin:testPlayer(`
  import {sampleTake} from '../camera/take.js'
- import {jadeTree,laneTree} from '../../library/scenes.js'
+ import {jadeTree} from '../../library/scenes.js'
 
  const passes=[],submit=renderer.render.bind(renderer)
  let shadowWorld
@@ -103,13 +103,46 @@ const bundle=await build({...options,stdin:testPlayer(`
    expect(!hit(x,y,d),'blocked doorway at '+[x,y,d])
    rays++
   }
+  // Reverse which surface wins equal depth. A second coplanar rectangle
+  // over the gate used to pass all collision and static return checks.
+  const reversed=[]
+  for(const root of houses){
+   const {id}=root.userData.recipe
+   if(!['house.lime-wall','house.courtyard-gate','house.lane-paving'].includes(id))continue
+   root.traverse(o=>{if(o.isGroup||o.isMesh)reversed.push([o,o.renderOrder])})
+  }
+  let orderPixels=0
+  for(const t of [525,609,618,653,688]){
+   let first
+   input('distance',t)
+   const pose=walk.update(0)
+   const rear=t===688
+   if(rear){
+    setFlight(true,pose)
+    flight.eye.rotation.set(0,Math.PI,0)
+    flight.eye.position.z=-14.1
+   }
+   // Check the real draw order while the gate updates its shadow, then
+   // compare the two forced orders against the same cached depth map.
+   const actual=courtFrame()
+   same(actual,courtFrame(),'unstable lighting or geometry on approach '+t)
+   for(const dir of [1,-1]){
+    for(const [i,[o]] of reversed.entries())o.renderOrder=dir*(i+1)
+    const frame=courtFrame()
+    if(dir===1)first=frame
+    else orderPixels+=changed(first,frame)
+   }
+   for(const [o,order] of reversed)o.renderOrder=order
+   if(rear)setFlight(false)
+  }
+  expect(orderPixels<6,'unstable surface order near door '+orderPixels)
   const yard=visit(1000,false)
   expect(shown.position.z< -19&&door()===Math.PI/2,'did not reach the white lane')
   same(half,visit(590,true),'return to partially open gate')
   expect(door()===angle,'wrong return angle')
   visit(0,true)
   expect(door()===0&&hit(.31,1.68)===leaves[1],'gate failed to close')
-  return {rays,halfDegrees:Math.round(angle*180/Math.PI),yard:yard.main}
+  return {rays,orderPixels,halfDegrees:Math.round(angle*180/Math.PI),yard:yard.main}
  }
  const clear=({x,y,z})=>!view.flight.blocked(x,z,y)
  function advance(code,n){
@@ -145,7 +178,7 @@ const bundle=await build({...options,stdin:testPlayer(`
   expect(changed(home,courtFrame())>1000,'walk made no progress')
   input('distance',0)
   same(home,courtFrame(),'walk did not return')
-  const gate=mode==='jade-alley'?gateTrip():null
+  const gate=gateTrip()
   setFlight(true)
   const drag={pointerId:1,clientX:120,clientY:150}
   flight.start(drag)
@@ -158,18 +191,18 @@ const bundle=await build({...options,stdin:testPlayer(`
   flight.eye.rotation.set(0,0,0)
   advance('KeyD',14)
   expect(p.x>tree.x-.7&&p.x<tree.x,'missed the trunk')
-  if(gate)flyThrough(p)
+  flyThrough(p)
   setFlight(false)
   same(home,courtFrame(),'camera moved on return')
   return gate
  }
 
- window.checkCourt=(initial,next)=>{
+ window.checkCourt=()=>{
   paused=true
   input('wind',0)
-  const home=courtFrame(),tree=mode==='jade-alley'?jadeTree:laneTree
+  const home=courtFrame(),tree=jadeTree
   expect(walk.active&&home.shadow&&!$('forestYear').hidden,'missing route, shadow or year control')
-  expect(seasons.querySelector(':checked').value===initial&&seasonPaint.selected===initial,'wrong default')
+  expect(seasons.querySelector(':checked').value==='spring'&&seasonPaint.selected==='spring','wrong default')
   const meshes=[],crowns=[],wood=[],litter=[],release=new Set()
   scene.traverse(o=>{
    if(!o.isMesh)return
@@ -199,7 +232,7 @@ const bundle=await build({...options,stdin:testPlayer(`
   }
 
   const spring=seek(0),summer=seek(1),autumn=seek(2)
-  same(home,initial==='spring'?spring:autumn,'default season pigments')
+  same(home,spring,'default season pigments')
   expect(changed(spring,summer)>100&&changed(summer,autumn)>100,'lost seasonal colour')
   const shadowPixels=changed(autumn,noCrownShadow(crowns))
   expect(shadowPixels>10,'no autumn leaf shadows')
@@ -227,14 +260,14 @@ const bundle=await build({...options,stdin:testPlayer(`
   expect(recorded.shadow&&changed(recorded,winter)<10,'recorder did not reach winter')
   take.restore()
   same(fall,courtFrame(),'recording changed interactive season or lighting')
-  const back=seek(initial==='spring'?0:2)
+  const back=seek(0)
   same(home,back,'lost initial season')
   const gate=walkAndTurn(home,tree)
   for(const x of release)x.addEventListener('dispose',()=>release.delete(x))
-  loadScene(next)
+  loadScene('trees')
   expect(!release.size,'unreleased resources '+release.size)
-  expect(light.lampCount.value===(next==='jade-alley'?2:0),'wrong lantern count after scene change')
-  if(next==='trees')expect($('forestYear').hidden,'stale year control')
+  expect(light.lampCount.value===0,'stale lanterns after scene change')
+  expect($('forestYear').hidden,'stale year control')
   return {main:home.main,shadow:home.shadow,shadowPixels,gate,seasonMs:timing,
    cachedMs:Math.round(cached.ms),memory:JSON.parse(memory)}
  }
@@ -248,12 +281,10 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text().slice(0,1000))})
- await page.setContent(renderSceneHTML({preset:'vermilion-lane'}))
+ await page.setContent(renderSceneHTML({preset:'jade-alley'}))
  await page.evaluate(()=>{window.requestAnimationFrame=()=>1})
  await page.addScriptTag({content:bundle.outputFiles[0].text})
- for(const [id,initial,next] of [['vermilion-lane','autumn','jade-alley'],['jade-alley','spring','trees']]){
-  const report=await page.evaluate(args=>window.checkCourt(...args),[initial,next])
-  assert.deepEqual(errors,[])
-  console.log(id,'270x480 SwiftShader, including readback',report)
- }
+ const report=await page.evaluate(()=>window.checkCourt())
+ assert.deepEqual(errors,[])
+ console.log('jade-alley 270x480, including readback',report)
 }finally{await browser.close()}

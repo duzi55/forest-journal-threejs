@@ -5,7 +5,7 @@ export function soundtrack(){
  const player=window.frameElement?.grovePlayer||scenePlayer(get('score'))
  const {audio}=player,toggle=get('music'),panel=get('tracks'),list=get('songChoices')
  const volume=get('loudness'),play=get('playMusic'),seek=get('seekMusic')
- let manual,pending
+ let pending
  const selected=()=>pending||player.song
  function progress(){
   const song=selected()
@@ -71,18 +71,14 @@ export function soundtrack(){
  audio.ontimeupdate=audio.onloadedmetadata=progress
  function enter(id,silent){
   show(false)
-  // A silent scene can offer a score without loading or playing it. The
-  // two lanes share a selection and playhead, even when paused mid-phrase.
+  // A silent scene can offer a score without loading or playing it.
   const cue=silent&&songs.find(song=>song.scenes.includes(id))
-  if(cue&&cue===manual)return
-  manual=cue
   get('player').classList.toggle('manual',!!cue)
-  const key=cue?cue.scenes[0]:id
-  player.enter(key,silent)
+  player.enter(id,silent)
   pending=null
   if(cue){
    let saved
-   try{saved=JSON.parse(localStorage.getItem('grove.v1.music.'+key))}catch{}
+   try{saved=JSON.parse(localStorage.getItem('grove.v1.music.'+id))}catch{}
    pending=songs.find(song=>song.id===saved?.id)||cue
    audio.volume=Number.isFinite(saved?.volume)?Math.max(0,Math.min(1,saved.volume/100)):.45
   }

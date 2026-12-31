@@ -11,7 +11,7 @@ export function roller(seed){
 
 export const CHALK=0,CLAY=1,OAK=2,ROCK=3,IRON=4,GLASS=5,GREEN=6,SOIL=7,FLAME=8,RIDGE=9,SLATE=10
 let strokes
-function gouache(){
+export function gouache(){
  if(!strokes){
   const size=1024,r=roller(29613)
   const c=document.createElement('canvas');c.width=c.height=size

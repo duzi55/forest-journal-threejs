@@ -1,4 +1,4 @@
-import {sceneOptions} from '../ui/scene-options.js'
+import {sceneOptions,sceneAliases} from '../ui/scene-options.js'
 import {visit,viewed} from '../../library/views.js'
 import {loadingScreen} from '../../library/ui/loading.js'
 
@@ -6,7 +6,8 @@ import {loadingScreen} from '../../library/ui/loading.js'
 // these URLs in parallel reuses the browser's native ES module cache.
 const {shared,scenes}=__SCENE_FILES__
 const params=new URLSearchParams(location.search)
-const preset=params.get('preset')||document.body.dataset.preset
+const requested=params.get('preset')||document.body.dataset.preset
+const preset=sceneAliases.get(requested)??requested
 const initial=Object.hasOwn(scenes,preset)?preset:'forest'
 if(['spring','summer','autumn','winter'].includes(params.get('season')))document.body.dataset.season=params.get('season')
 const resolve=path=>new URL(path,document.baseURI).href

@@ -307,7 +307,6 @@ body:has(#finishLight:not([hidden])) #forestYear,body:has(#weatherPanel:not([hid
  padding:8px 13px 8px 9px;border-radius:22px;font:600 14px var(--serif)
 }
 #passage svg{width:16px;height:16px;fill:currentColor;color:#a74f26}
-#passage.back svg{transform:rotate(180deg)}
 #passage[hidden],body.live-take #passage,body:has(#finishLight:not([hidden])) #passage,
 body:has(#tracks:not([hidden])) #passage{display:none}
 @media(max-width:650px){#passage:not([hidden]){top:max(114px,calc(env(safe-area-inset-top) + 98px))}}

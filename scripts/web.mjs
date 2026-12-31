@@ -126,7 +126,7 @@ export async function buildWeb(){
  // Check actual bundled dependencies for every scene, including indirect imports.
  const sceneOwners={
   'library/models/alley.js':['jade-alley'],'library/models/wet-alley.js':['jade-alley'],
-  'library/models/lane.js':['vermilion-lane','jade-alley'],'library/models/lane-paving.js':['vermilion-lane','jade-alley'],
+  'library/models/lane.js':['jade-alley'],'library/models/lane-paving.js':['jade-alley'],
   'src/environment/coast.js':['coast','golden-field'],
   'src/environment/grain-stands.js':['golden-field'],'src/materials/grain-stand.js':['golden-field'],
   'src/environment/wheat-field.js':['golden-field'],'src/environment/vegetation.js':['hedgerow','golden-field','stump-valley'],
