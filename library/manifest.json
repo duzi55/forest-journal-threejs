@@ -6148,6 +6148,17 @@
         "tree.maple-ink"
       ],
       "note": "沿着弯曲的石槽走到木门前，看红枫的枝影从白墙上移过。",
+      "credit": {
+        "status": "post-verified",
+        "title": "街角花树！",
+        "publisher": "李小果hub",
+        "platform": "小红书 / rednote",
+        "url": "https://xhslink.com/o/27CjDpqoTbO",
+        "noteId": "6b35ddf8000000000a03db4e",
+        "verifiedOn": "2026-12-31",
+        "detail": "来自用户指定原帖的画面参考。已核对公开笔记发布者；原画创作者及授权范围尚待确认。",
+        "permission": "未核实"
+      },
       "page": "scenes/vermilion-lane.html",
       "thumbnail": "library/thumbs/vermilion-lane.webp"
     },
@@ -6174,6 +6185,14 @@
         "plant.sorrel"
       ],
       "note": "从松荫下走到溪边岩台，涉过银蓝浅滩，在风草和层云间仰望巨大的断木。",
+      "credit": {
+        "status": "watermark-verified",
+        "platform": "小红书",
+        "account": "94177799043",
+        "detail": "裂冠巨木、溪谷与旅人构图参考原图右下角账号已核实；原帖、作者昵称及权利人待核实。",
+        "permission": "未核实",
+        "verifiedOn": "2026-12-31"
+      },
       "page": "scenes/stump-valley.html",
       "thumbnail": "library/thumbs/stump-valley.webp"
     },
@@ -6209,6 +6228,14 @@
         "house.barn"
       ],
       "note": "从麦田出发，沿着海边的土径走进红瓦山城。自由漫游或切换到沿途漫步。",
+      "credit": {
+        "status": "watermark-verified",
+        "platform": "小红书",
+        "account": "Yezzzi_",
+        "detail": "麦田、土径、海湾与山城参考原图右下角账号已核实；原帖、作者昵称及权利人待核实。",
+        "permission": "未核实",
+        "verifiedOn": "2026-12-31"
+      },
       "page": "scenes/golden-field.html",
       "thumbnail": "library/thumbs/golden-field.webp"
     },
@@ -6233,6 +6260,11 @@
         "nature.boulder"
       ],
       "note": "在高耸的松杉之间沿径漫步。拖动环顾，滚轮或 W / S 前后移动。",
+      "credit": {
+        "status": "source-pending",
+        "detail": "已复查两张原始巨树林道竖画幅参考图，未发现可读水印；原帖、创作者及授权待核实。",
+        "permission": "未核实"
+      },
       "page": "scenes/giants.html",
       "thumbnail": "library/thumbs/giants.webp"
     },
@@ -6260,6 +6292,11 @@
         "sky.cloud"
       ],
       "note": "从黑松下走到枫树旁，认一认路上的扇形银杏叶。也可以跟随白狼穿过树林。",
+      "credit": {
+        "status": "no-specific-source-recorded",
+        "detail": "采用项目既有树木、草地与光照算法构建林径；未找到对应的独立外部原画记录。",
+        "permission": "不适用（未记录特定外部原画）"
+      },
       "page": "scenes/forest.html",
       "thumbnail": "library/thumbs/forest.webp"
     },
@@ -6281,6 +6318,11 @@
         "sky.cloud"
       ],
       "note": "帐篷旁的篝火、树间的灯串与缓流的溪水。",
+      "credit": {
+        "status": "source-pending",
+        "detail": "用户指定的白底溪畔营地参考；原画作者及授权待核实。",
+        "permission": "未核实"
+      },
       "page": "scenes/camp.html",
       "thumbnail": "library/thumbs/camp.webp"
     },
@@ -6294,6 +6336,11 @@
         "sky.cloud"
       ],
       "note": "旋转观察白桦与青松的枝层、叶色和迎风姿态。",
+      "credit": {
+        "status": "no-specific-source-recorded",
+        "detail": "展示项目程序化白桦与松树形态；方法与素材来源另见视觉参考及素材许可。",
+        "permission": "不适用（未记录特定外部原画）"
+      },
       "page": "scenes/trees.html",
       "thumbnail": "library/thumbs/trees.webp"
     },
@@ -6310,6 +6357,11 @@
         "sky.cloud"
       ],
       "note": "沿溪岸观察草叶、苔石和水面笔触。",
+      "credit": {
+        "status": "no-specific-source-recorded",
+        "detail": "展示项目程序化苔石、草地与溪水；方法与素材来源另见视觉参考及素材许可。",
+        "permission": "不适用（未记录特定外部原画）"
+      },
       "page": "scenes/meadow.html",
       "thumbnail": "library/thumbs/meadow.webp"
     },
@@ -6335,6 +6387,11 @@
         "plant.aster"
       ],
       "note": "立在石阶前，看春花、夏荫、秋枫和冬雪。",
+      "credit": {
+        "status": "source-pending",
+        "detail": "四季山门场景的原始画面来源未完整登记；若参照外部原画，应补作者及许可。",
+        "permission": "未核实"
+      },
       "page": "scenes/shrine.html",
       "thumbnail": "library/thumbs/shrine.webp"
     }

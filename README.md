@@ -15,7 +15,7 @@
 日常[画面反馈](AGENTS.md#画面反馈)直接发一张当前版本的实际渲染图。任务全部完成前不另做 HTML 对照页，完成后按用户明确要求制作。
 
 - **在线体验**：[打开场景集](https://duzi55.github.io/forest-journal-threejs/) · [浏览素材库](https://duzi55.github.io/forest-journal-threejs/#assets/tree)
-- **核心文档**：[架构与演进规划](ARCHITECTURE.md) · [光源与素材接入](LIGHTING.md) · [性能预算与实测](PERFORMANCE.md) · [视觉参考](REFERENCES.md) · [开发协作约定](AGENTS.md)
+- **核心文档**：[架构与演进规划](ARCHITECTURE.md) · [光源与素材接入](LIGHTING.md) · [性能预算与实测](PERFORMANCE.md) · [视觉参考](REFERENCES.md) · [场景出处与原画署名](docs/SCENE_CREDITS.md) · [开发协作约定](AGENTS.md)
 
 ## 项目定位
 
@@ -36,6 +36,8 @@
 巨木溪谷使用[枯木素材](docs/riven-stump.md)、[岩石生成规范与八组实例](docs/valley-rocks.md#新岩石生成规范)与[分树种笔触](presets/风格化的树/README.md)。素材库搜索「[溪谷岩石](https://duzi55.github.io/forest-journal-threejs/#assets/all/溪谷岩石)」可查看青黛岩台和银蓝山溪。用 `npm run test:valley` 检查主场景的接地、步行路线、分级、五向光、动态云影和资源释放。
 
 ## 场景一览
+
+场景目录与实时页面内均提供画面出处提示。已核实的原帖发布者、待核实的原画作者与授权范围统一见 **[场景出处与原画参考](docs/SCENE_CREDITS.md)**。程序化复现与署名不是商业授权；相关素材另按各自许可证管理。
 
 | 场景 | 亮点 | 在线直达 |
 | --- | --- | --- |

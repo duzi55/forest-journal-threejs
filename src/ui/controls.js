@@ -1,3 +1,4 @@
+import {renderSceneCredit} from './scene-credit.js'
 const $=id=>document.getElementById(id)
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max))
 export const rangeFill=e=>e.style.setProperty('--fill',((e.value-e.min)/(e.max-e.min)*100)+'%')
@@ -26,7 +27,8 @@ export function inspectTree(e,camera,identify){
  labelTimer=setTimeout(()=>{label.hidden=true},2900)
 }
 
-export function describeScene(canvas,view,{name,en,id},hint){
+export function describeScene(canvas,view,{name,en,id,credit},hint){
+ renderSceneCredit($('sceneCredit'),credit)
  document.body.classList.toggle('giants',!!view.immersive)
  document.body.classList.toggle('atGate',!!view.gate)
  document.body.classList.toggle('woodland',!!view.woodland)

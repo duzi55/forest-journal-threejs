@@ -299,3 +299,19 @@ body:has(#finishLight:not([hidden])) #forestYear,body:has(#weatherPanel:not([hid
 #rainIcon{color:#4c778a}
 #weatherPanel{max-height:calc(100dvh - 94px);overflow-y:auto}
 @media(max-width:520px){#atmosphere #rainIcon{display:none}}
+
+/* Discreet scene provenance: interface-only, never burned into the render. */
+.scene-credit{position:fixed;z-index:4;top:max(4.6vh,env(safe-area-inset-top),18px);left:50%;transform:translateX(-50%);max-width:min(320px,calc(100vw - 32px));font-size:12px;color:#334d41;text-align:left}
+.scene-credit[hidden]{display:none}
+.scene-credit summary{cursor:pointer;list-style:none;white-space:nowrap;background:#fffef2e8;border:1px solid #526b5128;border-radius:22px;padding:7px 12px;box-shadow:0 1px 8px #172e2714}
+.scene-credit summary:before{content:"↗";display:inline-block;margin-right:7px;color:#99724d}
+.scene-credit summary::-webkit-details-marker{display:none}
+.scene-credit summary:focus-visible,.scene-credit a:focus-visible{outline:2px solid #cf8143;outline-offset:3px}
+.scene-credit[open]{width:min(320px,calc(100vw - 32px))}
+.scene-credit .credit-body{margin-top:6px;padding:12px 15px;background:#fffef8f5;border:1px solid #526b5128;border-radius:14px;box-shadow:0 8px 26px #20382b24;line-height:1.65}
+.scene-credit p{margin:0 0 8px}
+.scene-credit .credit-rights{color:#6c7666;font-size:11px}
+.scene-credit a{display:block;color:#41654b;text-decoration:underline;text-underline-offset:3px;margin:6px 0;overflow-wrap:anywhere}
+body:has(#finishLight:not([hidden])) #sceneCredit,body.live-take #sceneCredit{visibility:hidden}
+@media(max-width:760px){.scene-credit{top:calc(max(16px,env(safe-area-inset-top)) + 104px);font-size:11px}}
+@media(max-height:550px) and (max-width:760px){.scene-credit{top:calc(max(10px,env(safe-area-inset-top)) + 94px)}}

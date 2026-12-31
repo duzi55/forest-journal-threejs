@@ -1,4 +1,5 @@
 import {byId,recipe} from './catalog.js'
+import {sceneCredits} from './scene-credits.js'
 // Planting plan, in world metres. Group related trees around the sides of
 // a winding clearing. The path remains visible through the lower branches.
 const layout=[
@@ -242,7 +243,7 @@ export const scenes=[
  {id:'shrine',name:'四季山门',en:'Four Seasons Gate',
   refs:[...new Set(shrinePlan().map(a=>a.id)),'shrine.paving','plant.fern','plant.tuft','plant.lupine','plant.aster'],
   note:'立在石阶前，看春花、夏荫、秋枫和冬雪。'}
-]
+].map(scene=>({...scene,credit:sceneCredits[scene.id]}))
 export const sceneById=Object.fromEntries(scenes.map(s=>[s.id,s]))
 
 // Only the browser test harness asks for these two fixtures. Keep their
