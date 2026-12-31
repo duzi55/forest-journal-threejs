@@ -5,6 +5,8 @@ import {visit,viewed,captions} from '../views.js'
 import {loadingScreen} from './loading.js'
 import {assets,byId,categories,fields,recipe,hasImpostor} from '../catalog.js'
 import {scenes,sceneById} from '../scenes.js'
+import {creditLabel} from '../scene-credits.js'
+import {renderSceneCredit} from '../../src/ui/scene-credit.js'
 import {icon as I} from './icons.js'
 import {songURL,scenePlayer} from '../music.js'
 import {images,demo} from 'virtual:art'
@@ -82,7 +84,7 @@ function card(a){
  return `<article class="card ${isScene?'landscape':''}">
   <a class="hit" href="${isScene?sceneUrl(a.id):assetUrl(a.id)}">
    <span class="picture${a.kind==='cloudBank'?' cloud-sky':''}"><img loading="lazy" decoding="async" alt="${a.name}" src="${images[a.id]||images.placeholder}" draggable="false">${a.license?'<span class="mark">CC0</span>':newLeaves.has(a.id)?'<span class="mark">原版</span>':''}</span>
-   <span class="caption" data-group="${isScene?'':categories[a.category]+'  /  '+a.group}"><strong>${a.name}${isScene?'<span class="view-count" data-views="scene-'+a.id+'"></span>':''}</strong><small>${a.en}</small>${isScene?'<p>'+a.note+'</p>':''}</span>
+   <span class="caption" data-group="${isScene?'':categories[a.category]+'  /  '+a.group}"><strong>${a.name}${isScene?'<span class="view-count" data-views="scene-'+a.id+'"></span>':''}</strong><small>${a.en}</small>${isScene?'<p>'+a.note+'</p><span class="scene-credit-caption">'+creditLabel(a.credit)+'</span>':''}</span>
   </a>
   ${heart(a.id)}
   ${isScene?`<button class="related" data-cmd="refs:${a.id}">${a.refs.length} 件素材 ${I('right',14)}</button>`:btn('copy:'+a.id,'复制引用 · '+a.id,'copy','ref',17)}
@@ -224,7 +226,8 @@ function route(path,live){
 function related(s){
  inspect.className='references'
  inspect.innerHTML=`<div class="line"><h2>${s.name} · 场景素材</h2>${btn('close','关闭','x')}</div>
- <div class="links">${s.refs.map(k=>`<a href="${assetUrl(k)}"><img src="${images[k]||images.placeholder}" alt=""><span>${byId[k].name}<small>${k}</small></span>${I('right',15)}</a>`).join('')}</div><a class="primary" href="${sceneUrl(s.id)}">进入场景 ${I('arrow',18)}</a>`
+ <details class="scene-credit-info" aria-label="原画参考和出处"></details><div class="links">${s.refs.map(k=>`<a href="${assetUrl(k)}"><img src="${images[k]||images.placeholder}" alt=""><span>${byId[k].name}<small>${k}</small></span>${I('right',15)}</a>`).join('')}</div><a class="primary" href="${sceneUrl(s.id)}">进入场景 ${I('arrow',18)}</a>`
+ renderSceneCredit(inspect.querySelector(".scene-credit-info"),s.credit)
  inspect.showModal()
 }
 function launch(s,summerLink=false,live){

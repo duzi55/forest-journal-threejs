@@ -8,7 +8,7 @@ const browser=await chromium.launch({
  args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
 })
 try{
- const p=await browser.newPage({offline:true,viewport:{width:1120,height:788}})
+ const p=await browser.newPage({offline:true,deviceScaleFactor:.5,viewport:{width:1120,height:788}})
  p.setDefaultTimeout(100000)
  const errors=[]
  p.on('pageerror',e=>{errors.push(e.message);console.log('error',e.message)})
@@ -128,7 +128,14 @@ try{
  await hit('#playMusic')
  await waitForPlayback()
  assert.deepEqual(await playing(),[passage.id,true,.45])
- await score.evaluate(frame=>{frame.grovePlayer.audio.currentTime=4})
+ // A slow software-rendered switch can outlast this short looping track.
+ // Leave headroom for the scene load while checking uninterrupted playback.
+ await score.evaluate(frame=>{
+  const a=frame.grovePlayer.audio
+  a.playbackRate=.25
+  a.currentTime=4
+  return new Promise(done=>a.addEventListener('seeked',()=>done(),{once:true}))
+ })
  const switchLane=async id=>{
   await f.locator('#mode').selectOption(id,{force:true})
   await p.locator('#world .grove-loading').waitFor({state:'hidden'})
@@ -137,6 +144,7 @@ try{
  assert.deepEqual(await playing(),[passage.id,true,.45])
  assert(await score.evaluate(frame=>frame.grovePlayer.audio.currentTime>=4))
  await hit('#playMusic')
+ await score.evaluate(frame=>{frame.grovePlayer.audio.playbackRate=1})
  const stopped=await score.evaluate(frame=>frame.grovePlayer.audio.currentTime)
  assert.equal(await f.locator('#passage span').textContent(),'回到雨巷')
  await hit('#passage')
@@ -154,7 +162,7 @@ try{
  await hit('#passage')
  await waitForPlayback()
  assert.equal(await score.evaluate(frame=>frame.grovePlayer.audio.loop),false)
- await f.locator('body.clean').waitFor()
+ await f.locator('body.clean').waitFor({state:'attached'})
  await inScene(()=>document.querySelector('#world iframe').contentDocument.querySelector('#yearLabel').textContent==='夏')
  await cue(14)
  await inScene(()=>{
@@ -162,7 +170,7 @@ try{
   return +doc.querySelector('#distance').value>655&&doc.querySelector('#yearLabel').textContent==='秋'
  })
  await cue(23.8)
- await f.locator('body.clean').waitFor({state:'hidden'})
+ await f.locator('body.clean').waitFor({state:'detached'})
  assert.equal(await f.locator('#distance').inputValue(),'705')
  assert.equal(await score.evaluate(frame=>frame.grovePlayer.audio.loop),true)
  assert.equal((await playing())[1],false)

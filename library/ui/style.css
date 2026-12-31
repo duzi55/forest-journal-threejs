@@ -543,3 +543,10 @@ nav .record-link:hover{color:white;background:#38684f}
 .growth .seasons .year-play{flex:0 0 auto;padding:0 9px;background:#e0ebda;color:#244d36;font-size:12px}
 .growth[data-turning] .seasons .year-play{background:#315a42;color:white}
 .growth .phases button{white-space:nowrap}
+
+.scene-credit-caption{display:block;margin-top:8px;color:#75816d;font-size:11px;letter-spacing:.035em}
+.scene-credit-info{margin:0 0 18px;padding:10px 13px;background:#faf9f0;border:1px solid var(--line);border-radius:10px;color:#4c6650;font-size:13px}
+.scene-credit-info summary{cursor:pointer}
+.scene-credit-info .credit-body{line-height:1.7}
+.scene-credit-info a{display:block;color:#41654b;text-decoration:underline;text-underline-offset:3px}
+.scene-credit-info .credit-rights{font-size:12px;color:#76816f}
