@@ -263,3 +263,10 @@ ST 编号均指 Gilman 和 Watson 为佛罗里达大学 IFAS 撰写的树木资�
 - [北卡州立大学推广资料](https://plants.ces.ncsu.edu/plants/acer-palmatum/)列出株高约 4.6–7.6 米、冠宽约 3.0–7.6 米，单叶对生，长约 5–13 厘米，掌状 5–9 裂。这些是园艺参考范围，资料未列样本量。植株生长较慢至中等，宜疏荫、土壤均匀湿润且排水良好，干风与强光可能造成焦叶。原画所在地、根域水土和邻株竞争均待核。
 - [佛罗里达大学推广资料 ST023](https://ask.ifas.ufl.edu/publication/ST023/pdf)记有多干、圆形或杯形树冠和下垂枝，庭院栽培可修去低枝供行人通行。巷树的主枝分层探出，细梢留空。干身转折、偏冠与枝下净空按画面推演，无法据此推定树龄或修剪史。此处取橙红秋色，品种间春夏叶色也有差别。幼株分叉时间、当地萌芽落叶日期和衰亡进程沿用素材库的演示假设。
 - 查阅 [EZ-Tree 的子枝挂点](https://github.com/dgreenheck/ez-tree/blob/dcf309bd86bd521083d9c70f01f2de45fdc7c457/src/lib/tree.js#L468-L517)和[叶片挂点](https://github.com/dgreenheck/ez-tree/blob/dcf309bd86bd521083d9c70f01f2de45fdc7c457/src/lib/tree.js#L563-L605)（dcf309b，[MIT](https://github.com/dgreenheck/ez-tree/blob/dcf309bd86bd521083d9c70f01f2de45fdc7c457/LICENSE)）。借鉴沿母枝分段定位侧枝与叶簇的思路，巷树按原画安排主枝方向，保留林间集的叶形和受光。未引入外部代码。
+
+## 青瓦雨巷的春树与苔痕
+
+- 「青瓦雨巷」`jade-alley` 与「枫影白巷」复用 `tree.maple-ink`。前者选疏枝探巷（`courtyard: 2`），后者选倚墙曲干（`courtyard: 1`）。春景原画无法鉴定树种。[中科院植物所](https://ib.cas.cn/2019gb/kepu/yuandi/201310/t20131026_3963121.html)记载鸡爪槭生于低海拔林边或疏林，树皮深灰、小枝细瘦，叶径 7–10 厘米，常有 7 裂。庭院树沿用上节的外展枝和掌裂叶簇，偏冠幅度与疏密取自构图。
+- [南京中山植物园访谈](https://www.jib.ac.cn/article/70/198.html)和 [RHS 季相表](https://www.rhs.org.uk/plants/225/acer-palmatum/details)支持春夏绿叶、秋转黄橙至红、落叶越冬的表现。固定成年枝架，春季嫩叶陆续展开，夏季加深，秋季分批转色离枝，冬季露枝，次春从枝上再萌。各批次时长、色阶和留叶量为演示参数，未拟合当地物候。
+- [扬州何园调查](https://nldxb.njfu.edu.cn/CN/10.12302/j.issn.1000-2006.202603008)在 15 处建筑立面和屋顶边缘记录到 12 种苔藓，暗湿、通风差处生长更旺。[南京 11 座公园的 64 个样地](https://zlxb.zafu.edu.cn/article/doi/10.11833/j.issn.2095-0756.2019.03.008)显示地面苔藓分布与湿度和人为干扰密切相关。由此推演墙脚、瓦缝和少踩踏的石缝间断积苔，路心留出通行带。未确定苔藓种类或覆盖率。
+- 阅读 [ArborGen 的叶片展开与离枝](https://github.com/nifets/ArborGen/blob/f303ef6bb3ad32ceb328d7d201c201669cb91781/tree_gen.py#L439-L475)（f303ef6，[GPL v3](https://github.com/nifets/ArborGen/blob/f303ef6bb3ad32ceb328d7d201c201669cb91781/LICENSE)），借鉴分别控制展叶、叶绿素衰减和延迟脱落的思路。这里复用林间集的枝叶挂点，按种子错开各簇的季相，未引入外部代码。

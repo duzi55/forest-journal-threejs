@@ -50,7 +50,7 @@ export function legacyMatch(source,filename){
  if(matches.length!==1)return
  const {id,name,defaults}=matches[0]
  const data=Object.hasOwn(sceneById,id)?
-  {kind:'scene',id,version:1,season:'autumn',settings:{motion:'still'}}:recipe(id,defaults)
+  {kind:'scene',id,version:1,season:sceneById[id].defaultSeason||'autumn',settings:{motion:'still'}}:recipe(id,defaults)
  return {name,data}
 }
 

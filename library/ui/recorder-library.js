@@ -55,7 +55,7 @@ export function recorderLibrary(dialog,{images,category,query,initialId,recent,r
    if(source)data=await readTakeFile(source,status,choice=>launch(choice.id,null,choice))
    else if(preset)data=preset
    else if(recent?.id===id)data=recent
-   else if(Object.hasOwn(sceneById,id))data={kind:'scene',id,version:1,season:'autumn',settings:{motion:'still'}}
+   else if(Object.hasOwn(sceneById,id))data={kind:'scene',id,version:1,season:sceneById[id].defaultSeason||'autumn',settings:{motion:'still'}}
    else data=recipe(id,byId[id].defaults)
    if(!data||signal.aborted)return
    await previewTake(data,signal,enterScene)

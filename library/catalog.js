@@ -5,7 +5,9 @@ export const categories = {
  tree:'树木', plant:'花草', animal:'动物', nature:'地形与山水', camp:'露营', sky:'天气',shrine:'山门建筑',house:'山城建筑',music:'音乐'
 }
 export const fields = {
- courtyard:['庭院树形',0,1,1,undefined,[{key:'grove',name:'林间直干'},{key:'court',name:'倚墙曲干'}]],
+ patina:['雨痕与苔色',0,1,.05],
+ roofDepth:['瓦坡进深',1,3.5,.1],
+ courtyard:['庭院树形',0,2,1,undefined,[{key:'grove',name:'林间直干'},{key:'court',name:'倚墙曲干'},{key:'alley',name:'疏枝探巷'}]],
  pathStyle:['路径样式',0,trailStyles.length-1,1,undefined,trailStyles.map(({name,key})=>({name,key}))],
  trailWidth:['路宽',.35,3,.05,'m'],leftGrass:['左侧草密度',0,100,1,'%'],rightGrass:['右侧草密度',0,100,1,'%'],
  groundStyle:['地表色板',0,1,1,undefined,[{key:'woodland',name:'林间草坡'},{key:'harvest',name:'金色旷野'}]],
@@ -179,21 +181,27 @@ for(const [id,name,en,group,seed,source] of [
 ])add('house.'+id,name,en,group,'house',{width:1,tall:1,depth:1,...(id==='farm'?{roofHeight:1}:{}),seed},
  {source:'library/models/hamlet/'+source+'.js'})
 for(const [key,name,en,group,source,defaults,description] of [
- ['lime-wall','石灰白墙','Limewashed Wall','街巷','lime-wall',{tall:1,seed:92},'墙角倒了一道窄边，粉刷的墙脚露出零碎的灰褐底色。'],
+ ['lime-wall','石灰白墙','Limewashed Wall','街巷','lime-wall',{tall:1,patina:0,seed:92},'墙角倒了一道窄边，粉刷的墙脚露出零碎的灰褐底色。'],
  ['chestnut-door','栗色木门','Chestnut Door','街巷','lane-fixtures',{tall:1,seed:234},'栗色竖板嵌在石灰门套里，黑铁把手旁能看到细长的木纹。'],
  ['wall-lantern','铁艺壁灯','Wall Lantern','灯具','lane-fixtures',{tall:1,lightPower:1,seed:234},'六棱玻璃罩架在短臂上，入夜时灯光落在墙面和石板上。'],
  ['lane-paving','弯渠石板路','Limestone Lane','铺地','lane-paving',{seed:176},'石板错缝铺开，一行浅色小石顺着弯曲的水槽转过去。']
 ])add('house.'+key,name,en,group,'lane',{width:1,depth:1,...defaults},
  {source:'library/models/'+source+'.js',description})
-for(const [key,name,en,scenes,description] of [
+for(const [key,name,en,group,source,defaults] of [
+ ['tiled-eaves','黛瓦墙檐','Grey Tile Eaves','街巷','court-tiles',{tall:1,roofDepth:1,seed:173}],
+ ['courtyard-gate','乌木院门','Timber Courtyard Gate','街巷','court-gate',{tall:1,seed:123}],
+ ['wet-alley','雨后青石路','Rainwashed Flagstones','铺地','wet-alley',{seed:176}]
+])add('house.'+key,name,en,group,'alley',{width:1,depth:1,...defaults},{source:'library/models/'+source+'.js'})
+for(const [key,name,en,scenes,description,seconds=36,group='轻快纯音乐'] of [
  ['steps','山门小调','Temple Steps',['shrine'],'拨弦、竹笛与轻巧的木拍'],
  ['brook','溪畔晴日','Sunny Brook',['camp','meadow'],'指弹吉他、手鼓与清脆的钟琴'],
  ['leaves','叶间圆舞','Leaf Waltz',['trees','forest'],'钢琴、拨奏弦乐与单簧管'],
  ['wheat-steps','麦田小步','Wheatfield Steps',[],'长笛、尼龙弦吉他与轻快的拨弦'],
  ['shells','拾贝小曲','Seashell Tune',[],'马林巴、单簧管与明亮的钟琴'],
- ['pine-wind','松林晚风','Evening in the Pines',[],'钢琴、中音长笛与温暖的弦乐']
-])add('music.'+key,name,en,'轻快纯音乐','audio',{},
- {source:'library/music/'+key+'.mp3',author:'Sound',seconds:36,scenes,description})
+ ['pine-wind','松林晚风','Evening in the Pines',[],'钢琴、中音长笛与温暖的弦乐'],
+ ['passage','夏尽枫来','Summer into Scarlet',['jade-alley','vermilion-lane'],'古筝、箫、钢琴与大提琴',24,'国风器乐']
+])add('music.'+key,name,en,group,'audio',{},
+ {source:'library/music/'+key+'.mp3',author:'Sound',seconds,scenes,description})
 export const assets=all
 export const byId=Object.fromEntries(all.map(a=>[a.id,a]))
 // New tree presets and hedge recipes opt in through their existing builder.

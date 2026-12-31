@@ -7,6 +7,7 @@ import {bindInput} from '../ui/input.js'
 import {freeCamera} from '../camera/free-camera.js'
 import {plans} from '../scenes/registry.js'
 import {localLights} from '../lighting/local-lights.js'
+import {passageControls} from '../ui/passage-controls.js'
 import {soundtrack} from '../ui/soundtrack.js'
 import {sceneById} from '../../library/scenes.js'
 import {clearScene} from './resources.js'
@@ -93,7 +94,16 @@ yearPlay.onclick=()=>{
  }
  seasonPaint?.toggle?.();yearControls();request()
 }
-const selectMusic=soundtrack()
+const music=soundtrack()
+const passage=passageControls({
+ canvas,music,photo,
+ prepare(){
+  if(flight.active)setFlight(false)
+  if(paused)$('pause').click()
+  cancelGesture()
+  return {walk,seasonPaint}
+ }
+})
 function photo(on){
  flight.stop()
  day.close()
@@ -103,10 +113,9 @@ function photo(on){
  request()
 }
 $('hideUI').onclick=()=>photo(true)
-let seasonPaint
+let seasonPaint,hasOpened=false
 let startTake=window.frameElement?.groveStart
 const startSeason=startTake?.season||document.body.dataset.season
-for(const choice of seasons.querySelectorAll('input'))if(choice.value===startSeason)choice.checked=true
 seasons.onchange=e=>{
  if(paused&&seasonPaint?.seek)$('pause').click()
  seasonPaint?.apply(e.target.value,!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -134,7 +143,8 @@ export function loadScene(value,plan=plans[value]){
  if(walk.active)tour(false)
  if(macro)setMacro(false)
  mode=value
- selectMusic(mode,sceneById[mode].silent)
+ passage.enter(mode)
+ music.enter(mode,sceneById[mode].silent)
  view=plan.view??{}
  atGate=!!view.gate
  frameGate(atGate)
@@ -148,6 +158,9 @@ export function loadScene(value,plan=plans[value]){
   identify=plan.identify
  }
  if(plan.pathCamera)walk=plan.pathCamera(request,camera)
+ const season=(!hasOpened&&startSeason)||sceneById[value].defaultSeason
+ hasOpened=true
+ if(season)for(const input of seasons.querySelectorAll('input'))input.checked=input.value===season
  const built=plan.build(seasons.querySelector(':checked').value,request)
  const {brush}=built
  farSky=built.sky
@@ -232,6 +245,7 @@ function drawScene(now){
  const delta=max(0,(now-last)/1000),dt=min(.15,delta);last=now
  if(!paused)elapsed+=min(.22,delta)
  clock.value=elapsed
+ passage.tick()
  const changingSeason=seasonPaint?.tick(now,paused)
  yearControls()
  day.tick(paused?0:dt)

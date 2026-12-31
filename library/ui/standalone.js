@@ -78,7 +78,7 @@ async function show(data){
   openRecorder(player.capture(),{
    title:(isScene?sceneById:byId)[data.id].name,asset:data,settings:data.settings,
    choices:[
-    ...scenes.map(({id,name})=>({kind:'scene',id,name,version:1,season:'autumn'})),
+    ...scenes.map(({id,name,defaultSeason})=>({kind:'scene',id,name,version:1,season:defaultSeason||'autumn'})),
     ...assets.filter(a=>a.kind!=='audio').map(({id,name,version})=>({id,name,version,params:{}}))
    ],
    enterScene:isScene&&window.frameElement?.groveLive,

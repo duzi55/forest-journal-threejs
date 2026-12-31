@@ -1,6 +1,12 @@
 // Construction and weathering describe the objects depicted in the gallery.
 const processGuide=(intro,title,...stages)=>({intro,title,stages})
 export const objectGuides={
+ 'house.tiled-eaves':processGuide('青灰色筒瓦压住板瓦的接缝，水滴顺着两面瓦坡落到墙外。','铺瓦过程',
+  ['筑檐','用窄砖在墙头挑出檐口。'],['合瓦','仰铺板瓦，再覆一行筒瓦，瓦当朝外。'],['收脊','在两坡交接处压上脊瓦，封住接缝。']),
+ 'house.courtyard-gate':processGuide('两级石阶接着深色木门，一小段瓦檐护住门枋。','营造过程',
+  ['安阶','铺两层错开的青石，留出落脚处。'],['立门','在门框中合上两扇竖板木门。'],['出檐','挑出木枋，覆上两坡黛瓦。']),
+ 'house.wet-alley':processGuide('雨水还留在石板的浅洼里，墙脚的苔色沿板缝向路心伸出。','铺设过程',
+  ['整基','留出两侧墙根与树穴。'],['排板','顺巷横铺大小不一的青石，错开纵缝。'],['养护','让水从板缝慢慢渗下，保留脚边湿润的青苔。']),
  'house.lime-wall':processGuide('石灰面反着天光，墙脚的斑驳处露出灰浆和旧石。','粉刷过程',
   ['砌墙','把石块分层砌起，墙角的石块交替咬合。'],['找平','用灰浆填缝，收好转角。'],['刷白','薄刷几遍石灰浆。经年雨水溅到墙脚，留下深浅不一的痕迹。']),
  'house.chestnut-door':processGuide('窄门上方的石楣稍稍探出，两边浅色的门框衬着深色木纹。','安装过程',
@@ -102,5 +108,6 @@ export const musicNotes={
  'music.leaves':'适合在林间缓步漫游，听着圆舞曲看树影掠过小径。',
  'music.wheat-steps':'适合沿着田埂散步，跟着轻快的节拍看麦穗起伏。',
  'music.shells':'适合海岸漫步，清脆的钟琴让人想起潮水退去后露出的贝壳。',
- 'music.pine-wind':'适合傍晚停在林边，伴着柔和的弦乐看天色慢慢暗下来。'
+ 'music.pine-wind':'适合傍晚停在林边，伴着柔和的弦乐看天色慢慢暗下来。',
+ 'music.passage':'沿着雨后的青石路走进白巷，听一段从夏末到枫红的器乐小品。'
 }

@@ -246,7 +246,7 @@ function launch(s,summerLink=false,live){
  cleanup=()=>{
   const doc=frame.contentDocument
   const id=doc?.getElementById('mode')?.value||s.id
-  const season=doc?.querySelector('#seasons :checked')?.value||(summerLink?'summer':'autumn')
+  const season=doc?.querySelector('#seasons :checked')?.value||(summerLink?'summer':sceneById[id]?.defaultSeason||'autumn')
   recentTake={kind:'scene',id,version:1,season,settings:{motion:'still'}}
   player.dispose()
  }

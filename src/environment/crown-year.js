@@ -1,8 +1,8 @@
 import {InstancedBufferAttribute,Vector3} from 'three'
-import {fallPaint} from './species.js'
-import {paletteRow} from '../../lighting/light.js'
-import {palette} from '../../materials/batches.js'
-import {spring,summer,bronze,petal,evergreenTree,oldOakLeaf} from '../../../library/growth/phenology.js'
+import * as T from 'three'
+import {paletteRow} from '../lighting/light.js'
+import {palette} from '../materials/batches.js'
+import {spring,summer,bronze,petal,evergreenTree,oldOakLeaf} from '../../library/growth/phenology.js'
 
 const fern=palette('193430 264837 37613a 527e3e 789949 9eb75b c2d577 e2eaa6')
 const lime=palette('203b33 34563a 527e40 79a245 a9c359 c6d574 dde594 f7efbc')
@@ -72,7 +72,7 @@ function dyeCycle(){
 
 // Attach one immutable attribute to the existing batch. Colour and depth
 // sample exactly the same opening and shedding function on every view.
-export function crownYear(crown,grove,floorY){
+export function crownYear(crown,grove,floorY,fallPaint,springLeaf=spring){
  const {anchor,leafNormal,shape,ink}=crown.geometry.attributes
  const flush=new InstancedBufferAttribute(new Float32Array(anchor.count*4),4)
  const year={value:new Vector3(2,2,1)},fallers=[],seeds=[]
@@ -80,7 +80,7 @@ export function crownYear(crown,grove,floorY){
   key,foot:floorY(x,z),h,delay:rank(owner)*.025,
   keep:evergreenTree(key),autumn:paletteRow(fallPaint[key]),
   summer:paletteRow(['cherry','maple'].includes(key)?cool:['larch','ginkgo','birch'].includes(key)?fern:summer),
-  spring:paletteRow(['ginkgo','birch'].includes(key)?lime:spring)
+  spring:paletteRow(['ginkgo','birch'].includes(key)?lime:springLeaf)
  }))
  const blossom=paletteRow(petal)
  for(let i=0;i<anchor.count;i++){
@@ -120,4 +120,43 @@ export function crownYear(crown,grove,floorY){
   material.vertexShader=shader
  }
  return {fallers,seeds,set(a,b,t){year.value.set(number[a],number[b],t)}}
+}
+
+// Use the same species, tile and resting pose as the coloured pass. Only
+// the sun's view determines which gaps between sprays reach the ground.
+export function canopyDepth(atlas){
+ return new T.ShaderMaterial({
+  colorWrite:false,
+  uniforms:{brush:{value:atlas},grid:{value:new T.Vector2(...(atlas.userData.grid||[4,4]))}},
+  vertexShader:`
+   uniform vec2 grid;
+   attribute vec3 anchor;
+   attribute vec4 shape,direction,leafNormal;
+   varying vec2 coord;
+   void main(){
+    coord=(vec2(mod(shape.w,grid.x),floor(shape.w/grid.x))+uv)/grid;
+    vec4 p=modelViewMatrix*vec4(anchor,1.);
+    vec2 span=shape.xy*vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));
+    float a=shape.z;
+    if(direction.w>.5){
+     vec2 d=(mat3(modelViewMatrix)*direction.xyz).xy/length(modelMatrix[0].xyz);
+     span.x*=.65+.35*length(d);
+     if(dot(d,d)>1.e-8)a+=atan(d.y,d.x);
+    }
+    vec2 offset=mat2(cos(a),sin(a),-sin(a),cos(a))*(position.xy*span);
+    // Foreshorten along the projected normal by .18 + .82*abs(n.z).
+    // A spray contains several leaves and retains some thickness at
+    // grazing incidence. This form is also well-defined when n.xy is 0.
+    vec3 n=normalize(normalMatrix*leafNormal.xyz);
+    p.xy+=offset-.82*n.xy*dot(n.xy,offset)/(1.+abs(n.z));
+    gl_Position=projectionMatrix*p;
+   }`,
+  fragmentShader:`
+   uniform sampler2D brush;
+   varying vec2 coord;
+   void main(){
+    if(texture2D(brush,coord).a<.45)discard;
+    gl_FragColor=vec4(1.);
+   }`
+ })
 }

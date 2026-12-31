@@ -1,5 +1,6 @@
 // A pruned habit of the maple study. Internodes are in metres for a 4.52 m
 // tree. The accepting bough owns the fork position, even after resizing.
+import {alleyMaple} from './alley-maple.js'
 import {V,r,TAU,tri,woodTone} from '../../src/materials/batches.js'
 import {wood,barks} from './trees.js'
 
@@ -30,7 +31,7 @@ function fissures(rings,thickness){
   }
  }
 }
-export function courtyardMaple(foot,{height,radius,density},stamp){
+export function courtyardMaple(foot,{height,radius,density,courtyard},stamp){
  const h=height/4.52,w=radius/2.22,k=Math.min(h,w)
  const point=([x,y,z])=>foot.clone().add(V(x*w,y*h,z*w))
  function branch(root,thickness,...nodes){
@@ -54,6 +55,7 @@ export function courtyardMaple(foot,{height,radius,density},stamp){
   if(thickness>.034)fissures(rings,thickness)
   return path.map(([p])=>p)
  }
+ if(courtyard===2)return alleyMaple(branch,spray,twig)
  const t=branch(null,.13,[0,-.035,0,.18],[.035,.123,.008,.137],[.087,.41,.02,.112],
   [.146,.68,.052,.113],[.229,.931,.071,.099],[.252,1.18,.102,.092],[.19,1.35,.09,.083],
   [.118,1.61,.053,.081],[.135,1.76,.049,.07],[.209,2.013,.085,.064],
@@ -84,13 +86,18 @@ export function courtyardMaple(foot,{height,radius,density},stamp){
   const mid=start.clone().lerp(q,.55).add(V(r(-.072,.072)*k,.073*h,r(-.04,.04)*k))
   wood([[...start,.012*k],[...mid,.007*k],[...q,.0035*k]],false,5,.075,bark)
   const count=Math.round(11+width*29)
+  // Space smaller branchlets along one shoot, instead of radiating all
+  // the winter twigs from a single point.
+  const forks=courtyard===2?[mid.clone().lerp(q,.27),mid.clone().lerp(q,.68),q]:null
   for(let j=0;j<count;j++){
    const a=2.4*j+r(-.46,.46),f=r(.15,1.05)
    const x=f*Math.cos(a),z=f*Math.sin(a),y=r(-.55,.68)+x*tilt
    const dir=V(x,y,z).normalize()
-   const tip=q.clone().addScaledVector(V(x,y*.78,z*.84),size)
-   const elbow=q.clone().lerp(tip,.54).addScaledVector(V(r(-.1,.1),r(.018,.18),r(-.08,.08)),size)
-   wood([[...q,.0048*k],[...elbow,.0031*k],[...tip,.0011*k]],false,3,.055,bark)
+   const base=forks?forks[j%3]:q
+   const tip=q.clone().addScaledVector(V(x,(forks?.72:.78)*y,z*.84),size)
+   if(forks)tip.lerp(base,.08).addScaledVector(dir,.11*size)
+   const elbow=base.clone().lerp(tip,.54).addScaledVector(V(r(-.1,.1),r(.018,.18),r(-.08,.08)),size)
+   wood([[...base,(forks?.003:.0048)*k],[...elbow,.0031*k],[...tip,.0011*k]],false,3,.055,bark)
    const tone=r(-.09,.1)+bias,s=Math.min(size*.47,k*.098)*r(.74,1.15)
    const pairs=Math.round(density*r(4,8))
    for(let n=0;n<pairs;n++){

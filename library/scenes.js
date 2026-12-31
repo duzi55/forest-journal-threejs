@@ -219,8 +219,31 @@ export function lanePlan(){
   {id:'house.lane-paving',x:0,z:0},laneTree,entryTree
  ]
 }
+export const jadeTree={id:'tree.maple-ink',x:.91,z:0,params:{courtyard:2,height:6.71,radius:1.99,density:.65,seed:691}}
+export function jadePlan(){
+ // A neighbouring tree reaches across the entrance and breaks up
+ // both the light on the wet paving and the shadow on the left wall.
+ const neighbour={id:jadeTree.id,x:1.88,z:6.54,yaw:.7,params:{height:8.25,radius:2.64,density:.45,seed:215}}
+ const plan=[jadeTree,neighbour,{id:'house.wet-alley',x:0,z:0},{id:'house.courtyard-gate',x:0,z:-10.99}]
+ function wall(x,z,yaw,h,span,y=0,roofDepth=1,slope=0){
+  const pos={x,y,z,yaw,span,slope}
+  plan.push({...pos,id:'house.lime-wall',height:h,params:{seed:842+plan.length,patina:1}},
+   {...pos,y:y+h,id:'house.tiled-eaves',params:{seed:953+plan.length,roofDepth}})
+ }
+ for(const side of [-1,1]){
+  wall(side*1.4,-1,-side*Math.PI/2,3.67,20)
+ }
+ wall(0,-11,0,4.12,3.22)
+ wall(0,8.96,Math.PI,3.96,3.22)
+ wall(0,-13.2,0,9.38,15,0,3.5)
+ wall(-3.15,-12.7,0,8.07,6,0,1,-.42)
+ return plan
+}
 export const scenes=[
- {id:'vermilion-lane',name:'枫影白巷',en:'The Vermilion Lane',silent:true,
+ {id:'jade-alley',name:'青瓦雨巷',en:'Rain in the Courtyard',silent:true,defaultSeason:'spring',
+  refs:[...new Set([...jadePlan(),...lanePlan()].map(a=>a.id))],
+  note:'沿雨后石板穿过院门，走进枫影白巷。点「夏尽枫来」，随乐从盛夏走到秋天。'},
+ {id:'vermilion-lane',name:'枫影白巷',en:'The Vermilion Lane',silent:true,defaultSeason:'autumn',
   refs:[...new Set(lanePlan().map(a=>a.id))],
   note:'沿着弯曲的石槽走到木门前，看红枫的枝影从白墙上移过。'},
  {id:'stump-valley',name:'巨木溪谷',en:'Valley of Fallen Giants',silent:true,startupTrees:true,

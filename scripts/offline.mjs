@@ -62,7 +62,7 @@ if(requested.length){
  for(const id of requested){
   const scene=manifest.scenes.find(s=>s.id===id)
   if(!scene)throw Error('未知场景 '+id)
-  const take={kind:'scene',id,version:1,season:'autumn',settings:{motion:'still'}}
+  const take={kind:'scene',id,version:1,season:scene.defaultSeason||'autumn',settings:{motion:'still'}}
   const marker='<script id="groveTake" type="application/json">'+JSON.stringify(take)+'</script>'
   writeFileSync(`${outDir}/scenes/${id}.html`,standalone.replace('<body>',()=>`<body data-preset="${id}">`+marker))
   console.log('离线场景已生成',`${outDir}/scenes/${id}.html`)

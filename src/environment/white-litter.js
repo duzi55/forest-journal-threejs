@@ -1,7 +1,7 @@
-import {renderMarks,autumn} from '../../materials/brush.js'
-import {r,resetSeed,TAU,palette,V,tri,litSolids} from '../../materials/batches.js'
-import {leafBrush} from '../../../library/models/leaf-brushes.js'
-import {laneTree,laneWalls,entryTree} from '../../../library/scenes.js'
+import {renderMarks,autumn} from '../materials/brush.js'
+import {r,resetSeed,TAU,palette,V,tri,litSolids} from '../materials/batches.js'
+import {leafBrush} from '../../library/models/leaf-brushes.js'
+import {laneTree,laneWalls,entryTree} from '../../library/scenes.js'
 
 const soil=palette('1a1619 473329 644734 84634c 806953')
 
@@ -39,5 +39,5 @@ export function litter(){
   }
  }
  for(let j=0;j<692;j++)leaf(r(-2.38,2.73),r(-4.52,2.51))
- renderMarks(offset,tints,angles,shape,leafBrush('maple'))
+ return renderMarks(offset,tints,angles,shape,leafBrush('maple'))
 }

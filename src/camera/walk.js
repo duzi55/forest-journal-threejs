@@ -46,9 +46,11 @@ export function routeCamera(request,overview,trail,floorY,metresPerUnit=1,profil
   button.querySelector('path').setAttribute('d',playing?'M8 5v14M16 5v14':progress>=1?'M4 11a8 8 0 1 1 2 7M4 4v7h7':'M7 4l12 8-12 8z')
   request()
  }
- function seek(value){
+ function seek(value,pose){
+  if(pose){angle=goalAngle=pose.yaw;pitch=goalPitch=pose.pitch}
   entry=1
-  progress=T.MathUtils.clamp(value,0,1);play(false)
+  progress=T.MathUtils.clamp(value,0,1)
+  if(playing||!pose)play(false)
  }
  function look(dx,dy){
   goalAngle+=dx
@@ -97,8 +99,8 @@ export function routeCamera(request,overview,trail,floorY,metresPerUnit=1,profil
    const shift=profile.shift?.(aspect,progress)??T.MathUtils.clamp(.29-.14*aspect,.075,.21)
    cam.setViewOffset(innerWidth,innerHeight,0,-innerHeight*shift,innerWidth,innerHeight)
   }
-  const tilt=profile.pitch?.(progress,aspect)??(immersive?-.10*T.MathUtils.smoothstep(progress,0,.29):-.102)
-  cam.rotation.set(pitch+tilt,angle-(profile.heading?.(progress,heading)??heading),0,'YXZ')
+  const tilt=profile.pitch?.(progress,aspect,z)??(immersive?-.10*T.MathUtils.smoothstep(progress,0,.29):-.102)
+  cam.rotation.set(pitch+tilt,angle-(profile.heading?.(progress,heading,z)??heading),0,'YXZ')
   profile.frame?.(cam,progress,angle,pitch,offset=>point(progress+offset/length))
   // Match the overview scale and orbit centre at take-off, then lower the
   // eye to the trail as the field of view opens up. No background plate.
@@ -124,6 +126,6 @@ export function routeCamera(request,overview,trail,floorY,metresPerUnit=1,profil
  bar.oninput=()=>seek(+bar.value/1000)
  button.onclick=toggle
  $('centerWalk').onclick=reset
- return {open,update,toggle,look,reset,step:dt=>seek(progress+dt),get active(){return active},
+ return {open,update,toggle,look,reset,seek,get progress(){return progress},step:dt=>seek(progress+dt),get active(){return active},
   get moving(){return playing||Math.abs(goalAngle-angle)+Math.abs(goalPitch-pitch)>.0001}}
 }

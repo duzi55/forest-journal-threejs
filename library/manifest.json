@@ -19,10 +19,22 @@
     "music": "音乐"
   },
   "parameters": {
+    "patina": {
+      "label": "雨痕与苔色",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "roofDepth": {
+      "label": "瓦坡进深",
+      "min": 1,
+      "max": 3.5,
+      "step": 0.1
+    },
     "courtyard": {
       "label": "庭院树形",
       "min": 0,
-      "max": 1,
+      "max": 2,
       "step": 1,
       "choices": [
         {
@@ -32,6 +44,10 @@
         {
           "key": "court",
           "name": "倚墙曲干"
+        },
+        {
+          "key": "alley",
+          "name": "疏枝探巷"
         }
       ]
     },
@@ -434,13 +450,13 @@
         "middle": "library/thumbs/middle/tree.redwood.webp",
         "far": "library/thumbs/far/tree.redwood.webp"
       },
-      "thumbnailRevision": "effaa92d078c8af5",
+      "thumbnailRevision": "87672a33bfaf3fa5",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "35ec1024cdac6440"
+        "revision": "e70db1a9b179006f"
       },
       "usedBy": [
         "giants"
@@ -499,13 +515,13 @@
         "middle": "library/thumbs/middle/tree.sun-pine.webp",
         "far": "library/thumbs/far/tree.sun-pine.webp"
       },
-      "thumbnailRevision": "f60f869f2c9f3ddb",
+      "thumbnailRevision": "af97a02221069771",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "ce48be73a1ef4eec"
+        "revision": "1ca1e1f5986c7873"
       },
       "usedBy": [
         "giants"
@@ -564,13 +580,13 @@
         "middle": "library/thumbs/middle/tree.mist-fir.webp",
         "far": "library/thumbs/far/tree.mist-fir.webp"
       },
-      "thumbnailRevision": "35dfab74fd376610",
+      "thumbnailRevision": "1ece4ddc7de6b826",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "6fdb3eb41b6a6227"
+        "revision": "db45563523431bc4"
       },
       "usedBy": [
         "giants"
@@ -628,13 +644,13 @@
         "middle": "library/thumbs/middle/tree.pine.webp",
         "far": "library/thumbs/far/tree.pine.webp"
       },
-      "thumbnailRevision": "dbbf4df61df0568c",
+      "thumbnailRevision": "9a4697c671589157",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "4f599da181cbc284"
+        "revision": "9b248f801947631b"
       },
       "usedBy": [
         "camp",
@@ -694,13 +710,13 @@
         "middle": "library/thumbs/middle/tree.silver-birch.webp",
         "far": "library/thumbs/far/tree.silver-birch.webp"
       },
-      "thumbnailRevision": "a5d41ce68f41c76e",
+      "thumbnailRevision": "7a52f1f481d612a4",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "4e560a1028efe247"
+        "revision": "6aedc986708bb009"
       },
       "usedBy": [
         "camp",
@@ -761,13 +777,13 @@
         "middle": "library/thumbs/middle/tree.ginkgo.webp",
         "far": "library/thumbs/far/tree.ginkgo.webp"
       },
-      "thumbnailRevision": "bab3763c853d7531",
+      "thumbnailRevision": "8ed1d7bcf15d634a",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "3a83e3676aaea811"
+        "revision": "2c0fc86ea8c4de78"
       },
       "usedBy": []
     },
@@ -824,13 +840,13 @@
         "middle": "library/thumbs/middle/tree.spruce.webp",
         "far": "library/thumbs/far/tree.spruce.webp"
       },
-      "thumbnailRevision": "d298b00d0d621a27",
+      "thumbnailRevision": "0af166ac6b13f458",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "1b3d3275db9df10a"
+        "revision": "4f7ba3054b9faa49"
       },
       "usedBy": [
         "giants"
@@ -889,13 +905,13 @@
         "middle": "library/thumbs/middle/tree.maple.webp",
         "far": "library/thumbs/far/tree.maple.webp"
       },
-      "thumbnailRevision": "321ac1c65d51097a",
+      "thumbnailRevision": "2565aaf3690f9bab",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "d9faf0671bec3200"
+        "revision": "416c39d4a2ce0ecd"
       },
       "usedBy": [
         "shrine"
@@ -954,13 +970,13 @@
         "middle": "library/thumbs/middle/tree.blue-spruce.webp",
         "far": "library/thumbs/far/tree.blue-spruce.webp"
       },
-      "thumbnailRevision": "62507871d2c3766c",
+      "thumbnailRevision": "4096a56937ec5b97",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "67e0ca72349d6c18"
+        "revision": "63c37c4f725b504a"
       },
       "usedBy": [
         "giants"
@@ -1019,13 +1035,13 @@
         "middle": "library/thumbs/middle/tree.cherry.webp",
         "far": "library/thumbs/far/tree.cherry.webp"
       },
-      "thumbnailRevision": "81bdd5958fe0eeed",
+      "thumbnailRevision": "e5f2186251598691",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "3fdf1e32374ffec0"
+        "revision": "17d8b10650c01cdb"
       },
       "usedBy": []
     },
@@ -1083,13 +1099,13 @@
         "middle": "library/thumbs/middle/tree.apple.webp",
         "far": "library/thumbs/far/tree.apple.webp"
       },
-      "thumbnailRevision": "1ca7820e3c07f9a7",
+      "thumbnailRevision": "aa9d64208ddaef88",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "93dd20a029a42dbe"
+        "revision": "d56ba64a7d561228"
       },
       "usedBy": [
         "golden-field"
@@ -1148,13 +1164,13 @@
         "middle": "library/thumbs/middle/tree.oak.webp",
         "far": "library/thumbs/far/tree.oak.webp"
       },
-      "thumbnailRevision": "826daf5277558780",
+      "thumbnailRevision": "94cb9f2f7aaf4d15",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "d3f1e4c5c9e7efc8"
+        "revision": "f4fc9c951599496d"
       },
       "usedBy": [
         "golden-field"
@@ -1217,13 +1233,13 @@
         "middle": "library/thumbs/middle/tree.honey-crown.webp",
         "far": "library/thumbs/far/tree.honey-crown.webp"
       },
-      "thumbnailRevision": "a1e9165823f83627",
+      "thumbnailRevision": "f287963a6002a6e0",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "5d6079a7cf1f72c3"
+        "revision": "dc0df0b5b530ec76"
       },
       "usedBy": []
     },
@@ -1280,13 +1296,13 @@
         "middle": "library/thumbs/middle/tree.fir.webp",
         "far": "library/thumbs/far/tree.fir.webp"
       },
-      "thumbnailRevision": "d19eb24025bd8d25",
+      "thumbnailRevision": "828a279453b9715c",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "7ec36097aa6b0d47"
+        "revision": "23727e5e8e5359b8"
       },
       "usedBy": [
         "giants"
@@ -1345,13 +1361,13 @@
         "middle": "library/thumbs/middle/tree.birch.webp",
         "far": "library/thumbs/far/tree.birch.webp"
       },
-      "thumbnailRevision": "da11943882a18d13",
+      "thumbnailRevision": "5165cbe17f5d913a",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "85bb7a5597283c2c"
+        "revision": "a854fda1d1f02cd7"
       },
       "usedBy": []
     },
@@ -1408,13 +1424,13 @@
         "middle": "library/thumbs/middle/tree.larch.webp",
         "far": "library/thumbs/far/tree.larch.webp"
       },
-      "thumbnailRevision": "36be6b1403c587d8",
+      "thumbnailRevision": "020275e4c0cb6e2f",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "ecd48a90c66673a6"
+        "revision": "1111e38b71e33bda"
       },
       "usedBy": []
     },
@@ -1471,13 +1487,13 @@
         "middle": "library/thumbs/middle/tree.juniper.webp",
         "far": "library/thumbs/far/tree.juniper.webp"
       },
-      "thumbnailRevision": "94020f659d094925",
+      "thumbnailRevision": "f00a10f31204324b",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "68de5fdbf0ea8daa"
+        "revision": "12e6490574be952c"
       },
       "usedBy": [
         "golden-field"
@@ -1536,13 +1552,13 @@
         "middle": "library/thumbs/middle/tree.black-pine.webp",
         "far": "library/thumbs/far/tree.black-pine.webp"
       },
-      "thumbnailRevision": "381523472e3e11d7",
+      "thumbnailRevision": "f9a16c3b3c15779b",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "ff5481651c4a0fba"
+        "revision": "c55100c32f8c0240"
       },
       "usedBy": []
     },
@@ -3951,13 +3967,13 @@
         "middle": "library/thumbs/middle/tree.longleaf.webp",
         "far": "library/thumbs/far/tree.longleaf.webp"
       },
-      "thumbnailRevision": "ec72203783b156f3",
+      "thumbnailRevision": "ceed18b66560100c",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "593ea61b8f8fe8ea"
+        "revision": "f3fe374db54f9ddf"
       },
       "usedBy": [
         "shrine"
@@ -4020,13 +4036,13 @@
         "middle": "library/thumbs/middle/tree.windswept-pine.webp",
         "far": "library/thumbs/far/tree.windswept-pine.webp"
       },
-      "thumbnailRevision": "f67e1a01ae32c62b",
+      "thumbnailRevision": "b053faddb394c92d",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "154d892a67f20cc6"
+        "revision": "35713ee1e94554d4"
       },
       "usedBy": [
         "stump-valley"
@@ -4090,15 +4106,16 @@
         "middle": "library/thumbs/middle/tree.maple-ink.webp",
         "far": "library/thumbs/far/tree.maple-ink.webp"
       },
-      "thumbnailRevision": "370a9b5b93f8138c",
+      "thumbnailRevision": "8d3546caf3467713",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "0c529a7e604e425e"
+        "revision": "55567809188079c3"
       },
       "usedBy": [
+        "jade-alley",
         "vermilion-lane",
         "forest"
       ]
@@ -4160,13 +4177,13 @@
         "middle": "library/thumbs/middle/tree.ginkgo-ink.webp",
         "far": "library/thumbs/far/tree.ginkgo-ink.webp"
       },
-      "thumbnailRevision": "d63c4a40572635f6",
+      "thumbnailRevision": "c8fee8a0bf75e127",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "f4474f3ebefa2b68"
+        "revision": "853d48e7c8f8708c"
       },
       "usedBy": [
         "forest"
@@ -4229,13 +4246,13 @@
         "middle": "library/thumbs/middle/tree.oak-ink.webp",
         "far": "library/thumbs/far/tree.oak-ink.webp"
       },
-      "thumbnailRevision": "0ab05c260abbcbf2",
+      "thumbnailRevision": "6a5bf988f5a2ae3d",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "87fc04ea14897b57"
+        "revision": "6a1eeb65069cf64c"
       },
       "usedBy": [
         "forest"
@@ -4298,13 +4315,13 @@
         "middle": "library/thumbs/middle/tree.birch-ink.webp",
         "far": "library/thumbs/far/tree.birch-ink.webp"
       },
-      "thumbnailRevision": "539f5d2c0f71b79d",
+      "thumbnailRevision": "fad66b0a239006b4",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "df96da8f85906d31"
+        "revision": "59fcf63924d5dc62"
       },
       "usedBy": [
         "forest"
@@ -4367,13 +4384,13 @@
         "middle": "library/thumbs/middle/tree.cherry-ink.webp",
         "far": "library/thumbs/far/tree.cherry-ink.webp"
       },
-      "thumbnailRevision": "a19d7e3019fdc703",
+      "thumbnailRevision": "a0acb50181803198",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "2dab9a6229a51fc5"
+        "revision": "9e98ed07c36c2fc2"
       },
       "usedBy": [
         "forest"
@@ -4437,13 +4454,13 @@
         "middle": "library/thumbs/middle/tree.apple-ink.webp",
         "far": "library/thumbs/far/tree.apple-ink.webp"
       },
-      "thumbnailRevision": "4cd97e1ff3eeb5cf",
+      "thumbnailRevision": "1481addf2988d968",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "c0a0bc026bbed8cb"
+        "revision": "13efa07497371d68"
       },
       "usedBy": []
     },
@@ -4505,13 +4522,13 @@
         "middle": "library/thumbs/middle/tree.honey-crown-ink.webp",
         "far": "library/thumbs/far/tree.honey-crown-ink.webp"
       },
-      "thumbnailRevision": "435525610797c25d",
+      "thumbnailRevision": "9c45c82ce3204715",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "6bc75547d0160928"
+        "revision": "2fd8d7d6e4df9d18"
       },
       "usedBy": []
     },
@@ -4571,13 +4588,13 @@
         "middle": "library/thumbs/middle/tree.silver-birch-ink.webp",
         "far": "library/thumbs/far/tree.silver-birch-ink.webp"
       },
-      "thumbnailRevision": "17623effd9079205",
+      "thumbnailRevision": "2bfcf1afb9f0483b",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 192,
         "variants": 1,
-        "revision": "6d4309aabcc143db"
+        "revision": "5b78b6743f499908"
       },
       "usedBy": []
     },
@@ -4639,13 +4656,13 @@
         "middle": "library/thumbs/middle/tree.longleaf-ink.webp",
         "far": "library/thumbs/far/tree.longleaf-ink.webp"
       },
-      "thumbnailRevision": "3d9ed81d99497ea0",
+      "thumbnailRevision": "8773eae083d84b03",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "e5851e6de5f43ea1"
+        "revision": "17fddf60243327e1"
       },
       "usedBy": []
     },
@@ -4706,13 +4723,13 @@
         "middle": "library/thumbs/middle/tree.black-pine-ink.webp",
         "far": "library/thumbs/far/tree.black-pine-ink.webp"
       },
-      "thumbnailRevision": "fa4230c219ee8a77",
+      "thumbnailRevision": "9c7427d57416e96e",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "79622bbad2092aa4"
+        "revision": "ab492c6a0ccfeaf6"
       },
       "usedBy": [
         "stump-valley",
@@ -4776,13 +4793,13 @@
         "middle": "library/thumbs/middle/tree.juniper-ink.webp",
         "far": "library/thumbs/far/tree.juniper-ink.webp"
       },
-      "thumbnailRevision": "74c29feff75f1be9",
+      "thumbnailRevision": "523c0f652fdc6ef4",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "0d5ddc171ca179db"
+        "revision": "53da7764c28c20f4"
       },
       "usedBy": [
         "forest"
@@ -4845,13 +4862,13 @@
         "middle": "library/thumbs/middle/tree.spruce-ink.webp",
         "far": "library/thumbs/far/tree.spruce-ink.webp"
       },
-      "thumbnailRevision": "cef010f6c0420794",
+      "thumbnailRevision": "b02484722757f88f",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "b44be4770ae558de"
+        "revision": "817679cfb28580a6"
       },
       "usedBy": [
         "forest"
@@ -4914,13 +4931,13 @@
         "middle": "library/thumbs/middle/tree.blue-spruce-ink.webp",
         "far": "library/thumbs/far/tree.blue-spruce-ink.webp"
       },
-      "thumbnailRevision": "0730bbd46cdb6f5a",
+      "thumbnailRevision": "ef2e363ec8db8797",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "05d7ec1c9468987c"
+        "revision": "1f88c5580da7641c"
       },
       "usedBy": [
         "forest"
@@ -4983,13 +5000,13 @@
         "middle": "library/thumbs/middle/tree.fir-ink.webp",
         "far": "library/thumbs/far/tree.fir-ink.webp"
       },
-      "thumbnailRevision": "81f4bf9e1e661bb2",
+      "thumbnailRevision": "d9efabb59a72de21",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "31fae10c353bb5be"
+        "revision": "dac943a256ed4d5d"
       },
       "usedBy": [
         "forest"
@@ -5052,13 +5069,13 @@
         "middle": "library/thumbs/middle/tree.larch-ink.webp",
         "far": "library/thumbs/far/tree.larch-ink.webp"
       },
-      "thumbnailRevision": "3abb37c56c0eb044",
+      "thumbnailRevision": "d5f02c850df13627",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "76fdebd36b3d1c26"
+        "revision": "e0856588e0f8af08"
       },
       "usedBy": [
         "forest"
@@ -5120,13 +5137,13 @@
         "middle": "library/thumbs/middle/tree.pine-ink.webp",
         "far": "library/thumbs/far/tree.pine-ink.webp"
       },
-      "thumbnailRevision": "33f1acc4c19f1abf",
+      "thumbnailRevision": "b28321044a724523",
       "impostor": {
         "level": "impostor",
         "views": 25,
         "tileSize": 160,
         "variants": 1,
-        "revision": "d89ecc611bc7ab53"
+        "revision": "641a87630eba4da4"
       },
       "usedBy": []
     },
@@ -5188,13 +5205,13 @@
         "middle": "library/thumbs/middle/tree.redwood-ink.webp",
         "far": "library/thumbs/far/tree.redwood-ink.webp"
       },
-      "thumbnailRevision": "5dc6d98268ad6fa8",
+      "thumbnailRevision": "ac790f5d0bab8afb",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "1862bc24ea11a09e"
+        "revision": "caafcb85fc8ed9cd"
       },
       "usedBy": []
     },
@@ -5255,13 +5272,13 @@
         "middle": "library/thumbs/middle/tree.sun-pine-ink.webp",
         "far": "library/thumbs/far/tree.sun-pine-ink.webp"
       },
-      "thumbnailRevision": "528c952395488e17",
+      "thumbnailRevision": "fa0e373ce2b592ea",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "bd3828d5e450e39d"
+        "revision": "9fee13b3a80f6d13"
       },
       "usedBy": []
     },
@@ -5322,13 +5339,13 @@
         "middle": "library/thumbs/middle/tree.mist-fir-ink.webp",
         "far": "library/thumbs/far/tree.mist-fir-ink.webp"
       },
-      "thumbnailRevision": "05af4fae49bf54aa",
+      "thumbnailRevision": "019db2f42951afb2",
       "impostor": {
         "level": "impostor",
         "views": 49,
         "tileSize": 160,
         "variants": 1,
-        "revision": "23f4329db61eb8a7"
+        "revision": "b9fb81b68c1a9538"
       },
       "usedBy": []
     },
@@ -5591,7 +5608,7 @@
         "middle": "library/thumbs/middle/house.hilltown.webp",
         "far": "library/thumbs/far/house.hilltown.webp"
       },
-      "thumbnailRevision": "8bfddb224be8247c",
+      "thumbnailRevision": "0dfffb4e50ac66c0",
       "usedBy": [
         "golden-field"
       ]
@@ -5636,7 +5653,7 @@
         "middle": "library/thumbs/middle/house.farm.webp",
         "far": "library/thumbs/far/house.farm.webp"
       },
-      "thumbnailRevision": "285f1372ca5bcd4a",
+      "thumbnailRevision": "706a74ee888476a0",
       "usedBy": [
         "golden-field"
       ]
@@ -5680,7 +5697,7 @@
         "middle": "library/thumbs/middle/house.barn.webp",
         "far": "library/thumbs/far/house.barn.webp"
       },
-      "thumbnailRevision": "0af9702d93fbc3d6",
+      "thumbnailRevision": "a0618dafd22792d6",
       "usedBy": [
         "golden-field"
       ]
@@ -5724,7 +5741,7 @@
         "middle": "library/thumbs/middle/house.belfry.webp",
         "far": "library/thumbs/far/house.belfry.webp"
       },
-      "thumbnailRevision": "c84bc48f6d111e7b",
+      "thumbnailRevision": "8de3ef0297a63cfd",
       "usedBy": [
         "golden-field"
       ]
@@ -5768,7 +5785,7 @@
         "middle": "library/thumbs/middle/house.chapel.webp",
         "far": "library/thumbs/far/house.chapel.webp"
       },
-      "thumbnailRevision": "3baef3fa9d57737b",
+      "thumbnailRevision": "f0e63051055801a3",
       "usedBy": [
         "golden-field"
       ]
@@ -5812,7 +5829,7 @@
         "middle": "library/thumbs/middle/house.gate.webp",
         "far": "library/thumbs/far/house.gate.webp"
       },
-      "thumbnailRevision": "6e456da120061339",
+      "thumbnailRevision": "e26347eae6ede472",
       "usedBy": [
         "golden-field"
       ]
@@ -5828,6 +5845,7 @@
         "width": 1,
         "depth": 1,
         "tall": 1,
+        "patina": 0,
         "seed": 92
       },
       "version": 1,
@@ -5857,8 +5875,9 @@
         "middle": "library/thumbs/middle/house.lime-wall.webp",
         "far": "library/thumbs/far/house.lime-wall.webp"
       },
-      "thumbnailRevision": "a600ef112a12df6d",
+      "thumbnailRevision": "835c2a15d0225fe1",
       "usedBy": [
+        "jade-alley",
         "vermilion-lane"
       ]
     },
@@ -5902,8 +5921,9 @@
         "middle": "library/thumbs/middle/house.chestnut-door.webp",
         "far": "library/thumbs/far/house.chestnut-door.webp"
       },
-      "thumbnailRevision": "ea477055735ec4db",
+      "thumbnailRevision": "0d4ac975cc8b6ae3",
       "usedBy": [
+        "jade-alley",
         "vermilion-lane"
       ]
     },
@@ -5948,8 +5968,9 @@
         "middle": "library/thumbs/middle/house.wall-lantern.webp",
         "far": "library/thumbs/far/house.wall-lantern.webp"
       },
-      "thumbnailRevision": "116e1dc2e06768ef",
+      "thumbnailRevision": "98921d2ef0853188",
       "usedBy": [
+        "jade-alley",
         "vermilion-lane"
       ]
     },
@@ -5992,9 +6013,142 @@
         "middle": "library/thumbs/middle/house.lane-paving.webp",
         "far": "library/thumbs/far/house.lane-paving.webp"
       },
-      "thumbnailRevision": "d5f9abf0c707df51",
+      "thumbnailRevision": "daa1a8cf59c38e07",
       "usedBy": [
+        "jade-alley",
         "vermilion-lane"
+      ]
+    },
+    {
+      "id": "house.tiled-eaves",
+      "category": "house",
+      "name": "黛瓦墙檐",
+      "en": "Grey Tile Eaves",
+      "group": "街巷",
+      "kind": "alley",
+      "defaults": {
+        "width": 1,
+        "depth": 1,
+        "tall": 1,
+        "roofDepth": 1,
+        "seed": 173
+      },
+      "version": 1,
+      "source": "library/models/court-tiles.js",
+      "guide": {
+        "title": "铺瓦过程",
+        "intro": "青灰色筒瓦压住板瓦的接缝，水滴顺着两面瓦坡落到墙外。",
+        "stages": [
+          [
+            "筑檐",
+            "用窄砖在墙头挑出檐口。"
+          ],
+          [
+            "合瓦",
+            "仰铺板瓦，再覆一行筒瓦，瓦当朝外。"
+          ],
+          [
+            "收脊",
+            "在两坡交接处压上脊瓦，封住接缝。"
+          ]
+        ]
+      },
+      "thumbnail": "library/thumbs/house.tiled-eaves.webp",
+      "thumbnails": {
+        "near": "library/thumbs/house.tiled-eaves.webp",
+        "middle": "library/thumbs/middle/house.tiled-eaves.webp",
+        "far": "library/thumbs/far/house.tiled-eaves.webp"
+      },
+      "thumbnailRevision": "8741fb92fab1b571",
+      "usedBy": [
+        "jade-alley"
+      ]
+    },
+    {
+      "id": "house.courtyard-gate",
+      "category": "house",
+      "name": "乌木院门",
+      "en": "Timber Courtyard Gate",
+      "group": "街巷",
+      "kind": "alley",
+      "defaults": {
+        "width": 1,
+        "depth": 1,
+        "tall": 1,
+        "seed": 123
+      },
+      "version": 1,
+      "source": "library/models/court-gate.js",
+      "guide": {
+        "title": "营造过程",
+        "intro": "两级石阶接着深色木门，一小段瓦檐护住门枋。",
+        "stages": [
+          [
+            "安阶",
+            "铺两层错开的青石，留出落脚处。"
+          ],
+          [
+            "立门",
+            "在门框中合上两扇竖板木门。"
+          ],
+          [
+            "出檐",
+            "挑出木枋，覆上两坡黛瓦。"
+          ]
+        ]
+      },
+      "thumbnail": "library/thumbs/house.courtyard-gate.webp",
+      "thumbnails": {
+        "near": "library/thumbs/house.courtyard-gate.webp",
+        "middle": "library/thumbs/middle/house.courtyard-gate.webp",
+        "far": "library/thumbs/far/house.courtyard-gate.webp"
+      },
+      "thumbnailRevision": "58e6f4abf32b97b0",
+      "usedBy": [
+        "jade-alley"
+      ]
+    },
+    {
+      "id": "house.wet-alley",
+      "category": "house",
+      "name": "雨后青石路",
+      "en": "Rainwashed Flagstones",
+      "group": "铺地",
+      "kind": "alley",
+      "defaults": {
+        "width": 1,
+        "depth": 1,
+        "seed": 176
+      },
+      "version": 1,
+      "source": "library/models/wet-alley.js",
+      "guide": {
+        "title": "铺设过程",
+        "intro": "雨水还留在石板的浅洼里，墙脚的苔色沿板缝向路心伸出。",
+        "stages": [
+          [
+            "整基",
+            "留出两侧墙根与树穴。"
+          ],
+          [
+            "排板",
+            "顺巷横铺大小不一的青石，错开纵缝。"
+          ],
+          [
+            "养护",
+            "让水从板缝慢慢渗下，保留脚边湿润的青苔。"
+          ]
+        ]
+      },
+      "thumbnail": "library/thumbs/house.wet-alley.webp",
+      "thumbnails": {
+        "near": "library/thumbs/house.wet-alley.webp",
+        "middle": "library/thumbs/middle/house.wet-alley.webp",
+        "far": "library/thumbs/far/house.wet-alley.webp"
+      },
+      "thumbnailRevision": "ca8b4ad9693a1bab",
+      "usedBy": [
+        "jade-alley"
       ]
     },
     {
@@ -6132,14 +6286,61 @@
       },
       "thumbnail": "library/thumbs/music.pine-wind.webp",
       "usedBy": []
+    },
+    {
+      "id": "music.passage",
+      "category": "music",
+      "name": "夏尽枫来",
+      "en": "Summer into Scarlet",
+      "group": "国风器乐",
+      "kind": "audio",
+      "defaults": {},
+      "version": 1,
+      "source": "library/music/passage.mp3",
+      "author": "Sound",
+      "seconds": 24,
+      "scenes": [
+        "jade-alley",
+        "vermilion-lane"
+      ],
+      "description": "古筝、箫、钢琴与大提琴",
+      "guide": {
+        "intro": "古筝、箫、钢琴与大提琴。沿着雨后的青石路走进白巷，听一段从夏末到枫红的器乐小品。"
+      },
+      "thumbnail": "library/thumbs/music.passage.webp",
+      "usedBy": [
+        "jade-alley",
+        "vermilion-lane"
+      ]
     }
   ],
   "scenes": [
+    {
+      "id": "jade-alley",
+      "name": "青瓦雨巷",
+      "en": "Rain in the Courtyard",
+      "silent": true,
+      "defaultSeason": "spring",
+      "refs": [
+        "tree.maple-ink",
+        "house.wet-alley",
+        "house.courtyard-gate",
+        "house.lime-wall",
+        "house.tiled-eaves",
+        "house.wall-lantern",
+        "house.chestnut-door",
+        "house.lane-paving"
+      ],
+      "note": "沿雨后石板穿过院门，走进枫影白巷。点「夏尽枫来」，随乐从盛夏走到秋天。",
+      "page": "scenes/jade-alley.html",
+      "thumbnail": "library/thumbs/jade-alley.webp"
+    },
     {
       "id": "vermilion-lane",
       "name": "枫影白巷",
       "en": "The Vermilion Lane",
       "silent": true,
+      "defaultSeason": "autumn",
       "refs": [
         "house.lime-wall",
         "house.wall-lantern",
