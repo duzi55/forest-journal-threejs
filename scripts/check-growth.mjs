@@ -61,8 +61,8 @@ const source=`
    }
   }
  }
- async function verify(asset){
-  const {id,category}=asset,model=await createThumbnail(id,'near')
+ async function verify(asset,params={}){
+  const {id,category}=asset,model=await createThumbnail(id,'near',params)
   const update=model.update
   function check(ok,message){if(!ok)throw Error(id+' '+message)}
   function snapshot(){
@@ -204,6 +204,7 @@ const source=`
   const totals={tree:0,plant:0,animal:0}
   for(const asset of assets)if(asset.category in totals){
    await verify(asset)
+   if(asset.id==='tree.maple-ink')await verify(asset,{courtyard:1,height:4.52,radius:2.22})
    totals[asset.category]++
   }
   return totals

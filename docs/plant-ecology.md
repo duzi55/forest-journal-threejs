@@ -256,3 +256,10 @@ ST 编号均指 Gilman 和 Watson 为佛罗里达大学 IFAS 撰写的树木资�
 - 根颈与主干相接，外侧逐渐收细并没入支撑面。参考 [ProcThreeTree 的地表选路](https://github.com/SamG-Coder/ProcThreeTree/blob/bbe13c79278018be4f96082447a7b3b89479cad7/src/root-growth.js#L109-L145)（bbe13c7，[MIT](https://github.com/SamG-Coder/ProcThreeTree/blob/bbe13c79278018be4f96082447a7b3b89479cad7/LICENSE)）。溪谷保留原画骨架的水平走向，按每株实际坡面与岩台调整高度，各级网格共用相同落点。未引入其代码。根尖中心藏入表面的深度取末端半径加 5 厘米，背坡高岩下再加至多 13 厘米是消除悬空的画面余量，不推断实体岩石可被穿透或地下根系的真实深度。
 - [蕨类园艺资料](https://github.com/toursodis/DS_proj/blob/da776fe85a25e07c4e9dcaf90029ea5a3c1525df/data/document_31966.txt#L2-L5)提供湿润、遮阴的生境参考。以 `plant.fern` 表现湿阴凹地，`plant.sorrel` 表现林下低矮地被，`plant.tuft` 留在较开阔的林缘和岸坡。均按生活型选材，未鉴定野生种。用树冠覆盖、溪岸高差、微地形和根间积土估计适生位置，避开常水位、通行带和木石占地。枯巨木根间有庇护，树冠遮阴另算。阈值和密度为构图参数，拖动光源只改变受光。
 - 横枝崖松单株保留六个不等粗的根张，其中三条从主根截面分出较细的侧根。根颈底面与地面齐平，幼株期以同一根颈为中心伸展。轮廓取自风口岩松的画面设计，分叉数量、转折点和斜伸方向不作为树种鉴定依据。长枝上的松针归并为层层错开的短枝簇，针束仅在末端点出。沿用林间集的长枝骨架与干笔，横向笔触的形状来自原画风格，未模拟逐针分生或长期风损。
+
+## 白墙巷口的红叶树
+
+- `tree.maple-ink` 复用掌裂叶笔刷。原画可见曲干分叉、向巷内横伸的红橙色树冠和铺地上的落叶。叶序与果实无法辨认，暂借鸡爪槭 *Acer palmatum* 的栽培成树作造型参照。森径里红枫的其他候选和城市冠幅样本见[同一高度段的树冠](#同一高度段的树冠)。
+- [北卡州立大学推广资料](https://plants.ces.ncsu.edu/plants/acer-palmatum/)列出株高约 4.6–7.6 米、冠宽约 3.0–7.6 米，单叶对生，长约 5–13 厘米，掌状 5–9 裂。这些是园艺参考范围，资料未列样本量。植株生长较慢至中等，宜疏荫、土壤均匀湿润且排水良好，干风与强光可能造成焦叶。原画所在地、根域水土和邻株竞争均待核。
+- [佛罗里达大学推广资料 ST023](https://ask.ifas.ufl.edu/publication/ST023/pdf)记有多干、圆形或杯形树冠和下垂枝，庭院栽培可修去低枝供行人通行。巷树的主枝分层探出，细梢留空。干身转折、偏冠与枝下净空按画面推演，无法据此推定树龄或修剪史。此处取橙红秋色，品种间春夏叶色也有差别。幼株分叉时间、当地萌芽落叶日期和衰亡进程沿用素材库的演示假设。
+- 查阅 [EZ-Tree 的子枝挂点](https://github.com/dgreenheck/ez-tree/blob/dcf309bd86bd521083d9c70f01f2de45fdc7c457/src/lib/tree.js#L468-L517)和[叶片挂点](https://github.com/dgreenheck/ez-tree/blob/dcf309bd86bd521083d9c70f01f2de45fdc7c457/src/lib/tree.js#L563-L605)（dcf309b，[MIT](https://github.com/dgreenheck/ez-tree/blob/dcf309bd86bd521083d9c70f01f2de45fdc7c457/LICENSE)）。借鉴沿母枝分段定位侧枝与叶簇的思路，巷树按原画安排主枝方向，保留林间集的叶形和受光。未引入外部代码。

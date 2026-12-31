@@ -39,6 +39,7 @@
 
 | 场景 | 亮点 | 在线直达 |
 | --- | --- | --- |
+| **枫影白巷** (`vermilion-lane`) | 枫叶探过白墙，沿弯曲石槽走向木门。入夜可看铁艺灯映在墙上的暖光 | [场景源码](src/scenes/vermilion-lane/index.js) · [画面](library/thumbs/vermilion-lane.webp) |
 | **巨木溪谷** (`stump-valley`) | 经过松荫下的岩台和银蓝溪流，在风痕草甸间仰望裂冠巨木 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/stump-valley.html) · [场景源码](src/scenes/stump-valley/index.js) · [画面](library/thumbs/stump-valley.webp) · [地形与岩石制作](docs/valley-terrain.md) |
 | **金穗原野** (`golden-field`) | 穿过长穗麦田和草沟，走向海湾与红瓦山城。默认自由视角，保留自动漫步 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/golden-field.html) · [场景源码](src/scenes/golden-field/index.js) · [实拍](library/thumbs/golden-field.webp) |
 | **巨木森径** (`giants`) | 第一人称红杉林道漫步、空气透视、生境地被与蕨苔岩 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/giants.html) · [实拍图集](docs/giants/portrait.jpg) |
@@ -60,10 +61,10 @@
 
 - **统一手绘渲染风格**时，以成组的色块和笔触塑造体积，结合色板查表（`DataTexture`）与世界空间法线表现冷暖变化。
 - **实时动态光照系统**：所有场景与 3D 素材接入同一套太阳方向、昼夜天空色、实时深度阴影图以及最多 5 组局部点/线光源（灯笼、帐篷、篝火），可随时拖动太阳验证五向受光与投影。
-- **102 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 6 首场景纯音乐。
-- **96 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。单件预览默认打开近景。点「自动」，滚轮或双指缩放会让相邻档平滑过渡。各档下方的绿线表示当前占比，也可以手动锁定一档检查笔触和受光。
+- **106 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 6 首场景纯音乐。
+- **100 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。单件预览默认打开近景。点「自动」，滚轮或双指缩放会让相邻档平滑过渡。各档下方的绿线表示当前占比，也可以手动锁定一档检查笔触和受光。
 - **多角度远景贴图**覆盖 39 款树木素材和田埂灌丛。构建时从每件原素材采集笔触、法线和深度，场景实时计算光照与投影。在单件预览中点「贴图」。
-- **网页按需加载**图库、共享 3D 运行时、8 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
+- **网页按需加载**图库、共享 3D 运行时、9 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
 
 ## 快速开始
 
@@ -217,6 +218,14 @@ renderer.render(scene, camera)
 ```
 
 局部光源（灯笼、帐篷、篝火）接入见 [LIGHTING.md](LIGHTING.md#局部光源)。
+
+### 枫影白巷
+
+在场景集选择「枫影白巷」，或打开 `#scene/vermilion-lane`。开场静止，竖屏贴近原画构图。拖动环顾，滚轮或 W / S 沿街前后移动，按 F 切换自由视角，H 隐藏界面。离线可运行 `npm run build:offline -- vermilion-lane`。
+
+[街巷布置](library/scenes.js)记录墙角、挂灯点和种植位置。素材库的 `tree.maple-ink` 增加了「庭院树形」，选择「倚墙曲干」或调用 `createAsset('tree.maple-ink',{courtyard:1,height:4.52,radius:2.22})`。林间树形仍是默认选项。树种参考及原画推演见[植物原型与生长生态](docs/plant-ecology.md#白墙巷口的红叶树)。
+
+「山城建筑」收录石灰白墙 `house.lime-wall`、栗色木门 `house.chestnut-door`、铁艺壁灯 `house.wall-lantern` 和弯渠石板路 `house.lane-paving`。单件预览居中，组装时将 `content.position` 归零，墙、门与灯共用朝局部 +Z 的安装面。默认铺地沿 Z 轴每 10 米衔接一次。
 
 ### 金穗原野
 

@@ -193,7 +193,36 @@ export const valleyThickets=[
 ]
 // Rooted in the fissure of the outcrop, above the soil height field.
 export const valleyOverhang={id:'tree.windswept-pine',x:-11.574,y:8.239,z:-16.132,yaw:-.192}
+// Points on the outer plaster faces. The local origin of a wall lies
+// halfway along its base. Fixtures use that same plane for their mount.
+export const laneTree={id:'tree.maple-ink',x:1.126,z:0,params:{courtyard:1,height:4.52,radius:2.22,seed:162}}
+export const entryTree={id:'tree.maple-ink',x:2.563,z:2.948,params:{height:5.73,radius:1.19,seed:215}}
+export const laneWalls=[
+ [-3.26,1.52,-.066,-3.58,4.8],[-.066,-3.58,2.205,-6.7,3.19],
+ [.635,-.697,5.5,2.76,3.03],[3.85,-4.75,.635,-.697,3.03],
+ [-5.7,5.65,-3.26,1.52,4.8],[2.205,-6.7,6.05,-5.83,3.19],
+ [1.68,5.84,-4.66,5.84,6.71]
+]
+export function lanePlan(){
+ function mount(i,t,y,id,params){
+  const [x,z,u,v]=laneWalls[i]
+  return {id,x:x+(u-x)*t,y,z:z+(v-z)*t,yaw:Math.atan2(z-v,u-x),params}
+ }
+ return [
+  ...laneWalls.map(([x,z,u,v,h],i)=>{
+   const span=Math.hypot(u-x,v-z)
+   return {...mount(i,.5,0,'house.lime-wall',{width:span/6,tall:h/4.8,seed:721+i*16}),span}
+  }),
+  mount(0,.534,2.504,'house.wall-lantern'),
+  mount(1,.212,2.866,'house.wall-lantern',{width:1.06,tall:1.06,depth:1.04}),
+  mount(1,.295,0,'house.chestnut-door',{width:1.19,tall:1.02,depth:.81}),
+  {id:'house.lane-paving',x:0,z:0},laneTree,entryTree
+ ]
+}
 export const scenes=[
+ {id:'vermilion-lane',name:'枫影白巷',en:'The Vermilion Lane',silent:true,
+  refs:[...new Set(lanePlan().map(a=>a.id))],
+  note:'沿着弯曲的石槽走到木门前，看红枫的枝影从白墙上移过。'},
  {id:'stump-valley',name:'巨木溪谷',en:'Valley of Fallen Giants',silent:true,startupTrees:true,
   refs:['nature.riven-stump','nature.snag','nature.windfall','nature.valley-brook','nature.slate-ledge',
    'nature.dale','plant.wind-swath','sky.valley','tree.black-pine-ink',valleyOverhang.id,'plant.hedgerow','plant.fern','plant.tuft','plant.sorrel'],

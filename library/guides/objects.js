@@ -1,6 +1,14 @@
 // Construction and weathering describe the objects depicted in the gallery.
 const processGuide=(intro,title,...stages)=>({intro,title,stages})
 export const objectGuides={
+ 'house.lime-wall':processGuide('石灰面反着天光，墙脚的斑驳处露出灰浆和旧石。','粉刷过程',
+  ['砌墙','把石块分层砌起，墙角的石块交替咬合。'],['找平','用灰浆填缝，收好转角。'],['刷白','薄刷几遍石灰浆。经年雨水溅到墙脚，留下深浅不一的痕迹。']),
+ 'house.chestnut-door':processGuide('窄门上方的石楣稍稍探出，两边浅色的门框衬着深色木纹。','安装过程',
+  ['立框','安放门槛和左右框料。'],['拼门','将木板竖向排齐，在背面用横木连牢。'],['装配','固定铰链，把门挂上，最后安好锁和把手。']),
+ 'house.wall-lantern':processGuide('深色铁条勾出六片玻璃的边缘，尖顶下的暖光映在墙上。','制作过程',
+  ['锻架','把弯臂固定在背板上。'],['合罩','将六片玻璃嵌入铁框，顶部盖上斜檐。'],['装灯','把灯芯装在罩内，整灯固定到墙面。']),
+ 'house.lane-paving':processGuide('弯曲的浅色石槽穿过路面，两侧的横缝各自错开。','铺设过程',
+  ['整地','把垫层压实，沿街角放出排水线。'],['铺槽','用小块浅石顺着弯道砌出水槽。'],['铺面','在两侧分行铺板，靠近水槽的石块按弧线修边。']),
  'camp.tent':processGuide(
   '两片斜面从帐脊一直垂到地面。天暗下来，帐内的暖光透过布面，入口的三角形轮廓就格外清楚。','搭建过程',
   ['起架','前后两端的支架撑起帐脊，定下帐篷的长度和净高。'],
