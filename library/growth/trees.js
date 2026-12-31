@@ -1,3 +1,4 @@
+import {byId} from '../catalog.js'
 import {leafFall} from './leaf-fall.js'
 import {paletteRow,paletteSource} from '../../src/lighting/light.js'
 import {spring,summer,golden,bronze,frosty,petal,evergreenTree} from './phenology.js'
@@ -107,6 +108,7 @@ export function treeGrowth(model,asset){
   key==='longleaf'&&model.recipe.params.green
  const fallRow=key==='oak'?dry:yellowInFall?yellow:null
  const paths=wood.userData.branchPaths
+ const fineParents=(byId[asset.baseId]||asset).form==='broad'||key==='honey-crown'||key==='silver-birch'
  const stem=paths[0].line
  const [x0,,z0]=stem[0],base=-model.content.position.y-wood.position.y
  const h=stem.at(-1)[1]-base
@@ -130,9 +132,9 @@ export function treeGrowth(model,asset){
   // Small unconnected paint accents should disappear with the foliage.
   const accent=parent&&!root&&!fruit&&w<.003*h&&Math.hypot(parent.x,parent.y,parent.z)>w*3
   limbs.push({parent,root,fruit,accent,nodes,bindings,start:start*3,birth})
-  // The many painterly outer twigs attach to the scaffold. Excluding them
-  // as parents also prevents shoots reaching back into neighbouring sprays.
-  if(!index||!root&&(w>=h*.003||key==='larch'&&nodes.length===3)){
+  // Broadleaf shoots can themselves support short spurs or fruit stems.
+  // Other species can have floating paint accents unsuitable as parents.
+  if(!index||!root&&(fineParents||w>=h*.003||key==='larch'&&nodes.length===3)){
    for(let i=1;i<nodes.length;i++){
     const a=nodes[i-1],b=nodes[i]
     const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z

@@ -1,5 +1,6 @@
 // A pruned habit of the maple study. Internodes are in metres for a 4.52 m
 // tree. The accepting bough owns the fork position, even after resizing.
+import {scaffold,attachment,shoot,laterals} from './shoots.js'
 import {alleyMaple} from './alley-maple.js'
 import {V,r,TAU,tri,woodTone} from '../../src/materials/batches.js'
 import {wood,barks} from './trees.js'
@@ -34,28 +35,93 @@ function fissures(rings,thickness){
 export function courtyardMaple(foot,{height,radius,density,courtyard},stamp){
  const h=height/4.52,w=radius/2.22,k=Math.min(h,w)
  const point=([x,y,z])=>foot.clone().add(V(x*w,y*h,z*w))
+ const seats=new Map(),tips=[]
+ function draw(path,sides,grain){
+  const rings=path.map(([p,w])=>[...p,w])
+  wood(rings,false,sides,grain,bark)
+  return rings
+ }
+ // Preserve the short, angular outline of buttresses and old pruning
+ // scars. Only the load-bearing framework carries new shoots.
+ function relief(root,thickness,...nodes){
+  const path=[[root,thickness*k],...nodes.map(node=>[point(node),node[3]*k])]
+  const rings=draw(path,thickness>.07?16:8,.093)
+  if(thickness>.034)fissures(rings,thickness)
+ }
  function branch(root,thickness,...nodes){
-  const path=nodes.map(node=>[point(node),node[3]*k])
-  if(root)path.unshift([root,thickness*k])
-  const rings=[]
-  for(let j=0;j<path.length;j++){
-   const [p,s]=path[j]
-   if(j){
-    const [a,d]=path[j-1],len=p.distanceTo(a)
-    const n=Math.ceil(len/(.084*h))
-    for(let i=1;i<n;i++){
-     const f=i/n,b=(d+(s-d)*f)
-     const q=a.clone().lerp(p,f).addScaledVector(V(r(-1,1),r(-.4,.4),r(-1,1)),Math.min(.011*k,b*.41))
-     rings.push([...q,b*r(.95,1.05)])
+  const knots=nodes.map(node=>[point(node),node[3]*k])
+  if(root)knots.unshift([root,thickness*k])
+  const {path,joints}=scaffold(knots,.094*k)
+  const rings=draw(path,thickness>.07?24:thickness>.027?9:5,.093)
+  if(thickness>.034)fissures(rings,thickness)
+  for(let i=1;i<knots.length;i++){
+   seats.set(knots[i][0],{path,from:joints[i-1],to:joints[i],buds:[]})
+  }
+  return knots.map(([p])=>p)
+ }
+ function spray(start,end,width,bias=0,tilt=0){
+  seats.get(start).buds.push({target:point(end),size:width*k,bias,tilt})
+ }
+ function twig(start,end,bias=.01){spray(start,end,0,bias)}
+ function flush(){
+  for(const {path,from,to,buds} of seats.values()){
+   if(!buds.length)continue
+   // Targets describe where the foliage belongs. Give the outward one
+   // the distal node and release the others farther back on its bough.
+   const tangent=path[to][0].clone().sub(path[from][0]).normalize()
+   buds.sort((a,b)=>a.target.dot(tangent)-b.target.dot(tangent))
+   for(const [i,{target,size,bias,tilt}] of buds.entries()){
+    const terminal=to===path.length-1&&i===buds.length-1
+    const f=terminal?1:.1+.82*(i+r(.22,.78))/buds.length
+    const base=attachment(path,from+f*(to-from))
+    const goal=target.clone().sub(base.point)
+    if(size)goal.addScaledVector(base.axis,size*.52).add(V(0,size*(.14+tilt*base.axis.x),0))
+    const length=Math.max(goal.length(),.48*size,.074*k)
+    const head=shoot(base,goal.normalize(),length,(size ? .012 : .0075)*k,(size ? .0017 : .00087)*k,
+     Math.max(5,Math.ceil(length/(.091*k))))
+    draw(head,5,.055)
+    const branches=[head],count=size?Math.round(1.65+size/k*6):length>.45*k?3:2
+    laterals(head,count,size ? .84*size : .36*length,(base,dir,span)=>{
+     const child=shoot(base,dir,span,(size ? .0048 : .0029)*k,.00074*k,4)
+     draw(child,4,.048)
+     branches.push(child)
+     if(size&&span>.173*k&&r()<.68){
+      laterals(child,1,span*.57,(base,dir,len)=>{
+       const spur=shoot(base,dir,len,.0022*k,.00057*k,3)
+       draw(spur,3,.035)
+       branches.push(spur)
+      })
+     }
+    })
+    tips.push({branches,size,bias})
+   }
+  }
+  // Foliage density must never alter the winter silhouette. Draw the
+  // entire skeleton before consuming a single random number for leaves.
+  for(const {branches,size,bias} of tips){
+   const count=size?Math.round(11+size/k*29):branches.length
+   for(let i=0;i<count;i++){
+    const path=branches[i%branches.length],extent=path.length-1
+    const s=size?Math.min(size*.49,k*.102)*r(.74,1.15):k*r(.031,.052)
+    const tone=r(-.09,.1)+bias,at=r(.31,.89)
+    const pairs=Math.max(1,Math.round(density*(size?r(4,8):r(2,5))))
+    for(let j=0;j<pairs;j++){
+     const {point,axis}=attachment(path,extent*(at+(1-at)*j/pairs))
+     const v=V(r(-1,1),r(-.79,.8),r(-1,1)).normalize()
+     for(const sign of [-1,1]){
+      const side=v.clone().multiplyScalar(sign)
+      const p=point.clone().addScaledVector(side,s*r(.13,.86))
+      const normal=axis.clone().addScaledVector(side,.81).normalize()
+      stamp(p,normal,s*r(.54,1.08),tone+r(-.043,.042),side,0)
+     }
     }
    }
-   rings.push([...p,s])
   }
-  wood(rings,false,thickness>.07?24:thickness>.027?9:5,.105,bark)
-  if(thickness>.034)fissures(rings,thickness)
-  return path.map(([p])=>p)
  }
- if(courtyard===2)return alleyMaple(branch,spray,twig)
+ if(courtyard===2){
+  alleyMaple(branch,spray,twig,relief)
+  return flush()
+ }
  const t=branch(null,.13,[0,-.035,0,.18],[.035,.123,.008,.137],[.087,.41,.02,.112],
   [.146,.68,.052,.113],[.229,.931,.071,.099],[.252,1.18,.102,.092],[.19,1.35,.09,.083],
   [.118,1.61,.053,.081],[.135,1.76,.049,.07],[.209,2.013,.085,.064],
@@ -63,7 +129,7 @@ export function courtyardMaple(foot,{height,radius,density,courtyard},stamp){
   [.15,2.96,.155,.031],[.078,3.29,.22,.017],[.026,3.48,.27,.009])
  for(let i=0;i<7;i++){
   const a=i*TAU/7+.28,x=Math.cos(a),z=Math.sin(a),L=r(.18,.34)
-  branch(t[1],.087,[.13*x,.047,.1*z,.058],[L*x,-.014,L*.8*z,.028],[1.32*L*x,-.047,L*z,.006])
+  relief(t[1],.087,[.13*x,.047,.1*z,.058],[L*x,-.014,L*.8*z,.028],[1.32*L*x,-.047,L*z,.006])
  }
  const right=branch(t[7],.052,[.238,1.8,.09,.044],[.385,2.02,.18,.039],[.454,2.25,.27,.034],
   [.604,2.49,.31,.027],[.8,2.76,.37,.02],[1.16,2.98,.62,.013],[1.46,3.17,.76,.006])
@@ -79,62 +145,6 @@ export function courtyardMaple(foot,{height,radius,density,courtyard},stamp){
  const fore=branch(t[13],.027,[-.005,3.084,.48,.022],[-.179,3.19,.729,.017],
   [-.426,3.24,.968,.013],[-.595,3.37,1.153,.006])
 
- // Each spray is a group of short opposite shoots inside a tilted crown
- // lobe. Smaller leaf pairs at the tips keep the open, brushy silhouette.
- function spray(start,end,width,bias=0,tilt=0){
-  const q=point(end),size=width*k
-  const mid=start.clone().lerp(q,.55).add(V(r(-.072,.072)*k,.073*h,r(-.04,.04)*k))
-  wood([[...start,.012*k],[...mid,.007*k],[...q,.0035*k]],false,5,.075,bark)
-  const count=Math.round(11+width*29)
-  // Space smaller branchlets along one shoot, instead of radiating all
-  // the winter twigs from a single point.
-  const forks=courtyard===2?[mid.clone().lerp(q,.27),mid.clone().lerp(q,.68),q]:null
-  for(let j=0;j<count;j++){
-   const a=2.4*j+r(-.46,.46),f=r(.15,1.05)
-   const x=f*Math.cos(a),z=f*Math.sin(a),y=r(-.55,.68)+x*tilt
-   const dir=V(x,y,z).normalize()
-   const base=forks?forks[j%3]:q
-   const tip=q.clone().addScaledVector(V(x,(forks?.72:.78)*y,z*.84),size)
-   if(forks)tip.lerp(base,.08).addScaledVector(dir,.11*size)
-   const elbow=base.clone().lerp(tip,.54).addScaledVector(V(r(-.1,.1),r(.018,.18),r(-.08,.08)),size)
-   wood([[...base,(forks?.003:.0048)*k],[...elbow,.0031*k],[...tip,.0011*k]],false,3,.055,bark)
-   const tone=r(-.09,.1)+bias,s=Math.min(size*.47,k*.098)*r(.74,1.15)
-   const pairs=Math.round(density*r(4,8))
-   for(let n=0;n<pairs;n++){
-    const node=elbow.clone().lerp(tip,n/pairs)
-    for(let sign=-1;sign<=1;sign+=2){
-     const v=V(r(-1,1),r(-.84,.83),r(-1,1)).normalize().multiplyScalar(sign)
-     const p=node.clone().addScaledVector(v,s*r(.15,.56))
-     const normal=dir.clone().addScaledVector(v,.59).normalize()
-     stamp(p,normal,s*r(.54,1.08),tone+r(-.043,.042),v,0)
-    }
-   }
-  }
- }
- // Small unfilled forks stand out against limewash and reveal the habit.
- function twig(start,end,bias=.01){
-  const to=point(end),L=start.distanceTo(to),n=Math.max(5,Math.ceil(L/(.097*k)))
-  const path=[[...start,.008*k]]
-  let prev=start
-  for(let i=1;i<=n;i++){
-   const f=i/n,tip=start.clone().lerp(to,f)
-   tip.y+=k*(.055*Math.sin(Math.PI*f)+r(-.018,.018))
-   tip.x+=r(-.015,.015)*k
-   path.push([...tip,k*(.0075-.0063*f)])
-   if(i>=2){
-    const dir=tip.clone().sub(prev).normalize()
-    const side=V(-dir.y,dir.x,r(-1.24,1.24)).normalize().multiplyScalar(i%2?1:-1)
-    const off=tip.clone().addScaledVector(side,k*r(.045,.124)).addScaledVector(dir,.041*k)
-    wood([[...tip,.0023*k],[...off,.0007*k]],false,3,.07,bark)
-    for(let j=0,m=r(3,8)*density;j<m;j++){
-     const v=V(r(-1,1),r(-1,1),r(-1,1)).normalize()
-     stamp(off.clone().addScaledVector(v,k*r(.006,.045)),v,k*r(.024,.055),bias+r(-.08,.09),dir,0)
-    }
-   }
-   prev=tip
-  }
-  wood(path,false,4,.09,bark)
- }
  const sprays=[
   [low[7],-1.84,3.096,.043,.28,.056,.31],[low[7],-1.53,3.303,.055,.34,.02,.31],
   [low[6],-1.405,2.989,-.018,.32,-.057,.26],[low[6],-1.45,2.88,.219,.24,.159,.48],
@@ -191,4 +201,5 @@ export function courtyardMaple(foot,{height,radius,density,courtyard},stamp){
  twig(arch[4],[-1.285,4.047,.351],.137)
  twig(arch[2],[-1.429,3.802,.269],.126)
  twig(fore[3],[-.81,2.943,1.39],-.028)
+ flush()
 }

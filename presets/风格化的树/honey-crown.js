@@ -2,6 +2,7 @@ import {V,r,TAU,sin,cos,sqrt,palette,branchOwner,solids} from '../../src/materia
 import {canopyAtlas,renderMarks,fir} from '../../src/materials/brush.js'
 import {palettes} from '../../src/materials/tree-colours.js'
 import {paletteRow} from '../../src/lighting/light.js'
+import {bearingShoot} from './shoots.js'
 import {wood,barks} from './trees.js'
 
 const axis=a=>V(cos(a),0,sin(a))
@@ -81,7 +82,8 @@ export function honeyCrown(asset,{height:h,radius:w,density,flush}){
    elbow.y+=h*.031*(1-f)
   }
   const thick=girth*(lateral?.29:.64-.39*f)
-  limb([[start,thick],[knee,thick*.81],[fork,thick*.65],[elbow,thick*.37],[end,.014]],7)
+  const bough=[[start,thick],[knee,thick*.81],[fork,thick*.65],[elbow,thick*.37],[end,Math.min(.014,thick*.2)]]
+  limb(bough,7)
   leaders.push(knee)
   const tint=r(-.047,.051),size=w*r(.264,.346)*(1-f*.17)
   const pigment=r()
@@ -101,8 +103,9 @@ export function honeyCrown(asset,{height:h,radius:w,density,flush}){
    const span=j?size*r(.45,.74):size
    if(j){
     tip.y+=size*.64*up
-    const crook=elbow.clone().lerp(tip,.57).addScaledVector(off,span*.15)
-    limb([[elbow,thick*.29],[crook,thick*.135],[tip,.005]],4)
+    const child=bearingShoot(bough,.36+.093*j,tip,thick*.29)
+    limb(child,4)
+    tip.copy(child.at(-1)[0])
    }
    shoots.push([tip,b,span,span*r(.55,.79),tint+r(-.035,.056),(.64*pigment+.36*r())<flush])
   }

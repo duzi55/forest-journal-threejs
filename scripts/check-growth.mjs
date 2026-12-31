@@ -5,7 +5,9 @@ import {options} from './options.mjs'
 import {runPainter} from './prepare-levels.mjs'
 
 const source=`
- import {assets} from './library/catalog.js'
+ import {Line3,Vector3} from 'three'
+ import {assets,byId} from './library/catalog.js'
+ import {jadeTree,laneTree} from './library/scenes.js'
  import {paletteSource} from './src/lighting/light.js'
  import {createThumbnail} from './library/create.js'
  import {createGrowth} from './library/growth/index.js'
@@ -61,10 +63,70 @@ const source=`
    }
   }
  }
+ // Test the centre lines actually extruded by wood(). A maple can carry
+ // an opposite pair of buds, but a whole fan cannot start at one point.
+ // Keep broadleaf crowns free of spokes even in the legacy presets. This
+ // excludes roots and the intentional whorls of conifers.
+ function checkBranchOrigins(model,check){
+  const paths=model.content.children.find(m=>m.userData.treePart==='wood').userData.branchPaths
+  const origins=new Map(),height=paths[0].line.at(-1)[1]
+  for(const {line} of paths){
+   if(line.length<2||line[0][1]<.25*height)continue
+   const key=line[0].slice(0,3).map(v=>v.toFixed(4)).join(',')
+   const count=(origins.get(key)||0)+1
+   origins.set(key,count)
+   check(count<=2,'radial fan at '+key)
+  }
+ }
+ async function checkCourtyard(model,check){
+  const {id,params}=model.recipe
+  const part=(tree,name)=>tree.content.children.find(m=>m.userData.treePart===name)
+  const paths=tree=>part(tree,'wood').userData.branchPaths
+  const parents=[],nearest=new Vector3()
+  let tips=0
+  for(const {line} of paths(model)){
+   const root=line[0],end=line.at(-1),points=line.map(p=>new Vector3().fromArray(p))
+   // Ignore buttresses, pruning scars and the thick, crooked scaffold.
+   if(root[1]>.4*params.height&&root[3]<=.0125){
+    const key=points[0].toArray().map(v=>v.toFixed(4)).join(',')
+    const parent=parents.find(({edge})=>edge.closestPointToPoint(points[0],true,nearest)
+     .distanceToSquared(points[0])<1e-8)
+    check(parent,'detached shoot at '+key)
+    if(end[3]<.0019){
+     tips++
+     const {edge,a,b}=parent,t=edge.closestPointToPointParameter(points[0],true)
+     check(root[3]<a+(b-a)*t,'shoot thicker than parent at '+key)
+     let previous=edge.delta(new Vector3())
+     for(let i=1;i<points.length;i++){
+      const step=points[i].clone().sub(points[i-1])
+      check(step.dot(previous)>0,'folded shoot at '+key)
+      check(line[i][3]<line[i-1][3],'untapered shoot at '+key)
+      previous=step
+     }
+    }
+   }
+   for(let i=1;i<points.length;i++){
+    parents.push({edge:new Line3(points[i-1],points[i]),a:line[i-1][3],b:line[i][3]})
+   }
+  }
+  check(tips>0,'missing fine shoots')
+  // Changing the number of leaves must not reseed the bare structure.
+  const denser=await createThumbnail(id,'near',{...params,density:params.density+.25})
+  try{
+   const count=tree=>part(tree,'crown').geometry.attributes.anchor.count
+   const skeleton=tree=>paths(tree).map(({line})=>line.flat())
+   check(count(denser)>count(model),'leaf density had no effect')
+   check(equal(skeleton(model),skeleton(denser)),'leaf density moved the branches')
+  }finally{denser.dispose()}
+ }
  async function verify(asset,params={}){
   const {id,category}=asset,model=await createThumbnail(id,'near',params)
   const update=model.update
-  function check(ok,message){if(!ok)throw Error(id+' '+message)}
+  const label=params.courtyard?id+' courtyard '+params.courtyard:id
+  function check(ok,message){if(!ok)throw Error(label+' '+message)}
+  if(category==='tree'&&((byId[asset.baseId]||asset).form==='broad'||
+    ['tree.honey-crown','tree.silver-birch'].includes(asset.baseId||id)))checkBranchOrigins(model,check)
+  if(params.courtyard)await checkCourtyard(model,check)
   function snapshot(){
    // Compare the wolf's joints at one animation time, never two breaths.
    if(asset.kind==='wolf')model.update(.61)
@@ -131,6 +193,7 @@ const source=`
   if(category!=='animal'){
    const winter=seek(1,'winter')
    if(category==='tree'){
+    if(params.courtyard)check(equal(winter.wood,adult.wood),'winter removed a woody shoot')
     const species=(asset.baseId||id).slice(5)
     const evergreen=['redwood','sun-pine','mist-fir','pine','spruce','blue-spruce','fir','juniper','black-pine','windswept-pine']
     const crown=model.content.children.find(m=>m.userData.treePart==='crown')
@@ -204,7 +267,7 @@ const source=`
   const totals={tree:0,plant:0,animal:0}
   for(const asset of assets)if(asset.category in totals){
    await verify(asset)
-   if(asset.id==='tree.maple-ink')await verify(asset,{courtyard:1,height:4.52,radius:2.22})
+   if(asset.id==='tree.maple-ink')for(const tree of [laneTree,jadeTree])await verify(asset,tree.params)
    totals[asset.category]++
   }
   return totals

@@ -1,3 +1,4 @@
+import {attachment,bearingShoot} from './shoots.js'
 import {courtyardMaple} from './courtyard.js'
 import {paletteRow} from '../../src/lighting/light.js'
 import {resetSeed,branchOwner,V,TAU,cos,sin,sqrt,floor,exp,r,max,min,solids} from '../../src/materials/batches.js'
@@ -41,7 +42,7 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
  // share the woodland projection at every distance and in the gallery.
  const single=modelOnly&&grove[0][5]
  const rooted=upright||modelOnly&&!single.foliage&&['tree.apple','tree.oak','tree.juniper'].includes(single.id)
- const shoots=[],forks=[]
+ const shoots=[]
  const habits=grove.map(row=>growth[row[5].foliage])
  const owner=[],side=[],points=[],axes=[],scales=[],kinds=[],tones=[],dirs=[],species=[]
  if(!modelOnly)picks.length=0
@@ -120,21 +121,6 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
    const outer=points.slice(first).filter(p=>p.y<center.y).sort((a,b)=>b.distanceToSquared(foot)-a.distanceToSquared(foot))[0]
    if(outer)fruitSites.push([id,center,outer])
   }
-  if(!needle&&!solid&&!orchardTree(id)){
-   // Connect outlying dabs by short forks, sharing the nearest inner
-   // shoot. Omit spans already completely buried in pigment.
-   const cluster=points.slice(first).map(p=>({p,d:p.distanceToSquared(center)}))
-   cluster.sort((a,b)=>a.d-b.d)
-   for(let i=0;i<cluster.length;i++){
-    const {p,d}=cluster[i]
-    let parent=center,gap=d
-    for(let k=0;k<i;k++){
-     const q=cluster[k].p,dist=p.distanceToSquared(q)
-     if(dist<gap){gap=dist;parent=q}
-    }
-    if(gap>size*size*.36)forks.push([parent,p,name==='白桦',id])
-   }
-  }
  }
  function limb(path,birch=false,sides=5){
   const orchard=orchardTree(id),line=[]
@@ -151,6 +137,7 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
   const form=habits[id]
   const bark=orchard?barks.orchard:form&&!birch?barks[grove[id][5].foliage]:null
   wood(line,birch,sides,form?.rough??.06,bark)
+  return orchard?line.map(([x,y,z,w])=>[V(x,y,z),w]):path
  }
  function trunk(t,lean=0){
   if(upright)return foot.clone().add(V(0,H*t,0))
@@ -287,8 +274,8 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
    const turn=bend.clone().lerp(end,.56).addScaledVector(v,-.041*W*cos(i*.7))
    turn.y-=H*.027
    const w=radius*(.663-.048*i)
-   limb([[start,w],[bend,w*.78],[turn,w*.643],[end,w*.476]],false,8)
-   arms.push({end,bend,u})
+   const path=limb([[start,w],[bend,w*.78],[turn,w*.643],[end,w*.476]],false,8)
+   arms.push({path,u})
   }
   return arms
  }
@@ -460,44 +447,48 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
   const orchard=orchardTree(id)
   const trunkTip=birch||fan?1:orchard?.807:.885
   const stemPoint=t=>trunk(t,lean).add(V(lean*W*.47*sin(7*t),0,.08*W*sin(t*10)))
-  limb([-.042,.015,.069,.19,.28,.38,.51,.6,.7,orchard?.754:.83,trunkTip].map(t=>[stemPoint(t),radius*(1.05-t)*(t<.03?1.48:1)]),birch,10)
-  const arms=orchard?scaffolds(stemPoint,radius):null
+  const spine=limb([-.042,.015,.069,.19,.28,.38,.51,.6,.7,orchard?.754:.83,trunkTip].map(t=>[stemPoint(t),radius*(1.05-t)*(t<.03?1.48:1)]),birch,10)
+  const seat=t=>onStem(spine,foot.y+t*H)
+  const arms=orchard?scaffolds(seat,radius):null
+  const pads=[]
   for(let i=0;i<whorls;i++){
    const f=i/whorls,a=phase+2.4*i+r(-.24,.29),u=V(cos(a),0,sin(a))
    const height=birch?.352+.63*f:fan?.414+.584*f:.497+.454*f
    const spread=fan?(.36+.74*sin(f*2.66)):(birch?.72+.28*sin(f*Math.PI):1)*sqrt(1-f**1.8)
    const w=spread*W*r(.52,.92)
-   let start=stemPoint((.183+f*.48)*r(.88,1.08))
+   let start=seat((.183+f*.48)*r(.88,1.08))
    if(arms&&f<.755){
     const arm=arms.reduce((best,arm)=>u.dot(best.u)>u.dot(arm.u)?best:arm)
-    start=i%4===1?arm.bend:arm.end
+    start=attachment(arm.path,(.29+.69*(i*.618034%1))*(arm.path.length-1)).point
    }
    const end=stemPoint(height).addScaledVector(u,w)
    end.y+=H*r(-.044,.054)
    const mid=start.clone().lerp(end,.49).add(V(.14*cos(a+1.7),H*(fan?.052:orchard?.023*cos(i*3.7):-.042),.14*sin(a+1.7)))
    const elbow=mid.clone().lerp(end,.54).add(V(r(-.118,.116),H*.021,r(-.12,.12)))
-   if(orchard){
-    const w=radius*(.28-.159*f)
-    limb([[start,w],[mid,.714*w],[elbow,.402*w],[end,.004]],false,6)
-   }else limb([[start,radius*(birch?.377:.418)*(1-f*.70)],[mid,radius*.214],[elbow,radius*.112],[end,.006]],birch)
+   const thick=radius*(orchard?.28-.159*f:(birch?.377:.418)*(1-f*.70))
+   const bough=limb([[start,thick],[mid,thick*.68],[elbow,thick*.37],[end,thick*.14]],birch,orchard?6:5)
    const size=W*(birch?.309:oak?.397:fan?.281:.319)*r(.74,1.17)*(1-.25*f)
    const depth=size*(red?.36:fan?.68:oak?.78:birch?.94:.55)
    const tone=r(-.09,.078)
-   mass(end,size,depth,size*.91,a,fan?.71:.13,tone)
+   pads.push([end,size,depth,size*.91,a,fan?.71:.13,tone])
+   const targets=[]
    for(let k=0;k<6;k++){
     const b=TAU*k/6+a
     const q=end.clone().add(V(cos(b)*size*r(.57,1.09),r(-.45,1.03)*depth,sin(b)*size*r(.65,1)))
-    const s=r(.36,.72)
-    if(orchard){
-     const base=k%2?end:elbow
-     const joint=base.clone().lerp(q,.439)
-     joint.y-=.024
-     limb([[base,.0062],[joint,.0041],[q,.0022]],false,4)
-    }else if(!(k%2))limb([[elbow,radius*.094],[q,.004]],birch,4)
-    else forks.push([end,q,birch,id])
-    mass(q,size*s,depth*s,size*s*.92,b,fan?.72:.21,tone+r(-.04,.06))
+    targets.push({q,b,s:r(.36,.72)})
+   }
+   // Shorter inner shoots break first. The leading shoot has space to
+   // continue forward without crossing back over the rest of the pad.
+   const axis=end.clone().sub(mid)
+   targets.sort((a,b)=>a.q.dot(axis)-b.q.dot(axis))
+   for(const [k,{q,b,s}] of targets.entries()){
+    const child=bearingShoot(bough,.38+.098*k,q,thick*.24)
+    limb(child,birch,4)
+    pads.push([child.at(-1)[0],size*s,depth*s,size*s*.92,b,fan?.72:.21,tone+r(-.04,.06)])
    }
   }
+  // Leaf count and outlying dabs must not determine the winter skeleton.
+  for(const pad of pads)mass(...pad)
  }
  // Sunlit pine fans grow from long woody arms. Two forks support the
  // silhouette of a whole pad, rather than one spoke per needle cluster.
@@ -571,24 +562,11 @@ export function forestTrees(ground,rows=grove,upright=false,atlas){
   const {center,p,norm,u,size,bias}=shoot
   ramp=shoot.ramp;id=shoot.id;branchOwner(id)
   const fork=center.clone().lerp(p,.55).addScaledVector(u,.037)
-  if(center.distanceTo(p)>.245){
-   const fruitTree=orchardTree(id)
-   const tip=fruitTree?fork.clone().lerp(p,.52):p
-   limb([[center,fruitTree?.006:.011],[fork,fruitTree?.004:.007],[tip,fruitTree?.0017:.002]],grove[id][0]==='白桦',3)
-  }
   for(let k=0;k<4;k++){
    const q=fork.clone().lerp(p,.22+.22*k)
    q.x+=size*r(-.25,.25);q.y-=size*r(.04,.39);q.z+=size*r(-.32,.32)
    stamp(q,norm,size*r(.42,.71),bias+r(-.09,.08),u,0)
   }
- }
- for(const [root,tip,birch,index] of forks){
-  id=index;branchOwner(index)
-  // A short fork curls up towards the leaf. Finish inside the dab so the
-  // stem stays attached when the wind offsets its tips.
-  const joint=root.clone().lerp(tip,.54)
-  joint.y-=.017
-  limb([[root,.0054],[joint,.0039],[tip,.0021]],birch,3)
  }
  const fruit=[]
  // Attach apples at the outer lower edge of distinct leaf clusters.

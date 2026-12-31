@@ -87,21 +87,27 @@ export function pome(center,size,n=13,rows=9){
 const scar=palette('291d26 483036 66423a')
 const marks=[]
 // Tapered, curved branch segments with intermittent dark lenticels on the birch.
-export function wood(line,birch,n=7,roughness=.06,finish=null,random=r){
+export function wood(line,birch,n=7,roughness=.06,finish=null,random=r,guide=line){
  traceBranch(line)
- let last,prior,axis=V(0,0,1)
+ let last,prior,lastHeights,axis=V(0,0,1)
  const bark=finish||(birch?barks.birch:barks.pine)
  const stripes=Array.from({length:n},()=>random(-.1,.1))
  for(let i=0;i<line.length;i++){
   const [x,y,z,w]=line[i],p=V(x,y,z)
-  const tangent=V(...line[min(i+1,line.length-1)]).sub(V(...line[max(0,i-1)])).normalize()
+  // On the signature birch, sample lenticels on the original layout.
+  // Sliding a collar then changes neither the number of bark strokes nor
+  // the following canopy and pine that share this seed.
+  const tangent=V(...guide[min(i+1,guide.length-1)]).sub(V(...guide[max(0,i-1)])).normalize()
+  const heights=birch?[]:null
   let side=V().crossVectors(axis,tangent).normalize()
   axis=V().crossVectors(tangent,side).normalize()
   let ring=[],cols=[]
   for(let j=0;j<n;j++){
    const a=j*TAU/n
    const normal=axis.clone().multiplyScalar(cos(a)).addScaledVector(side,sin(a))
-   ring.push(p.clone().addScaledVector(normal,w*random(1-roughness,1+roughness)))
+   const grain=random(1-roughness,1+roughness)
+   ring.push(p.clone().addScaledVector(normal,w*grain))
+   if(birch)heights.push(guide[i][1]+normal.y*(guide[i][3]*grain))
    const light=.44+stripes[j]+random(-.07,.07)-max(0,y-2)*(finish?.005:.065)
    cols.push(woodTone(bark,light,normal))
   }
@@ -109,8 +115,8 @@ export function wood(line,birch,n=7,roughness=.06,finish=null,random=r){
    const k=(j+1)%n,A=last[j],B=last[k],D=ring[j],E=ring[k]
    const t0=prior[j],t1=cols[j]
    tri(A,B,D,t0,t0,t1);tri(B,E,D,t0,t1,t1)
-   if(!birch||w<.018)continue
-   const dy=D.y-A.y
+   if(!birch||guide[i][3]<.018)continue
+   const dy=heights[j]-lastHeights[j]
    for(let m=0;m<dy*random(1,6);m++){
     if(random()<.37)continue
     const f=random(.02,.94),s=random(-.6,.65),h=min(.65,w*random(.15,.54)/max(.01,dy))
@@ -121,7 +127,7 @@ export function wood(line,birch,n=7,roughness=.06,finish=null,random=r){
     if(random()<.33)tri(left,right,point(.48,f-h*.35),c)
    }
   }
-  last=ring;prior=cols
+  last=ring;prior=cols;lastHeights=heights
  }
 }
 // The volume of each tuft is an oriented ellipsoid. Each paint dab has a 3D anchor.
@@ -166,13 +172,20 @@ function birch(){
  [10,-.66,4.91,-.62,.47,.48,.45],[10,.36,5.05,-.62,.54,.5,.51],
  [11,-.28,5.21,.48,.51,.53,.49],[11,.44,5.29,.17,.45,.44,.44],
  [12,.10,5.78,.01,.36,.41,.37]]
- for(const [ix,x,y,z,w,h,d] of sprays){
-  const start=V(...spine[ix]),end=V(...local(x,y,z)),v=end.clone().sub(start)
+ for(const [i,[ix,x,y,z,w,h,d]] of sprays.entries()){
+  const start=V(...spine[ix])
+  const end=V(...local(x,y,z)),v=end.clone().sub(start)
   const main=v.clone().setY(0).normalize()
   let mid=start.clone().lerp(end,.47).add(V(r(-.06,.06),.095,r(-.09,.09)))
   if(ix>6)mid.y-=.11
-  const limb=[[...start,spine[ix][3]*.64],[...start.clone().lerp(mid,.56).add(V(.01,.04,-.04)),.027],[...mid,.021],[...mid.clone().lerp(end,.58).add(V(.011,-.043,.02)),.014],[...end,.005]]
-  wood(limb,true,6)
+  const knee=start.clone().lerp(mid,.56).add(V(.01,.04,-.04))
+  const elbow=mid.clone().lerp(end,.58).add(V(.011,-.043,.02))
+  const guide=[[...start,spine[ix][3]*.64],[...knee,.027],[...mid,.021],[...elbow,.014],[...end,.005]]
+  const width=spine[ix][3]*.61
+  const collar=start.clone().lerp(V(...spine[ix+1]),.05+.53*(i*.618034%1))
+  const bend=collar.clone().lerp(mid,.56).add(V(.01,.04,-.04))
+  const limb=[[...collar,width],[...bend,width*.76],[...mid,width*.55],[...elbow,width*.34],[...end,.004]]
+  wood(limb,true,6,.06,null,r,guide)
   const bias=r(-.068,.068)
   tuft(end,[w,h,d],main.clone().setY(.2),0,bias)
   for(let k=0;k<6;k++){
@@ -181,7 +194,10 @@ function birch(){
    if(k===0)offset.set(0,h*.92,0)
    const tip=end.clone().add(offset)
    const m=r(.37,.74)
-   if(k%2===1)wood([[...mid,.014],[...mid.clone().lerp(tip,.72).add(V(.05,.03,.02)),.010],[...tip,.003]],true,4)
+   if(k%2===1){
+    const seat=bend.clone().lerp(mid,k/6)
+    wood([[...seat,width*.33],[...seat.clone().lerp(tip,.72).add(V(.05,.03,.02)),width*.17],[...tip,.0019]],true,4)
+   }
    tuft(tip,[w*m,h*m,d*m],main.clone().setY(.39),0,bias+r(-.055,.08))
   }
  }
