@@ -7,7 +7,7 @@ import {dryStroke} from './dry-stroke.js'
 // physical terrain mesh and the material use the same marks in ground coordinates.
 // One swatch spans 6 x 12 metres. Only the lengthwise edges wrap.
 export function groundStrokes(seed,place){
- const n=768,unit=n/6
+ const n=1024,unit=n/6
  const sheet=document.createElement('canvas')
  sheet.width=n;sheet.height=n*2
  const ctx=sheet.getContext('2d',{willReadFrequently:true})
@@ -21,14 +21,14 @@ export function groundStrokes(seed,place){
  const atlas=tips.image.getContext('2d')
  atlas.globalCompositeOperation='source-atop'
  const color=(h,t,a)=>'rgb('+[h,t,a].map(x=>Math.round(128+125*x)).join(',')+')'
- for(let i=0;i<16;i++){
-  const height=r(-.96,.96)
-  atlas.fillStyle=color(height,r(-.97,.97),r(-.98,.98))
-  atlas.fillRect(i%4*128,(i>>2)*128,128,128)
- }
  function mark(x,z,w,h,a,value,tone,tilt,opacity,split=false){
-  const ink=color(value,tone,tilt),tile=!split&&r()<.37?Math.floor(r(0,16)):-1
+  const ink=color(value,tone,tilt),tile=split?-1:Math.floor(r(0,16))
+  if(tile>=0){
+   atlas.fillStyle=ink
+   atlas.fillRect(tile%4*128,(tile>>2)*128,128,128)
+  }
   const start=seed
+  z-=12*Math.floor(z/12)
   for(const t of [z,z<6?z+12:z-12]){
    if(t<-w||t>12+w)continue
    seed=start
@@ -66,6 +66,6 @@ export function groundStrokes(seed,place){
  const map=new T.CanvasTexture(sheet)
  map.flipY=false
  map.wrapT=T.RepeatWrapping
- map.anisotropy=4
+ map.anisotropy=8
  return {map,height}
 }

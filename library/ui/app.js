@@ -76,7 +76,7 @@ function side(){
  const counts=cat=>assets.filter(a=>(cat==='all'||cat===a.category)&&matchSource(a)).length
  $('aside').innerHTML='<h2>素材分类</h2><div class="kinds">'+Object.entries({all:'全部素材',...categories}).map(([id,name])=>
   `<a href="#assets/${id}" class="${cat===id?'sel':''}">${I(id)}${name}<small>${counts(id)}</small></a>`).join('')+'</div>'+
-  '<div class="sources"><h2>素材来源</h2>'+[['own','程序化生成'],['cc0','CC0 开放素材'],['audio','Sound 音乐']].map(([k,v])=>`<label><input type="checkbox" value="${k}" ${source===k?'checked':''}>${v}</label>`).join('')+'</div>'
+  '<div class="sources"><h2>素材来源</h2>'+[['own','程序化生成'],['cc0','CC0 开放素材'],['audio','Sound 音频']].map(([k,v])=>`<label><input type="checkbox" value="${k}" ${source===k?'checked':''}>${v}</label>`).join('')+'</div>'
 }
 function matchSource(a){return !source||(source==='audio'?a.kind==='audio':source==='cc0'?!!a.license:!a.license&&a.kind!=='audio')}
 const newLeaves=new Map(assets.filter(a=>a.foliage&&a.baseId).map(a=>[a.baseId,a]))
@@ -303,7 +303,7 @@ function listen(a){
  <div class="line name"><h2>${a.name}</h2>${heart(a.id)}</div>
  <div class="ids"><code>${a.id}</code>${btn('copy:'+a.id,'复制素材编号','copy','',15)}<span>Sound · ${a.seconds} 秒</span></div>
  <section class="asset-guide" aria-label="素材简介"><p>${a.description}</p></section><audio controls loop preload="metadata"></audio>
- <div class="usage">${a.scenes.length?'默认选曲　':'可在场景播放器和录制器中选用'}${a.scenes.map(id=>`<a href="${sceneUrl(id)}">${sceneById[id].name}${I('right',15)}</a>`).join('')}</div>
+ <div class="usage">${a.ambience?'场景环境声　':a.scenes.length?'默认选曲　':'可在场景播放器和录制器中选用'}${a.scenes.map(id=>`<a href="${sceneUrl(id)}">${sceneById[id].name}${I('right',15)}</a>`).join('')}</div>
  <div class="actions"><a class="primary" download="${a.name}.mp3">${I('download',18)}下载 MP3</a></div>`
  showGuide(a)
  const player=inspect.querySelector('audio')

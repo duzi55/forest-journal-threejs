@@ -5,6 +5,7 @@ import {brushEdges,coverageGLSL} from './coverage.js'
 import {wind} from '../environment/wind.js'
 import {light,shadowGLSL,washGLSL,paletteRow,dyeGLSL} from '../lighting/light.js'
 
+const pearl=palette('424b56 545f67 6a7174 959697 bcb0a4 efc298')
 const cotton=palette('395b79 476983 57768d 6e899a 899aa3 9ba8ad b5b7b2 cfc9b8 e1d8c5 eee4cf f7efdc fff9ef')
 const ivory=palette('355976 49718f 658ca7 87a4b5 a6bbc3 c0cbca d6d9cf e1e1d3 eee8d5 f6efd7 fff4d9 fff9df')
 const mist=palette('365b77 416581 4e7290 557d98 66869c 738f9f 829bad 94a8b4 b0bbbd dcd5c4')
@@ -131,7 +132,7 @@ function strokeRows({anchor,axes,shape,pigment}){
  return {geometry:g,marks}
 }
 
-export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,cloudShade},flat,broad,valley=false){
+export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,cloudShade,cloudStyle=0},flat,broad,valley=false){
  const {geometry,marks}=strokeRows(strokes)
  const material=new T.ShaderMaterial({
   ...brushEdges,
@@ -152,6 +153,9 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
    ${dyeGLSL}
    ${cloudDensityGLSL}
    uniform float size,row,shadeStrength;
+   #ifdef SNOW_LIGHT
+    uniform float squall;
+   #endif
 
    uniform highp sampler2D marks;
    varying vec3 ink;
@@ -298,7 +302,8 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
       float angle=length(normalize(world-cameraPosition)-beam);
       float halo=exp(-5.21*angle);
       float glow=smoothstep(.23,1.1,exp(-1.39*fog)+.722*halo+.168*facing+.358*pigment.x);
-      lightness=.19+.22*lightness+.36*glow+.25*halo;
+      float roll=.36*smoothstep(-.72,.48,facing)+.64*smoothstep(-.74,.52,n.y);
+      lightness=.136+.21*lightness+.133*roll+.36*glow+.25*halo;
       ink=sRGBTransferOETF(vec4(dye(row,.056+.39*lightness+.159*pigment.x),1.)).rgb;
       float thin=(1.-smoothstep(.41,1.19,thickness))*exp(-.27*fog);
       float sunset=halo*(1.-smoothstep(.17,.46,beam.y));
@@ -307,14 +312,25 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
       ink=mix(vec3(.309,.348,.387),ink,.184+.816*deck);
       ink+=vec3(1.,.73,.48)*(.235*halo+.31*exp(-44.*angle))*deck;
       #ifdef THIN_VEIL
-       float tint=smoothstep(.32,.96,glow+.42*pigment.x);
-       vec3 blue=mix(vec3(.625,.663,.653),vec3(.473,.548,.584),smoothstep(.23,.49,normalize(world-cameraPosition).y));
-       ink=mix(blue,ink,.128+.508*tint);
-       opacity*=.84+.16*tint;
-       contraction*=.53+.464*tint;
+       // High veils pick up the winter sky. Keep full brush widths
+       // within each group so gaps open between clouds, not every dab.
+       float tint=smoothstep(.18,.91,.51*glow+.29*scatter+.14*facing+.18*n.y+.24*pigment.x);
+       float y=normalize(world-cameraPosition).y;
+       vec3 blue=mix(vec3(.776,.771,.738),vec3(.489,.548,.556),smoothstep(-.113,.502,y));
+       vec3 pearl=mix(vec3(1.,.958,.857),vec3(1.,.802,.591),.62*sky.y+.38*sunset);
+       ink=mix(blue,pearl,(.051+.31*tint)*(.42+.58*wet));
+       lightness=.68+.121*tint;
+       contraction=mix(contraction,1.02,smoothstep(.02,.3,wet));
       #endif
      #endif
      ink=mix(white,wash(ink,lightness,0.),shadeStrength);
+     #ifdef SNOW_LIGHT
+      vec3 slate=mix(vec3(.395,.461,.536),vec3(.763,.804,.821),smoothstep(.09,.94,lightness));
+      #ifdef THIN_VEIL
+       slate=mix(vec3(.517,.586,.656),slate,.36);
+      #endif
+      ink=mix(ink,slate*(.36+.64*sky.x),squall*.96);
+     #endif
     }
     float a=shape.z;
     vec2 scale=vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));
@@ -409,6 +425,12 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
     #include <colorspace_fragment>
    }`
  })
+ if(cloudStyle){
+  material.uniforms.row.value=paletteRow(pearl)
+  material.defines.SNOW_LIGHT=1
+  material.uniforms.squall={value:0}
+  if(cloudStyle===2)material.defines.THIN_VEIL=1
+ }
  material.addEventListener('dispose',()=>{density.dispose();marks.dispose()})
  return new T.Mesh(geometry,material)
 }

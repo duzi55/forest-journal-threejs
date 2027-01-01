@@ -21,6 +21,7 @@ export function mason(parent,material,seed,name='',street=false){
  const r=roller(seed),pick=arr=>arr[Math.floor(r(0,arr.length))]
  const pos=[],norm=[],uv=[],color=[],chalk=[],shadow=[],indices=[[],[],[]]
  const openings=[]
+ const margins=new Map()
  function aperture(x,y,w,h){
   const q=world(V(x,y+.5*h,0)),side=Math.abs(s)>.7
   openings.push({side,fixed:side?q.x:q.z,u:side?q.z:q.x,v:q.y,w:.5*w,h:.5*h})
@@ -54,6 +55,7 @@ export function mason(parent,material,seed,name='',street=false){
   normal.crossVectors(u,v)
   if(normal.lengthSq()<1e-13)return
   normal.normalize()
+  if(opts.margin)margins.set(a,opts.margin)
   const N=normal,X=c*N.x+s*N.z,Z=c*N.z-s*N.x
   const flat=Math.abs(N.y)>.754,side=Math.abs(N.z)<Math.abs(N.x)
   const [w,h]=scale[kind]
@@ -142,6 +144,7 @@ export function mason(parent,material,seed,name='',street=false){
   const mesh=new T.Mesh(g,material)
   mesh.name=label
   const a=indices[0].length,b=a+indices[1].length
+  if(margins.size)mesh.userData.margins=margins
   Object.assign(mesh.userData,{openings,solidOccluder:shadow.length>0,draft,lod:[a,b,g.index.count],fixed:true})
   parent.add(mesh)
   return mesh

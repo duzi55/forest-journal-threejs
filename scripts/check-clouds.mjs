@@ -8,7 +8,7 @@ import {options} from './options.mjs'
 
 const bundle=await build({...options,stdin:{resolveDir:process.cwd(),contents:`
  import * as T from 'three'
- import {createAsset} from './library/create.js'
+ import {createAsset,createThumbnail} from './library/create.js'
  import {checkMotion} from './scripts/cloud-motion.mjs'
  import {cloudEvent} from './src/environment/cloud-weather.js'
  import {light,setHour,setSunDirection} from './src/lighting/light.js'
@@ -19,6 +19,27 @@ const bundle=await build({...options,stdin:{resolveDir:process.cwd(),contents:`
  const debug=gl.getExtension('WEBGL_debug_renderer_info')
  window.hardware=[debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),gl.getParameter(gl.SAMPLES)]
  light.enabledForest.value=1
+ window.winter=async()=>{
+  for(const id of ['sky.cumulus','sky.swept','sky.stratus','sky.fractus']){
+   for(const style of [1,2]){
+    const model=await createAsset(id,{cloudStyle:style})
+    const recipe=JSON.parse(JSON.stringify(model.recipe))
+    const check=asset=>{
+     const m=asset.content.children[0].material
+     if(asset.recipe.params.cloudStyle!==style||!m.defines.SNOW_LIGHT||
+        !!m.defines.THIN_VEIL!==(style===2)||m.uniforms.squall.value!==0)
+      throw Error(id+' lost winter cloud recipe')
+    }
+    check(model)
+    model.dispose()
+    for(const tier of ['middle','far']){
+     const copy=await createThumbnail(recipe.id,tier,recipe.params)
+     check(copy)
+     copy.dispose()
+    }
+   }
+  }
+ }
  window.motion=()=>checkMotion(renderer)
  window.check=async id=>{
   const bank=await createAsset(id,{wind:0})
@@ -135,6 +156,8 @@ try{
  await page.setContent('<!doctype html><body></body>')
  await page.addScriptTag({content:bundle.outputFiles[0].text})
  console.log('Cloud renderer and MSAA samples',await page.evaluate(()=>hardware))
+ await page.evaluate(()=>winter())
+ console.log('Winter cloud recipes passed at all three levels')
  for(const id of ['sky.cumulus','sky.swept','sky.stratus','sky.fair','sky.fractus','sky.cirrus']){
   const r=await page.evaluate(id=>check(id),id)
   const fmt=s=>Number(s.toFixed(2))

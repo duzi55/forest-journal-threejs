@@ -73,6 +73,14 @@ export function courses(m,surface,width,crest,length,base=0x984331,hue=1){
    }
   })
  }
+ eaves(m,surface,width,length)
+}
+
+// Timber edging and exposed rafter tails stay with the roof structure,
+// whether the courses above it are fired clay or a deep cover of snow.
+export function eaves(m,surface,width,length){
+ const {bar,pick,r}=m
+ const P=(u,v,h)=>surface(u,v).add(V(0,h,0))
  const count=Math.ceil(width/(m.street?.654:.456))
  for(let i=0;i<count;i++){
   const t=i/count,q=(i+1.013)/count,A=P(t,0,.005),B=P(q,0,.005)

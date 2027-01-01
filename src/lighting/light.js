@@ -75,7 +75,7 @@ export const shadowGLSL=`
   vec3 q=(sunView*vec4(p,1.)).xyz*.5+.5;
   // A field spanning hundreds of metres projects centimetres per texel.
   // Interpolate depth comparisons rather than depths across a silhouette.
-  #if defined(WOODLAND_GROUND) || defined(WOODLAND_BARK)
+  #if defined(WOODLAND_GROUND) || defined(WOODLAND_BARK) || defined(SNOW_LIGHT)
    // Interpolate neighbouring comparisons as the fine leaf shadows
    // cross the receiver. A raw five-tap mask steps by 20% per texel.
    const bool filterShadow=true;

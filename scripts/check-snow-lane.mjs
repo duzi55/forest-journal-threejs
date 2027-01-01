@@ -20,7 +20,14 @@ const bundle=await build({...options,stdin:testPlayer(`
  renderer.info.autoReset=false
  wind.value=0
  setHour(9)
+ const flakes=scene.getObjectByName('雪野 · 飘雪')
  let initial
+ function captureView(){
+  drawScene(performance.now())
+  const pixels=new Uint8Array(canvas.width*canvas.height*4)
+  gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+  return pixels
+ }
  window.snow={
   roof(){
    const house=scene.getObjectByName('snow-farm')
@@ -28,6 +35,8 @@ const bundle=await build({...options,stdin:testPlayer(`
    house.updateWorldMatrix(true,false)
    const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0)
    const paint=house.geometry.attributes.paint
+   const {bed,bounds}=flakes.material.uniforms
+   const {width,height,data}=bed.value.image,domain=bounds.value
    let samples=0
    // Include the eaves on both sides and all four corners. Each column
    // must hit the painted cap, followed by the structural timber deck.
@@ -38,6 +47,9 @@ const bundle=await build({...options,stdin:testPlayer(`
        !hits.some(h=>h.distance-hits[0].distance>.14&&paint.getW(h.face.a)===2/255)){
      throw Error('open roof at '+x+','+z)
     }
+    const u=Math.floor((ray.ray.origin.x-domain.x)*domain.z*width)
+    const v=Math.floor((ray.ray.origin.z-domain.y)*domain.w*height)
+    if(data[(v*width+u)*4]<hits[0].point.y-.31)throw Error('snow through roof '+x+','+z)
     samples++
     return hits[0].distance
    }
@@ -105,9 +117,120 @@ const bundle=await build({...options,stdin:testPlayer(`
    }
    if(wood.children[0].children.find(o=>o.userData.treePart==='crown').visible)throw Error('winter leaves')
   },
+  eaves(){
+   // Walk up to the painted wing. Its raised bristles must survive a
+   // close camera and be visible independently of the base texture.
+   const groups=[]
+   scene.traverse(o=>{if(o.material?.defines?.IMPASTO&&o.material.defines.SNOW_LIGHT)groups.push(o)})
+   if(!groups.length||groups.some(o=>o.material.defines.WALKABLE_WALLS))throw Error('missing close impasto')
+   const lengths={snow:0,oak:0}
+   for(const {geometry:g} of groups){
+    const {U,paint}=g.attributes,v=new T.Vector3()
+    for(let i=0;i<g.instanceCount;i++){
+     const span=v.fromBufferAttribute(U,i).length()
+     if(paint.getW(i)===0&&span>.3)lengths.snow++
+     if(paint.getW(i)===2/255&&span>.14)lengths.oak++
+    }
+   }
+   if(!lengths.snow||!lengths.oak)throw Error('lost broad roof or timber strokes')
+   setFlight(true,walk.update(0))
+   flight.eye.position.set(-1.7,1.6,-45.75)
+   flight.eye.rotation.set(.35,-.05,0,'YXZ')
+   const before=captureView()
+   for(const o of groups)o.visible=false
+   const after=captureView()
+   for(const o of groups)o.visible=true
+   setFlight(false)
+   let touched=0
+   for(let i=0;i<before.length;i+=4)if(Math.abs(before[i]-after[i])>4)touched++
+   return touched*4/before.length
+  },
+  treeShadow(){
+   // Freeze the view at the door. Subtract a render with just the
+   // maple caster disabled so dry paint isn't mistaken for shadow aliasing.
+   setFlight(true,walk.update(0))
+   flight.eye.position.set(-4.62,1.6,-42.4)
+   flight.eye.rotation.set(.11,-1.01,0,'YXZ')
+   flight.eye.fov=32.5
+   const casters=[]
+   wood.traverse(o=>{
+    if(o.userData.treePart==='wood'||o.name==='枝头积雪')casters.push(o)
+   })
+   function isolate(z){
+    setSunDirection(new T.Vector3(-.88,.492,z))
+    const on=captureView()
+    for(const o of casters)o.userData.shadowSource=false
+    const off=captureView()
+    for(const o of casters)o.userData.shadowSource=undefined
+    const delta=new Int16Array(on.length/4)
+    for(let i=0;i<delta.length;i++)delta[i]=off[i*4]-on[i*4]
+    return delta
+   }
+   const mask=isolate(.36),moved=isolate(.44)
+   setFlight(false)
+   setSunDirection(null)
+   // Preserve a main limb and a graded penumbra. Count high-contrast
+   // single-pixel jumps relative to the image area covered by the tree.
+   let dark=0,half=0,steps=0,travel=0
+   const w=canvas.width
+   for(let i=w;i<mask.length;i++){
+    const v=mask[i]
+    if(v>62)dark++
+    if(v>12&&v<58)half++
+    if(Math.abs(v-mask[i-w])>42||i%w&&Math.abs(v-mask[i-1])>42)steps++
+    if(Math.abs(v-moved[i])>32)travel++
+   }
+   return {dark:dark/mask.length,half:half/mask.length,steps:steps/mask.length,travel:travel/mask.length}
+  },
+  pigment(){
+   // Keep the actual mesh, normals, sun and pressure channel. Neutralise
+   // only the painted pigment to catch a shader that reads relief alone.
+   const map=ground.material.uniforms.slopeInk.value
+   const {width,height}=map.image,ctx=map.image.getContext('2d')
+   const original=ctx.getImageData(0,0,width,height)
+   const neutral=ctx.getImageData(0,0,width,height)
+   for(let i=1;i<neutral.data.length;i+=4)neutral.data[i]=128
+   ctx.putImageData(neutral,0,0)
+   map.needsUpdate=true
+   try{return this.draw(0).change}
+   finally{ctx.putImageData(original,0,0);map.needsUpdate=true}
+  },
+  snowfall(){
+   const count=()=>flakes.visible?flakes.geometry.instanceCount:0
+   if(count()!==0||weather.choice!==0)throw Error('initial weather')
+   const set=(t,n)=>{weather.set(t,n);weather.update(t)}
+   set(0,1)
+   weather.update(1.2)
+   const mid=count()
+   if(!(mid>0&&mid<5750))throw Error('snow transition')
+   set(1.2,2)
+   if(count()!==mid)throw Error('interrupted snow')
+   weather.update(4)
+   if(count()!==22300||weather.squall.value!==1)throw Error('storm')
+   const saved=weather.save(4)
+   weather.seek(5,0)
+   weather.update(5)
+   if(count()||weather.squall.value)throw Error('clearing')
+   weather.seek(6,saved.time)
+   weather.update(6)
+   if(count()!==22300)throw Error('restore weather')
+   weather.seek(elapsed,0)
+   weather.update(elapsed)
+  },
+  set(k){weather.seek(elapsed,k)},
   weather(){
    const eye=walk.update(0),cloud=farSky.scene.children.find(o=>o.userData.recipe?.id==='sky.fractus')
    wind.value=.4
+   const paints=new Set()
+   for(const o of farSky.scene.children){
+    const spec=o.userData.recipe
+    if(!spec?.id.startsWith('sky.'))continue
+    const style=spec.params.cloudStyle,material=o.children[0].children[0].material
+    if(!material.defines.SNOW_LIGHT||!!material.defines.THIN_VEIL!==(style===2)||
+       material.uniforms.squall!==weather.squall)throw Error('winter cloud mismatch')
+    paints.add(style)
+   }
+   if(!paints.has(1)||!paints.has(2))throw Error('missing cloud recipes')
    const a=cloud.position.clone()
    animateScene(elapsed+15,eye)
    const b=cloud.position.clone()
@@ -185,6 +308,23 @@ try{
  assert((await draw(0,null,false,false)).change>.001,'shadow')
  assert((await draw(0,null,false,true,0)).red<first.red*.56,'night')
  assert((await draw(0)).change<.001,'restore')
+ const paint=await page.evaluate(()=>window.snow.pigment())
+ console.log('visible pigment',paint)
+ assert(paint>.07,'brush pigment missing')
+ await page.evaluate(()=>window.snow.snowfall())
+ for(const k of [1,2,0]){
+  await page.evaluate(k=>window.snow.set(k),k)
+  const f=await draw(0)
+  console.log('weather',k,f.calls,f.triangles,f.change)
+  assert(k?f.change>.26:f.change<.001,'snow '+k)
+ }
+ const strokes=await page.evaluate(()=>window.snow.eaves())
+ console.log('close bristles',strokes)
+ assert(strokes>.03,'paint below eaves')
+ const tree=await page.evaluate(()=>window.snow.treeShadow())
+ console.log('tree shadow',tree)
+ assert(tree.dark>.02&&tree.half>.03&&tree.travel>.05,'missing or fixed tree shadow')
+ assert(tree.steps<.04,'stepped tree shadow')
  await page.evaluate(()=>window.snow.weather())
  assert.deepEqual(errors,[])
  console.log('Snow lane passed')

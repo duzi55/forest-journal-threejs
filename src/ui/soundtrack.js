@@ -72,8 +72,8 @@ export function soundtrack(){
  function enter(id,silent){
   show(false)
   // A silent scene can offer a score without loading or playing it.
-  const cue=silent&&songs.find(song=>song.scenes.includes(id))
-  get('player').classList.toggle('manual',!!cue)
+  const score=songs.find(song=>song.scenes.includes(id)),cue=silent&&score
+  get('player').classList.toggle('manual',!!score)
   player.enter(id,silent)
   pending=null
   if(cue){

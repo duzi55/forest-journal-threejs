@@ -14,6 +14,7 @@ export const fields = {
  plotSize:['样地跨度',8,160,4,'m'],shortGrass:['短草点缀',0,100,1,'%'],
  strokeScale:['笔触大小',.45,2,.05,'×'],ochre:['土色占比',0,100,1,'%'],
  cloudSpan:['云带跨度',.4,16,.1,' km'],billow:['云团起伏',.5,1.5,.05],opticalDepth:['云层厚度',.4,1.8,.05],cloudCover:['云量',0,1,.01],
+ cloudStyle:['云层画法',0,2,1,undefined,[{key:'standard',name:'原色'},{key:'winter',name:'雪野低云'},{key:'veil',name:'雪野薄云'}]],
  cloudShade:['阴影浓度',0,1,.05],
  roofHeight:['屋脊高度',.65,1.45,.05],
  bushHeight:['灌丛高度',.5,1.9,.05,'m'],hedgeLength:['篱带长度',2,8,.1,'m'],
@@ -131,7 +132,8 @@ for(const [form,name,en,seed,cloudSpan,cloudShade] of [
  ['fractus','随风碎云','Drifting Fractus',6132,3.2,.35],
  ['cirrus','羽状卷云','Feather Cirrus',1827,6.4,.2]
 ])add('sky.'+form,name,en,'云雾','cloudBank',
- {cloudSpan,tall:1,depth:1,billow:1,cloudShade,opticalDepth:1,cloudCover:1,seed,wind:.3},
+ {cloudSpan,tall:1,depth:1,billow:1,cloudShade,opticalDepth:1,cloudCover:1,
+  ...(['cumulus','swept','stratus','fractus'].includes(form)?{cloudStyle:0}:{}),seed,wind:.3},
  {form,source:form==='valley'?'src/environment/valley-clouds.js':'src/environment/cloud-bank.js'})
 add('tree.longleaf','高干羽叶树','High Canopy', '阔叶树','longleaf',
  {canopy:11,radius:2.4,density:1,green:0,seed:4141,wind:.3},{source:'presets/风格化的树/longleaf.js'})
@@ -202,9 +204,14 @@ for(const [key,name,en,scenes,description,seconds=36,group='轻快纯音乐'] of
  ['wheat-steps','麦田小步','Wheatfield Steps',[],'长笛、尼龙弦吉他与轻快的拨弦'],
  ['shells','拾贝小曲','Seashell Tune',[],'马林巴、单簧管与明亮的钟琴'],
  ['pine-wind','松林晚风','Evening in the Pines',[],'钢琴、中音长笛与温暖的弦乐'],
+ ['snowlight','雪照归途','Light on the Snow',['snow-lane'],'轻柔的钢琴和大提琴在雪野里交替应答',84,'冬日室内乐'],
  ['passage','夏尽枫来','Summer into Scarlet',['jade-alley'],'古筝、箫、钢琴与大提琴',24,'国风器乐']
 ])add('music.'+key,name,en,group,'audio',{},
  {source:'library/music/'+key+'.mp3',author:'Sound',seconds,scenes,description})
+add('music.snow-wind','旷野风声','Winter Wind','环境声','audio',{},{
+ source:'library/music/snow-wind.mp3',author:'Sound',seconds:36,scenes:['snow-lane'],
+ ambience:true,description:'开阔雪地里一阵一阵的风声'
+})
 export const assets=all
 export const byId=Object.fromEntries(all.map(a=>[a.id,a]))
 // New tree presets and hedge recipes opt in through their existing builder.

@@ -4,6 +4,7 @@ import {scene,palette,capture,V,resetSeed,branchOwner,solids,r} from '../../mate
 import {wood,barks} from '../../../presets/风格化的树/trees.js'
 import {scaffold,attachment,shoot,laterals} from '../../../presets/风格化的树/shoots.js'
 import {mason,roller} from '../../../library/models/hamlet/mason.js'
+import {snowLight} from '../../../library/models/hamlet/snow-farm.js'
 import {housePaint,CHALK} from '../../materials/house-paint.js'
 
 // Extend the lane maple into the space on either side of a field tree.
@@ -13,7 +14,7 @@ export function openGrown(tree){
  const branches=trunk.userData.branchPaths.filter(b=>b.line.length>1&&b.line[0][3]>.018)
   .map(b=>b.line.map(([x,y,z,w])=>[V(x,y,z),w]))
  const stem=branches[0]
- const snow=mason(tree.content,housePaint(),779,'枝头积雪')
+ const snow=mason(tree.content,snowLight(housePaint()),779,'枝头积雪')
  const mark=(path,n=5)=>wood(path.map(([p,w])=>[...p,w]),false,n,.084,barks.maple)
  function limb(y,...nodes){
   const i=stem.findIndex(([p])=>p.y>=y)

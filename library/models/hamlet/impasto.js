@@ -38,6 +38,19 @@ function bristles(){
  return map
 }
 
+// A timber, sill or fold is a single painted panel even when split into
+// triangles. Fit the rotated footprint to its four outer edges.
+function panel(attrs,first,n){
+ const corners=Array.from({length:4},(_,i)=>V().fromBufferAttribute(attrs.position,first+i))
+ const edges=corners.map((p,i)=>{
+  const side=corners[(i+1)%4].clone().sub(p)
+  const inward=n.clone().cross(side).normalize()
+  return {side,inward,offset:inward.dot(p)}
+ })
+ const grain=edges.reduce((a,b)=>a.side.lengthSq()>b.side.lengthSq()?a:b).side.normalize()
+ return {grain,edges}
+}
+
 export function impasto(parent,coat,buildings=[parent],walkable=false){
  const transform=new T.Matrix4(),basis=new T.Matrix3(),normal=new T.Matrix3(),temp=V()
  let r=roller(65537197)
@@ -53,7 +66,7 @@ export function impasto(parent,coat,buildings=[parent],walkable=false){
  }
  function daub(mesh,art){
   if(!mesh.isMesh||!mesh.geometry.attributes.paint||mesh.userData.noMarks)return
-  const {strength=1,scale=1,width=8.13,depth=5.484,rim=4.89,peak=7.43,hero=false}=art
+  const {strength=1,scale=1,width=8.13,depth=5.484,rim=4.89,peak=7.43,hero=false,snow=false}=art
   const attrs=mesh.geometry.attributes,I=mesh.geometry.index.array
   const a=V(),b=V(),c=V(),U=V(),V0=V(),n=V()
   for(let i=0;i<I.length;i+=3){
@@ -66,7 +79,11 @@ export function impasto(parent,coat,buildings=[parent],walkable=false){
    const area=n.crossVectors(ab,ac).length()*.5
    if(area<.0001)continue
    n.normalize()
-   const metal=kind===SLATE,pitch=kind===CLAY||metal,wall=kind===CHALK,wood=kind===OAK
+   // A covered slope uses the same long/short pitch strokes as fired
+   // tiles. Only its outer contour interrupts a stroke, never grid seams.
+   const margin=mesh.userData.margins?.get(first)
+   const metal=kind===SLATE,pitch=kind===CLAY||metal||!!margin,wall=kind===CHALK&&!pitch,wood=kind===OAK
+   if(margin)n.fromBufferAttribute(attrs.normal,first)
    const center=a.clone().add(b).add(c).multiplyScalar(1/3)
    const front=V(center.x,center.y-rim*.55,center.z)
    if(pitch&&Math.abs(n.y)>.16?n.y<0:n.dot(front)<0)n.negate()
@@ -74,26 +91,32 @@ export function impasto(parent,coat,buildings=[parent],walkable=false){
    if(wood&&area>6&&(hero||Math.abs(n.y)>.7)||!hero&&area<.0021)continue
    if(!hero&&metal&&area<.045)continue
    if(!hero&&strength<.5&&(wood&&area<.026||kind===GLASS||kind===ROCK&&area<.023))continue
-   const density=pitch?19.6:wall?23:wood?28:kind===GLASS?12:24
+   const density=snow&&(wood||wall)?40:pitch?19.6:wall?23:wood?28:kind===GLASS?12:24
    const count=Math.floor(strength*density*area+r())
    if(!count)continue
    let T1=n.clone().cross(V(0,1,0))
    if(T1.lengthSq()<.002)T1=n.clone().cross(V(0,0,1))
    T1.normalize()
    const T2=n.clone().cross(T1).normalize()
+   const quad=snow&&(wall||wood)&&(
+    I[i+2]===first+2&&I[i+3]===first&&I[i+5]===first+3||
+    I[i+2]===first+3&&I[i-3]===first&&I[i-1]===first+2)
+   const frame=quad?panel(attrs,first,n):null
    const paint=attrs.paint.array,ix=first*4
    const base=(paint[ix]<<16)|(paint[ix+1]<<8)|paint[ix+2]
    for(let j=0;j<count;j++){
     let x=r(),y=r()
     if(x+y>1){x=1-x;y=1-y}
     const q=a.clone().addScaledVector(ab,x).addScaledVector(ac,y)
-    if(pitch&&q.y>rim-.49&&q.y<peak+.09)q.addScaledVector(n,r(.006,.029))
+    if(snow)q.addScaledVector(n,margin?r(.005,.013):r(.003,.009))
+    else if(pitch&&q.y>rim-.49&&q.y<peak+.09)q.addScaledVector(n,r(.006,.029))
     else q.addScaledVector(n,r(.004,.015))
     const along=pitch?r()<.826:wood||r()<.52
-    const angle=(along?1.562:0)+(pitch?r(-.274,.254):r(-.63,.48))
+    const angle=frame?Math.atan2(T2.dot(frame.grain),T1.dot(frame.grain))+r(-.52,.51):
+     (along?1.562:0)+(pitch?r(-.274,.254):r(-.63,.48))
     const dir=T1.clone().multiplyScalar(Math.cos(angle)).addScaledVector(T2,Math.sin(angle))
     const h=n.clone().cross(dir).normalize()
-    let span=wall?r(.134,.656):pitch?r(.15,.686):r(.063,.206)
+    let span=wall?r(.134,.656):pitch?r(.15,.686):snow&&wood?r(.135,.483):r(.063,.206)
     span*=scale
     if(metal)span*=Math.min(.729,.094+Math.hypot(q.x,q.z)*.37,.79*Math.sqrt(area))
     if(kind===GLASS)span*=.674
@@ -109,30 +132,45 @@ export function impasto(parent,coat,buildings=[parent],walkable=false){
      }
      if(wall&&q.y<rim+.06)span=Math.min(span,.118+1.79*Math.max(0,width*.5-Math.abs(q.x),depth*.5-Math.abs(q.z)))
     }
-    if(pitch&&(q.y>peak-.136||q.y<rim+.156&&q.y>rim-.386||q.z>depth*.5+1.482))span*=.52
+    if(!margin&&pitch&&(q.y>peak-.136||q.y<rim+.156&&q.y>rim-.386||q.z>depth*.5+1.482))span*=.52
     if(pitch&&mesh.name==="窗台与屋檐")span*=.573
     // Fit the brush and its secondary bristle inside the source face.
     // Barycentric weights times the triangle altitudes give the three
     // perpendicular distances. A bounding box would miss hipped edges.
-    if(walkable&&(pitch||wall||wood)){
+    let ratio
+    if(margin){
+     const distance=margin[0]*(1-x-y)+margin[I[i+1]-first]*x+margin[I[i+2]-first]*y
+     span=Math.min(span,.042+1.48*distance)
+     if(span<.12)continue
+    }else if(snow&&(wall||wood)){
+     if(!frame)continue
+     ratio=r(.247,.71)
+     for(const {inward,offset} of frame.edges){
+      const extent=Math.abs(dir.dot(inward))+ratio*Math.abs(h.dot(inward))
+      span=Math.min(span,1.94*Math.abs(q.dot(inward)-offset)/Math.max(.001,extent))
+     }
+     if(span<.037)continue
+    }else if(walkable&&(pitch||wall||wood)){
      const clearance=2*area*Math.min(x/ac.length(),y/ab.length(),(1-x-y)/b.distanceTo(c))
      span=Math.min(span,clearance*1.13)
      if(span<.016)continue
     }
-    const thickness=span*(r()<.42?r(.09,.204):r(.267,.648))
+    const thickness=span*(ratio??(r()<.42?r(.09,.204):r(.267,.648)))
     const edge=r()<.102
-    const texture=wall?pick([0xebd4a8,0xe1c9a1,0xd1b68c,0xc28c64,0xb7ada5,0xdcc197,0x9e8d72]):
+    const texture=snow&&kind===CHALK?pick([0xc5d2e5,0xfff9eb,0xf4f4fd,0xd1d9e6,0xf8faff,0xd8e4f8]):
+     snow&&wood?pick([0x4a3835,0x816957,0x675858,0x413938,0x423939,0x896a53]):wall?pick([0xebd4a8,0xe1c9a1,0xd1b68c,0xc28c64,0xb7ada5,0xdcc197,0x9e8d72]):
      metal?pick([0x403348,0x6e4353,0x2b2d46,0x714842,0x514052]):
      pitch?pick([0x612a2e,0xc3623d,0xb45138,0xc16142,0x7e3236,0xa84f34,0x883f33]):base
     let col=triad(base,texture,r(.24,.683))
-    col=tint(col,edge?r(.71,1.294):r(.88,1.121))
-    const axis=n.clone().addScaledVector(T1,r(-.117,.117)).addScaledVector(T2,r(-.107,.107)).normalize()
+    if(snow&&kind===CHALK)col=triad(base,texture,r(.32,.91))
+    else col=tint(col,edge?r(.71,1.294):r(.88,1.121))
+    const axis=snow?n:n.clone().addScaledVector(T1,r(-.117,.117)).addScaledVector(T2,r(-.107,.107)).normalize()
     const ch=attrs.chalk.getX(first)*(1-x-y)+attrs.chalk.getX(I[i+1])*x+attrs.chalk.getX(I[i+2])*y
     const u=dir.clone().multiplyScalar(span),v=h.clone().multiplyScalar(thickness)
     add(q,u,v,axis,col,kind,ch,q.x*.368+q.y*.041,q.y*.227+q.z*.314)
-    if((pitch||edge)&&r()<.392){
+    if(!frame&&(pitch||edge)&&r()<.392){
      const p=q.clone().addScaledVector(h,thickness*r(-.63,.666)).addScaledVector(n,.0035)
-     add(p,u.clone().multiplyScalar(r(.51,1.39)),v.clone().multiplyScalar(.153),axis,tint(col,r(.646,1.27)),kind,ch,q.x*.337,q.y*.237)
+     add(p,u.clone().multiplyScalar(r(.51,1.39)),v.clone().multiplyScalar(.153),axis,tint(col,snow?r(.92,1.095):r(.646,1.27)),kind,ch,q.x*.337,q.y*.237)
     }
    }
   }

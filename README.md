@@ -64,7 +64,7 @@
 
 - **统一手绘渲染风格**时，以成组的色块和笔触塑造体积，结合色板查表（`DataTexture`）与世界空间法线表现冷暖变化。
 - **实时动态光照系统**：所有场景与 3D 素材接入同一套太阳方向、昼夜天空色、实时深度阴影图以及最多 5 组局部点/线光源（灯笼、帐篷、篝火），可随时拖动太阳验证五向受光与投影。
-- **113 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 7 首场景纯音乐。
+- **115 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)、8 首场景纯音乐与 1 段环境声。
 - **106 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。单件预览默认打开近景。点「自动」，滚轮或双指缩放会让相邻档平滑过渡。各档下方的绿线表示当前占比，也可以手动锁定一档检查笔触和受光。
 - **多角度远景贴图**覆盖 39 款树木素材和田埂灌丛。构建时从每件原素材采集笔触、法线和深度，场景实时计算光照与投影。在单件预览中点「贴图」。
 - **网页按需加载**图库、共享 3D 运行时、10 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
@@ -109,6 +109,10 @@ npm run test:levels   # 检查全部三维素材的形状、光照和绘制量
 经确认推送到 `feat/`、`fix/`、`chore/` 或 `ready/` 分支后，[自动合并](.github/workflows/integrate.yml)检查推送身份、分支版本、合并冲突和工作流改动。通过后合入 main，跳过云端安装依赖、构建和浏览器回归。若主线与任务分支各有新提交，Git 可以合并互不冲突的修改，但无法发现运行时不兼容。改动共享接口时先同步最新主线并在本地联合验证。`.github/` 改动须单独审查，`draft/` 不触发自动合并。合并后的 Pages 发布仍会独立构建站点。
 
 重大架构调整在本地运行 `npm run build` 和 `npm test`。需要云端复验时，在 GitHub Actions 选择 [MyGames full regression](.github/workflows/full-regression.yml) → Run workflow → 目标分支。它对所选版本执行原有的依赖安装、构建、产物差异检查和浏览器回归，只读且不合并或发布。需要先看云端结果的改动可先推到 `draft/`，按[项目约定](AGENTS.md#多对话交接)取得推送确认。
+
+## 雪野归途
+
+在 `scenes/snow-lane.html` 点右上角时间，选择「初晴」「飘雪」或「风雪」。风力会改变雪花的飘移和风声大小。点「风声」可单独静音，拖动旁边的滑杆调节环境声音量。素材库「音乐」下的「环境声」可以试听、下载和复用 `music.snow-wind`。左上角唱片控制[《雪照归途》](library/music/snowlight.mp3)和选曲。浏览器限制自动播放时，先轻点画面。参见[雪面笔触与落雪遮挡](docs/snow-lane.md)。运行 `npm run test:snow` 复查雪路、木屋、投影与天气。
 
 ## 巨木溪谷与术语图解
 
@@ -386,4 +390,4 @@ const updateGrass = field.sow({bounds: [-20, -40, 20, 29], floorY: grassY, mask:
 
 - 程序化树木、草地、白狼、水体、岩石与山门建筑均由本项目着色器与几何生成器原创实现。
 - 四件露营木制道具（独轮车、橡木桶、木柴堆、小水桶）基于 Kay Lousberg 的 [KayKit Medieval Hexagon Pack 1.0](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0)（[CC0 1.0](library/kaykit/LICENSE.txt)），经 [library/kaykit/paint.js](library/kaykit/paint.js) 重绘为营地手绘材质。
-- 场景纯音乐（`music.steps`、`music.brook`、`music.leaves`、`music.wheat-steps`、`music.shells`、`music.pine-wind`、`music.passage`）由 Sound 生成。字体子集 Ma Shan Zheng 遵循 [SIL OFL](library/ui/OFL.txt)。Three.js 遵循 MIT 许可。
+- 场景纯音乐（`music.steps`、`music.brook`、`music.leaves`、`music.wheat-steps`、`music.shells`、`music.pine-wind`、`music.passage`、`music.snowlight`）和雪野环境声（`music.snow-wind`）由 Sound 生成。字体子集 Ma Shan Zheng 遵循 [SIL OFL](library/ui/OFL.txt)。Three.js 遵循 MIT 许可。

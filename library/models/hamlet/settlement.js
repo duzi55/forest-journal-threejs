@@ -15,7 +15,7 @@ import {curtain,gatehouse} from './curtain.js'
 import {hillside} from './hillside.js'
 import {grade,terraces} from './terraces.js'
 
-import {snowFarm} from './snow-farm.js'
+import {snowFarm,snowLight} from './snow-farm.js'
 const plans={'snow-farm':snowFarm,farm:dwelling,barn,belfry,chapel,gate:gatehouse,turret}
 export const houses=[
  // type, x, z, rotation, scale, shape
@@ -115,10 +115,14 @@ function single(parent,type,paint,seed,roofHeight,cutout){
  }else{
   const m=mason(parent,paint,seed,type)
   parent.userData.art=describe(type)
+  if(type==='snow-farm')Object.assign(parent.userData.art,{snow:true,hero:true})
   plans[type](m)
   m.finish()
  }
- impasto(parent,paint,[parent],type==='snow-farm')
+ impasto(parent,paint)
+ if(type==='snow-farm')parent.traverse(({material})=>{
+  if(material?.uniforms?.paintAtlas)snowLight(material)
+ })
 }
 
 export function buildHouses(parent,type,{seed=568,roofHeight=1,cutout=false,landscape}={}){

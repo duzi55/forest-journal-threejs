@@ -131,6 +131,14 @@ function removeHouse() {
 4. **让笔触跟着表面走。** 红瓦偏赭红，石墙用暖灰和淡米色，门窗用深木色和低饱和青绿，塔顶用深紫灰。[厚涂笔触](../../library/models/hamlet/impasto.js)贴合屋面和墙面，瓦片沿坡向排，石墙用长短不同的碎笔。檐下与窗洞保留接触暗色，亮面、背光冷色和投影交给[建筑材质](../../src/materials/house-paint.js)与场景主光。
 5. **排布和验收。** [山城布局](../../library/models/hamlet/settlement.js)的每一行依次记录类型、X、Z、绕 Y 轴的弧度、缩放和局部选项。修改顺序时同步核对[挡墙与台阶](../../library/models/hamlet/stonework.js)引用的地块下标。检查塔尖剪影、屋顶穿插、门槛落地、城门通行和五向换光。背光时要分得清石墙、窗洞和木框。
 
+### 近景笔触与树影
+
+以 `house.farm` 种子 115 的近景为基准。主景建筑在 [single](../../library/models/hamlet/settlement.js) 里选择 `hero` 细节，调用共用的 [impasto](../../library/models/hamlet/impasto.js)。站在檐下时，木料和屋面上仍要看得到长短不一、彼此覆盖的笔锋。街区批次的近距缩笔仅用于原来的街区布局。
+
+[覆雪木屋](../../library/models/hamlet/snow-farm.js)使用 `house.snow-farm`、种子 327。主屋与矮屋在同一栋建筑里。沿用红瓦石屋的 [eaves](../../library/models/hamlet/tiles.js) 挑出椽头和封檐板。连续雪坡用 `mason.face` 的 `margin` 记录各顶点到真边界的距离。宽笔跨越内部三角面，到屋脊、山墙边和檐口才收笔。木料按每块板的外轮廓裁笔。雪檐按雪帽、翻边、底沿连续造型，背光也能读出厚度。
+
+在 [雪野归途](../../docs/snow-lane.md) 近看门板和檐口，保持光向和机位，单独开关冬树的投影。檐下接触影紧贴木作，远枝的影子要连贯，转动光源时随枝架移动。用 `npm run test:snow` 检查近看时的厚涂笔触、雪层遮挡和换光。
+
 ### 青瓦雨巷的白墙和院门
 
 [街巷](../../src/scenes/jade-alley/index.js)按巷宽和门轴位置组合构件。乌木院门、黛瓦墙檐、栗色木门和铁艺壁灯共用 `mason` 和 `housePaint`。门墙按实际净空开洞，门扇绕两侧门轴转动，板缝和门挡共用截面边线。

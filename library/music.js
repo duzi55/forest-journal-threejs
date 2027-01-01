@@ -19,7 +19,7 @@ export function audioAsset(track){
 // Start in the document that receives the scene-card click. The player
 // stays alive while the iframe loads and is released with the scene.
 const memory=new Map()
-export const songs=assets.filter(a=>a.kind==='audio')
+export const songs=assets.filter(a=>a.kind==='audio'&&!a.ambience)
 export function scenePlayer(audio){
  audio.loop=true
  let scene,key,song,attempt=0
@@ -50,7 +50,7 @@ export function scenePlayer(audio){
    try{state??=JSON.parse(localStorage.getItem(key))}catch{}
    const saved=byId[state?.id]
    audio.volume=Number.isFinite(state?.volume)?Math.max(0,Math.min(1,state.volume/100)):.45
-   play(saved?.kind==='audio'?saved:songs.find(t=>t.scenes.includes(id))||songs[0])
+   play(songs.includes(saved)?saved:songs.find(t=>t.scenes.includes(id))||songs[0])
   },
   choose(track){play(track);save()},
   volume(value){audio.volume=value;save()},

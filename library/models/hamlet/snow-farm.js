@@ -1,8 +1,10 @@
 // Winter members of the hamlet kit. Same local wall frames, warped
 // ridge, fascia, timber joinery and depth-only shadow drafts as the barn.
+import {terrainStrokes} from '../../../src/environment/terrain-strokes.js'
 import {V,mason,tint,iron} from './mason.js'
 import {walls,beam} from './joinery.js'
 import {roof} from './roof.js'
+import {eaves} from './tiles.js'
 import {housePaint,OAK,CHALK,IRON,GLASS,ROCK} from '../../../src/materials/house-paint.js'
 
 const snow=0xf9f7f1,wood=0x423637
@@ -10,27 +12,50 @@ export function snowSheet(m,sheet,side){
  // The deck and the cap share their grid, including the two gable corners.
  // The snow rolls out over the fascia, then turns down to the solid timber.
  const span=sheet(0,0).distanceTo(sheet(1,0))
+ const length=sheet(.5,0).distanceTo(sheet(.5,1))
  const n=Math.ceil(span*4.3),k=23
  const thin=span<6?.88:1
+ const wind=terrainStrokes(519+side,-1,span+1,.61)
+ const chips=terrainStrokes(251+side,-1,span+1,.26)
  function section(i,j){
   const u=i/n,t=j/k,v=sheet(u,t)
   const drift=.047*Math.cos(6*u-2*t)+.026*Math.sin(13*u+2.5*t)
   const cornice=.037*Math.sin(31*u+side)+.018*Math.cos(47*u-3*t)
-  const edge=1-t
+  const edge=1-t,ridge=wind(u*span)+.46*chips(u*span)
+  const roll=edge**6*ridge
   const crown=v.clone()
-  crown.y+=thin*(.313+drift+edge**5*cornice+.037*edge**2*Math.cos(5*u+4*t))
+  crown.y+=thin*(.313+drift+.085*roll+edge**5*cornice+.037*edge**2*Math.cos(5*u+4*t))
   crown.x+=.052*thin*(2*u-1)
-  crown.z+=side*edge*thin*(.125+edge**3*cornice)
+  crown.z+=side*edge*thin*(.107+edge**3*cornice+.051*roll)
   const board=v.clone()
   board.y-=.131*thin
-  return {crown,foot:v,board}
+  // The lip curls across the timber in a few linked planes. Their
+  // different depths give it a real silhouette and a shadow underneath.
+  const fold=crown.clone().lerp(v,.33+.097*roll)
+  const lower=crown.clone().lerp(v,.81)
+  fold.z+=side*edge*(.069+.026*ridge)
+  // Keep the return tucked under the projecting lip. If its height and
+  // overhang vary independently the underside flips from sun to shade
+  // every few panels. Shape both with the same local bank thickness.
+  const reach=thin*(.125+.032*roll+.35*cornice)
+  lower.z=v.z+side*edge*reach
+  const end=(2*u-1)**9
+  fold.x+=end*.032;lower.x+=end*.047
+  lower.y=v.y+(.36+.035*roll)*reach
+  // The ridge, verge and lip bound a single field of brushwork.
+  const margin=Math.min(span*u,span*(1-u),length*edge,length*t)
+  return {crown,fold,lower,foot:v,board,margin}
  }
  const grid=Array.from({length:n+1},(_,i)=>Array.from({length:k+1},(_,j)=>section(i,j)))
  function fascia(a,b){
-  const fold=({crown,foot})=>V(crown.x,.74*foot.y+.26*crown.y,crown.z)
-  const A=fold(a),B=fold(b)
-  m.face([a.crown,b.crown,B,A],0xf3f0eb,CHALK)
-  m.face([A,B,b.foot,a.foot],0xd5d9e0,CHALK)
+  const stroke=(upper,lower,col)=>{
+   const points=[a[upper],b[upper],b[lower],a[lower]]
+   const along=Math.abs(a.foot.x-b.foot.x)>.001
+   m.face(points,col,CHALK,{uv:points.map(p=>[2.48*(along?p.x:p.z),5.73*p.y+.53*p.x])})
+  }
+  stroke('crown','fold',0xf3f5fb)
+  stroke('fold','lower',0xe4e9f4)
+  stroke('lower','foot',0xd5deee)
   m.face([a.foot,b.foot,b.board,a.board],wood,OAK)
  }
  for(let i=0;i<n;i++)for(let j=0;j<k;j++){
@@ -38,12 +63,14 @@ export function snowSheet(m,sheet,side){
   // Keep the stroke axes continuous from ridge to eave even where the
   // rolled edge turns far enough to change the dominant normal axis.
   const top=[a.crown,b.crown,c.crown,d.crown]
-  m.face(top,snow,CHALK,{uv:top.map(p=>[p.y*1.09,p.x*1.56+.16*p.y])})
+  m.face(top,snow,CHALK,{margin:[a.margin,b.margin,c.margin,d.margin],
+   uv:top.map(p=>[p.y*1.09,p.x*1.56+.16*p.y])})
   m.face([a.board,d.board,c.board,b.board],wood,OAK)
   if(!j)fascia(a,b)
   if(!i)fascia(a,d)
   if(i===n-1)fascia(b,c)
  }
+ eaves(m,sheet,span,length)
 }
 function sash(m,x,y,w,h,rows){
  const trim=0xaaa49a
@@ -66,7 +93,7 @@ function crossGable(m){
  const {x,z,w,d,h,rise}=wing
  m.at(x,0,z,0,()=>{
   m.block(0,h*.5,0,w,h+.36,d,0x352e2b,OAK)
-  roof(m,h,w,d,rise,0,0,beam,.166,snowSheet)
+  roof(m,h,w,d,rise,0,0,beam,.302,snowSheet)
   for(const s of [-1,1]){
    for(let i=0;i<21;i++){
     const u=w*((i+.5)/21-.5)
@@ -177,8 +204,13 @@ export function rails(m,length,bays,ground=()=>0){
   prev=ends
  }
 }
+export function snowLight(material){
+ material.defines.SNOW_LIGHT=1
+ material.uniforms.squall={value:0}
+ return material
+}
 export function railFence(parent,seed){
- const m=mason(parent,housePaint(),seed,'覆雪木栅')
+ const m=mason(parent,snowLight(housePaint()),seed,'覆雪木栅')
  rails(m,5.1,3)
  m.finish()
 }

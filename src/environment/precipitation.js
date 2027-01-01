@@ -62,14 +62,18 @@ export const rainGLSL=`
 
 // Tapered, broken strokes in a repeating world volume. Wrap only outside
 // the visible radius. The camera selects the volume, never the drop phase.
-export function rainBrush(uniforms){
+export function precipitationGeometry(count,seed){
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,-1,1,0,1,1,0],3))
  g.setIndex([0,1,2,2,1,3])
- const seeds=new Float32Array(13600*4)
- for(let i=0;i<seeds.length;i++)seeds[i]=cloudRandom(8143,i)
+ const seeds=new Float32Array(count*4)
+ for(let i=0;i<seeds.length;i++)seeds[i]=cloudRandom(seed,i)
  g.setAttribute('seed',new T.InstancedBufferAttribute(seeds,4))
- g.instanceCount=seeds.length/4
+ g.instanceCount=count
+ return g
+}
+export function rainBrush(uniforms){
+ const g=precipitationGeometry(13600,8143)
  const m=new T.ShaderMaterial({
   uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
   vertexShader:`

@@ -1,3 +1,4 @@
+import {winterWeather} from './snowfall.js'
 import {verge} from './verge.js'
 import {winterSky} from './sky.js'
 import {homestead,blocked} from './homestead.js'
@@ -36,8 +37,10 @@ export function build(){
  scene.add(ground.mesh)
  const houses=homestead(floorY)
  verge(floorY)
- const sky=winterSky(ground.mesh.material.uniforms.brush)
- return {sky,animate(seconds,eye){
+ const weather=winterWeather(scene,ground)
+ const sky=winterSky(ground.mesh.material.uniforms.brush,weather.squall)
+ return {sky,weather,animate(seconds,eye){
+  weather.update(seconds)
   sky.update(seconds,eye)
   houses(seconds,eye)
  }}

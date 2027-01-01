@@ -2,6 +2,7 @@
 // stationary shadow, baked skylight or billboard is part of the model.
 import * as T from 'three'
 import {light,lightGLSL} from '../lighting/light.js'
+import {branchShadowGLSL} from '../lighting/branch-shadow.js'
 import {brushEdges,coverageGLSL} from './coverage.js'
 export function roller(seed){
  let n=seed
@@ -108,6 +109,10 @@ export function housePaint(stamp,tex=gouache()){
   fragmentShader:`
    ${lightGLSL}
    uniform sampler2D paintAtlas;
+   #ifdef SNOW_LIGHT
+    uniform float squall;
+    ${branchShadowGLSL}
+   #endif
    #ifdef OPEN_SKY
     uniform vec3 horizon;
    #endif
@@ -130,7 +135,12 @@ export function housePaint(stamp,tex=gouache()){
     vec3 pigment=dye.rgb;
     float mat=floor(dye.w*255.+.5);
     if(mat==9.)mat=1.;
-    vec3 mass=texture2D(paintAtlas,coord*.766).rgb-.5;
+    vec2 baseUV=coord;
+    #ifdef SNOW_LIGHT
+     // Broader cross strokes on timber, with grain only in the fine pass.
+     if(mat==2.)baseUV*=vec2(.48,1.36);
+    #endif
+    vec3 mass=texture2D(paintAtlas,baseUV*.766).rgb-.5;
     vec3 dash=texture2D(paintAtlas,vec2(coord.y,-coord.x)*2.71+.237).rgb-.5;
     vec3 dry=texture2D(paintAtlas,coord*7.33+.512).rgb-.5;
     float v=mass.r*.74+.29*dash.r+.124*dry.r;
@@ -153,7 +163,11 @@ export function housePaint(stamp,tex=gouache()){
     float reach=clamp(beam.y*1.07,0.,1.);
     float lean=clamp(.5+.5*axis.y,0.,1.);
     float open=clamp(contact+v*.06,.257,1.);
-    float mask=shadowAt(p+axis*.039+beam*.001);
+    #ifdef SNOW_LIGHT
+     float mask=branchShadow(p+axis*.039+beam*.001,axis);
+    #else
+     float mask=shadowAt(p+axis*.039+beam*.001);
+    #endif
     float beamTone=f+.097*bristle+.142*v;
     float band=.358*smoothstep(-.05,.068,beamTone)+.35*smoothstep(.218,.366,beamTone)+.292*smoothstep(.483,.656,beamTone);
     float exposed=band*(1.-.94*smoothstep(.04,.88,mask+grain*.158));
@@ -202,24 +216,35 @@ export function housePaint(stamp,tex=gouache()){
      if(mat==0.){
       // The snow cap catches diffuse light on its upper slope at a
       // shallower angle than the timber. It still receives cast shadows.
-      vec3 sweep=texture2D(paintAtlas,coord*vec2(.58,2.15)).rgb-.5;
-      float pack=.113*sweep.b+.068*mass.g;
+      vec3 sweep=texture2D(paintAtlas,coord*vec2(.64,1.49)).rgb-.5;
+      float load=.68*sweep.b+.32*mass.g;
+      float pack=.147*load+.067*dash.g;
+      // Keep each face of the lip legible in shade. The snow takes
+      // broad cool paint, with a few lighter broken edges at the turn.
+      float snowInk=smoothstep(.086,.126,load)-.68*smoothstep(.123,.183,-load);
+      #ifdef IMPASTO
+       snowInk*=.5;
+      #endif
       float sun=smoothstep(-.013,.17,f+.036*bristle+.021*v+.069*sweep.r);
       pigment=mix(dye.rgb,pigment,.46)*(1.+pack);
-      exposed=sun*(1.-smoothstep(.24,.93,mask));
+      exposed=sun*(1.-smoothstep(.062,.985,mask));
       lit=pigment*mix(vec3(1.14,.882,.63),vec3(1.,1.,.94),reach);
-      shaded=pigment*vec3(.575,.635,.737)*(.8+.226*lean);
+      shaded=pigment*vec3(.62,.681,.773)*(.82+.196*lean);
+      shaded+=vec3(.061,.068,.072)*snowInk;
+      lit+=vec3(.021,.032,.046)*snowInk;
      }else if(mat==2.){
+      exposed=band*(1.-.95*smoothstep(.036,.943,mask));
       // Worn grain along the boards. Sparse pale fibres interrupt the
       // dark oak in longer patches, grading into broader strokes at range.
-      vec3 streak=texture2D(paintAtlas,coord*vec2(8.7,1.36)).rgb-.5;
-      vec3 split=texture2D(paintAtlas,coord*vec2(23.2,2.77)).rgb-.5;
-      float groove=streak.g+.58*split.g+.31*mass.r;
-      float weather=smoothstep(.094,.276,groove)+.54*smoothstep(.146,.31,split.r+.52*mass.r);
-      vec3 fibre=vec3(.134,.117,.097)*weather+.132*groove;
-      shaded=shaded*vec3(.882,.985,.782)+fibre;
+      vec3 streak=texture2D(paintAtlas,coord*vec2(1.94,1.61)).rgb-.5;
+      vec3 split=texture2D(paintAtlas,coord*vec2(6.17,3.51)).rgb-.5;
+      float groove=streak.g+.18*split.g+.44*mass.r;
+      float weather=smoothstep(.121,.186,groove)+.29*smoothstep(.158,.23,split.r+.52*mass.r);
+      vec3 fibre=vec3(.039,.036,.033)*weather+.038*groove;
+      shaded=shaded*vec3(.932,1.015,.821)+fibre+vec3(.026,.029,.034)*(1.-lean);
       lit=lit*vec3(1.26,1.071,.845)+1.21*fibre;
      }
+     exposed*=1.-.86*squall;
     #endif
     vec3 color=mix(shaded,lit,exposed);
     color*=open*(1.+.057*dry.g);
@@ -230,6 +255,9 @@ export function housePaint(stamp,tex=gouache()){
     vec3 result=wash(color,exposed,mat==6.?1.:0.);
     if(mat==5.)result=mix(result,pigment*vec3(1.47,.81,.308)+vec3(.42,.225,.071),1.-sky.x);
     if(mat==8.)result=mix(result,vec3(.999,.736,.266),.61+.36*(1.-sky.x));
+    #ifdef SNOW_LIGHT
+     result=mix(result,vec3(.70,.76,.81)*(.23+.77*sky.x),1.-exp(-.014*distance(p,cameraPosition)*squall));
+    #endif
     vec3 linear=sRGBTransferEOTF(vec4(clamp(result,0.,1.),1.)).rgb;
     if(lampCount>0)linear+=nearby(p,axis)*(.17+linear)*(.91-.75*sky.x);
     gl_FragColor=vec4(linear,coverage);

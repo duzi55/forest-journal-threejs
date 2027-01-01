@@ -1,7 +1,7 @@
+import {winterControls} from './winter-controls.js'
 import {duration,showerAt} from '../environment/weather.js'
 
-// Generated environmental noise only. The weather panel owns its lifetime.
-// No autoplay, external files, or change to the player's music selection.
+// The valley synthesizes its own rain only when the listener opts in.
 function rainSound(){
  const ctx=new AudioContext()
  const buffer=ctx.createBuffer(1,ctx.sampleRate*5,ctx.sampleRate)
@@ -27,6 +27,7 @@ function rainSound(){
 export function showerControls(request,now,resume){
  const $=id=>document.getElementById(id)
  const panel=$('showerPanel'),slider=$('showerTime'),start=$('showerPlay'),sound=$('showerSound')
+ const snow=winterControls(request,now,resume)
  let weather,audio
  function mute(){
   audio?.close()
@@ -50,13 +51,15 @@ export function showerControls(request,now,resume){
  return {
   attach(control){
    mute()
-   weather=control
-   panel.hidden=!control
-   $('rainIcon').toggleAttribute('hidden',!control)
-   $('weatherToggle').title=control?'时间、风力、阵雨和打光':'时间、风力和打光'
+   const winter=control?.kind==='snow'
+   snow.attach(winter?control:null)
+   weather=winter?null:control
+   panel.hidden=!weather
+   $('rainIcon').toggleAttribute('hidden',!weather)
+   $('weatherToggle').title=winter?'时间、风力、降雪、风声和打光':weather?'时间、风力、阵雨和打光':'时间、风力和打光'
   },
   update(eye,paused,recording){
-   if(!weather)return
+   if(!weather)return snow.update(paused,recording)
    const t=now(),time=weather.read(t),state=showerAt(time)
    const label=state.phase+' · '+Math.floor(time)+' 秒'
    if($('showerPhase').textContent!==label){
@@ -71,6 +74,6 @@ export function showerControls(request,now,resume){
     audio.update(state,weather.sample(time,eye.position),paused||recording||player.muted?0:player.volume)
    }
   },
-  quiet(){if(audio)audio.update({gust:0,mist:0},{through:0,drip:0},0)}
+  quiet(){snow.quiet();if(audio)audio.update({gust:0,mist:0},{through:0,drip:0},0)}
  }
 }

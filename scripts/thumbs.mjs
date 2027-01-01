@@ -45,7 +45,8 @@ try{
  await page.addScriptTag({content:bundle.outputFiles[0].text})
  const {ids,refs}=await page.evaluate(()=>({ids:window.list,refs:window.scenes}))
  // The sleeve reuses an actual scene render. Audio never enters the 3D stage.
- const albums={'music.steps':['shrine','#a44d2c'],'music.brook':['camp','#3f7481'],'music.leaves':['forest','#59734b']}
+ const albums={'music.snowlight':['snow-lane','#688290'],'music.snow-wind':['snow-lane','#b99169'],
+  'music.steps':['shrine','#a44d2c'],'music.brook':['camp','#3f7481'],'music.leaves':['forest','#59734b']}
  for(const id of ids.filter(want)){
   const preset=onlyLevels&&existsSync('library/thumbs/'+id+'.webp')?['middle','far']:['near','middle','far']
   for(const level of preset){

@@ -14,7 +14,25 @@ export function trackX(z){
  return .196*bell((z+1.81)/3.24)-.288*bell((z+8.5)/4.7)-.18*bell((z+16)/4.6)-
   1.98*step(-z,18,47)-.22*bell((z+32)/5.7)
 }
-function profile(x,z,seed,drifts,crust){
+// Read the broad woodland brush at a much larger scale in the open
+// field. The mesh follows the filtered loads, not the fine bristle tips.
+// groundPigment uses the default canvas-to-GL vertical flip.
+function fieldRelief(brush){
+ const n=128,sheet=document.createElement('canvas')
+ sheet.width=sheet.height=n
+ const ctx=sheet.getContext('2d')
+ ctx.imageSmoothingQuality='high'
+ ctx.drawImage(brush.image,0,0,n,n)
+ const data=ctx.getImageData(0,0,n,n).data
+ const at=(x,z)=>data[4*((z&127)*n+(x&127))+1]
+ return (x,z)=>{
+  const u=(x+.36*z)*.044*n-.5,v=-(z-.135*x)*.036*n-.5
+  const i=Math.floor(u),j=Math.floor(v)
+  const row=k=>T.MathUtils.lerp(at(i,k),at(i+1,k),u-i)
+  return (T.MathUtils.lerp(row(j),row(j+1),v-j)-103)/48
+ }
+}
+function profile(x,z,seed,drifts,crust,field){
  const p=z+.08*(seed%17),u=x-trackX(z)
  const side=u<0?-1:1
  const a=abs(u),f=step(-z,1,42)
@@ -61,8 +79,10 @@ function profile(x,z,seed,drifts,crust){
  // Give a steep wall extra swatch length, like unfolding a paper
  // model. The paint and the geometry sample this very same coordinate.
  const arc=u+side*.129*step(foot,-.021,width+.04)*road
- const load=crust.height(arc,z)*(1-step(abs(arc),2,2.91))
- const reliefScale=.0036-.0024*bed+.012*split+.003*step(a,1.38,1.93)
+ const wash=field(x,z)
+ const shoulder=step(a+.25*wash+.14*flake,.96,2.61)
+ const load=crust.height(arc,z)*(1-step(abs(arc)+.22*wash,1.35,2.89))
+ const reliefScale=.007-.0048*bed+.013*split+.003*step(a,1.38,1.93)
  const sculpt=load*reliefScale*(.43+.57*near)
  const windward=side<0?.135*bell((z+7.65-.21*u)/1.961)*bell((a-1.74)/.71):
   .063*bell((z+8.-1.21*u)/2.83)*bell((a-1.957)/.54)
@@ -81,12 +101,15 @@ function profile(x,z,seed,drifts,crust){
  const verge=.175*step(-x,.93,2.32)*bell((z+16.92-.4*u)/2.45)
  const yardDrift=.17*bell((z+45.03-.29*sin(3*x))/1.17)*step(x,-.24,.97)*(.77+.29*cos(3.33*x))
   +.142*bell((z+46.94-.39*x)/.88)*bell((x+2.)/1.03)
- const floor=T.MathUtils.lerp(driftFloor,driftTop,shoal)+road*(sculpt+chips)+verge+yardDrift
+ // Thin sweeps bridge the lip and the meadow. Break up the end of
+ // the cut where blown snow has already buried the old bank.
+ const blown=shoulder*(1-step(a,5.6,15))*(.015*wash+.014*sweep+.007*flake)
+ const floor=T.MathUtils.lerp(driftFloor,driftTop,shoal)+road*(sculpt+chips)+verge+yardDrift+blown
  return [floor,road*(.74*wheel+.26*bed),road*split,road*(1-step(a,.77,1.15)),arc]
 }
-function snowSurface({seed},crust){
+function snowSurface(brush,crust){
  return new T.ShaderMaterial({
-  uniforms:{...light,brush:{value:groundPigment(seed)},slopeInk:{value:crust.map}},defines:{WOODLAND_GROUND:1},
+  uniforms:{...light,brush:{value:brush},slopeInk:{value:crust.map},squall:{value:0}},defines:{WOODLAND_GROUND:1},
   vertexShader:`
    attribute vec4 rut;
    varying vec3 world,axis,local;
@@ -101,6 +124,7 @@ function snowSurface({seed},crust){
   fragmentShader:`
    ${lightGLSL}
    uniform sampler2D brush,slopeInk;
+   uniform float squall;
    varying vec3 world,axis,local;
    varying vec4 load;
    void main(){
@@ -110,6 +134,8 @@ function snowSurface({seed},crust){
     // holds small scuffs. Fresh drifts keep the wider, quieter strokes.
     vec2 u=vec2(p.x+.36*p.y,p.y-.135*p.x);
     float dust=texture2D(brush,u*vec2(.107,.084)).g-.41;
+    float field=(texture2D(brush,u*vec2(.044,.036)).g-.404)*5.31;
+    float shoulder=smoothstep(1.02,2.54,abs(load.w)+.25*field+.96*dust);
     // Keep the blue shadow one connected mass. Only the lip and the
     // uncompressed strip between wheels should break the low sun.
     float path=load.z;
@@ -117,7 +143,7 @@ function snowSurface({seed},crust){
     float lip=smoothstep(.24,.65,abs(n.x));
     // Read the same brush loads that displaced this piece of ground.
     // Changes in the light turn a low stroke into a little ridge of light.
-    float weight=(1.-smoothstep(2.,2.91,abs(load.w)))*(1.-smoothstep(39.,47.,-p.y));
+    float weight=(1.-smoothstep(1.35,2.89,abs(load.w)+.22*field))*(1.-smoothstep(39.,47.,-p.y));
     weight*=smoothstep(-13.,-7.,-p.y);
     vec3 stroke=(texture2D(slopeInk,vec2(.5+load.w/6.,p.y/12.)).rgb-.502)*weight;
     float tyre=load.x;
@@ -126,7 +152,7 @@ function snowSurface({seed},crust){
     vec3 W=cross(U,n);
     float loose=flakes+path*(1.-tyre);
     float dry=stroke.b*(.04+.134*loose);
-    vec3 normal=normalize(n+W*dry+U*(.028*stroke.r));
+    vec3 normal=normalize(n+W*dry+U*(.032*stroke.r));
     float facing=dot(normal,beam);
     float blockSun=shadowAt(world+.038*n,0.,receiverSlope(n));
     float sun=1.-smoothstep(.106,.996,blockSun);
@@ -134,18 +160,18 @@ function snowSurface({seed},crust){
     float scatter=pow(max(0.,dot(normalize(world-cameraPosition),beam)),5.);
     float grazing=scatter*(1.-high);
     float micro=max(length(dFdx(n)),length(dFdy(n)));
-    float spread=.089+.014*path+.155*min(micro,.5);
+    float spread=.074+.012*path+.155*min(micro,.5);
     // A steep drift receives diffuse light from the surrounding snow.
     // Keep the fine chisel cuts, but mute their forward-scattering spike.
-    float cosine=facing+.019*dust+.072*lip-.01*path;
+    float cosine=facing+.019*dust+.072*lip-.01*path+stroke.g*(.091+.068*lip);
     float direct=smoothstep(.153-spread*.61,.153+spread,cosine);
     float soft=smoothstep(.013,.262,cosine);
-    float glint=.378*grazing*smoothstep(.143,.198,cosine)*(1.-.42*lip);
+    float glint=.31*grazing*smoothstep(.129,.206,cosine)*(1.-.42*lip)*(1.-.51*shoulder);
     // In the asset library the sun is higher than in the lane. Keep
     // modelling the slope at noon, after the grazing bands saturate.
     float diffuse=.08+.83*smoothstep(.19,1.,facing);
     float exposure=mix(min(1.,.39*direct+.31*soft+glint),diffuse,high)*sun;
-    vec3 cool=mix(vec3(.398,.448,.523),vec3(.503,.575,.675),high);
+    vec3 cool=mix(vec3(.418,.472,.551),vec3(.503,.575,.675),high);
     vec3 warm=mix(vec3(1.038,.85,.623),vec3(.993,.987,.954),high);
     cool+=.046*(n.y-.61)+.027*facing-.038*blockSun;
     cool+=vec3(.061,.056,.047)*soft*(1.-high);
@@ -154,15 +180,23 @@ function snowSurface({seed},crust){
     cool+=vec3(.067,.06,.054)*(1.-.83*path)*(1.-.6*high);
     float rimGlow=lip*(1.-.76*high)*sun*smoothstep(-.48,.33,cosine);
     exposure=mix(exposure,.94,rimGlow*.72);
+    exposure*=1.-.86*squall;
+    cool+=vec3(.15,.14,.126)*squall;
     vec3 snow=mix(cool,warm,exposure);
-    // One cool pigment in shadow, warmer strokes in the light. Accents
-    // track the very same rim no matter which way the sun is turned.
-    float accent=4.*exposure*(1.-exposure);
-    float ink=stroke.r*(.074+.173*accent+.06*lip)+dust*.069;
-    snow+=vec3(.955,.972,1.)*ink;
-    snow+=vec3(.047,.023,-.024)*stroke.g*exposure;
+    // The broken edge reads as one brush even in shade. Carry the
+    // blue of skylight through the shadows rather than darkening them.
+    float paint=stroke.g*2.;
+    float body=smoothstep(.18,.43,abs(paint));
+    float ink=paint*(.51+.49*body)*(1.-.45*tyre);
+    vec3 tint=mix(vec3(.126,.135,.15),vec3(.077,.112,.147),exposure);
+    snow+=tint*ink*(paint<0.?.58:1.-.45*exposure);
+    snow+=stroke.r*.033+dust*.036;
+    snow-=vec3(.066,.066,.06)*high*exposure;
+    float drift=field*.41+dust*1.14;
+    snow+=vec3(.083,.088,.095)*shoulder*drift;
     snow-=vec3(.052,.047,.041)*tyre*(1.-smoothstep(28.,79.,distanceToEye));
     snow=mix(snow,vec3(.706,.744,.778),smoothstep(62.,204.,distanceToEye));
+    snow=mix(snow,vec3(.706,.771,.815),1.-exp(-.014*distanceToEye*squall));
     vec3 dark=snow*vec3(.22,.34,.51)+vec3(.024,.039,.112);
     gl_FragColor=vec4(mix(dark,snow,sky.x),1.);
    }`
@@ -184,13 +218,14 @@ export function snowGround(seed=852,sample=false){
  // Match the coordinates stored by the Float32 position attribute,
  // including the outermost samples of the snow field.
  for(const axis of [x,z])for(let i=0;i<axis.length;i++)axis[i]=Math.fround(axis[i])
+ const brush=groundPigment(seed),field=fieldRelief(brush)
  const row=[],drifts=snowDrifts(seed),crust=snowCrust(seed)
  const ground=paintedTerrain({axes:{x,z},bounds:[x[0],z[0],x.at(-1),z.at(-1)],
   segments:[x.length-1,z.length-1],floorY:(x,z)=>{
-   const [h,wheel,berm,road,arc]=profile(x,z,seed,drifts,crust)
+   const [h,wheel,berm,road,arc]=profile(x,z,seed,drifts,crust,field)
    row.push(wheel,berm,road,arc)
    return h
-  },surface:params=>snowSurface(params,crust),seed,shortGrass:0})
+  },surface:()=>snowSurface(brush,crust),seed,shortGrass:0})
  const {mesh}=ground,g=mesh.geometry
  g.setAttribute('rut',new T.Float32BufferAttribute(row,4))
  mesh.userData.recipe=recipe('nature.snow-track',{seed})

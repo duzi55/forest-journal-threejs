@@ -7,7 +7,7 @@ import {withFoliage} from '../../../library/models/tree-foliage.js'
 import {buildHouses} from '../../../library/models/hamlet/settlement.js'
 import {mason,V,tint,houseDetail} from '../../../library/models/hamlet/mason.js'
 import {housePaint,CHALK,OAK} from '../../materials/house-paint.js'
-import {rails,wing} from '../../../library/models/hamlet/snow-farm.js'
+import {rails,wing,snowLight} from '../../../library/models/hamlet/snow-farm.js'
 
 const builders={foliage:withFoliage(treeForms),house:(a,p,c)=>buildHouses(c,a.id.slice(6),p)}
 const {sin,cos}=Math
@@ -37,7 +37,7 @@ export function homestead(y){
  box(snowTree.x,snowTree.z,0,.56,.62,y(snowTree.x,snowTree.z)+4.5)
  box(x+cos(yaw)*wing.x+sin(yaw)*wing.z,z+cos(yaw)*wing.z-sin(yaw)*wing.x,
   yaw,wing.w+.29,wing.d+.33,model.root.position.y+model.content.position.y+wing.h+wing.rise+.32)
- const walls=mason(scene,housePaint(),421,'横木院墙')
+ const walls=mason(scene,snowLight(housePaint()),421,'横木院墙')
  function wall(x0,x1,z,height){
   const w=x1-x0,c=(x0+x1)*.5,b=y(c,z)-.16
   box(c,z,0,w,.39,b+height+.23)
@@ -54,7 +54,7 @@ export function homestead(y){
  wall(5.89,16.2,-48.6,1.75)
  wall(-19.5,-11.46,-64.3,.81)
  walls.finish()
- const fence=mason(scene,housePaint(),167,'覆雪木栅')
+ const fence=mason(scene,snowLight(housePaint()),167,'覆雪木栅')
  function run(x,z,yaw,n,len,buried=.685){
   box(x,z,yaw,len,.191,y(x,z)+.79)
   fence.at(x,0,z,yaw,()=>rails(fence,len,n,u=>y(x+cos(yaw)*u,z-sin(yaw)*u)-buried))
@@ -99,8 +99,5 @@ export function homestead(y){
  tree.root.scale.set(1.37,1.022,1.16)
  tree.root.position.set(snowTree.x,y(snowTree.x,snowTree.z)-.14,snowTree.z)
  scene.add(tree.root)
- scene.traverse(({material})=>{
-  if(material?.uniforms?.paintAtlas)material.defines.SNOW_LIGHT=1
- })
  return houseDetail(model.root)
 }
