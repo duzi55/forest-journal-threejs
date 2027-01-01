@@ -14,6 +14,7 @@ const lights={
 const studies={
  // width, height, yaw, pitch, distance, target Y, target Z, field of view, shadow span
  farm:   [1920,1440,.554,.189,24.58,3.036,.361,30.7,22],
+ 'snow-farm':[1440,1080,.47,.17,17.5,2.76,.12,32,19],
  barn:   [1440,1080,.536,.242,15.54,1.99,.85,30,18],
  belfry: [1000,1600,.497,.143,46,12.2,0,34,54],
  chapel: [1200,1440,.527,.203,27,5.58,.70,34,32],

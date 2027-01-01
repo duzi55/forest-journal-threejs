@@ -239,7 +239,12 @@ export function jadePlan(){
  wall(-3.15,-12.7,0,8.07,6,0,1,-.42)
  return plan
 }
+export const snowTree={id:'tree.maple-ink',x:-5.3,z:-41.75,params:{height:8.97,radius:2.79,courtyard:2,density:.65,seed:691}}
+export const snowFarm={id:'house.snow-farm',x:2.526,z:-52.69,yaw:.202,params:{seed:327}}
 export const scenes=[
+ {id:'snow-lane',name:'雪野归途',en:'The Snow Road',silent:true,
+  refs:[snowTree.id,snowFarm.id,'house.rail-fence','nature.snow-track','tree.spruce-ink','sky.cumulus','sky.stratus','sky.fractus','sky.swept'],
+  note:'沿两道车辙走上缓坡。晨光擦过覆雪的木栅和屋脊，老枫的枝影横过雪地。'},
  {id:'jade-alley',name:'青瓦雨巷',en:'Rain in the Courtyard',silent:true,defaultSeason:'spring',
   refs:[...new Set([...jadePlan(),...lanePlan()].map(a=>a.id))],
   note:'沿湿石路穿过院门，看枫树的枝影拂过白墙。点「夏尽枫来」，随乐从盛夏走到秋天。'},

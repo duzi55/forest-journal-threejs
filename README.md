@@ -41,6 +41,7 @@
 
 | 场景 | 亮点 | 在线直达 |
 | --- | --- | --- |
+| **雪野归途** (`snow-lane`) | 沿雪地车辙上坡，经过木栅、老枫和覆雪的木屋 | [制作与依据](docs/snow-lane.md) · [场景源码](src/scenes/snow-lane/index.js) · [画面](library/thumbs/snow-lane.webp) |
 | **青瓦雨巷** (`jade-alley`) | 沿雨后的青石路穿过乌木院门，看白墙上的枫影。点「夏尽枫来」随乐漫步 24 秒 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/jade-alley.html) · [场景源码](src/scenes/jade-alley/index.js) · [画面](library/thumbs/jade-alley.webp) |
 | **巨木溪谷** (`stump-valley`) | 经过松荫下的岩台和银蓝溪流，在风痕草甸间仰望裂冠巨木 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/stump-valley.html) · [场景源码](src/scenes/stump-valley/index.js) · [画面](library/thumbs/stump-valley.webp) · [地形与岩石制作](docs/valley-terrain.md) |
 | **金穗原野** (`golden-field`) | 穿过长穗麦田和草沟，走向海湾与红瓦山城。默认自由视角，保留自动漫步 | [进入场景](https://duzi55.github.io/forest-journal-threejs/scenes/golden-field.html) · [场景源码](src/scenes/golden-field/index.js) · [实拍](library/thumbs/golden-field.webp) |
@@ -63,10 +64,10 @@
 
 - **统一手绘渲染风格**时，以成组的色块和笔触塑造体积，结合色板查表（`DataTexture`）与世界空间法线表现冷暖变化。
 - **实时动态光照系统**：所有场景与 3D 素材接入同一套太阳方向、昼夜天空色、实时深度阴影图以及最多 5 组局部点/线光源（灯笼、帐篷、篝火），可随时拖动太阳验证五向受光与投影。
-- **110 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 7 首场景纯音乐。
-- **103 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。单件预览默认打开近景。点「自动」，滚轮或双指缩放会让相邻档平滑过渡。各档下方的绿线表示当前占比，也可以手动锁定一档检查笔触和受光。
+- **113 件素材**包含树木、花草与草地刷、白狼、手绘地表与土径、山石与水体、露营道具、流云与动态云层、山门建筑、[山城建筑](presets/风格化的房屋/README.md)及 7 首场景纯音乐。
+- **106 件三维素材**各有近、中、远三张[分级缩略图](library/levels/README.md)。单件预览默认打开近景。点「自动」，滚轮或双指缩放会让相邻档平滑过渡。各档下方的绿线表示当前占比，也可以手动锁定一档检查笔触和受光。
 - **多角度远景贴图**覆盖 39 款树木素材和田埂灌丛。构建时从每件原素材采集笔触、法线和深度，场景实时计算光照与投影。在单件预览中点「贴图」。
-- **网页按需加载**图库、共享 3D 运行时、9 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
+- **网页按需加载**图库、共享 3D 运行时、10 个独立场景（`js/scenes/*.js`）、8 个三维分类（`js/assets/*.js`）以及每件素材的中景和远景（`js/levels/*.js`）。构建期间校验模块依赖。详见[架构说明](ARCHITECTURE.md)。
 
 ## 快速开始
 

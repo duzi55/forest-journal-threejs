@@ -292,6 +292,28 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
       float haze=.48*smoothstep(11600.,23000.,range)*(1.-smoothstep(.035,.16,elevation));
       ink=mix(ink,ambient,min(.88,depth*(.53-.33*lightness)+haze));
      }
+     #ifdef SNOW_LIGHT
+      // Low winter sun. Forward scattering lights the thin banks first
+      // and leaves dense, receding cloud in the colour of the horizon.
+      float angle=length(normalize(world-cameraPosition)-beam);
+      float halo=exp(-5.21*angle);
+      float glow=smoothstep(.23,1.1,exp(-1.39*fog)+.722*halo+.168*facing+.358*pigment.x);
+      lightness=.19+.22*lightness+.36*glow+.25*halo;
+      ink=sRGBTransferOETF(vec4(dye(row,.056+.39*lightness+.159*pigment.x),1.)).rgb;
+      float thin=(1.-smoothstep(.41,1.19,thickness))*exp(-.27*fog);
+      float sunset=halo*(1.-smoothstep(.17,.46,beam.y));
+      ink=mix(ink,vec3(1.,.774,.551),min(1.,glow*(.46+sunset*.38)+thin*sunset*.89));
+      float deck=smoothstep(.003,.117,normalize(world-cameraPosition).y);
+      ink=mix(vec3(.309,.348,.387),ink,.184+.816*deck);
+      ink+=vec3(1.,.73,.48)*(.235*halo+.31*exp(-44.*angle))*deck;
+      #ifdef THIN_VEIL
+       float tint=smoothstep(.32,.96,glow+.42*pigment.x);
+       vec3 blue=mix(vec3(.625,.663,.653),vec3(.473,.548,.584),smoothstep(.23,.49,normalize(world-cameraPosition).y));
+       ink=mix(blue,ink,.128+.508*tint);
+       opacity*=.84+.16*tint;
+       contraction*=.53+.464*tint;
+      #endif
+     #endif
      ink=mix(white,wash(ink,lightness,0.),shadeStrength);
     }
     float a=shape.z;
@@ -376,6 +398,9 @@ export function cloudPaint(strokes,{density,invSize,lo,pitch},{opticalDepth,clou
     float small=smoothstep(.049,.16,max(length(dFdx(coord)),length(dFdy(coord))));
     float area=brushCoverage(min(1.,mark.a*(1.+.92*small))*opacity,.38);
     float relief=(mark.r-.5)*.132;
+    #ifdef SNOW_LIGHT
+     relief*=.36;
+    #endif
     #ifdef BROAD_STROKES
      relief*=.62;
     #endif

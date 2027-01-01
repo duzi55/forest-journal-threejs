@@ -1,6 +1,12 @@
 // Construction and weathering describe the objects depicted in the gallery.
 const processGuide=(intro,title,...stages)=>({intro,title,stages})
 export const objectGuides={
+ 'house.snow-farm':processGuide('长屋旁接着一间矮屋。两道屋脊高低错开，积雪越过檐口，露出下面的深色木板。','营造过程',
+  ['立架','纵梁架在矮石基上，两端立起尖山墙。侧屋的屋架横着接入主屋。'],['封板','竖钉不同宽度的木板，嵌入两层白木格窗。'],['落雪','两座屋顶各自积起厚雪，窗楣和窗台上只留一层薄雪。']),
+ 'house.rail-fence':processGuide('劈开的木杆一高一低搭在旧桩上。积雪断续地贴着横杆，木节和绑线露在外面。','搭建过程',
+  ['立桩','将粗木桩略向两边倾斜，埋进土里。'],['搭杆','用两道起伏的木杆连接立桩，铁丝缠紧交接处。'],['覆雪','粗杆上留有窄雪脊，细杆上露出一截木色。']),
+ 'nature.snow-track':processGuide('两道车辙压低了雪面。车轮之间还留着一层松雪，靠路边能看见风吹出的断续雪脊。','雪路形成',
+  ['沉积','第一层雪顺着田坡起伏。'],['压实','车轮反复经过，压出两条错开的浅槽。'],['吹积','路肩的积雪有厚有薄，留下断续的迎风坡和背风窝。']),
  'house.tiled-eaves':processGuide('青灰色筒瓦压住板瓦的接缝，水滴顺着两面瓦坡落到墙外。','铺瓦过程',
   ['筑檐','用窄砖在墙头挑出檐口。'],['合瓦','仰铺板瓦，再覆一行筒瓦，瓦当朝外。'],['收脊','在两坡交接处压上脊瓦，封住接缝。']),
  'house.courtyard-gate':processGuide('两级石阶接着深色木门，一小段瓦檐护住门枋。','营造过程',

@@ -61,7 +61,7 @@ export function sundial(request){
  paint()
  return {
   attach(view,floorY){
-   setNorth(view.north)
+   setNorth(view.north,view.solarCourse)
    active=view.daylight!==false;light.enabledForest.value=active?1:0
    $('day').hidden=!active
    $('clockLabel').hidden=!active

@@ -277,3 +277,9 @@ ST 编号均指 Gilman 和 Watson 为佛罗里达大学 IFAS 撰写的树木资�
 - **延长与分枝**　[Critchfield，1971](https://www.fs.usda.gov/psw/publications/critchfield/psw_1971_critchfield001.pdf)对槭属的比较中，鸡爪槭所在的 *Acer* sect. *Palmata* 没有截然分开的长、短枝类型。[Funnell 等，2015](https://www.actahort.org/books/1104/1104_22.htm)对六个日本枫栽培品种进行单主梢栽培试验，观察到当季侧枝的疏密和位置因品种而异。‘Sango Kaku’有两段分枝密集区，‘Orangeola’主要在母枝基部出侧枝。摘要未列样本株数，不能据此推算巷中成树的节距、分枝角或萌芽率。
 - **造型推演**　为 `tree.maple-ink` 的两种庭院树形安排裸枝时，可让一支承接母枝走势，另一支侧出，也可留出没有分枝的节段。相邻节之间有长有短，侧梢渐细，弯曲分散到连续数节。共用算法检查挂点是否在母枝上、同一节是否挤出过多枝梢、出枝后是否立刻折返。保留自然下垂和老干转向。芽序、每节分枝数和枝势按树种处理。
 - **实现参考**　阅读 [tree-gen 的互生与对生位置](https://github.com/friggog/tree-gen/blob/01e872182a0f955349e51bb1a68ed4dfd665f81c/parametric/gen.py#L903-L917)及[母枝曲线的局部切线](https://github.com/friggog/tree-gen/blob/01e872182a0f955349e51bb1a68ed4dfd665f81c/parametric/gen.py#L1195-L1225)（01e8721，[GPL v3](https://github.com/friggog/tree-gen/blob/01e872182a0f955349e51bb1a68ed4dfd665f81c/LICENSE)），并复核上文 EZ-Tree（dcf309b，MIT）的分段取样与半径插值。借鉴先沿母枝选节、再按挂点附近的走向确定子枝方向的思路。保留林间集的手绘主枝轮廓，避免从叶团中心向四周直接连线。未引入外部代码。
+
+## 雪野归途的冬季树形
+
+- 参考图只足以判断一棵孤立、无叶的阔叶树。地点、树龄、物种、积雪深度及枝条是否存活均不确定。场景使用 `tree.maple-ink` 模拟成株冬季休眠，远处沿用 `tree.spruce-ink` 的针叶簇。篱下只做露出雪面的细枝和宿存草秆。没有为它们指定物种或生长过程。
+- [加拿大自然资源部的糖槭资料](https://tidcf.nrcan.gc.ca/en/trees/factsheet/86)提到林中树干下部可有三分之二以上无枝。此图树侧没有可见的竞争树冠，按空旷田边补低位伸展的侧枝。[Mura 等的冬季休眠与抗冻研究](https://academic.oup.com/treephys/article/45/1/tpae167/7933731)用于区分落叶后的休眠与枯死。借用近缘树形，未据此认定照片中为糖槭。低枝起点约 1.9 米、树高约 9 米、挂雪厚度是构图推演。
+- 对照 [EZ-Tree 的分枝实现](https://github.com/dgreenheck/ez-tree/blob/dcf309bd86bd521083d9c70f01f2de45fdc7c457/src/lib/tree.js#L477-L515)（MIT）。用相邻截面上的方向与半径约束枝接。实际生成沿用本项目的 `attachment`、`scaffold`、`shoot` 和 `laterals`，从当前枫树截面接出，避免同点放射。雪条沿同一批承重枝段的上表面落座。场景固定在冬季，未改动图库树种的生命周期或庭院换季。

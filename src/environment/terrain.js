@@ -7,7 +7,7 @@ import {fieldGrass} from './field-grass.js'
 // XZ and Y are local units. The brush converts the chosen road width, grain
 // and verge plant sizes from metres once, even on a miniature landscape.
 export function paintedTerrain({bounds=[-4,-4,4,4],segments=[96,96],floorY=()=>0,
-                               metresPerUnit,margin,...settings}={}){
+                               metresPerUnit,margin,axes,surface,...settings}={}){
  const [x0,z0,x1,z1]=bounds,[nx,nz]=segments
  metresPerUnit??=settings.plotSize===undefined?1:settings.plotSize/(x1-x0)
  if(![x0,z0,x1,z1,metresPerUnit].every(Number.isFinite)||x1<=x0||z1<=z0||
@@ -18,10 +18,11 @@ export function paintedTerrain({bounds=[-4,-4,4,4],segments=[96,96],floorY=()=>0
  geometry.rotateX(-Math.PI/2)
  geometry.translate((x0+x1)/2,0,(z0+z1)/2)
  const pos=geometry.attributes.position
+ if(axes)for(let i=0;i<pos.count;i++)pos.setXYZ(i,axes.x[i%(nx+1)],0,axes.z[Math.floor(i/(nx+1))])
  for(let i=0;i<pos.count;i++)pos.setY(i,floorY(pos.getX(i),pos.getZ(i)))
  const index=geometry.index.array,stride=nx+1
  const rimScale=T.MathUtils.clamp(Math.min(x1-x0,z1-z0)*metresPerUnit/12,1,8)
- const material=terrainMaterial({...ref.params,metresPerUnit,rimScale,bounds,floorY})
+ const material=surface?surface(ref.params):terrainMaterial({...ref.params,metresPerUnit,rimScale,bounds,floorY})
  if(margin){
   const attribute=new T.BufferAttribute(new Float32Array(pos.count),1)
   for(let i=0;i<pos.count;i++)attribute.setX(i,margin(pos.getX(i),pos.getZ(i))*metresPerUnit)
@@ -45,7 +46,8 @@ export function paintedTerrain({bounds=[-4,-4,4,4],segments=[96,96],floorY=()=>0
  // evaluating the source height function again could leave floating roots.
  function heightAt(x,z){
   if(x<x0||x>x1||z<z0||z>z1)return null
-  const u=(x-x0)*nx/(x1-x0),v=(z-z0)*nz/(z1-z0)
+  const u=axes?gridPosition(axes.x,x):(x-x0)*nx/(x1-x0)
+  const v=axes?gridPosition(axes.z,z):(z-z0)*nz/(z1-z0)
   const i=Math.min(nx-1,Math.floor(u)),j=Math.min(nz-1,Math.floor(v))
   if(margin&&margin(x,z)*metresPerUnit<.28*rimScale)return null
   const a=j*stride+i,tx=u-i,tz=v-j
@@ -54,8 +56,20 @@ export function paintedTerrain({bounds=[-4,-4,4,4],segments=[96,96],floorY=()=>0
    pos.getY(a+stride+1)*(tx+tz-1)+b*(1-tz)+c*(1-tx)
  }
  const ground={mesh,bounds:[x0,z0,x1,z1],heightAt,metresPerUnit}
- ground.underpaint=soilBrush(ground,ref.params.seed)
+ if(!surface)ground.underpaint=soilBrush(ground,ref.params.seed)
  if(ref.params.shortGrass)ground.filterGrass=fieldGrass(ground,ref.params,
   settings.wind===undefined?undefined:{value:ref.params.wind})
  return ground
+}
+
+// Non-uniform grids reserve small triangles for the playable area. Both
+// the terrain sampler and the mesh use these same ordered world coordinates.
+function gridPosition(axis,value){
+ let a=0,b=axis.length-1
+ while(b-a>1){
+  const i=(a+b)>>1
+  if(axis[i]>value)b=i
+  else a=i
+ }
+ return a+(value-axis[a])/(axis[b]-axis[a])
 }

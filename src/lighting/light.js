@@ -133,8 +133,8 @@ export function setSunDirection(direction=null){
  manual=direction!==null
  light.beam.value.copy(direction||solarDirection).normalize()
 }
-let north=0
-export function setNorth(angle=0){north=angle}
+let north=0,course
+export function setNorth(angle=0,solarCourse){north=angle;course=solarCourse}
 export function setHour(hours){
  const theta=(hours-6)*Math.PI/12, altitude=Math.sin(theta),east=-Math.cos(theta)
  const day=T.MathUtils.smoothstep(altitude,-.36,.19)
@@ -142,6 +142,7 @@ export function setHour(hours){
  light.sky.value.set(day,gold,1-T.MathUtils.smoothstep(altitude,-.45,.04))
  const moon=1-T.MathUtils.smoothstep(altitude,-.45,-.12)
  solarDirection.set(east*(1-2*moon),.19+.78*Math.abs(altitude),(.28-.53*moon)*(1.-.85*Math.abs(altitude))).normalize()
+ if(course)course(altitude,solarDirection,light.sky.value)
  if(north)solarDirection.applyAxisAngle(T.Object3D.DEFAULT_UP,north)
  if(!manual)light.beam.value.copy(solarDirection)
 }

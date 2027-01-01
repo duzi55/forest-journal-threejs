@@ -13,7 +13,7 @@ import {reach} from '../environment/trail-field.js'
 const earth=['#61442c','#825835','#98653c','#a77749','#654b37','#7e6436']
 const moss=['#414328','#52502b','#63632d','#7e7639','#989040','#766a2e','#453e26','#535625']
 
-function pigment(seed){
+export function groundPigment(seed){
  const rand=(a=0,b=1)=>a+(b-a)*((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const pick=colors=>colors[Math.floor(rand(0,colors.length))]
  const map=texture(896,(c,n)=>{
@@ -65,7 +65,7 @@ export function terrainMaterial({seed=712,strokeScale=1,ochre=34,metresPerUnit=1
  const wash=bounds&&(size>12||groundStyle===1)?slopeWash({bounds,metresPerUnit,floorY,params:{seed,strokeScale,groundStyle,ochre}}):null
  return new T.ShaderMaterial({
   ...brushEdges,defines:wash?{SLOPE_WASH:1}:{},
-  uniforms:{...light,air,brushSamples:{value:0},brush:{value:pigment(seed)},soilInk:{value:null},longTrail:{value:false},paintAtlas:{value:null},
+  uniforms:{...light,air,brushSamples:{value:0},brush:{value:groundPigment(seed)},soilInk:{value:null},longTrail:{value:false},paintAtlas:{value:null},
    harvest:{value:groundStyle===1},rimScale:{value:rimScale},slopeInk:{value:wash},
    soilBounds:{value:bounds?new T.Vector4(bounds[0],bounds[1],1/(bounds[2]-bounds[0]),1/(bounds[3]-bounds[1])):new T.Vector4()},
    trailColor:{value:new T.Color()},drawing:{value:false},routeBounds:{value:new T.Vector4()},halfWidth:{value:0},verge:{value:new T.Vector2()},

@@ -8,6 +8,7 @@
 
 | 场景与入口 | 参考原帖及发布者 / 原画作者 | 授权状态 |
 | --- | --- | --- |
+| [雪野归途](../src/scenes/snow-lane/index.js) | 用户提供的积雪乡道、老树、木栅和尖顶木屋竖图。右下角可见小红书水印，账号、原帖、作者及权利人待核实。 | 未核实 |
 | [青瓦雨巷](https://duzi55.github.io/forest-journal-threejs/scenes/jade-alley.html) | **院门前**　2026-12-31 核对用户提供的青瓦白墙、绿枫及湿石路竖幅参考图，未见可读署名。原帖、标题及作者待核实。<br>**院门后**　白巷与枫树参考[《街角花树！》](https://xhslink.com/o/27CjDpqoTbO) · 小红书 / rednote **李小果hub**。2026-12-31 已核实笔记发布者，原画创作者与权利人待核实。 | 两处均未核实 |
 | [金穗原野](https://duzi55.github.io/forest-journal-threejs/scenes/golden-field.html) | 原始参考图右下角水印：小红书号 **Yezzzi_**（已核实，2026-12-31）；原帖、作者昵称与权利人待核实 | 未核实 |
 | [巨木森径](https://duzi55.github.io/forest-journal-threejs/scenes/giants.html) | 已复查两张原始巨树林道竖幅参考图（880×1564、941×1672），未见可读水印；原帖和原画作者待核实 | 未核实 |

@@ -7,17 +7,17 @@ export const clay=0x994632,slate=0x443647
 const {sin,cos,PI,ceil,min,max}=Math
 // Continuous, slightly sunken ridge with hand-hewn hips. The four sheets
 // share the same corner curves, including the lip of the eaves.
-export function roof(m,y,w,d,h,ink=clay,hip=.67,gable=0xd7c4a0,eave=.456){
+export function roof(m,y,w,d,h,ink=clay,hip=.67,gable=0xd7c4a0,eave=.456,cover){
  const {r,face,pick,bar}=m
  const W=w*.5+eave,D=d*.5+eave
  const crest=hip?max(.169,W-D*hip):W
  const shift=hip?r(-.237,.226):0,twist=r(-.138,.134)
  const sag=r(.042,.088)*h,phase=r(-PI,PI)
- const peak=x=>V(crest*x+shift,y+h+.117*(x*x-.32)+twist*x-.044*sin(x*3+phase),twist+.046*sin(x*4.7))
- const rim=(a,b)=>V(a*W+.024*cos(b*7+3*a),y+.132+.079*a*a+.042*b*b+.083*sin(a*4.04+b*3+phase)+twist*.72*a,b*D+.046*sin(a*4.6+b))
+ const peak=x=>cover?V(x*W,y+h+.036*x*x,twist*.18):V(crest*x+shift,y+h+.117*(x*x-.32)+twist*x-.044*sin(x*3+phase),twist+.046*sin(x*4.7))
+ const rim=(a,b)=>cover?V(a*W,y+.083+.017*sin(phase+3*a+b),b*D):V(a*W+.024*cos(b*7+3*a),y+.132+.079*a*a+.042*b*b+.083*sin(a*4.04+b*3+phase)+twist*.72*a,b*D+.046*sin(a*4.6+b))
  const slope=(a,b,t)=>{
   const p=mix(rim(a,b),peak(a),t)
-  p.y-=sag*sin(t*PI)+.139*sin(phase+5*a+5*b)*t*(1-t)
+  p.y-=(cover?.24:1)*(sag*sin(t*PI)+.139*sin(phase+5*a+5*b)*t*(1-t))
   return p
  }
  const rafter=(f,n)=>{
@@ -31,8 +31,11 @@ export function roof(m,y,w,d,h,ink=clay,hip=.67,gable=0xd7c4a0,eave=.456){
  for(const s of [-1,1]){
   const sheet=(u,t)=>slope(2*u-1,s,t)
   const end=(u,t)=>slope(s,2*u-1,t)
-  courses(m,sheet,W*2,crest*2,Math.hypot(D,h),ink)
-  rafter(sheet,ceil(W*2))
+  if(cover)cover(m,sheet,s)
+  else{
+   courses(m,sheet,W*2,crest*2,Math.hypot(D,h),ink)
+   rafter(sheet,ceil(W*2))
+  }
   if(hip){
    courses(m,end,D*2,0,Math.hypot(W-crest,h),ink)
    rafter(end,ceil(D*2))
@@ -53,7 +56,7 @@ export function roof(m,y,w,d,h,ink=clay,hip=.67,gable=0xd7c4a0,eave=.456){
   }
   if(hip)for(const b of [-1,1])caps(m,t=>slope(s,b,t),ceil(Math.hypot(D,h)*1.85),.135,false,tint(ink,r(.784,1.024)))
  }
- caps(m,t=>peak(2*t-1),max(2,ceil(4.1*crest)),.168,true,ink)
+ if(!cover)caps(m,t=>peak(2*t-1),max(2,ceil(4.1*crest)),.168,true,ink)
  // A ceiling seals the opening above the interior at grazing angles.
  const ceiling=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>V(a*(w*.5+.12),y+.021,b*(d*.5+.12)))
  face(ceiling,beam,OAK)

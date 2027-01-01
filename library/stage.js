@@ -84,6 +84,7 @@ export function stage(canvas){
   scene.add(root)
   const dim=bounds.getSize(new T.Vector3())
   const views={
+   'house.snow-farm':[-.4,.21],railFence:[.46,.3],snowTrack:[-.24,.55],
    'nature.riven-stump':[-.18,.132],'nature.windfall':[.67,.32],'nature.snag':[-.25,.165],
    'house.lane-paving':[.16,.957],'house.lime-wall':[.44,.24],
    'house.chestnut-door':[.327,.116],'house.wall-lantern':[.532,.083],

@@ -49,6 +49,8 @@ try{
  assert(cards.includes('golden-field')&&!cards.includes('grove'))
  assert(cards.includes('stump-valley')&&existsSync('dist/scenes/stump-valley.html'))
  assert.equal(cards.filter(id=>id==='jade-alley').length,1)
+ assert.equal(cards.filter(id=>id==='snow-lane').length,1)
+ assert(existsSync('dist/scenes/snow-lane.html'))
  for(const id of ['hedgerow','coast','vermilion-lane']){
   assert(!cards.includes(id))
   assert(!existsSync('dist/scenes/'+id+'.html'))

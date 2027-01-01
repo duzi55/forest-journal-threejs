@@ -8,6 +8,7 @@ import {water} from '../../src/environment/water.js'
 import {brookSample} from '../../src/environment/valley-brook.js'
 import {daleSample} from '../../src/environment/dale.js'
 import {slate} from '../models/slate.js'
+import {snowSample} from '../../src/environment/snow-track.js'
 import {paintedTerrain} from '../../src/environment/terrain.js'
 import {paintedTrail} from '../../src/environment/painted-trail.js'
 import {stoneGroup} from '../models/stone.js'
@@ -39,6 +40,7 @@ export function buildCoast(options,site){
 }
 
 export const builders={
+ snowTrack:(a,p,content)=>{content.add(snowSample(p))},
  riven:(a,p,content)=>{content.add(rivenStump({variant:a.form,seed:p.seed}))},
  slate:(a,p,content)=>{content.add(slate(p.seed))},
  coast:(a,p,content)=>coast(content,p,{preview:true}).update,

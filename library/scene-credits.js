@@ -5,6 +5,7 @@ const pending=(detail)=>({status:'source-pending',detail,permission:'未核实'}
 const watermark=(account,detail)=>({status:'watermark-verified',platform:'小红书',account,detail,permission:'未核实',verifiedOn:'2026-12-31'})
 const undocumented=(detail)=>({status:'no-specific-source-recorded',detail,permission:'不适用（未记录特定外部原画）'})
 export const sceneCredits={
+ 'snow-lane':pending('用户提供的雪路与木屋竖图。右下角有小红书水印，账号、原帖、创作者及授权待核实。'),
  'jade-alley':{
   entrance:pending('院门前的青瓦、粉墙、湿石路和绿枫取自用户提供的参考图。原帖、标题及作者待核实。'),
   status:'post-verified',title:'街角花树！',publisher:'李小果hub',platform:'小红书 / rednote',

@@ -104,6 +104,8 @@ add('nature.brook','浅溪','Brook','水体','water',{width:1,speed:1})
 add('nature.valley-brook','银蓝山溪','Silver Brook','水体','water',{speed:1,seed:764},{
  source:'src/environment/valley-brook.js',collection:'溪谷岩石',
  description:'沿水流摆放拱顶卵石，大小伴石偏向一侧。湿痕随局部水位变化，白沫沿石头与水面的交线展开。'})
+add('nature.snow-track','积雪车辙','Cart Tracks in Snow','地表','snowTrack',{width:1,depth:1,tall:1,seed:852},{source:'src/environment/snow-track.js'})
+add('house.rail-fence','覆雪木栅','Split Rails in Snow','田界','railFence',{width:1,tall:1,depth:1,seed:99},{source:'library/models/hamlet/snow-farm.js'})
 add('nature.dale','青岚坡地','Gouache Hillside','地形刷','terrain',{strokeScale:1,tone:.56,seed:5191},{source:'src/environment/dale.js'})
 add('nature.slate-ledge','青黛岩台','Slate Ledge','山石','slate',{width:1,tall:1,depth:1,seed:817},{
  source:'library/models/slate.js',collection:'溪谷岩石',
@@ -174,6 +176,7 @@ for(const [key,name,en,group] of [
 for(const [id,name,en,group,seed,source] of [
  ['hilltown','赤瓦山城','Hilltop Village','建筑群',568,'settlement'],
  ['farm','红瓦石屋','Farmhouse','民居',115,'farm'],
+ ['snow-farm','覆雪木屋','Snowbound Farmhouse','民居',327,'snow-farm'],
  ['barn','木板谷仓','Timber Barn','民居',671,'dwelling'],
  ['belfry','尖顶钟塔','Bell Tower','城堡',281,'belfry'],
  ['chapel','石砌礼堂','Stone Chapel','城堡',163,'belfry'],

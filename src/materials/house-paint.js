@@ -198,6 +198,29 @@ export function housePaint(stamp,tex=gouache()){
      }
      open=mix(open,sqrt(open),.26);
     #endif
+    #ifdef SNOW_LIGHT
+     if(mat==0.){
+      // The snow cap catches diffuse light on its upper slope at a
+      // shallower angle than the timber. It still receives cast shadows.
+      vec3 sweep=texture2D(paintAtlas,coord*vec2(.58,2.15)).rgb-.5;
+      float pack=.113*sweep.b+.068*mass.g;
+      float sun=smoothstep(-.013,.17,f+.036*bristle+.021*v+.069*sweep.r);
+      pigment=mix(dye.rgb,pigment,.46)*(1.+pack);
+      exposed=sun*(1.-smoothstep(.24,.93,mask));
+      lit=pigment*mix(vec3(1.14,.882,.63),vec3(1.,1.,.94),reach);
+      shaded=pigment*vec3(.575,.635,.737)*(.8+.226*lean);
+     }else if(mat==2.){
+      // Worn grain along the boards. Sparse pale fibres interrupt the
+      // dark oak in longer patches, grading into broader strokes at range.
+      vec3 streak=texture2D(paintAtlas,coord*vec2(8.7,1.36)).rgb-.5;
+      vec3 split=texture2D(paintAtlas,coord*vec2(23.2,2.77)).rgb-.5;
+      float groove=streak.g+.58*split.g+.31*mass.r;
+      float weather=smoothstep(.094,.276,groove)+.54*smoothstep(.146,.31,split.r+.52*mass.r);
+      vec3 fibre=vec3(.134,.117,.097)*weather+.132*groove;
+      shaded=shaded*vec3(.882,.985,.782)+fibre;
+      lit=lit*vec3(1.26,1.071,.845)+1.21*fibre;
+     }
+    #endif
     vec3 color=mix(shaded,lit,exposed);
     color*=open*(1.+.057*dry.g);
     #ifdef OPEN_SKY

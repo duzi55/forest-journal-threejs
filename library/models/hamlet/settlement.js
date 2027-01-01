@@ -15,7 +15,8 @@ import {curtain,gatehouse} from './curtain.js'
 import {hillside} from './hillside.js'
 import {grade,terraces} from './terraces.js'
 
-const plans={farm:dwelling,barn,belfry,chapel,gate:gatehouse,turret}
+import {snowFarm} from './snow-farm.js'
+const plans={'snow-farm':snowFarm,farm:dwelling,barn,belfry,chapel,gate:gatehouse,turret}
 export const houses=[
  // type, x, z, rotation, scale, shape
  ['belfry',5.8,-.92,-.473,1],
@@ -95,7 +96,7 @@ function walls(m,paths,bed){
 // broad shapes do the work of several small marks in the isolated sample.
 function describe(kind,p={},street=false){
  const sizes={
-  farm:[10,6.2,5.45,2.55],barn:[5.71,6.42,2.96,2.14],gate:[6.04,3.23,4.51,1.577],
+  'snow-farm':[8.16,14.92,2.386,3.296],farm:[10,6.2,5.45,2.55],barn:[5.71,6.42,2.96,2.14],gate:[6.04,3.23,4.51,1.577],
   chapel:[4.76,7.35,5.52,2.585],belfry:[4.14,4.14,13.05,5.58],turret:[2.27,2.27,7.3,3.4]
  }
  const [w,d,h,rise]=sizes[kind]
@@ -117,7 +118,7 @@ function single(parent,type,paint,seed,roofHeight,cutout){
   plans[type](m)
   m.finish()
  }
- impasto(parent,paint)
+ impasto(parent,paint,[parent],type==='snow-farm')
 }
 
 export function buildHouses(parent,type,{seed=568,roofHeight=1,cutout=false,landscape}={}){
