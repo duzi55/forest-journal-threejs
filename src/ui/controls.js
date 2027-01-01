@@ -5,10 +5,6 @@ export const rangeFill=e=>e.style.setProperty('--fill',((e.value-e.min)/(e.max-e
 for(const e of document.querySelectorAll('input[type=range]')){
  rangeFill(e);e.addEventListener('input',()=>rangeFill(e))
 }
-export function panel(show){
- $('panel').hidden=!show
- $('settings').setAttribute('aria-expanded',String(show))
-}
 const descriptions={
  '红枫':'掌状叶，秋色朱红','白桦':'白皮，入秋较早落叶','银杏':'金黄的扇形树冠','冷杉':'尖梢直立，枝层平展','落叶松':'秋针金黄，冬季落针',
  '圆柏':'紧密的柱形树冠','栎树':'宽冠，低枝可留枯叶','山樱':'春季开浅粉色花','蓝杉':'蓝绿色针叶','云杉':'层叠的尖塔形树冠','黑松':'曲干与平展松枝'
@@ -36,7 +32,7 @@ export function describeScene(canvas,view,{name,en,id,credit},hint){
  $('focusHint').textContent=hint
  $('name').textContent=document.title=name
  $('sub').textContent=en.toUpperCase()
- const action=view.startFree?'。拖动环顾，用 WASD 或摇杆移动，Q、E 升降，按 F 切换自由视角和沿径漫步。':view.immersive?'。拖动环顾，滚轮或 W / S 沿径移动。':
+ const action=view.startFree?'。拖动环顾，用 WASD 或摇杆移动，Shift 奔跑，空格跳跃，双击空格切换飞行，Q、E 升降，按 F 切换自由视角和沿径漫步。':view.immersive?'。拖动环顾，滚轮或 W / S 沿径移动。':
   (view.gate?'。':'。拖云送风，松手停驻，按 C 召回云。')+'拖动画面旋转，滚轮缩放，按 Home 键复位。'
  canvas.setAttribute('aria-label',name+action)
  $('mode').value=id

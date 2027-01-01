@@ -3,7 +3,7 @@ import {scenePlayer,songs} from '../../library/music.js'
 export function soundtrack(){
  const get=id=>document.getElementById(id)
  const player=window.frameElement?.grovePlayer||scenePlayer(get('score'))
- const {audio}=player,toggle=get('music'),panel=get('tracks'),list=get('songChoices')
+ const {audio}=player,list=get('songChoices')
  const volume=get('loudness'),play=get('playMusic'),seek=get('seekMusic')
  let pending
  const selected=()=>pending||player.song
@@ -30,16 +30,6 @@ export function soundtrack(){
   volume.style.setProperty('--fill',volume.value+'%')
   progress()
  }
- function show(open){
-  panel.hidden=!open
-  toggle.setAttribute('aria-label',open?'收起音乐播放器':'展开音乐播放器')
-  toggle.setAttribute('aria-expanded',String(open))
- }
- window.addEventListener('grove-ui',()=>show(false))
- toggle.onclick=()=>show(panel.hidden)
- get('closeMusic').onclick=()=>show(false)
- document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!get('player').contains(e.target))show(false)})
- document.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)})
  // A direct link may lack a user gesture. Retry only after autoplay was
  // denied, so an intentional pause survives all other scene interactions.
  function resume(e){
@@ -70,7 +60,6 @@ export function soundtrack(){
  audio.onplay=audio.onpause=display
  audio.ontimeupdate=audio.onloadedmetadata=progress
  function enter(id,silent){
-  show(false)
   // A silent scene can offer a score without loading or playing it.
   const score=songs.find(song=>song.scenes.includes(id)),cue=silent&&score
   get('player').classList.toggle('manual',!!score)

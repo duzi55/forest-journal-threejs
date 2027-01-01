@@ -75,7 +75,7 @@ export function bindInput({canvas,flight,cloud,camera,seasons,orbit,state,
   }
   tap=null;pointers.delete(e.pointerId)
  }
- canvas.ondblclick=()=>flight.active?flight.reset():state.animal.active?null:state.walk.active?state.walk.reset():reset()
+ canvas.ondblclick=()=>flight.active?flight.toggleFly():state.animal.active?null:state.walk.active?state.walk.reset():reset()
  canvas.oncontextmenu=e=>{if(flight.active||state.view.woodland||state.atGate)e.preventDefault()}
  canvas.addEventListener('wheel',e=>{
   e.preventDefault()
@@ -96,6 +96,9 @@ export function bindInput({canvas,flight,cloud,camera,seasons,orbit,state,
  },{passive:false})
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.body.classList.contains('clean')){e.preventDefault();photo(false);return}
+  if(e.defaultPrevented||e.isComposing||e.target.isContentEditable||e.target.tagName==='SELECT')return
+  if(e.code==='Space'&&e.target.closest?.('input,button,summary,a'))return
+  if(e.code==='Home'&&e.target.matches?.('input[type=range]'))return
   if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){setFlight(!flight.active);return}
   if(e.key==='Escape'&&flight.active){setFlight(false);return}
   if(e.key==='Escape'){panel(false);if(state.animal.active)follow(false);if(state.walk.active&&!state.view.immersive)tour(false);return}

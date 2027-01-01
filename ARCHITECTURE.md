@@ -13,12 +13,14 @@
 | [src/core](src/core) | 运行时、装配、资源释放、后处理和网页加载 | [main.js](src/core/main.js) 协调切场和绘制，[resources.js](src/core/resources.js) 回收网格、材质和实例缓冲，[assemble.js](src/core/assemble.js) 处理单件边界与生命周期 |
 | [src/lighting](src/lighting) | 主光、局部光、阴影、时间和拖动太阳 | [light.js](src/lighting/light.js)、[local-lights.js](src/lighting/local-lights.js)、[shadows.js](src/lighting/shadows.js)、[day.js](src/lighting/day.js)、[solar.js](src/lighting/solar.js) |
 | [src/environment](src/environment) | 地形、水、生态、草地、云雾和风 | [land.js](src/environment/land.js)、[habitat.js](src/environment/habitat.js)、[grassland.js](src/environment/grassland.js)、[wind.js](src/environment/wind.js) |
-| [src/camera](src/camera) | 自由视角、自动漫步、跟随和构图 | [free-camera.js](src/camera/free-camera.js)、[walk.js](src/camera/walk.js)、[roam.js](src/camera/roam.js)、[framing.js](src/camera/framing.js) |
+| [src/camera](src/camera) | 自由视角、自动漫步、跟随和构图 | [free-camera.js](src/camera/free-camera.js)、[locomotion.js](src/camera/locomotion.js)、[walk.js](src/camera/walk.js)、[roam.js](src/camera/roam.js)、[framing.js](src/camera/framing.js) |
 | [src/materials](src/materials) | 共享笔刷、色板、着色器、批量绘制、边缘覆盖 | [brush.js](src/materials/brush.js)、[batches.js](src/materials/batches.js)、[coverage.js](src/materials/coverage.js)、[fringe.js](src/materials/fringe.js) |
 | [src/scenes](src/scenes) | 每个场景的入口、布局、特有行为和场景配置 | 每个场景在自己的目录中导出 `index.js`。四季过渡见 [shrine](src/scenes/shrine)，森林步道和白狼行为见 [forest](src/scenes/forest) |
-| [src/ui](src/ui) | 场景模板、样式、输入、取景控件、场景选择和配乐界面 | [page.html](src/ui/page.html)、[scene.css](src/ui/scene.css)、[controls.js](src/ui/controls.js)、[input.js](src/ui/input.js) |
+| [src/ui](src/ui) | 场景模板、样式、输入、取景控件、场景选择和配乐界面 | [page.html](src/ui/page.html)、[scene.css](src/ui/scene.css)、[scene-console.js](src/ui/scene-console.js)、[controls.js](src/ui/controls.js)、[input.js](src/ui/input.js) |
 
 共享模块通过参数接收地形、相机和行为，不能直接导入特定场景。单个场景不能引入另一场景的实现。共用的河床与溪流装配放在 [stream.js](src/environment/stream.js)。每个场景自行选择生境和地被，保留巨木森径的苔蕨林下层与溪畔营地的开阔草甸。
+
+所有场景共用[自由视角](src/camera/free-camera.js)和[控制台](src/ui/scene-console.js)。场景提供 `floorY(x,z)`、可选的 `metresPerUnit` 和 `view.flight.blocked(x,z,y)`，由[移动逻辑](src/camera/locomotion.js)统一处理步行、奔跑、跳跃、飞行和落地。步伐起伏按实际位移计算，碰撞检测前先移除上帧的镜头偏移。控制台统一处理设置面板的展开、互斥与收起，天气、配乐等模块各自管理内容和播放状态。
 
 新地形先铺手绘底层，再按生境覆盖草和林下植物。共享的 [地表材质](src/materials/terrain.js) 负责大色块、交错干笔和太阳受光。[地表](src/environment/terrain.js) 提供网格和三角面高度查询，[土径](src/environment/painted-trail.js) 提供多笔路线、路宽、两侧草带和植被避让查询。路色直接写入同一地表，转身、拉远或降低草密度时仍能看见完整笔触。已有的专属生态地表可继续使用。接入方法见 [手绘地表与土径](README.md#手绘地表与土径)。
 

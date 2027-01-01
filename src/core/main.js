@@ -1,8 +1,9 @@
+import {sceneConsole,panel} from '../ui/scene-console.js'
 import {showerControls} from '../ui/shower-controls.js'
 import {viewCursor} from '../ui/view-cursor.js'
 import {sceneOptions} from '../ui/scene-options.js'
 import {measureScene,frameOverview} from '../camera/framing.js'
-import {panel,rangeFill,describeScene,inspectTree} from '../ui/controls.js'
+import {rangeFill,describeScene,inspectTree} from '../ui/controls.js'
 import {bindInput} from '../ui/input.js'
 import {freeCamera} from '../camera/free-camera.js'
 import {plans} from '../scenes/registry.js'
@@ -39,11 +40,12 @@ const surfaces=[],bounds=new Map()
 const cloud=cloudControl(canvas,camera,bounds,request)
 let walk={active:false},animal={active:false},identify
 const day=sundial(request)
-const flight=freeCamera(request)
-let shown=null,terrain,preparing
+const flight=freeCamera(request,flying=>dock.mode(flying))
+const dock=sceneConsole(canvas,flight,day)
+let shown=null,terrain,metresPerUnit,preparing
 function setFlight(on,from=shown){
  if(on&&(!from||cloud.held))return
- day.close();panel(false)
+ dock.closeMenus()
  cancelGesture()
  $('species').hidden=true
  if(on){
@@ -52,7 +54,7 @@ function setFlight(on,from=shown){
   // an explicit recording camera.
   if(from===shown&&walk.active&&!animal.active)from=walk.update(0)
   animal.stop?.()
-  flight.enter(from,view,terrain)
+  flight.enter(from,view,terrain,metresPerUnit)
  }else flight.exit()
  document.body.classList.toggle('flying',on)
  $('freeCamera').setAttribute('aria-pressed',String(on))
@@ -106,7 +108,7 @@ const passage=passageControls({
 })
 function photo(on){
  flight.stop()
- day.close()
+ dock.closeMenus()
  document.body.classList.toggle('clean',on)
  window.dispatchEvent(new Event('grove-ui'))
  if(on)canvas.focus()
@@ -137,7 +139,8 @@ export function loadScene(value,plan=plans[value]){
  preparing=null
  canvas.removeAttribute('aria-busy')
  if(flight.active)setFlight(false)
- shown=null;terrain=plan.floorY
+ dock.closeMenus()
+ shown=null;terrain=plan.floorY;metresPerUnit=plan.metresPerUnit
  if(animal.active)follow(false)
  animal.attach?.(false)
  if(walk.active)tour(false)
@@ -402,7 +405,7 @@ function overview(){
 $('reset').onclick=reset
 $('spin').onclick=()=>setSpin(!spin)
 function follow(on){
- if(on)day.close()
+ if(on)dock.closeMenus()
  if(!view.woodland||cloud.held)return
  if(macro)setMacro(false)
  if(walk.active)tour(false)
@@ -417,7 +420,7 @@ $('wolf').onclick=()=>follow(true)
 $('return').onclick=()=>follow(false)
 $('den').onclick=()=>animal.home()
 function tour(on){
- if(on)day.close()
+ if(on)dock.closeMenus()
  if(on&&!view.woodland||cloud.held)return
  if(macro)setMacro(false)
  setSpin(false)

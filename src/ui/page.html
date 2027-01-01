@@ -13,30 +13,6 @@
 <audio id="score" preload="none"></audio>
 <div class="interface">
 <details id="sceneCredit" class="scene-credit" aria-label="原画参考和出处" hidden></details>
-<button id="freeCamera" aria-pressed="false" title="切换自由视角 · F"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M16.7 6.7 14 14l-7 3 3-7z"/><circle cx="12" cy="12" r=".7"/></svg><span>自由视角</span></button>
-<button id="captureScene">录制</button>
-<div class="flight">
- <div id="flightPad" role="group" aria-label="左侧摇杆移动，拖动画面环顾"><i></i></div>
- <div class="flightLift"><button data-lift="-1" aria-label="下降">↓</button><button data-lift="1" aria-label="上升">↑</button></div>
- <div class="flightHint">WASD 移动　·　拖动环顾　·　Q 降 · E 升　·　Shift 加速　·　Home 复位</div>
-</div>
-<button id="hideUI" title="隐藏界面 · 轻点画面或按 H 恢复" aria-label="隐藏界面"><svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="4"/></svg><span>隐藏界面</span></button>
-<button id="passage" type="button" title="随音乐从夏天走到秋天 · 24 秒 · 轻点画面退出" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg><span>夏尽枫来</span></button>
-<section id="player" aria-label="场景音乐播放器">
-<button id="music" aria-label="展开音乐播放器" title="选曲与音量" aria-expanded="false" aria-controls="tracks"><span class="record" aria-hidden="true"></span><span id="songTitle"></span><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></button>
-<div class="transport">
-<button id="prevMusic" aria-label="上一曲"><svg viewBox="0 0 20 20"><path d="M3 4h2v12H3zm13 0L6 10l10 6z"/></svg></button>
-<button id="playMusic" aria-label="播放音乐"><svg viewBox="0 0 20 20"><path class="startSong" d="M6 3v14l11-7z"/><path class="stopSong" d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg></button>
-<button id="nextMusic" aria-label="下一曲"><svg viewBox="0 0 20 20"><path d="M15 4h2v12h-2zM4 4l10 6-10 6z"/></svg></button>
-</div>
-<div class="musicLine"><input id="seekMusic" type="range" min="0" max="100" step="0.1" value="0" aria-label="音乐进度"><span id="elapsedMusic">0:00</span></div>
-<div id="tracks" hidden>
-<div><b>场景音乐</b><button id="closeMusic" aria-label="关闭音乐面板">×</button></div>
-<div id="songChoices"></div>
-<div>音量<input id="loudness" type="range" min="0" max="100" value="45" aria-label="音乐音量"></div>
-</div>
-</section>
-<div id="species" hidden role="status"><b></b><span></span></div>
 <header class="brand">
 <svg viewBox="0 0 62 58" aria-hidden="true">
 <circle cx="19" cy="19" r="12" fill="#f0a048"/><path fill="#e87435" d="M7 19q12-2 24 0a12 12 0 0 1-24 0"/>
@@ -49,17 +25,33 @@
 <div class="title"><h1 id="name">溪畔营地</h1><small id="sub">CREEKSIDE CAMP</small>
 <select aria-label="选择场景" id="mode"></select></div>
 </header>
-<div id="seasons" role="radiogroup" aria-label="场景季节">
-<label style="--tint:#a14c63"><input type="radio" name="season" value="spring"><span>春</span></label>
-<label style="--tint:#346451"><input type="radio" name="season" value="summer"><span>夏</span></label>
-<label style="--tint:#a34f22"><input type="radio" name="season" value="autumn" checked><span>秋</span></label>
-<label style="--tint:#466883"><input type="radio" name="season" value="winter"><span>冬</span></label>
+<div id="species" hidden role="status"><b></b><span></span></div>
+<div class="flight">
+ <div id="flightPad" role="group" aria-label="摇杆移动，推满奔跑，拖动画面环顾"><i></i></div>
+ <div class="flightLift">
+  <button data-lift="-1" aria-label="下降">↓</button>
+  <button id="jump" data-lift="1" aria-label="跳跃，连点两次飞行">跳跃</button>
+ </div>
 </div>
-<div id="forestYear" hidden>
-<button type="button" id="yearPlay" aria-label="播放四季" title="播放四季"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button>
-<input id="yearTime" type="range" min="0" max="4000" step="1" value="2000" aria-label="四季进度">
-<output for="yearTime" id="yearLabel">秋</output>
+<aside id="sceneConsole" aria-label="场景控制台">
+<button id="consoleToggle" aria-expanded="true" aria-controls="consoleBody" title="收起控制台">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+ <b>控制台</b><span id="compactMode"></span>
+ <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+</button>
+<div id="consoleBody">
+<div class="viewRow">
+<button id="freeCamera" aria-pressed="false" title="切换自由视角 · F"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M16.7 6.7 14 14l-7 3 3-7z"/><circle cx="12" cy="12" r=".7"/></svg><span>自由视角</span><kbd>F</kbd></button>
+<button id="motionToggle" aria-controls="motionPanel" aria-expanded="false" title="移动方式与视角设置"><span id="motionMode" role="status"></span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
 </div>
+<div id="motionPanel" hidden>
+ <div class="motionActions"><button id="toggleFly">切换飞行</button><button id="resetFree">复位</button></div>
+ <label>行走视角起伏<input id="sway" type="checkbox" role="switch" checked></label>
+ <div class="keys">WASD 移动　Shift 奔跑<br>空格跳跃　双击空格切换飞行<br>Q 下降　E 上升　Home 复位</div>
+ <div class="gestures">拖动环顾，摇杆推满奔跑。连点两次跳跃或上升切换飞行。</div>
+</div>
+<div class="flightHint"><span class="keys">空格跳跃 · 双击飞行 · Shift 奔跑</span><span class="gestures">摇杆推满奔跑 · 连点跳跃飞行</span></div>
+<div class="ambience">
 <div id="atmosphere">
 <button id="weatherToggle" aria-expanded="false" aria-controls="weatherPanel" title="时间、风力和打光">
 <span id="clockLabel"><svg id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.8"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
@@ -97,6 +89,33 @@
 </div>
 <button id="editLight" aria-controls="sceneSun">手动打光 <svg viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></svg></button>
 </div></div>
+<section id="player" aria-label="场景音乐播放器">
+<button id="music" aria-label="展开音乐播放器" title="选曲与音量" aria-expanded="false" aria-controls="tracks"><span class="record" aria-hidden="true"></span><span id="songTitle"></span><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></button>
+<div class="transport">
+<button id="prevMusic" aria-label="上一曲"><svg viewBox="0 0 20 20"><path d="M3 4h2v12H3zm13 0L6 10l10 6z"/></svg></button>
+<button id="playMusic" aria-label="播放音乐"><svg viewBox="0 0 20 20"><path class="startSong" d="M6 3v14l11-7z"/><path class="stopSong" d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg></button>
+<button id="nextMusic" aria-label="下一曲"><svg viewBox="0 0 20 20"><path d="M15 4h2v12h-2zM4 4l10 6-10 6z"/></svg></button>
+</div>
+<div class="musicLine"><input id="seekMusic" type="range" min="0" max="100" step="0.1" value="0" aria-label="音乐进度"><span id="elapsedMusic">0:00</span></div>
+<div id="tracks" hidden>
+<div><b>场景音乐</b><button id="closeMusic" aria-label="关闭音乐面板">×</button></div>
+<div id="songChoices"></div>
+<div>音量<input id="loudness" type="range" min="0" max="100" value="45" aria-label="音乐音量"></div>
+</div>
+</section>
+</div>
+<div id="seasons" role="radiogroup" aria-label="场景季节">
+<label style="--tint:#a14c63"><input type="radio" name="season" value="spring"><span>春</span></label>
+<label style="--tint:#346451"><input type="radio" name="season" value="summer"><span>夏</span></label>
+<label style="--tint:#a34f22"><input type="radio" name="season" value="autumn" checked><span>秋</span></label>
+<label style="--tint:#466883"><input type="radio" name="season" value="winter"><span>冬</span></label>
+</div>
+<div id="forestYear" hidden>
+<button type="button" id="yearPlay" aria-label="播放四季" title="播放四季"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button>
+<input id="yearTime" type="range" min="0" max="4000" step="1" value="2000" aria-label="四季进度">
+<output for="yearTime" id="yearLabel">秋</output>
+</div>
+<button id="passage" type="button" title="随音乐从夏天走到秋天 · 24 秒 · 轻点画面退出" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg><span>夏尽枫来</span></button>
 <div class="camera">
 <button id="lens" title="切换微缩移轴镜头" aria-pressed="false">
 <svg viewBox="0 0 62 52" aria-hidden="true">
@@ -145,6 +164,12 @@
 <path d="M27 10l4 3-4 3m4-3-11 1" stroke="#fff7d7" stroke-width="1.5"/>
 </svg>沿径漫步</button>
 </div>
+<div class="consoleFoot">
+<button id="captureScene">录制</button>
+<button id="hideUI" title="隐藏界面 · 轻点画面或按 H 恢复" aria-label="隐藏界面"><svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="4"/></svg><span>隐藏界面</span></button>
+</div>
+</div>
+</aside>
 <div class="wolfUI">
 <button id="return" title="回到全景（Esc）">← 回到全景</button>
 <div id="joystick" role="group" aria-label="拖动控制白狼方向，推到底奔跑"><i></i></div>

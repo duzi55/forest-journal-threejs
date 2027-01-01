@@ -9,29 +9,20 @@ export function sundial(request){
  const slider=$('hour'),toggle=$('cycle')
  let hour=9,auto=false,active=false
  const solar=sunHandle(document.querySelector('.interface'),request)
- const trigger=$('weatherToggle'),panel=$('weatherPanel'),finish=$('finishLight')
+ const trigger=$('weatherToggle'),finish=$('finishLight')
  solar.field.id='sceneSun'
- function menu(open){
-  panel.hidden=!open
-  trigger.setAttribute('aria-expanded',String(open))
- }
  function edit(open){
-  menu(false)
   solar.field.hidden=!open
   finish.hidden=!open
   trigger.hidden=open
  }
- trigger.onclick=()=>menu(panel.hidden)
  $('editLight').onclick=()=>{
   edit(true)
   solar.field.querySelector('.orb').focus({preventScroll:true})
  }
  finish.onclick=()=>{edit(false);trigger.focus()}
- document.addEventListener('pointerdown',e=>{
-  if(!panel.hidden&&!$('atmosphere').contains(e.target))menu(false)
- })
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&(!panel.hidden||!finish.hidden)){
+  if(e.key==='Escape'&&!finish.hidden){
    e.preventDefault()
    e.stopPropagation()
    edit(false)

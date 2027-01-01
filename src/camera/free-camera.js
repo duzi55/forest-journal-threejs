@@ -1,24 +1,27 @@
 import * as T from 'three'
+import {locomotion} from './locomotion.js'
 
 // Keep the rail, orbit and follow cameras untouched. In particular, the
 // projection shift on the trail is part of the composition at take-over.
-export function freeCamera(request){
+export function freeCamera(request,onMode){
  const eye=new T.PerspectiveCamera(),home=new T.PerspectiveCamera()
- const keys=new Set(),stick=new T.Vector2(),motion=new T.Vector3()
+ const keys=new Set(),stick=new T.Vector2()
  const pad=document.getElementById('flightPad'),lifts=document.querySelectorAll('[data-lift]')
  const clamp=T.MathUtils.clamp
- let profile,active=false,terrain,immersive=false,bounds,speed,held=null,drag=null,changed=false
- const controls=['KeyW','KeyS','KeyA','KeyD','KeyE','KeyQ','ShiftLeft','ShiftRight']
+ let view,terrain,scale,body,active=false,held=null,drag=null,changed=false
+ let lastJump=-Infinity,sway=true
+ const controls=['KeyW','KeyS','KeyA','KeyD','KeyE','KeyQ','ShiftLeft','ShiftRight','Space']
  function reset(){
+  stop()
   eye.copy(home)
   eye.rotation.reorder('YXZ')
+  body=locomotion(eye,view,terrain,scale)
+  onMode(body.flying)
   changed=true;request()
  }
- function enter(from,view,floorY){
+ function enter(from,scene,floorY,metresPerUnit){
   active=true
-  profile=view.flight
-  immersive=!!view.immersive
-  terrain=immersive?floorY:null
+  view=scene;terrain=floorY;scale=metresPerUnit
   if(from.isPerspectiveCamera)home.copy(from)
   else{
    // Match the span of the miniature at the orbit pivot.
@@ -29,10 +32,22 @@ export function freeCamera(request){
    home.translateZ(dist-22)
   }
   home.far=view.far??Math.max(100,home.position.length()+60)
-  bounds=view.flightBounds??[-10,10,-26,17]
   home.near=.028
-  speed=immersive?(view.flightSpeed??1.02):Math.max(1.9,Math.min(8,home.position.length()*.24))
   reset()
+ }
+ function fly(on){
+  lastJump=-Infinity
+  body.fly(on)
+  onMode(body.flying)
+  changed=true;request()
+ }
+ function jump(time){
+  if(time-lastJump<=300)fly(!body.flying)
+  else{
+   lastJump=time
+   body.jump()
+   request()
+  }
  }
  function movePad(e){
   if(e.pointerId!==held)return
@@ -53,13 +68,17 @@ export function freeCamera(request){
  const lifting=new Map()
  for(const button of lifts){
   button.onpointerdown=e=>{
+   if(!active)return
    button.setPointerCapture(e.pointerId)
-   lifting.set(e.pointerId,Number(button.dataset.lift));request()
+   const lift=Number(button.dataset.lift)
+   lifting.set(e.pointerId,lift)
+   if(lift>0)jump(e.timeStamp)
+   request()
   }
   button.onlostpointercapture=button.onpointerup=button.onpointercancel=e=>lifting.delete(e.pointerId)
  }
  function stop(){
-  keys.clear();lifting.clear();center();drag=null
+  keys.clear();lifting.clear();center();drag=null;lastJump=-Infinity
  }
  window.addEventListener('blur',stop)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
@@ -68,7 +87,12 @@ export function freeCamera(request){
   if(e.ctrlKey||e.altKey||e.metaKey)return
   if(e.code==='Home'){e.preventDefault();reset()}
   if(!controls.includes(e.code))return
-  e.preventDefault();keys.add(e.code);request()
+  e.preventDefault()
+  if(e.repeat||keys.has(e.code))return
+  keys.add(e.code)
+  if(e.code==='Space')jump(e.timeStamp)
+  if((e.code==='KeyE'||e.code==='KeyQ')&&!body.flying)fly(true)
+  request()
  }
  function look(dx,dy){
   const k=2.25/Math.min(innerWidth,innerHeight)
@@ -76,42 +100,17 @@ export function freeCamera(request){
   eye.rotation.x=clamp(eye.rotation.x-dy*k,-1.54,1.54)
   changed=true;request()
  }
- function translate(x,y,z,d){
-  motion.set(x,0,z).clampLength(0,1)
-  if(terrain){
-   // Retain height above the sloping path while strafing off the rail.
-   const p=eye.position,h=p.y-terrain(p.x,p.z)
-   motion.applyAxisAngle(T.Object3D.DEFAULT_UP,eye.rotation.y)
-   const nextX=clamp(p.x+motion.x*d,bounds[0],bounds[1])
-   const nextZ=clamp(p.z+motion.z*d,bounds[2],bounds[3])
-   // Slide along the masonry. Substeps keep a fast strafe clear of corners.
-   const steps=Math.max(1,Math.ceil(Math.hypot(nextX-p.x,nextZ-p.z)/.27))
-   const dx=(nextX-p.x)/steps,dz=(nextZ-p.z)/steps
-   for(let i=0;i<steps;i++){
-    if(!profile?.blocked?.(p.x+dx,p.z,p.y))p.x+=dx
-    if(!profile?.blocked?.(p.x,p.z+dz,p.y))p.z+=dz
-   }
-   const height=terrain(p.x,p.z)+clamp(h+y*d,profile?.minHeight??.085,profile?.maxHeight??16)
-   if(height>=p.y||!profile?.blocked?.(p.x,p.z,height))p.y=height
-  }else{
-   eye.position.addScaledVector(motion.applyQuaternion(eye.quaternion),d)
-   eye.position.y+=y*d
-  }
-  changed=true
- }
  function update(dt){
   const down=k=>Number(keys.has(k))
   const x=down('KeyD')-down('KeyA')+stick.x,z=down('KeyS')-down('KeyW')+stick.y
-  let y=down('KeyE')-down('KeyQ')
+  let y=down('KeyE')+down('Space')-down('KeyQ')
   for(const lift of lifting.values())y+=lift
-  if(x||y||z){
-   const fast=keys.has('ShiftLeft')||keys.has('ShiftRight')
-   translate(x,y,z,speed*Math.min(.1,dt)*(fast?3:1))
-  }
+  const run=keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.length()>.94
+  if(body.step(Math.min(.1,dt),x,body.flying?clamp(y,-1,1):0,z,run,sway))changed=true
   const moving=changed
   if(moving)request()
   changed=false
-  const v=home.view
+  const v=home.view,profile=view.flight
   if(profile?.frame)profile.frame(eye,innerWidth/innerHeight,eye.position)
   else if(v?.enabled)eye.setViewOffset(innerWidth,innerHeight,innerWidth*v.offsetX/v.fullWidth,innerHeight*v.offsetY/v.fullHeight,innerWidth,innerHeight)
   eye.aspect=innerWidth/innerHeight
@@ -119,7 +118,9 @@ export function freeCamera(request){
   return {eye,moving}
  }
  return {eye,get active(){return active},enter,exit(){active=false;stop()},stop,key,reset,update,
-  wheel(d){translate(0,0,Math.sign(d),speed*Math.min(Math.abs(d),180)*.0018);request()},
+  toggleFly(){fly(!body.flying)},
+  setSway(on){sway=on;if(active)request()},
+  wheel(d){body.wheel(d);changed=true;request()},
   start(e){if(!drag)drag=e},
   drag(e){
    if(drag?.pointerId!==e.pointerId)return

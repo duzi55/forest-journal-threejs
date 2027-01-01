@@ -53,6 +53,7 @@ try{
  assert.equal(await progress(),0)
  await seek(988)
  assert(!from.equals(await shot('shore')))
+ await page.locator('#consoleToggle').click()
  await page.tap('#freeCamera')
  await page.locator('body.flying').waitFor({state:'attached'})
  const pad=await page.locator('#flightPad').boundingBox()

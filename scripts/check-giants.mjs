@@ -59,6 +59,7 @@ try{
  await page.locator('a[href="#scene/giants"]').first().click()
  const frame=page.frameLocator('#world iframe')
  await frame.locator('body.giants.walking').waitFor({state:'attached'})
+ await frame.locator('#consoleToggle').click()
  await frame.locator('#pause').evaluate(b=>b.onclick())
  console.log('Ready')
  await page.locator('#world .grove-loading').waitFor({state:'hidden'})

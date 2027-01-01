@@ -55,6 +55,7 @@ try{
  },t)
  assert.deepEqual((await advance()).state,[0,0,0])
  assert.deepEqual(await page.evaluate(()=>window.receivers()),['brook','shale','slate','sprays'])
+ await page.locator('#consoleToggle').click()
  await click('weatherToggle')
  assert.ok(await page.locator('#showerPanel').isVisible())
  await click('showerPlay')
